@@ -82,13 +82,13 @@ SHOTS = [
 # Catatan: transmisi / CVT sengaja tidak dibahas (shot dengan badge "CVT" juga tidak dipakai).
 TEXTS = [
     (0, 4, "SIAP TAMPIL BEDA?", "ALL NEW AYLA", "bottom", False),
-    (4, 8, "DESAIN SPORTY", "TAMPANG BARU YANG LEBIH BERANI", "top", False),
-    (DROP, 20, "ALL NEW AYLA", "1.2 R", "top", True),
+    (4, 10, "DESAIN SPORTY", "TAMPANG BARU YANG LEBIH BERANI", "top", False),
+    (DROP, 22, "ALL NEW AYLA", "1.2 R", "top", True),
     (22, 26, "ULTRA BLACK SOLID", "ELEGAN DARI SEGALA SISI", "top", False),
-    (P(0), P(4), "PILIH WARNAMU", "HITAM ATAU MERAH", "top", False),
+    (P(0), P(6), "PILIH WARNAMU", "HITAM ATAU MERAH", "top", False),
     (P(10), P(14), "KABIN MODERN", "NYAMAN DI SETIAP PERJALANAN", "top", False),
-    (DROP2, P(20), "SIAP DIBAWA\nKE MANA SAJA", "LINCAH DI JALAN KOTA", "top", True),
-    (P(32), None, "TEST DRIVE SEKARANG", "HUBUNGI KAMI", "bottom", False),
+    (DROP2, P(22), "SIAP DIBAWA\nKE MANA SAJA", "LINCAH DI JALAN KOTA", "top", True),
+    (P(31), None, "TEST DRIVE SEKARANG", "HUBUNGI KAMI", "bottom", False),
 ]
 
 if __name__ == "__main__":

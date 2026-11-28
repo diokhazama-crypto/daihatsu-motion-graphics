@@ -707,7 +707,7 @@
   },
   {
    "f": 50,
-   "d": 48,
+   "d": 71,
    "main": "DESAIN SPORTY",
    "sub": "TAMPANG BARU YANG LEBIH BERANI",
    "pos": "top",
@@ -715,7 +715,7 @@
   },
   {
    "f": 194,
-   "d": 48,
+   "d": 72,
    "main": "ALL NEW AYLA",
    "sub": "1.2 R",
    "pos": "top",
@@ -731,7 +731,7 @@
   },
   {
    "f": 433,
-   "d": 48,
+   "d": 71,
    "main": "PILIH WARNAMU",
    "sub": "HITAM ATAU MERAH",
    "pos": "top",
@@ -747,15 +747,15 @@
   },
   {
    "f": 625,
-   "d": 48,
+   "d": 72,
    "main": "SIAP DIBAWA\nKE MANA SAJA",
    "sub": "LINCAH DI JALAN KOTA",
    "pos": "top",
    "big": true
   },
   {
-   "f": 816,
-   "d": 45,
+   "f": 805,
+   "d": 56,
    "main": "TEST DRIVE SEKARANG",
    "sub": "HUBUNGI KAMI",
    "pos": "bottom",
