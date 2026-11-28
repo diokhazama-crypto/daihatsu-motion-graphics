@@ -40,6 +40,8 @@ SEGS = {
 HEADLIGHT = (0.52, 0.46)  # lampu depan di close-up (video A 3.7-6.8 dtk)
 HEAD_ON = [L(0.52, 0.46, size=80, at=3, hold=0.9)]
 FRONT_ON = [L(0.16, 0.64, size=30, at=0, hold=0.9, ground=0.13), L(0.81, 0.645, size=30, at=0, hold=0.9, ground=0.13)]
+# Ayla merah di showroom (video B 3.0-4.6 dtk): lampu kanan lebih dekat ke kamera -> lebih besar
+RED_ON = [L(0.22, 0.548, size=24, at=0, hold=0.85, ground=0.16), L(0.62, 0.555, size=38, at=0, hold=0.9, ground=0.17)]
 
 # (ketukan mulai, ketukan selesai, klip, detik di video sumber, playbackRate, opsi)
 SHOTS = [
@@ -68,7 +70,7 @@ SHOTS = [
     (P(10), P(12), "ayla_b", 15.40, 0.8, dict(tin=T("push", 8, "r"), zoom=[1.04, 1.08])),       # kabin dari pintu
     (P(12), P(14), "ayla_b", 18.10, 0.8, dict(tin=T("zoom", 8), zoom=[1.03, 1.08])),            # dashboard
     (P(14), DROP2, "ayla_a", 5.20, 0.6, dict(fx=["focus"], lights=[L(0.52, 0.46, size=80, at=("b", P(15)), hold=1.0)], zoom=[1.2, 1.04])),  # lampu -> menyala
-    (DROP2, P(20), "ayla_b", 3.20, 0.85, dict(tin=T("mask", 9), mask=HEADLIGHT, fx=["flash"], zoom=[1.0, 1.06])),  # DROP 2: Ayla merah
+    (DROP2, P(20), "ayla_b", 3.20, 0.85, dict(tin=T("mask", 9), mask=HEADLIGHT, fx=["flash"], lights=RED_ON, zoom=[1.0, 1.06])),  # DROP 2: Ayla merah
     (P(20), P(22), "ayla_a", 38.20, 0.8, dict(tin=T("push", 6, "l"), zoom=[1.03, 1.08])),       # emblem AYLA hitam
     (P(22), P(24), "ayla_b", 12.20, 0.8, dict(tin=T("spin", 8), zoom=[1.03, 1.08])),            # depan 3/4 merah
     (P(24), P(26), "ayla_a", 15.50, 0.8, dict(tin=T("slice", 8), zoom=[1.03, 1.08])),           # spion
