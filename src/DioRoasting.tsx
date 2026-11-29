@@ -470,6 +470,32 @@ const makeRoasting = (data: RoastData): React.FC => {
     const layer: React.CSSProperties = { position: "absolute", left: 0, top: 0, width: SPR, height: SPR };
     return (
       <>
+        {data.character === "sprite" ? (
+          <>
+        {/* versi karakter foto (tanpa tangan): sprite mulut/kedip, badan diam */}
+        <div
+          style={{
+            position: "absolute",
+            width: SPR,
+            height: SPR,
+            left: 1080 - SPR + 150,
+            top: 1920 - SPR + 20,
+            transform: `translateY(${ty}px) scale(1.02)`,
+            transformOrigin: "50% 100%",
+            opacity: 1 - faceV,
+            filter: "drop-shadow(0 12px 24px rgba(0,0,0,0.45))",
+          }}
+        >
+          {[0, 1, 2, 3, 4, 5, 6].map((m) => (
+            <React.Fragment key={m}>
+              <Img src={staticFile(`avatar/talk_${m}.png`)} style={{ ...layer, opacity: !blink && m === mouth ? 1 : 0 }} />
+              <Img src={staticFile(`avatar/blink_${m}.png`)} style={{ ...layer, opacity: blink && m === mouth ? 1 : 0 }} />
+            </React.Fragment>
+          ))}
+        </div>
+          </>
+        ) : (
+          <>
         {/* badan + lengan rig (badan diam; bahu/siku/pergelangan bergerak) */}
         <div
           style={{
@@ -494,6 +520,8 @@ const makeRoasting = (data: RoastData): React.FC => {
           <RigArm side="A" f={f} layer="front" />
           <RigArm side="B" f={f} layer="front" />
         </div>
+          </>
+        )}
         {/* close-up ekspresi */}
         <div
           style={{

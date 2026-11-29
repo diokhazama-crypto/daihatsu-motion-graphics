@@ -60,6 +60,8 @@ POSE_BY_FIRST_WORD = {
     "jangan": "palms", "kalau": "point", "soalnya": "explain", "bodinya": "explain", "dasar": "point",
     "nanti": "open", "padahal": "explain", "pokoknya": "palms", "tapi": "pointUp",
 }
+# karakter: "sprite" = karakter foto tanpa tangan (versi pertama) | "rig" = karakter bertangan
+CHARACTER = "sprite"
 CARD = {"user": "@calon_pembeli", "text": "Bang, Ayla bagus nggak? Rencana mau ambil nih", "until_word": 5}
 CTA = {"name": "DIO DAIHATSU", "phone": "0822-5699-6949", "promo": "CICILAN RAMAH DI KANTONG",
        "handle": "@dio.daihatsu", "fine": "*Syarat & ketentuan berlaku", "comment": "AYLA",
@@ -177,6 +179,7 @@ def build():
     cta.update(f=int(round(words[CTA["start_word"]]["s"] * FPS)), follow=int(round(words[CTA["comment_word"]]["s"] * FPS)))
 
     out = {"fps": FPS, "durationInFrames": nf, "audio": "ayla/audio.wav", "music": None, "hasClips": has_clips,
+           "character": CHARACTER,
            "mouth": code, "words": out_words, "lines": lines, "shots": shots, "card": card, "cta": cta}
     json.dump(out, open(os.path.join(ROOT, "src", "ayla.json"), "w"), indent=1, ensure_ascii=False)
     print(f"durasi {total:.1f} dtk, {nf} frame, klip tersedia: {has_clips}")
