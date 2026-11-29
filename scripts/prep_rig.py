@@ -29,7 +29,7 @@ SEAM_R = ((824, 662), (786, 905))
 ARM_SX, ARM_SY = 0.82, 0.92  # proporsi lengan terhadap badan (lebar, panjang)
 FORE_TAPER = (1.0, 1.0)  # (lengan bawah sudah mengecil alami)
 UPPER_STRETCH = 2.3  # kulit lengan atas di bawah lengan baju dipanjangkan -> siku di dekat pinggang
-HAND_BOOST = 1.1  # telapak sedikit lebih besar dari pergelangan (anatomi)
+HAND_BOOST = 1.16  # telapak sedikit lebih besar dari pergelangan (anatomi)
 FACE_EYES = ((480, 330), (606, 330))  # pusat mata di body.png
 OLD_EYES = ((402, 242), (502, 242))  # pusat mata di sprite lama (talk_*.png, 886px)
 MOUTH = (544, 452)
@@ -154,8 +154,11 @@ def arms():
             c = (xs[0] + xs[-1]) / 2
             k = FORE_TAPER[0] + (FORE_TAPER[1] - FORE_TAPER[0]) * np.clip((y - top) / (bot - top), 0, 1)
             src_x = c + (np.arange(arr.shape[1]) - c) / k
-            for ch in range(4):
-                tap[y, :, ch] = np.interp(src_x, np.arange(arr.shape[1]), arr[y, :, ch], left=0, right=0)
+            av = np.interp(src_x, np.arange(arr.shape[1]), arr[y, :, 3], left=0, right=0)
+            tap[y, :, 3] = av
+            for ch in range(3):
+                pm = np.interp(src_x, np.arange(arr.shape[1]), arr[y, :, ch] * arr[y, :, 3], left=0, right=0)
+                tap[y, :, ch] = np.where(av > 0.5, pm / np.maximum(av, 1e-3), 0)
         save_rgba(tap, f"fore{side}")
         aa = tap[..., 3] / 255.0
         cx_t, wt = row_center(aa, top + 45)
@@ -203,11 +206,16 @@ def hands(fore):
                 stub = "down"
                 dist = edge - yy
             tgt = np.array(fore[f"fore{side}"]["wristColor"])
-            near = (arr[..., 3] > 240) & (dist < 50) & (dist > 8)
+            near = (arr[..., 3] > 240) & (dist < 60) & (dist > 6)
             cur = np.array([arr[..., c][near].mean() for c in range(3)])
-            arr[..., :3] += (tgt - cur)[None, None, :] * 0.85
-            ramp = np.clip((dist - 2) / 26.0, 0, 1)
-            arr[..., 3] *= ramp
+            arr[..., :3] += (tgt - cur)[None, None, :] * 1.0
+            ramp = np.clip((dist - 2) / 40.0, 0, 1) ** 1.3
+            # di zona pudar, sisi pangkal telapak dipersempit (tetap di dalam lebar lengan -> tanpa serat di tepi)
+            xx = np.arange(arr.shape[1])[None, :]
+            half = ww / 2.0
+            sidem = np.clip((half * (0.78 + 0.22 * ramp) - np.abs(xx - cx)) / 4.0, 0, 1)
+            arr[..., 3] *= np.where(ramp < 1, ramp * sidem, 1.0)
+            arr = bleed_rgb(arr)
             save_rgba(arr, fname)
             meta[f"{name}_{side}"] = {"w": arr.shape[1], "h": H, "wrist": [float(wrist[0]), float(wrist[1])], "stub": stub,
                                       "scale": round(float(fore[f"fore{side}"]["wristW"] / ww * HAND_BOOST), 4)}
@@ -224,8 +232,30 @@ def recenter_rows(arr, width):
             continue
         c = (xs[0] + xs[-1]) / 2
         src = np.arange(width) - width / 2 + c
-        for ch in range(4):
-            out[y, :, ch] = np.interp(src, xs_src, arr[y, :, ch], left=0, right=0)
+        a = np.interp(src, xs_src, arr[y, :, 3], left=0, right=0)
+        out[y, :, 3] = a
+        for ch in range(3):  # premultiplied: warna tepi tidak tercampur hitam
+            pm = np.interp(src, xs_src, arr[y, :, ch] * arr[y, :, 3], left=0, right=0)
+            out[y, :, ch] = np.where(a > 0.5, pm / np.maximum(a, 1e-3), 0)
+    return out
+
+
+def bleed_rgb(arr, iters=6):
+    """isi warna piksel transparan dengan warna tetangga terdekat (cegah tepi gelap saat diskalakan)."""
+    rgb = arr[..., :3].copy()
+    known = arr[..., 3] > 200
+    for _ in range(iters):
+        acc = np.zeros_like(rgb)
+        cnt = np.zeros(known.shape, np.float32)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            k = np.roll(np.roll(known, dy, 0), dx, 1)
+            acc += np.roll(np.roll(rgb, dy, 0), dx, 1) * k[..., None]
+            cnt += k
+        fill = (~known) & (cnt > 0)
+        rgb[fill] = acc[fill] / cnt[fill][:, None]
+        known = known | fill
+    out = arr.copy()
+    out[..., :3] = np.where((arr[..., 3] > 200)[..., None], arr[..., :3], rgb)
     return out
 
 
@@ -248,7 +278,7 @@ def arm_texture(side, meta):
     U = np.concatenate([np.repeat(U[:1], PRE, 0), U], 0)
     # lengan bawah diskalakan sF supaya lebarnya sama
     sF = fm["scale"]
-    foS = np.array(Image.fromarray(fo.clip(0, 255).astype(np.uint8), "RGBA").resize(
+    foS = np.array(Image.fromarray(bleed_rgb(fo).clip(0, 255).astype(np.uint8), "RGBA").resize(
         (round(fo.shape[1] * sF), round(fo.shape[0] * sF)), Image.LANCZOS)).astype(np.float32)
     fa = foS[..., 3]
     frows = np.nonzero(fa.max(1) > 128)[0]
@@ -257,8 +287,8 @@ def arm_texture(side, meta):
     cut_f = int(top_f + wt * 0.6)
     F = foS[cut_f:frows[-1] + 1].copy()
     W = int(max(U.shape[1], F.shape[1]) + 20)
-    U = recenter_rows(U, W)
-    F = recenter_rows(F, W)
+    U = bleed_rgb(recenter_rows(bleed_rgb(U), W))
+    F = bleed_rgb(recenter_rows(bleed_rgb(F), W))
     # panjangkan kulit lengan atas (warna rata -> aman diregang), ujung siku tetap
     k0 = 40
     body_u = U[:-k0]
@@ -273,6 +303,7 @@ def arm_texture(side, meta):
     yE = U.shape[0] - k / 2  # pusat siku (koordinat tekstur, sebelum skala)
     yW = (U.shape[0] - k) + (fm["end"][1] * sF - cut_f)  # titik pergelangan
     start = (hem + 4 - PRE * UPPER_STRETCH) - um["pivot"][1]  # jarak sendi bahu -> awal tekstur
+    T = bleed_rgb(T)
     img = Image.fromarray(T.clip(0, 255).astype(np.uint8), "RGBA")
     img = img.resize((round(W * ARM_SX), round(T.shape[0] * ARM_SY)), Image.LANCZOS)
     img.save(os.path.join(OUT, f"arm{side}.png"))

@@ -310,7 +310,7 @@ const makeRoasting = (data: RoastData): React.FC => {
       const d1 = dir(th1);
       let x = S[0] + d1[0] * am.start;
       let y0 = S[1] + d1[1] * am.start;
-      const STEP = 4;
+      const STEP = 2;
       const slices: React.ReactNode[] = [];
       let wrist: [number, number] = [x, y0];
       let elbowPos: [number, number] = [x, y0];
@@ -319,7 +319,7 @@ const makeRoasting = (data: RoastData): React.FC => {
         const dd = dir(a);
         const cx = x + dd[0] * (STEP / 2);
         const cy = y0 + dd[1] * (STEP / 2);
-        const hh = STEP * 2.6;
+        const hh = STEP * 3;
         slices.push(
           <div
             key={`sl${side}${y}`}
@@ -392,7 +392,12 @@ const makeRoasting = (data: RoastData): React.FC => {
         {/* belakang badan: kulit lengan atas (tidak "tembus" badan)
             depan badan: lengan baju (ikut berputar, menggantikan lengan baju bawaan) -> lengan bawah -> telapak */}
         {/* belakang badan: kulit lengan (pangkal di dalam lengan baju) -> lengan baju; depan: telapak */}
-        {layer === "back" && bendy.slices}
+        {layer === "back" && (
+          // garis tepi lembut warna kulit gelap (seperti tepi telapak) + menghaluskan tepi irisan
+          <div style={{ position: "absolute", left: 0, top: 0, width: rig.body.w, height: rig.body.h, filter: "drop-shadow(0 0 1.2px rgba(175,100,70,0.75))" }}>
+            {bendy.slices}
+          </div>
+        )}
         {layer === "back" && bendy.crease}
         {/* lengan baju ikut ~93% putaran lengan (sedikit tertinggal, terasa seperti kain) */}
         {layer === "back" && part(`sleeve${side}`, up.w, up.h, up.pivot, S, r1 - p.a1 * 0.07, AX, AY)}
