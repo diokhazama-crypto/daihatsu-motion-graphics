@@ -222,7 +222,7 @@ const makeRoasting = (data: RoastData): React.FC => {
     return p;
   };
 
-  const RigArm: React.FC<{ side: "A" | "B"; f: number }> = ({ side, f }) => {
+  const RigArm: React.FC<{ side: "A" | "B"; f: number; layer: "back" | "front" }> = ({ side, f, layer }) => {
     const p = armPoseAt(f, side);
     const up = rig.parts[`upper${side}` as "upperA"];
     const fo = rig.parts[`fore${side}` as "foreA"];
@@ -256,11 +256,12 @@ const makeRoasting = (data: RoastData): React.FC => {
     );
     return (
       <>
-        {/* urutan: kulit lengan atas -> lengan bawah (menutup siku) -> lengan baju -> telapak */}
-        {part(`upperSkin${side}`, up.w, up.h, up.pivot, S, r1)}
-        {part(`fore${side}`, fo.w, fo.h, fo.pivot, E, r2, sF)}
-        {part(`sleeve${side}`, up.w, up.h, up.pivot, S, r1)}
-        {names.map((hn) => {
+        {/* belakang badan: lengan atas + lengan baju (bahu baju di badan menutup sendi bahu, tidak "tembus")
+            depan badan: lengan bawah (menutup siku) + telapak */}
+        {layer === "back" && part(`upperSkin${side}`, up.w, up.h, up.pivot, S, r1)}
+        {layer === "back" && part(`sleeve${side}`, up.w, up.h, up.pivot, S, r1)}
+        {layer === "front" && part(`fore${side}`, fo.w, fo.h, fo.pivot, E, r2, sF)}
+        {layer === "front" && names.map((hn) => {
           const h = hands[`${hn}_${side}`];
           const natural = p.aF + 180 - (h.stub === "up" ? 180 : 0);
           return part(`hand_${hn}_${side}`, h.w, h.h, h.wrist, Wp, natural + p.bend, h.scale, hn === p.hand);
@@ -341,13 +342,15 @@ const makeRoasting = (data: RoastData): React.FC => {
             filter: "drop-shadow(0 12px 24px rgba(0,0,0,0.45))",
           }}
         >
+          <RigArm side="A" f={f} layer="back" />
+          <RigArm side="B" f={f} layer="back" />
           <Img src={staticFile("rig/body.png")} style={{ position: "absolute", left: 0, top: 0 }} />
           {[0, 1, 2, 3, 4, 5, 6].map((m) => (
             <Img key={m} src={staticFile(`rig/mouth_${m}.png`)} style={{ position: "absolute", left: rig.face.mouth[0], top: rig.face.mouth[1], opacity: m === mouth ? 1 : 0 }} />
           ))}
           <Img src={staticFile("rig/eyes_closed.png")} style={{ position: "absolute", left: rig.face.eyes[0], top: rig.face.eyes[1], opacity: blink ? 1 : 0 }} />
-          <RigArm side="A" f={f} />
-          <RigArm side="B" f={f} />
+          <RigArm side="A" f={f} layer="front" />
+          <RigArm side="B" f={f} layer="front" />
         </div>
         {/* close-up ekspresi */}
         <div

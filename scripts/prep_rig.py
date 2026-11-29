@@ -28,7 +28,7 @@ MOUTH = (544, 452)
 
 # nama pose telapak (urutan komponen dari kiri-atas), sisi: A = lengan kiri layar, B = kanan layar
 HAND_NAMES = {
-    "point": (7, 6), "palm": (1, 0), "palmup": (4, 5), "fist": (2, 3),
+    "point": (7, 6), "palm": (0, 1), "palmup": (4, 5), "fist": (2, 3),
     "thumb": (10, 11), "ok": (8, 9), "relax": (12, 13),
 }
 HANDS_WRIST_TOP = {12, 13}
