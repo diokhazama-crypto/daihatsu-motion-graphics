@@ -175,7 +175,7 @@ const makeRoasting = (data: RoastData): React.FC => {
     rest: { A: REST_A, B: REST_B },
     point: { A: { a1: 62, aF: 148, hand: "point", bend: 38 }, B: REST_B },
     pointUp: { A: { a1: 40, aF: 172, hand: "point", bend: 55 }, B: REST_B },
-    palms: { A: { a1: 36, aF: 170, hand: "palm", bend: -6 }, B: { a1: -18, aF: -176, hand: "palm", bend: 8 } },
+    palms: { A: { a1: 36, aF: 170, hand: "palm", bend: -6 }, B: { a1: -10, aF: -178, hand: "palm", bend: 8 } },
     explain: { A: { a1: 30, aF: 160, hand: "palmup", bend: 14 }, B: REST_B },
     open: { A: { a1: 40, aF: 158, hand: "palmup", bend: 14 }, B: { a1: -20, aF: -168, hand: "palmup", bend: -14 } },
     thumb: { A: REST_A, B: { a1: -16, aF: -176, hand: "thumb", bend: 0 } },
@@ -231,11 +231,12 @@ const makeRoasting = (data: RoastData): React.FC => {
     const r1 = p.a1 - ang(vU);
     const dU = rot(vU, r1);
     const E: [number, number] = [S[0] + dU[0], S[1] + dU[1]];
-    const vF: [number, number] = [fo.end[0] - fo.pivot[0], fo.end[1] - fo.pivot[1]];
+    const sF = (fo as { scale?: number }).scale ?? 1;
+    const vF: [number, number] = [(fo.end[0] - fo.pivot[0]) * sF, (fo.end[1] - fo.pivot[1]) * sF];
     const r2 = p.aF - ang(vF);
     const dF = rot(vF, r2);
     const Wp: [number, number] = [E[0] + dF[0], E[1] + dF[1]];
-    const hands = rig.hands as Record<string, { w: number; h: number; wrist: number[]; stub: string }>;
+    const hands = rig.hands as Record<string, { w: number; h: number; wrist: number[]; stub: string; scale: number }>;
     const names = Object.keys(POSES_HANDS);
     const part = (src: string, w: number, h: number, pv: number[], at: number[], deg: number, sc = 1, show = true) => (
       <Img
@@ -255,12 +256,14 @@ const makeRoasting = (data: RoastData): React.FC => {
     );
     return (
       <>
-        {part(`fore${side}`, fo.w, fo.h, fo.pivot, E, r2)}
-        {part(`upper${side}`, up.w, up.h, up.pivot, S, r1)}
+        {/* urutan: kulit lengan atas -> lengan bawah (menutup siku) -> lengan baju -> telapak */}
+        {part(`upperSkin${side}`, up.w, up.h, up.pivot, S, r1)}
+        {part(`fore${side}`, fo.w, fo.h, fo.pivot, E, r2, sF)}
+        {part(`sleeve${side}`, up.w, up.h, up.pivot, S, r1)}
         {names.map((hn) => {
           const h = hands[`${hn}_${side}`];
           const natural = p.aF + 180 - (h.stub === "up" ? 180 : 0);
-          return part(`hand_${hn}_${side}`, h.w, h.h, h.wrist, Wp, natural + p.bend, rig.handScale, hn === p.hand);
+          return part(`hand_${hn}_${side}`, h.w, h.h, h.wrist, Wp, natural + p.bend, h.scale, hn === p.hand);
         })}
       </>
     );
@@ -330,7 +333,7 @@ const makeRoasting = (data: RoastData): React.FC => {
             position: "absolute",
             width: rig.body.w,
             height: rig.body.h,
-            left: 720 - (rig.body.w / 2) * RIG_K,
+            left: 690 - (rig.body.w / 2) * RIG_K,
             top: 1920 - rig.body.h * RIG_K + 70,
             transformOrigin: "0 0",
             transform: `translateY(${ty}px) scale(${RIG_K})`,

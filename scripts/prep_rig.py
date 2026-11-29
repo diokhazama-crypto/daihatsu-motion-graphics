@@ -92,58 +92,104 @@ def row_center(aa, y):
     return (xs[0] + xs[-1]) / 2, xs[-1] - xs[0]
 
 
+def load_rgba(name):
+    return np.array(Image.open(os.path.join(OUT, name + ".png"))).astype(np.float32)
+
+
+def save_rgba(arr, name):
+    Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, name + ".png"))
+
+
 def arms():
+    """lengan atas dipisah jadi kulit + lengan baju; lengan bawah diskalakan supaya
+    lebarnya sama dengan ujung lengan atas & pusat lingkaran siku berimpit (sambungan rapi)."""
     rgb, a = key(os.path.join(SRC, "arms.png"))
     comps, lab = components(a)
     comps.sort(key=lambda c: (c[1] > 550, c[0]))  # baris atas dulu, lalu kiri->kanan
     meta = {}
-    for (x0, y0, x1, y1, n), name in zip(comps, ["upperA", "upperB", "foreA", "foreB"]):
-        aa = save_part(rgb, a, (x0, y0, x1, y1), lab, n, name)
+    for side in "AB":
+        i = "AB".index(side)
+        # --- lengan atas
+        x0, y0, x1, y1, n = comps[i]
+        aa = save_part(rgb, a, (x0, y0, x1, y1), lab, n, f"upper{side}")
+        arr = load_rgba(f"upper{side}")
+        r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
+        sleeve = (b > r + 12).astype(np.float32)
+        sleeve = np.array(Image.fromarray((sleeve * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2))) / 255.0
+        sl = arr.copy()
+        sl[..., 3] *= sleeve
+        save_rgba(sl, f"sleeve{side}")
+        sk = arr.copy()
+        sk[..., 3] *= (1 - sleeve * 0.0)  # kulit utuh (lengan baju digambar di atasnya)
+        save_rgba(sk, f"upperSkin{side}")
         h, w = aa.shape
         rows = np.nonzero(aa.max(1) > 0.5)[0]
         top, bot = rows[0], rows[-1]
-        if name.startswith("upper"):
-            cx_bot, wb = row_center(aa, bot - 40)
-            cx_top, _ = row_center(aa, top + 70)
-            pivot = (cx_top, top + 70)
-            end = (cx_bot, bot - wb * 0.45)
-        else:
-            cx_t, wt = row_center(aa, top + 30)
-            cx_b, wb = row_center(aa, bot - 25)
-            pivot = (cx_t, top + wt * 0.45)
-            end = (cx_b, bot - 18)
-            meta[name + "_wrist_w"] = float(wb)
-        meta[name] = {"w": w, "h": h, "pivot": [float(pivot[0]), float(pivot[1])], "end": [float(end[0]), float(end[1])],
-                      "len": float(np.hypot(end[0] - pivot[0], end[1] - pivot[1]))}
+        cx_bot, wb = row_center(aa, bot - 45)
+        cx_top, _ = row_center(aa, top + 70)
+        pivot = (cx_top, top + 70)
+        end = (cx_bot, bot - wb / 2)
+        meta[f"upper{side}"] = {"w": w, "h": h, "pivot": [float(pivot[0]), float(pivot[1])], "end": [float(end[0]), float(end[1])]}
+        # --- lengan bawah
+        x0, y0, x1, y1, n = comps[2 + i]
+        aa = save_part(rgb, a, (x0, y0, x1, y1), lab, n, f"fore{side}")
+        h, w = aa.shape
+        rows = np.nonzero(aa.max(1) > 0.5)[0]
+        top, bot = rows[0], rows[-1]
+        cx_t, wt = row_center(aa, top + 45)
+        cx_b, ww = row_center(aa, bot - 40)
+        sF = wb / wt
+        pivot = (cx_t, top + wt / 2)
+        end = (cx_b, bot - 34)
+        arr = load_rgba(f"fore{side}")
+        m = (arr[..., 3] > 240)
+        m[: int(bot - 70)] = False
+        meta[f"fore{side}"] = {"w": w, "h": h, "pivot": [float(pivot[0]), float(pivot[1])], "end": [float(end[0]), float(end[1])],
+                               "scale": round(float(sF), 4), "wristW": float(ww * sF),
+                               "wristColor": [float(arr[..., c][m].mean()) for c in range(3)]}
     return meta
 
 
-def hands(forearm_wrist_w):
+def hands(fore):
+    """tiap telapak: skala sendiri supaya pas lebar pergelangan, warna disamakan dgn lengan bawah,
+    pangkal pergelangan dipudarkan supaya menyatu."""
     rgb, a = key(os.path.join(SRC, "hands.png"))
     comps, lab = components(a)
     comps.sort(key=lambda c: (c[1] > 450, c[0]))
-    # urutkan sama seperti indeks yang dipakai di HAND_NAMES (baris atas kiri->kanan, lalu baris bawah)
     order = [6, 7, 0, 1, 4, 5, 2, 3, 10, 11, 8, 9, 12, 13, 14, 15]
     by_idx = dict(zip(order, comps))
     meta = {}
-    stubs = []
     for name, pair in HAND_NAMES.items():
         for side, idx in zip("AB", pair):
             x0, y0, x1, y1, n = by_idx[idx]
-            aa = save_part(rgb, a, (x0, y0, x1, y1), lab, n, f"hand_{name}_{side}")
+            fname = f"hand_{name}_{side}"
+            aa = save_part(rgb, a, (x0, y0, x1, y1), lab, n, fname)
+            arr = load_rgba(fname)
             rows = np.nonzero(aa.max(1) > 0.5)[0]
+            H = arr.shape[0]
+            yy = np.arange(H)[:, None]
             if idx in HANDS_WRIST_TOP:
-                cx, ww = row_center(aa, rows[0] + 6)
-                wrist = (cx, rows[0] + ww * 0.25)
+                edge = rows[0]
+                cx, ww = row_center(aa, edge + 18)
+                wrist = (cx, edge + ww * 0.4)
                 stub = "up"
+                dist = yy - edge
             else:
-                cx, ww = row_center(aa, rows[-1] - 6)
-                wrist = (cx, rows[-1] - ww * 0.25)
+                edge = rows[-1]
+                cx, ww = row_center(aa, edge - 18)
+                wrist = (cx, edge - ww * 0.4)
                 stub = "down"
-            stubs.append(ww)
-            meta[f"{name}_{side}"] = {"w": aa.shape[1], "h": aa.shape[0], "wrist": [float(wrist[0]), float(wrist[1])], "stub": stub}
-    scale = forearm_wrist_w / float(np.median(stubs)) * 1.02
-    return meta, scale
+                dist = edge - yy
+            tgt = np.array(fore[f"fore{side}"]["wristColor"])
+            near = (arr[..., 3] > 240) & (dist < 50) & (dist > 8)
+            cur = np.array([arr[..., c][near].mean() for c in range(3)])
+            arr[..., :3] += (tgt - cur)[None, None, :] * 0.85
+            ramp = np.clip((dist - 2) / 26.0, 0, 1)
+            arr[..., 3] *= ramp
+            save_rgba(arr, fname)
+            meta[f"{name}_{side}"] = {"w": arr.shape[1], "h": H, "wrist": [float(wrist[0]), float(wrist[1])], "stub": stub,
+                                      "scale": round(float(fore[f"fore{side}"]["wristW"] / ww * 1.04), 4)}
+    return meta
 
 
 def face_patches():
@@ -213,10 +259,9 @@ if __name__ == "__main__":
     a[-3:] = 0
     Image.fromarray(np.dstack([rgb, a * 255]).clip(0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, "body.png"))
     am = arms()
-    hm, hscale = hands(am.pop("foreA_wrist_w"))
-    am.pop("foreB_wrist_w", None)
+    hm = hands(am)
     fm = face_patches()
     rig = {"body": {"w": a.shape[1], "h": a.shape[0]}, "shoulderA": SHOULDER_A, "shoulderB": SHOULDER_B,
-           "parts": am, "hands": hm, "handScale": round(hscale, 3), "face": fm}
+           "parts": am, "hands": hm, "face": fm}
     json.dump(rig, open(os.path.join(ROOT, "src", "rig.json"), "w"), indent=1)
-    print("rig ok, skala tangan", round(hscale, 3), {k: round(v["len"]) for k, v in am.items()})
+    print("rig ok", {k: v.get("scale") for k, v in am.items()}, sorted({v["scale"] for v in hm.values()}))
