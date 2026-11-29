@@ -21,7 +21,7 @@ import roastingJson from "./roasting.json";
 import aylaJson from "./ayla.json";
 import rig from "./rig.json";
 
-const RIG_K = 0.72; // skala badan rig di layar
+const RIG_K = 0.65; // skala badan rig di layar
 const POSES_HANDS = { point: 1, palm: 1, palmup: 1, fist: 1, thumb: 1, ok: 1, relax: 1 };
 
 // Gaya "roasting" ala presenter kartun kanan-bawah: karakter sales Daihatsu lip-sync,
@@ -173,14 +173,14 @@ const makeRoasting = (data: RoastData): React.FC => {
   const REST_B: ArmPose = { a1: -10, aF: -6, hand: "relax", bend: 0 };
   const POSES: Record<string, { A: ArmPose; B: ArmPose }> = {
     rest: { A: REST_A, B: REST_B },
-    point: { A: { a1: 62, aF: 148, hand: "point", bend: 38 }, B: REST_B },
-    pointUp: { A: { a1: 40, aF: 172, hand: "point", bend: 55 }, B: REST_B },
-    palms: { A: { a1: 36, aF: 170, hand: "palm", bend: -6 }, B: { a1: -10, aF: -178, hand: "palm", bend: 8 } },
-    explain: { A: { a1: 30, aF: 160, hand: "palmup", bend: 14 }, B: REST_B },
-    open: { A: { a1: 40, aF: 158, hand: "palmup", bend: 14 }, B: { a1: -20, aF: -168, hand: "palmup", bend: -14 } },
-    thumb: { A: REST_A, B: { a1: -16, aF: -176, hand: "thumb", bend: 0 } },
-    ok: { A: REST_A, B: { a1: -16, aF: -176, hand: "ok", bend: 0 } },
-    fist: { A: REST_A, B: { a1: -24, aF: -176, hand: "fist", bend: 0 } },
+    point: { A: { a1: 66, aF: 140, hand: "point", bend: 44 }, B: REST_B },
+    pointUp: { A: { a1: 68, aF: 158, hand: "point", bend: 50 }, B: REST_B },
+    palms: { A: { a1: 58, aF: 162, hand: "palm", bend: -10 }, B: { a1: -30, aF: -162, hand: "palm", bend: 10 } },
+    explain: { A: { a1: 46, aF: 146, hand: "palmup", bend: 22 }, B: REST_B },
+    open: { A: { a1: 48, aF: 148, hand: "palmup", bend: 20 }, B: { a1: -34, aF: -140, hand: "palmup", bend: -20 } },
+    thumb: { A: REST_A, B: { a1: -36, aF: -146, hand: "thumb", bend: -20 } },
+    ok: { A: REST_A, B: { a1: -36, aF: -146, hand: "ok", bend: -20 } },
+    fist: { A: REST_A, B: { a1: -40, aF: -150, hand: "fist", bend: -20 } },
   };
   const CYCLE = ["point", "explain", "palms", "open", "thumb", "point", "ok"];
   const poseName = (l: Line | undefined, i: number) => (l ? (l as Line & { pose?: string }).pose ?? CYCLE[i % CYCLE.length] : "rest");
@@ -433,7 +433,7 @@ const makeRoasting = (data: RoastData): React.FC => {
             position: "absolute",
             width: rig.body.w,
             height: rig.body.h,
-            left: 690 - (rig.body.w / 2) * RIG_K,
+            left: 650 - (rig.body.w / 2) * RIG_K,
             top: 1920 - rig.body.h * RIG_K + 70,
             transformOrigin: "0 0",
             transform: `translateY(${ty}px) scale(${RIG_K})`,
