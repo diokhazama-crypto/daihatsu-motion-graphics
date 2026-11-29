@@ -290,6 +290,52 @@ const makeRoasting = (data: RoastData): React.FC => {
     const wE = 112 * AX;
     const wW = (fo as { wristW?: number }).wristW ?? 58;
     void sF;
+    // ---- bendy bone: tekstur lengan utuh dibengkokkan per irisan (siku melengkung mulus)
+    const bendy = (() => {
+      const am = rig.parts[`arm${side}` as "armA"];
+      const th1 = p.a1;
+      let th2 = p.aF;
+      while (th2 - th1 > 180) th2 -= 360;
+      while (th2 - th1 < -180) th2 += 360;
+      const bw = am.elbowW * 0.55; // panjang daerah lengkung siku
+      const smooth = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+      const angAt = (y: number) => th1 + (th2 - th1) * smooth((y - (am.elbow - bw)) / (2 * bw));
+      const dir = (a: number): [number, number] => [-Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)];
+      const d1 = dir(th1);
+      let x = S[0] + d1[0] * am.start;
+      let y0 = S[1] + d1[1] * am.start;
+      const STEP = 4;
+      const slices: React.ReactNode[] = [];
+      let wrist: [number, number] = [x, y0];
+      for (let y = 0; y < am.h; y += STEP) {
+        const a = angAt(y + STEP / 2);
+        const dd = dir(a);
+        const cx = x + dd[0] * (STEP / 2);
+        const cy = y0 + dd[1] * (STEP / 2);
+        const hh = STEP * 2.6;
+        slices.push(
+          <div
+            key={`sl${side}${y}`}
+            style={{
+              position: "absolute",
+              left: cx - am.w / 2,
+              top: cy - hh / 2,
+              width: am.w,
+              height: hh,
+              overflow: "hidden",
+              transform: `rotate(${a}deg)`,
+              transformOrigin: "50% 50%",
+            }}
+          >
+            <Img src={staticFile(`rig/arm${side}.png`)} style={{ position: "absolute", left: 0, top: -(y + STEP / 2 - hh / 2), width: am.w, height: am.h }} />
+          </div>,
+        );
+        if (y <= am.wrist && am.wrist < y + STEP) wrist = [x + dd[0] * (am.wrist - y), y0 + dd[1] * (am.wrist - y)];
+        x += dd[0] * STEP;
+        y0 += dd[1] * STEP;
+      }
+      return { slices, wrist, foreAng: th2 };
+    })();
     const hands = rig.hands as Record<string, { w: number; h: number; wrist: number[]; stub: string; scale: number }>;
     const names = Object.keys(POSES_HANDS);
     const part = (src: string, w: number, h: number, pv: number[], at: number[], deg: number, sx = 1, sy = sx, show = true) => (
@@ -312,12 +358,12 @@ const makeRoasting = (data: RoastData): React.FC => {
       <>
         {/* belakang badan: kulit lengan atas (tidak "tembus" badan)
             depan badan: lengan baju (ikut berputar, menggantikan lengan baju bawaan) -> lengan bawah -> telapak */}
-        {layer === "front" && <ArmTube id={side} pts={[P0, E, Wx]} ws={[wU, wE, wW]} />}
-        {layer === "front" && part(`sleeve${side}`, up.w, up.h, up.pivot, S, r1, AX, AY)}
+        {layer === "back" && part(`sleeve${side}`, up.w, up.h, up.pivot, S, r1, AX, AY)}
+        {layer === "front" && bendy.slices}
         {layer === "front" && names.map((hn) => {
           const h = hands[`${hn}_${side}`];
           const natural = p.aF + 180 - (h.stub === "up" ? 180 : 0);
-          return part(`hand_${hn}_${side}`, h.w, h.h, h.wrist, Wp, natural + p.bend, h.scale, h.scale, hn === p.hand);
+          return part(`hand_${hn}_${side}`, h.w, h.h, h.wrist, bendy.wrist, natural + p.bend, h.scale, h.scale, hn === p.hand);
         })}
       </>
     );

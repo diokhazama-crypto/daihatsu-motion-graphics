@@ -26,7 +26,7 @@ SHOULDER_B = (840, 730)  # sendi bahu kanan layar
 # garis jahitan bahu kiri dari (262,665) ke (300,900); kanan dicerminkan
 SEAM_L = ((262, 662), (302, 905))
 SEAM_R = ((824, 662), (786, 905))
-ARM_SX, ARM_SY = 0.72, 0.9  # proporsi lengan terhadap badan (lebar, panjang)
+ARM_SX, ARM_SY = 0.82, 0.92  # proporsi lengan terhadap badan (lebar, panjang)
 FORE_TAPER = (1.0, 0.9)  # lengan bawah mengecil ke pergelangan
 FACE_EYES = ((480, 330), (606, 330))  # pusat mata di body.png
 OLD_EYES = ((402, 242), (502, 242))  # pusat mata di sprite lama (talk_*.png, 886px)
@@ -212,6 +212,65 @@ def hands(fore):
     return meta
 
 
+def recenter_rows(arr, width):
+    """luruskan: tiap baris digeser supaya pusat kulitnya di tengah kanvas selebar `width`."""
+    out = np.zeros((arr.shape[0], width, 4), np.float32)
+    xs_src = np.arange(arr.shape[1])
+    for y in range(arr.shape[0]):
+        xs = np.nonzero(arr[y, :, 3] > 60)[0]
+        if len(xs) < 2:
+            continue
+        c = (xs[0] + xs[-1]) / 2
+        src = np.arange(width) - width / 2 + c
+        for ch in range(4):
+            out[y, :, ch] = np.interp(src, xs_src, arr[y, :, ch], left=0, right=0)
+    return out
+
+
+def arm_texture(side, meta):
+    """kulit lengan atas (di bawah lengan baju) + lengan bawah -> satu tekstur lengan lurus utuh,
+    lalu diskalakan (ARM_SX, ARM_SY). Di video tekstur ini dibengkokkan per irisan (bendy bone)."""
+    up = load_rgba(f"upper{side}")
+    sl = load_rgba(f"sleeve{side}")[..., 3]
+    fo = load_rgba(f"fore{side}")
+    um, fm = meta[f"upper{side}"], meta[f"fore{side}"]
+    cx = int(round(um["end"][0]))
+    hem = int(np.nonzero(sl[:, cx] > 128)[0][-1])  # ujung lengan baju di garis tengah
+    ua = up[..., 3]
+    rows = np.nonzero(ua.max(1) > 128)[0]
+    bot_u = rows[-1]
+    _, wb = row_center(ua / 255.0, bot_u - 45)
+    cut_u = int(bot_u - wb * 0.6)
+    U = up[hem + 3:cut_u].copy()
+    # lengan bawah diskalakan sF supaya lebarnya sama
+    sF = fm["scale"]
+    foS = np.array(Image.fromarray(fo.clip(0, 255).astype(np.uint8), "RGBA").resize(
+        (round(fo.shape[1] * sF), round(fo.shape[0] * sF)), Image.LANCZOS)).astype(np.float32)
+    fa = foS[..., 3]
+    frows = np.nonzero(fa.max(1) > 128)[0]
+    top_f = frows[0]
+    _, wt = row_center(fa / 255.0, top_f + 45)
+    cut_f = int(top_f + wt * 0.6)
+    F = foS[cut_f:frows[-1] + 1].copy()
+    W = int(max(U.shape[1], F.shape[1]) + 20)
+    U = recenter_rows(U, W)
+    F = recenter_rows(F, W)
+    k = 24
+    t = np.linspace(0, 1, k)[:, None, None]
+    T = np.concatenate([U[:-k], U[-k:] * (1 - t) + F[:k] * t, F[k:]], 0)
+    # pangkal (di lengan baju) dipudarkan sedikit
+    T[:10, :, 3] *= np.linspace(0, 1, 10)[:, None]
+    yE = U.shape[0] - k / 2  # pusat siku (koordinat tekstur, sebelum skala)
+    yW = (U.shape[0] - k) + (fm["end"][1] * sF - cut_f)  # titik pergelangan
+    start = (hem + 3) - um["pivot"][1]  # jarak sendi bahu -> awal tekstur
+    img = Image.fromarray(T.clip(0, 255).astype(np.uint8), "RGBA")
+    img = img.resize((round(W * ARM_SX), round(T.shape[0] * ARM_SY)), Image.LANCZOS)
+    img.save(os.path.join(OUT, f"arm{side}.png"))
+    meta[f"arm{side}"] = {"w": img.width, "h": img.height, "start": float(start * ARM_SY),
+                          "elbow": float(yE * ARM_SY), "wrist": float(yW * ARM_SY),
+                          "elbowW": float(wb * ARM_SX)}
+
+
 def face_patches():
     """mulut (talk_0..6) & mata tertutup dari sprite lama -> patch untuk body.png."""
     body = np.array(Image.open(os.path.join(OUT, "body.png"))).astype(np.float32)
@@ -288,6 +347,8 @@ if __name__ == "__main__":
     Image.fromarray(np.dstack([rgb, a * 255]).clip(0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, "body.png"))
     am = arms()
     hm = hands(am)
+    for sd in "AB":
+        arm_texture(sd, am)
     fm = face_patches()
     rig = {"body": {"w": a.shape[1], "h": a.shape[0]}, "shoulderA": SHOULDER_A, "shoulderB": SHOULDER_B,
            "armSX": ARM_SX, "armSY": ARM_SY,
