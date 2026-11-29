@@ -65,7 +65,7 @@ CHARACTER = "sprite"
 OUT_JSON = "ayla.json"  # di src/
 AUDIO_REL = "ayla/audio.wav"  # di public/
 CAP_Y = 330  # posisi teks per kata (px dari atas)
-MOTION = "awal"  # "awal" = gerak versi pertama (angguk/goyang) | "diam" = badan diam
+MOTION = "diam"  # "awal" = gerak versi pertama (angguk/goyang) | "diam" = badan diam
 CARD = {"user": "@calon_pembeli", "text": "Bang, Ayla bagus nggak? Rencana mau ambil nih", "until_word": 5}
 CTA = {"name": "DIO DAIHATSU", "phone": "0822-5699-6949", "promo": "CICILAN RAMAH DI KANTONG",
        "handle": "@dio.daihatsu", "fine": "*Syarat & ketentuan berlaku", "comment": "AYLA",
