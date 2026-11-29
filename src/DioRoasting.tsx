@@ -369,7 +369,7 @@ const Cta: React.FC = () => {
         }}
       >
         <div style={{ background: RED, padding: "26px 0", textAlign: "center" }}>
-          <div style={{ ...capStyle(76, "#fff"), WebkitTextStroke: "0px", textShadow: "0 4px 0 rgba(0,0,0,0.35)", transform: "skewX(-8deg)" }}>
+          <div style={{ ...capStyle(56, "#fff"), WebkitTextStroke: "0px", textShadow: "0 4px 0 rgba(0,0,0,0.35)", transform: "skewX(-8deg)" }}>
             {c.promo}
           </div>
         </div>
