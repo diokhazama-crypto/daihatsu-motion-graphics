@@ -168,7 +168,7 @@ const makeRoasting = (data: RoastData): React.FC => {
 
   // ------------------------------------------------------------------ rig lengan
   // sudut: derajat searah jarum jam dari arah "ke bawah" (0 = lengan menggantung, + = ke kiri layar)
-  type ArmPose = { a1: number; aF: number; hand: string; bend: number };
+  type ArmPose = { a1: number; aF: number; hand: string; bend: number; handPrev?: string; mix?: number };
   const REST_A: ArmPose = { a1: 10, aF: 6, hand: "relax", bend: 0 };
   const REST_B: ArmPose = { a1: -10, aF: -6, hand: "relax", bend: 0 };
   const POSES: Record<string, { A: ArmPose; B: ArmPose }> = {
@@ -197,14 +197,18 @@ const makeRoasting = (data: RoastData): React.FC => {
     const cur = POSES[poseName(talkLines[idx], idx)] ?? POSES.rest;
     const prev = POSES[idx <= 0 ? "rest" : poseName(talkLines[idx - 1], idx - 1)] ?? POSES.rest;
     const t0 = idx < 0 ? 0 : talkLines[idx].f - 8;
-    const k = idx < 0 ? 1 : interpolate(f, [t0, t0 + 10], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+    // gerak antar-pose: percepat lalu melambat dengan sedikit lontaran (follow-through) seperti tangan asli
+    const k = idx < 0 ? 1 : interpolate(f, [t0, t0 + 12], [0, 1], { ...clamp, easing: Easing.bezier(0.45, 0, 0.25, 1.16) });
+    const kh = idx < 0 ? 1 : f >= t0 + 5 ? 1 : 0; // telapak berganti saat lengan bergerak paling cepat (tertutup gerakan)
     const a = prev[side];
     const b = cur[side];
     const p: ArmPose = {
       a1: a.a1 + (b.a1 - a.a1) * k,
       aF: a.aF + (b.aF - a.aF) * k,
       bend: a.bend + (b.bend - a.bend) * k,
-      hand: k < 0.5 ? a.hand : b.hand,
+      hand: b.hand,
+      handPrev: a.hand,
+      mix: kh,
     };
     // gerak siku & pergelangan mengikuti kata (lebih kuat di kata penting) + ayunan pelan
     const dir = side === "A" ? 1 : -1;
@@ -220,6 +224,7 @@ const makeRoasting = (data: RoastData): React.FC => {
       p.a1 += dir * (beat * 2.5 + idle * 1.2);
       p.bend += dir * (beat * 7 + idle * 2.5);
     }
+    p.bend = Math.max(-16, Math.min(16, p.bend)); // pergelangan tidak pernah menekuk berlebihan
     return p;
   };
 
@@ -308,6 +313,7 @@ const makeRoasting = (data: RoastData): React.FC => {
       const STEP = 4;
       const slices: React.ReactNode[] = [];
       let wrist: [number, number] = [x, y0];
+      let elbowPos: [number, number] = [x, y0];
       for (let y = 0; y < am.h; y += STEP) {
         const a = angAt(y + STEP / 2);
         const dd = dir(a);
@@ -332,14 +338,40 @@ const makeRoasting = (data: RoastData): React.FC => {
           </div>,
         );
         if (y <= am.wrist && am.wrist < y + STEP) wrist = [x + dd[0] * (am.wrist - y), y0 + dd[1] * (am.wrist - y)];
+        if (y <= am.elbow && am.elbow < y + STEP) elbowPos = [x + dd[0] * (am.elbow - y), y0 + dd[1] * (am.elbow - y)];
         x += dd[0] * STEP;
         y0 += dd[1] * STEP;
       }
-      return { slices, wrist, foreAng: th2 };
+      // bayangan lipatan di bagian dalam siku (makin menekuk makin terlihat)
+      const delta = th2 - th1;
+      const aE = (th1 + th2) / 2;
+      const rE = (aE * Math.PI) / 180;
+      const sgn = Math.sign(delta) || 1;
+      const nIn: [number, number] = [Math.cos(rE) * sgn, Math.sin(rE) * sgn];
+      const amt = Math.min(1, Math.abs(delta) / 110);
+      const cw = am.elbowW;
+      const crease = (
+        <div
+          key={`cr${side}`}
+          style={{
+            position: "absolute",
+            left: elbowPos[0] + nIn[0] * cw * 0.3 - cw * 0.45,
+            top: elbowPos[1] + nIn[1] * cw * 0.3 - cw * 0.16,
+            width: cw * 0.9,
+            height: cw * 0.32,
+            borderRadius: "50%",
+            transform: `rotate(${aE + 90}deg)`,
+            background: "radial-gradient(ellipse at center, rgba(160,80,50,0.55) 0%, rgba(160,80,50,0) 70%)",
+            opacity: amt * 0.5,
+            filter: "blur(3px)",
+          }}
+        />
+      );
+      return { slices, wrist, foreAng: th2, crease };
     })();
     const hands = rig.hands as Record<string, { w: number; h: number; wrist: number[]; stub: string; scale: number }>;
     const names = Object.keys(POSES_HANDS);
-    const part = (src: string, w: number, h: number, pv: number[], at: number[], deg: number, sx = 1, sy = sx, show = true) => (
+    const part = (src: string, w: number, h: number, pv: number[], at: number[], deg: number, sx = 1, sy = sx, show: boolean | number = true) => (
       <Img
         key={src}
         src={staticFile(`rig/${src}.png`)}
@@ -351,7 +383,7 @@ const makeRoasting = (data: RoastData): React.FC => {
           top: at[1] - pv[1],
           transformOrigin: `${pv[0]}px ${pv[1]}px`,
           transform: `rotate(${deg}deg) scale(${sx}, ${sy})`,
-          opacity: show ? 1 : 0,
+          opacity: typeof show === "number" ? show : show ? 1 : 0,
         }}
       />
     );
@@ -361,11 +393,15 @@ const makeRoasting = (data: RoastData): React.FC => {
             depan badan: lengan baju (ikut berputar, menggantikan lengan baju bawaan) -> lengan bawah -> telapak */}
         {/* belakang badan: kulit lengan (pangkal di dalam lengan baju) -> lengan baju; depan: telapak */}
         {layer === "back" && bendy.slices}
-        {layer === "back" && part(`sleeve${side}`, up.w, up.h, up.pivot, S, r1, AX, AY)}
+        {layer === "back" && bendy.crease}
+        {/* lengan baju ikut ~93% putaran lengan (sedikit tertinggal, terasa seperti kain) */}
+        {layer === "back" && part(`sleeve${side}`, up.w, up.h, up.pivot, S, r1 - p.a1 * 0.07, AX, AY)}
         {layer === "front" && names.map((hn) => {
           const h = hands[`${hn}_${side}`];
           const natural = p.aF + 180 - (h.stub === "up" ? 180 : 0);
-          return part(`hand_${hn}_${side}`, h.w, h.h, h.wrist, bendy.wrist, natural + p.bend, h.scale, h.scale, hn === p.hand);
+          const m = p.mix ?? 1;
+          const op = hn === p.hand && hn === p.handPrev ? 1 : hn === p.hand ? m : hn === p.handPrev ? 1 - m : 0;
+          return part(`hand_${hn}_${side}`, h.w, h.h, h.wrist, bendy.wrist, natural + p.bend, h.scale, h.scale, op);
         })}
       </>
     );
