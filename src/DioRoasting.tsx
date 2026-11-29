@@ -17,441 +17,466 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import data from "./roasting.json";
+import roastingJson from "./roasting.json";
+import aylaJson from "./ayla.json";
 
 // Gaya "roasting" ala presenter kartun kanan-bawah: karakter sales Daihatsu lip-sync,
 // kedip, goyang & angguk tiap kata; sisipan heboh = potong ke close-up ekspresi.
-// Teks 1 kata per layar (tebal miring, putih bergaris hitam). Data: scripts/build_roasting.py
+// Teks 1 kata per layar (tebal miring, putih bergaris hitam).
+// Data: scripts/build_roasting.py (suara TTS) / scripts/build_ayla.py (rekaman suara sendiri)
 
-type Word = { f: number; e: number; cap: string; hl: boolean; react: boolean };
-type Line = { f: number; d: number; kind: string; face: number; text: string; i: number; cap?: string };
-type Shot = { f: number; d: number; clip: string; t: number; label: string };
-const words = data.words as Word[];
-const lines = data.lines as Line[];
-const shots = data.shots as Shot[];
-const talkLines = lines.filter((l) => l.kind === "talk");
-const reacts = lines.filter((l) => l.kind === "react");
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type RoastData = any;
 
-const RED = "#E4002B";
-const NAVY = "#14215A";
-const YELLOW = "#FFD21F";
-const CAP = "Anton, Impact, sans-serif";
-const SANS = "Montserrat, Arial, sans-serif";
-const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const outBack = Easing.out(Easing.back(2.2));
-const outCubic = Easing.out(Easing.cubic);
+const makeRoasting = (data: RoastData): React.FC => {
+  type Word = { f: number; e: number; cap: string; hl: boolean; react: boolean };
+  type Line = { f: number; d: number; kind: string; face: number; text: string; i: number; cap?: string };
+  type Shot = { f: number; d: number; clip: string; t: number; label: string };
+  const words = data.words as Word[];
+  const lines = data.lines as Line[];
+  const shots = data.shots as Shot[];
+  const talkLines = lines.filter((l) => l.kind === "talk");
+  const reacts = lines.filter((l) => l.kind === "react");
 
-const useFonts = () => {
-  const [h] = useState(() => delayRender("fonts"));
-  useEffect(() => {
-    Promise.all([
-      document.fonts.load("400 100px Anton"),
-      document.fonts.load("500 40px Montserrat"),
-      document.fonts.load("700 40px Montserrat"),
-      document.fonts.load("800 40px Montserrat"),
-    ]).then(() => continueRender(h));
-  }, [h]);
-};
+  const RED = "#E4002B";
+  const NAVY = "#14215A";
+  const YELLOW = "#FFD21F";
+  const CAP = "Anton, Impact, sans-serif";
+  const SANS = "Montserrat, Arial, sans-serif";
+  const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+  const outBack = Easing.out(Easing.back(2.2));
+  const outCubic = Easing.out(Easing.cubic);
 
-// pegas teredam: 0 di t=0, puncak ~1, lalu meredam ke 0
-const kick = (t: number, len = 10) => (t < 0 || t > len * 2 ? 0 : Math.sin((t / len) * Math.PI) * Math.exp(-t / len));
+  const useFonts = () => {
+    const [h] = useState(() => delayRender("fonts"));
+    useEffect(() => {
+      Promise.all([
+        document.fonts.load("400 100px Anton"),
+        document.fonts.load("500 40px Montserrat"),
+        document.fonts.load("700 40px Montserrat"),
+        document.fonts.load("800 40px Montserrat"),
+      ]).then(() => continueRender(h));
+    }, [h]);
+  };
 
-const reactAt = (f: number) => reacts.find((r) => f >= r.f - 3 && f < r.f + r.d + 12);
+  // pegas teredam: 0 di t=0, puncak ~1, lalu meredam ke 0
+  const kick = (t: number, len = 10) => (t < 0 || t > len * 2 ? 0 : Math.sin((t / len) * Math.PI) * Math.exp(-t / len));
 
-// ------------------------------------------------------------------ latar
-const Placeholder: React.FC<{ s: Shot; i: number }> = ({ s, i }) => {
-  const f = useCurrentFrame();
-  const hues = [[NAVY, "#2B3F9E"], ["#5A0B16", RED], ["#0F3B4F", "#1E7A8C"], ["#2A2A2A", "#555"]];
-  const [a, b] = hues[i % hues.length];
-  return (
-    <AbsoluteFill style={{ background: `linear-gradient(${160 + i * 23}deg, ${a}, ${b})` }}>
+  const reactAt = (f: number) => reacts.find((r) => f >= r.f - 3 && f < r.f + r.d + 12);
+
+  // ------------------------------------------------------------------ latar
+  const Placeholder: React.FC<{ s: Shot; i: number }> = ({ s, i }) => {
+    const f = useCurrentFrame();
+    const hues = [[NAVY, "#2B3F9E"], ["#5A0B16", RED], ["#0F3B4F", "#1E7A8C"], ["#2A2A2A", "#555"]];
+    const [a, b] = hues[i % hues.length];
+    return (
+      <AbsoluteFill style={{ background: `linear-gradient(${160 + i * 23}deg, ${a}, ${b})` }}>
+        <AbsoluteFill
+          style={{
+            backgroundImage: "repeating-linear-gradient(115deg, rgba(255,255,255,0.05) 0 40px, transparent 40px 110px)",
+            transform: `translateX(${-f * 2}px) scale(1.4)`,
+          }}
+        />
+        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", paddingTop: 120 }}>
+          <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 30, letterSpacing: 10, color: "rgba(255,255,255,0.45)" }}>
+            B-ROLL · {s.clip}.mp4 @ {s.t}s
+          </div>
+          <div style={{ fontFamily: CAP, fontSize: 110, color: "rgba(255,255,255,0.22)", marginTop: 10 }}>{s.label}</div>
+        </AbsoluteFill>
+      </AbsoluteFill>
+    );
+  };
+
+  const ShotView: React.FC<{ s: Shot; i: number }> = ({ s, i }) => {
+    const f = useCurrentFrame();
+    const { fps } = useVideoConfig();
+    // potongan keras + "punch" zoom kecil seperti video referensi, lalu ken-burns pelan
+    const punch = interpolate(f, [0, 7], [0.1, 0], { ...clamp, easing: outCubic });
+    const drift = interpolate(f, [0, s.d], [1.04, 1.1], clamp);
+    return (
+      <AbsoluteFill style={{ transform: `scale(${drift + punch})` }}>
+        {data.hasClips ? (
+          <OffthreadVideo
+            src={staticFile(`clips/${s.clip}.mp4`)}
+            startFrom={Math.round(s.t * fps)}
+            muted
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          />
+        ) : (
+          <Placeholder s={s} i={i} />
+        )}
+      </AbsoluteFill>
+    );
+  };
+
+  const Background: React.FC = () => {
+    const f = useCurrentFrame();
+    const r = reactAt(f);
+    let zoom = 1;
+    let dim = 0;
+    let blur = 0;
+    let sx = 0;
+    let sy = 0;
+    if (r) {
+      const k = f - r.f;
+      const inn = interpolate(f, [r.f - 3, r.f + 2], [0, 1], clamp);
+      const out = interpolate(f, [r.f + r.d + 4, r.f + r.d + 12], [1, 0], clamp);
+      const v = Math.min(inn, out);
+      zoom = 1 + 0.18 * v;
+      dim = 0.45 * v;
+      blur = 7 * v;
+      const shake = Math.exp(-Math.max(0, k) / 6) * 22 * v;
+      sx = Math.sin(k * 2.7) * shake;
+      sy = Math.cos(k * 3.3) * shake;
+    }
+    return (
+      <AbsoluteFill style={{ transform: `translate(${sx}px, ${sy}px) scale(${zoom})`, filter: blur ? `blur(${blur}px)` : undefined }}>
+        {shots.map((s, i) => (
+          <Sequence key={i} from={s.f} durationInFrames={s.d}>
+            <ShotView s={s} i={i} />
+          </Sequence>
+        ))}
+        <AbsoluteFill style={{ background: `rgba(0,0,0,${dim})` }} />
+      </AbsoluteFill>
+    );
+  };
+
+  // garis kecepatan / burst saat sisipan heboh
+  const Burst: React.FC = () => {
+    const f = useCurrentFrame();
+    const r = reactAt(f);
+    if (!r) return null;
+    const v = Math.min(interpolate(f, [r.f - 3, r.f + 3], [0, 1], clamp), interpolate(f, [r.f + r.d + 2, r.f + r.d + 12], [1, 0], clamp));
+    const colors: Record<number, string> = { 1: "255,210,31", 3: "255,210,31", 5: "228,0,43", 6: "120,190,255", 2: "255,255,255", 7: "255,255,255" };
+    const c = colors[r.face] ?? "255,255,255";
+    return (
       <AbsoluteFill
         style={{
-          backgroundImage: "repeating-linear-gradient(115deg, rgba(255,255,255,0.05) 0 40px, transparent 40px 110px)",
-          transform: `translateX(${-f * 2}px) scale(1.4)`,
+          opacity: v * 0.55,
+          backgroundImage: `repeating-conic-gradient(from ${f * 4}deg at 50% 68%, rgba(${c},0.9) 0deg 4deg, transparent 4deg 14deg)`,
+          maskImage: "radial-gradient(circle at 50% 68%, transparent 22%, black 60%)",
+          WebkitMaskImage: "radial-gradient(circle at 50% 68%, transparent 22%, black 60%)",
         }}
       />
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", paddingTop: 120 }}>
-        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 30, letterSpacing: 10, color: "rgba(255,255,255,0.45)" }}>
-          B-ROLL · {s.clip}.mp4 @ {s.t}s
+    );
+  };
+
+  // ------------------------------------------------------------------ karakter
+  const OPEN = [0, 0.35, 0.65, 1, 0.7, 0.55, 0];
+  const SPR = 886; // ukuran sprite (px)
+
+  const Avatar: React.FC = () => {
+    const f = useCurrentFrame();
+    const { fps } = useVideoConfig();
+    const t = f / fps;
+    const ch = data.mouth[Math.min(f, data.mouth.length - 1)] ?? "0";
+    const blink = ch >= "a";
+    const mouth = blink ? ch.charCodeAt(0) - 97 : Number(ch);
+    const r = reactAt(f);
+
+    // buka mulut rata-rata (untuk ayunan badan saat bicara)
+    let open = 0;
+    for (let k = 0; k < 6; k++) {
+      const c = data.mouth[Math.max(0, f - k)] ?? "0";
+      open += OPEN[c >= "a" ? c.charCodeAt(0) - 97 : Number(c)] / 6;
+    }
+
+    // condong per kalimat (ganti "pose" seperti presenter referensi)
+    const idx = talkLines.findIndex((l, i) => f >= l.f && (i === talkLines.length - 1 || f < talkLines[i + 1].f));
+    const leanOf = (i: number) => (i < 0 ? 0 : [-2.6, 1.8, -1.2, 2.6, 0.4][talkLines[i].i % 5]);
+    const lean =
+      idx < 0
+        ? 0
+        : interpolate(f, [talkLines[idx].f - 4, talkLines[idx].f + 8], [leanOf(idx - 1), leanOf(idx)], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+
+    // angguk & dorong tiap kata, lebih kuat di kata penting
+    let nod = 0;
+    let pop = 0;
+    for (const w of words) {
+      if (w.react || w.f > f || f - w.f > 24) continue;
+      nod += kick(f - w.f, 5) * (w.hl ? 1.8 : 1);
+      if (w.hl) pop += kick(f - w.f, 6);
+    }
+
+    const sway = 1.5 * Math.sin(t * 2 * Math.PI * 0.32) + 0.7 * Math.sin(t * 2 * Math.PI * 0.77 + 1.3);
+    const breathe = 1 + 0.008 * Math.sin(t * 2 * Math.PI * 0.4);
+    const enter = interpolate(f, [0, 16], [700, 0], { ...clamp, easing: outBack });
+
+    const rot = sway + lean - nod * 2.2;
+    const ty = enter - open * 10 - nod * 14;
+    const sc = 1.02 + pop * 0.045;
+
+    // reaksi close-up
+    let faceV = 0;
+    let faceScale = 1;
+    let faceRot = 0;
+    if (r) {
+      const k = f - r.f;
+      faceV = f >= r.f - 1 && f < r.f + r.d + 10 ? 1 : 0; // potong keras, seperti referensi
+      faceScale = interpolate(k, [-3, 4], [0.7, 1], { ...clamp, easing: outBack }) * (1 + 0.02 * Math.sin(k * 0.5));
+      faceRot = Math.sin(k * 1.9) * 5 * Math.exp(-Math.max(0, k) / 5) + ([5, 6].includes(r.face) ? Math.sin(k * 3) * 1.2 : 0);
+    }
+
+    const layer: React.CSSProperties = { position: "absolute", left: 0, top: 0, width: SPR, height: SPR };
+    return (
+      <>
+        {/* badan bicara (semua sprite dimuat, hanya satu yang tampil -> tanpa kedip loading) */}
+        <div
+          style={{
+            position: "absolute",
+            width: SPR,
+            height: SPR,
+            left: 1080 - SPR + 150,
+            top: 1920 - SPR + 20,
+            transformOrigin: "50% 100%",
+            transform: `translateY(${ty}px) rotate(${rot}deg) scale(${sc * breathe}, ${sc})`,
+            opacity: 1 - faceV,
+            filter: "drop-shadow(0 12px 24px rgba(0,0,0,0.45))",
+          }}
+        >
+          {[0, 1, 2, 3, 4, 5, 6].map((m) => (
+            <React.Fragment key={m}>
+              <Img src={staticFile(`avatar/talk_${m}.png`)} style={{ ...layer, opacity: !blink && m === mouth ? 1 : 0 }} />
+              <Img src={staticFile(`avatar/blink_${m}.png`)} style={{ ...layer, opacity: blink && m === mouth ? 1 : 0 }} />
+            </React.Fragment>
+          ))}
         </div>
-        <div style={{ fontFamily: CAP, fontSize: 110, color: "rgba(255,255,255,0.22)", marginTop: 10 }}>{s.label}</div>
+        {/* close-up ekspresi */}
+        <div
+          style={{
+            position: "absolute",
+            width: SPR,
+            height: SPR,
+            left: (1080 - SPR) / 2 + 20,
+            top: 1920 - SPR + 10,
+            transformOrigin: "50% 100%",
+            transform: `rotate(${faceRot}deg) scale(${faceScale * 1.12})`,
+            opacity: faceV,
+            filter: "drop-shadow(0 16px 30px rgba(0,0,0,0.55))",
+          }}
+        >
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
+            <Img key={k} src={staticFile(`avatar/face_${k}.png`)} style={{ ...layer, opacity: r && r.face === k ? 1 : 0 }} />
+          ))}
+        </div>
+      </>
+    );
+  };
+
+  // ------------------------------------------------------------------ teks
+  const capStyle = (size: number, color: string): React.CSSProperties => ({
+    fontFamily: CAP,
+    fontSize: size,
+    color,
+    WebkitTextStroke: `${Math.round(size * 0.11)}px #000`,
+    paintOrder: "stroke fill",
+    textShadow: "0 8px 0 rgba(0,0,0,0.85), 0 14px 30px rgba(0,0,0,0.5)",
+    letterSpacing: 2,
+    whiteSpace: "nowrap",
+    lineHeight: 1,
+  });
+
+  const Caption: React.FC = () => {
+    const f = useCurrentFrame();
+    let cur: Word | undefined;
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      if (w.react) continue;
+      const next = words[i + 1];
+      const until = Math.min(next ? next.f : w.e + 8, w.e + 8);
+      if (f >= w.f && f < until) cur = w;
+    }
+    if (!cur || reactAt(f) || (data.cta.comment && f >= data.cta.follow)) return null;
+    const k = f - cur.f;
+    const s = interpolate(k, [0, 4], [1.35, 1], { ...clamp, easing: outCubic });
+    const len = cur.cap.length;
+    const size = Math.min(140, 960 / (len * 0.5));
+    const y = f < data.card.e + 6 ? 760 : f >= data.cta.f ? 800 : 330;
+    return (
+      <AbsoluteFill style={{ alignItems: "center", top: y, height: 220 }}>
+        <div style={{ ...capStyle(size, cur.hl ? YELLOW : "#fff"), transform: `skewX(-10deg) scale(${s}) rotate(${cur.hl ? -3 : 0}deg)` }}>{cur.cap}</div>
       </AbsoluteFill>
-    </AbsoluteFill>
-  );
-};
+    );
+  };
 
-const ShotView: React.FC<{ s: Shot; i: number }> = ({ s, i }) => {
-  const f = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  // potongan keras + "punch" zoom kecil seperti video referensi, lalu ken-burns pelan
-  const punch = interpolate(f, [0, 7], [0.1, 0], { ...clamp, easing: outCubic });
-  const drift = interpolate(f, [0, s.d], [1.04, 1.1], clamp);
-  return (
-    <AbsoluteFill style={{ transform: `scale(${drift + punch})` }}>
-      {data.hasClips ? (
-        <OffthreadVideo
-          src={staticFile(`clips/${s.clip}.mp4`)}
-          startFrom={Math.round(s.t * fps)}
-          muted
-          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-        />
-      ) : (
-        <Placeholder s={s} i={i} />
-      )}
-    </AbsoluteFill>
-  );
-};
-
-const Background: React.FC = () => {
-  const f = useCurrentFrame();
-  const r = reactAt(f);
-  let zoom = 1;
-  let dim = 0;
-  let blur = 0;
-  let sx = 0;
-  let sy = 0;
-  if (r) {
+  const ReactCaption: React.FC = () => {
+    const f = useCurrentFrame();
+    const r = reactAt(f);
+    if (!r) return null;
     const k = f - r.f;
-    const inn = interpolate(f, [r.f - 3, r.f + 2], [0, 1], clamp);
-    const out = interpolate(f, [r.f + r.d + 4, r.f + r.d + 12], [1, 0], clamp);
-    const v = Math.min(inn, out);
-    zoom = 1 + 0.18 * v;
-    dim = 0.45 * v;
-    blur = 7 * v;
-    const shake = Math.exp(-Math.max(0, k) / 6) * 22 * v;
-    sx = Math.sin(k * 2.7) * shake;
-    sy = Math.cos(k * 3.3) * shake;
-  }
-  return (
-    <AbsoluteFill style={{ transform: `translate(${sx}px, ${sy}px) scale(${zoom})`, filter: blur ? `blur(${blur}px)` : undefined }}>
-      {shots.map((s, i) => (
-        <Sequence key={i} from={s.f} durationInFrames={s.d}>
-          <ShotView s={s} i={i} />
-        </Sequence>
-      ))}
-      <AbsoluteFill style={{ background: `rgba(0,0,0,${dim})` }} />
-    </AbsoluteFill>
-  );
-};
+    const s = interpolate(k, [-3, 5], [2.4, 1], { ...clamp, easing: outBack });
+    const o = interpolate(f, [r.f + r.d + 6, r.f + r.d + 12], [1, 0], clamp);
+    const col = [5].includes(r.face) ? RED : YELLOW;
+    return (
+      <AbsoluteFill style={{ alignItems: "center", top: 430 }}>
+        <div style={{ ...capStyle(210, col), opacity: o, transform: `skewX(-10deg) rotate(${-6 + Math.sin(k * 0.4) * 1.5}deg) scale(${s})` }}>
+          {r.cap}
+        </div>
+      </AbsoluteFill>
+    );
+  };
 
-// garis kecepatan / burst saat sisipan heboh
-const Burst: React.FC = () => {
-  const f = useCurrentFrame();
-  const r = reactAt(f);
-  if (!r) return null;
-  const v = Math.min(interpolate(f, [r.f - 3, r.f + 3], [0, 1], clamp), interpolate(f, [r.f + r.d + 2, r.f + r.d + 12], [1, 0], clamp));
-  const colors: Record<number, string> = { 1: "255,210,31", 3: "255,210,31", 5: "228,0,43", 6: "120,190,255", 2: "255,255,255", 7: "255,255,255" };
-  const c = colors[r.face] ?? "255,255,255";
-  return (
-    <AbsoluteFill
-      style={{
-        opacity: v * 0.55,
-        backgroundImage: `repeating-conic-gradient(from ${f * 4}deg at 50% 68%, rgba(${c},0.9) 0deg 4deg, transparent 4deg 14deg)`,
-        maskImage: "radial-gradient(circle at 50% 68%, transparent 22%, black 60%)",
-        WebkitMaskImage: "radial-gradient(circle at 50% 68%, transparent 22%, black 60%)",
-      }}
-    />
-  );
-};
-
-// ------------------------------------------------------------------ karakter
-const OPEN = [0, 0.35, 0.65, 1, 0.7, 0.55, 0];
-const SPR = 886; // ukuran sprite (px)
-
-const Avatar: React.FC = () => {
-  const f = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = f / fps;
-  const ch = data.mouth[Math.min(f, data.mouth.length - 1)] ?? "0";
-  const blink = ch >= "a";
-  const mouth = blink ? ch.charCodeAt(0) - 97 : Number(ch);
-  const r = reactAt(f);
-
-  // buka mulut rata-rata (untuk ayunan badan saat bicara)
-  let open = 0;
-  for (let k = 0; k < 6; k++) {
-    const c = data.mouth[Math.max(0, f - k)] ?? "0";
-    open += OPEN[c >= "a" ? c.charCodeAt(0) - 97 : Number(c)] / 6;
-  }
-
-  // condong per kalimat (ganti "pose" seperti presenter referensi)
-  const idx = talkLines.findIndex((l, i) => f >= l.f && (i === talkLines.length - 1 || f < talkLines[i + 1].f));
-  const leanOf = (i: number) => (i < 0 ? 0 : [-2.6, 1.8, -1.2, 2.6, 0.4][talkLines[i].i % 5]);
-  const lean =
-    idx < 0
-      ? 0
-      : interpolate(f, [talkLines[idx].f - 4, talkLines[idx].f + 8], [leanOf(idx - 1), leanOf(idx)], { ...clamp, easing: Easing.inOut(Easing.cubic) });
-
-  // angguk & dorong tiap kata, lebih kuat di kata penting
-  let nod = 0;
-  let pop = 0;
-  for (const w of words) {
-    if (w.react || w.f > f || f - w.f > 24) continue;
-    nod += kick(f - w.f, 5) * (w.hl ? 1.8 : 1);
-    if (w.hl) pop += kick(f - w.f, 6);
-  }
-
-  const sway = 1.5 * Math.sin(t * 2 * Math.PI * 0.32) + 0.7 * Math.sin(t * 2 * Math.PI * 0.77 + 1.3);
-  const breathe = 1 + 0.008 * Math.sin(t * 2 * Math.PI * 0.4);
-  const enter = interpolate(f, [0, 16], [700, 0], { ...clamp, easing: outBack });
-
-  const rot = sway + lean - nod * 2.2;
-  const ty = enter - open * 10 - nod * 14;
-  const sc = 1.02 + pop * 0.045;
-
-  // reaksi close-up
-  let faceV = 0;
-  let faceScale = 1;
-  let faceRot = 0;
-  if (r) {
-    const k = f - r.f;
-    faceV = f >= r.f - 1 && f < r.f + r.d + 10 ? 1 : 0; // potong keras, seperti referensi
-    faceScale = interpolate(k, [-3, 4], [0.7, 1], { ...clamp, easing: outBack }) * (1 + 0.02 * Math.sin(k * 0.5));
-    faceRot = Math.sin(k * 1.9) * 5 * Math.exp(-Math.max(0, k) / 5) + ([5, 6].includes(r.face) ? Math.sin(k * 3) * 1.2 : 0);
-  }
-
-  const layer: React.CSSProperties = { position: "absolute", left: 0, top: 0, width: SPR, height: SPR };
-  return (
-    <>
-      {/* badan bicara (semua sprite dimuat, hanya satu yang tampil -> tanpa kedip loading) */}
+  // komentar penonton (pembuka)
+  const Card: React.FC = () => {
+    const f = useCurrentFrame();
+    const c = data.card;
+    if (f > c.e + 14) return null;
+    const inn = interpolate(f, [c.f - 8, c.f + 6], [0, 1], { ...clamp, easing: outBack });
+    const out = interpolate(f, [c.e, c.e + 12], [1, 0], { ...clamp, easing: Easing.in(Easing.cubic) });
+    return (
       <div
         style={{
           position: "absolute",
-          width: SPR,
-          height: SPR,
-          left: 1080 - SPR + 150,
-          top: 1920 - SPR + 20,
-          transformOrigin: "50% 100%",
-          transform: `translateY(${ty}px) rotate(${rot}deg) scale(${sc * breathe}, ${sc})`,
-          opacity: 1 - faceV,
-          filter: "drop-shadow(0 12px 24px rgba(0,0,0,0.45))",
+          left: 56,
+          top: 170,
+          width: 760,
+          transformOrigin: "0 0",
+          transform: `scale(${inn * (0.6 + 0.4 * out)}) rotate(${(1 - out) * -8}deg)`,
+          opacity: out,
+          background: "#fff",
+          borderRadius: 22,
+          padding: "26px 32px 30px",
+          boxShadow: "0 18px 50px rgba(0,0,0,0.4)",
         }}
       >
-        {[0, 1, 2, 3, 4, 5, 6].map((m) => (
-          <React.Fragment key={m}>
-            <Img src={staticFile(`avatar/talk_${m}.png`)} style={{ ...layer, opacity: !blink && m === mouth ? 1 : 0 }} />
-            <Img src={staticFile(`avatar/blink_${m}.png`)} style={{ ...layer, opacity: blink && m === mouth ? 1 : 0 }} />
-          </React.Fragment>
-        ))}
+        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 12 }}>
+          <div style={{ width: 52, height: 52, borderRadius: 26, background: "linear-gradient(135deg,#9AA6C8,#5B6A9A)" }} />
+          <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 28, color: "#888" }}>Balas komentar {c.user}</div>
+        </div>
+        <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 42, color: "#161823", lineHeight: 1.3 }}>{c.text}</div>
       </div>
-      {/* close-up ekspresi */}
-      <div
-        style={{
-          position: "absolute",
-          width: SPR,
-          height: SPR,
-          left: (1080 - SPR) / 2 + 20,
-          top: 1920 - SPR + 10,
-          transformOrigin: "50% 100%",
-          transform: `rotate(${faceRot}deg) scale(${faceScale * 1.12})`,
-          opacity: faceV,
-          filter: "drop-shadow(0 16px 30px rgba(0,0,0,0.55))",
-        }}
-      >
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
-          <Img key={k} src={staticFile(`avatar/face_${k}.png`)} style={{ ...layer, opacity: r && r.face === k ? 1 : 0 }} />
-        ))}
-      </div>
-    </>
-  );
-};
+    );
+  };
 
-// ------------------------------------------------------------------ teks
-const capStyle = (size: number, color: string): React.CSSProperties => ({
-  fontFamily: CAP,
-  fontSize: size,
-  color,
-  WebkitTextStroke: `${Math.round(size * 0.11)}px #000`,
-  paintOrder: "stroke fill",
-  textShadow: "0 8px 0 rgba(0,0,0,0.85), 0 14px 30px rgba(0,0,0,0.5)",
-  letterSpacing: 2,
-  whiteSpace: "nowrap",
-  lineHeight: 1,
-});
-
-const Caption: React.FC = () => {
-  const f = useCurrentFrame();
-  let cur: Word | undefined;
-  for (let i = 0; i < words.length; i++) {
-    const w = words[i];
-    if (w.react) continue;
-    const next = words[i + 1];
-    const until = Math.min(next ? next.f : w.e + 8, w.e + 8);
-    if (f >= w.f && f < until) cur = w;
-  }
-  if (!cur || reactAt(f)) return null;
-  const k = f - cur.f;
-  const s = interpolate(k, [0, 4], [1.35, 1], { ...clamp, easing: outCubic });
-  const len = cur.cap.length;
-  const size = Math.min(140, 960 / (len * 0.5));
-  const y = f < data.card.e + 6 ? 760 : f >= data.cta.f ? 800 : 330;
-  return (
-    <AbsoluteFill style={{ alignItems: "center", top: y, height: 220 }}>
-      <div style={{ ...capStyle(size, cur.hl ? YELLOW : "#fff"), transform: `skewX(-10deg) scale(${s}) rotate(${cur.hl ? -3 : 0}deg)` }}>{cur.cap}</div>
-    </AbsoluteFill>
-  );
-};
-
-const ReactCaption: React.FC = () => {
-  const f = useCurrentFrame();
-  const r = reactAt(f);
-  if (!r) return null;
-  const k = f - r.f;
-  const s = interpolate(k, [-3, 5], [2.4, 1], { ...clamp, easing: outBack });
-  const o = interpolate(f, [r.f + r.d + 6, r.f + r.d + 12], [1, 0], clamp);
-  const col = [5].includes(r.face) ? RED : YELLOW;
-  return (
-    <AbsoluteFill style={{ alignItems: "center", top: 430 }}>
-      <div style={{ ...capStyle(210, col), opacity: o, transform: `skewX(-10deg) rotate(${-6 + Math.sin(k * 0.4) * 1.5}deg) scale(${s})` }}>
-        {r.cap}
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-// komentar penonton (pembuka)
-const Card: React.FC = () => {
-  const f = useCurrentFrame();
-  const c = data.card;
-  if (f > c.e + 14) return null;
-  const inn = interpolate(f, [c.f - 8, c.f + 6], [0, 1], { ...clamp, easing: outBack });
-  const out = interpolate(f, [c.e, c.e + 12], [1, 0], { ...clamp, easing: Easing.in(Easing.cubic) });
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: 56,
-        top: 170,
-        width: 760,
-        transformOrigin: "0 0",
-        transform: `scale(${inn * (0.6 + 0.4 * out)}) rotate(${(1 - out) * -8}deg)`,
-        opacity: out,
-        background: "#fff",
-        borderRadius: 22,
-        padding: "26px 32px 30px",
-        boxShadow: "0 18px 50px rgba(0,0,0,0.4)",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 12 }}>
-        <div style={{ width: 52, height: 52, borderRadius: 26, background: "linear-gradient(135deg,#9AA6C8,#5B6A9A)" }} />
-        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 28, color: "#888" }}>Balas komentar {c.user}</div>
-      </div>
-      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 42, color: "#161823", lineHeight: 1.3 }}>{c.text}</div>
-    </div>
-  );
-};
-
-// promo + kontak + follow
-const Cta: React.FC = () => {
-  const f = useCurrentFrame();
-  const c = data.cta;
-  if (f < c.f - 6) return null;
-  const k = f - c.f;
-  const inn = interpolate(k, [-6, 10], [0, 1], { ...clamp, easing: outBack });
-  const line = (d: number) => interpolate(k, [d, d + 10], [0, 1], { ...clamp, easing: outCubic });
-  const fk = f - c.follow;
-  const fv = interpolate(fk, [0, 10], [0, 1], { ...clamp, easing: outBack });
-  const tap = fk > 22 ? 1 : 0;
-  const press = kick(fk - 22, 4);
-  return (
-    <>
-      <div
-        style={{
-          position: "absolute",
-          left: 60,
-          right: 60,
-          top: 150,
-          transform: `translateY(${(1 - inn) * -420}px) rotate(${(1 - inn) * -6}deg)`,
-          borderRadius: 30,
-          overflow: "hidden",
-          boxShadow: "0 24px 60px rgba(0,0,0,0.5)",
-        }}
-      >
-        <div style={{ background: RED, padding: "26px 0", textAlign: "center" }}>
-          <div style={{ ...capStyle(56, "#fff"), WebkitTextStroke: "0px", textShadow: "0 4px 0 rgba(0,0,0,0.35)", transform: "skewX(-8deg)" }}>
-            {c.promo}
+  // promo + kontak + follow
+  const Cta: React.FC = () => {
+    const f = useCurrentFrame();
+    const c = data.cta;
+    if (f < c.f - 6) return null;
+    const k = f - c.f;
+    const inn = interpolate(k, [-6, 10], [0, 1], { ...clamp, easing: outBack });
+    const line = (d: number) => interpolate(k, [d, d + 10], [0, 1], { ...clamp, easing: outCubic });
+    const fk = f - c.follow;
+    const fv = interpolate(fk, [0, 10], [0, 1], { ...clamp, easing: outBack });
+    const tap = fk > 22 ? 1 : 0;
+    const press = kick(fk - 22, 4);
+    return (
+      <>
+        <div
+          style={{
+            position: "absolute",
+            left: 60,
+            right: 60,
+            top: 150,
+            transform: `translateY(${(1 - inn) * -420}px) rotate(${(1 - inn) * -6}deg)`,
+            borderRadius: 30,
+            overflow: "hidden",
+            boxShadow: "0 24px 60px rgba(0,0,0,0.5)",
+          }}
+        >
+          <div style={{ background: RED, padding: "26px 0", textAlign: "center" }}>
+            <div style={{ ...capStyle(56, "#fff"), WebkitTextStroke: "0px", textShadow: "0 4px 0 rgba(0,0,0,0.35)", transform: "skewX(-8deg)" }}>
+              {c.promo}
+            </div>
+          </div>
+          <div style={{ background: "#fff", padding: "30px 40px 34px", textAlign: "center" }}>
+            <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 40, color: NAVY, letterSpacing: 6, opacity: line(6) }}>CHAT SEKARANG</div>
+            <div style={{ fontFamily: CAP, fontSize: 108, color: NAVY, marginTop: 8, opacity: line(10), transform: `translateY(${(1 - line(10)) * 20}px)` }}>
+              {c.name}
+            </div>
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 18,
+                marginTop: 14,
+                background: "#25D366",
+                borderRadius: 60,
+                padding: "14px 38px",
+                opacity: line(16),
+                transform: `scale(${0.8 + 0.2 * line(16) + 0.04 * Math.sin(k * 0.25)})`,
+              }}
+            >
+              <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 30, color: "#25D366", background: "#fff", borderRadius: 30, width: 54, height: 54, display: "flex", alignItems: "center", justifyContent: "center" }}>WA</div>
+              <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 60, color: "#fff" }}>{c.phone}</div>
+            </div>
+            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 24, color: "#888", marginTop: 16, opacity: line(20) }}>{c.fine}</div>
           </div>
         </div>
-        <div style={{ background: "#fff", padding: "30px 40px 34px", textAlign: "center" }}>
-          <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 40, color: NAVY, letterSpacing: 6, opacity: line(6) }}>CHAT SEKARANG</div>
-          <div style={{ fontFamily: CAP, fontSize: 108, color: NAVY, marginTop: 8, opacity: line(10), transform: `translateY(${(1 - line(10)) * 20}px)` }}>
-            {c.name}
+        {fk >= 0 && c.comment && (
+          <div style={{ position: "absolute", left: 60, right: 60, top: 800, transform: `scale(${fv})`, transformOrigin: "20% 50%" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 18, background: "#fff", borderRadius: 60, padding: "18px 22px 18px 36px", boxShadow: "0 16px 40px rgba(0,0,0,0.45)" }}>
+              <div style={{ flex: 1, fontFamily: SANS, fontWeight: 700, fontSize: 50, color: "#161823" }}>
+                {c.comment.slice(0, Math.max(0, Math.floor((fk - 8) / 4)))}
+                <span style={{ opacity: Math.floor(fk / 8) % 2 ? 0 : 1, color: "#FE2C55" }}>|</span>
+              </div>
+              <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 34, color: "#fff", background: "#FE2C55", borderRadius: 40, padding: "14px 30px", transform: `scale(${1 + kick(fk - 8 - c.comment.length * 4 - 6, 4) * 0.25})` }}>
+                KIRIM
+              </div>
+            </div>
+            <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 32, color: "#fff", marginTop: 18, marginLeft: 20, textShadow: "0 3px 8px rgba(0,0,0,0.8)" }}>Ketik "{c.comment}" di komentar ya!</div>
           </div>
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 18,
-              marginTop: 14,
-              background: "#25D366",
-              borderRadius: 60,
-              padding: "14px 38px",
-              opacity: line(16),
-              transform: `scale(${0.8 + 0.2 * line(16) + 0.04 * Math.sin(k * 0.25)})`,
-            }}
-          >
-            <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 30, color: "#25D366", background: "#fff", borderRadius: 30, width: 54, height: 54, display: "flex", alignItems: "center", justifyContent: "center" }}>WA</div>
-            <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 60, color: "#fff" }}>{c.phone}</div>
+        )}
+        {fk >= 0 && !c.comment && (
+          <div style={{ position: "absolute", left: 90, top: 1130, transform: `scale(${fv * (1 - press * 0.12)})`, transformOrigin: "50% 50%" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 16,
+                background: tap ? "#3A3B45" : "#FE2C55",
+                borderRadius: 18,
+                padding: "22px 44px",
+                boxShadow: "0 12px 0 rgba(0,0,0,0.35)",
+              }}
+            >
+              <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 52, color: "#fff" }}>{tap ? "✓ Diikuti" : "+ FOLLOW"}</div>
+            </div>
+            <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 34, color: "#fff", marginTop: 22, textShadow: "0 3px 8px rgba(0,0,0,0.8)" }}>{c.handle}</div>
+            {/* jari menekan */}
+            <div
+              style={{
+                position: "absolute",
+                left: 250,
+                top: interpolate(fk, [8, 20, 22, 30], [220, 60, 50, 90], clamp),
+                width: 64,
+                height: 64,
+                borderRadius: 32,
+                background: "rgba(255,255,255,0.9)",
+                border: "6px solid rgba(0,0,0,0.25)",
+                opacity: interpolate(fk, [8, 14, 34, 40], [0, 1, 1, 0], clamp),
+                transform: `scale(${1 - press * 0.3})`,
+              }}
+            />
           </div>
-          <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 24, color: "#888", marginTop: 16, opacity: line(20) }}>{c.fine}</div>
-        </div>
-      </div>
-      {fk >= 0 && (
-        <div style={{ position: "absolute", left: 90, top: 1130, transform: `scale(${fv * (1 - press * 0.12)})`, transformOrigin: "50% 50%" }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 16,
-              background: tap ? "#3A3B45" : "#FE2C55",
-              borderRadius: 18,
-              padding: "22px 44px",
-              boxShadow: "0 12px 0 rgba(0,0,0,0.35)",
-            }}
-          >
-            <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 52, color: "#fff" }}>{tap ? "✓ Diikuti" : "+ FOLLOW"}</div>
-          </div>
-          <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 34, color: "#fff", marginTop: 22, textShadow: "0 3px 8px rgba(0,0,0,0.8)" }}>{c.handle}</div>
-          {/* jari menekan */}
-          <div
-            style={{
-              position: "absolute",
-              left: 250,
-              top: interpolate(fk, [8, 20, 22, 30], [220, 60, 50, 90], clamp),
-              width: 64,
-              height: 64,
-              borderRadius: 32,
-              background: "rgba(255,255,255,0.9)",
-              border: "6px solid rgba(0,0,0,0.25)",
-              opacity: interpolate(fk, [8, 14, 34, 40], [0, 1, 1, 0], clamp),
-              transform: `scale(${1 - press * 0.3})`,
-            }}
-          />
-        </div>
-      )}
-    </>
+        )}
+      </>
+    );
+  };
+
+  const Vignette: React.FC = () => (
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,0.45) 100%)", pointerEvents: "none" }} />
   );
+
+  const Main: React.FC = () => {
+    useFonts();
+    return (
+      <AbsoluteFill style={{ backgroundColor: "#000" }}>
+        <Background />
+        <Vignette />
+        <Burst />
+        <Card />
+        <Cta />
+        <Avatar />
+        <Caption />
+        <ReactCaption />
+        <Audio src={staticFile(data.audio)} />
+        {data.music && <Audio src={staticFile(data.music)} volume={0.1} loop />}
+      </AbsoluteFill>
+    );
+  };
+  return Main;
 };
 
-const Vignette: React.FC = () => (
-  <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,0.45) 100%)", pointerEvents: "none" }} />
-);
-
-export const DioRoasting: React.FC = () => {
-  useFonts();
-  return (
-    <AbsoluteFill style={{ backgroundColor: "#000" }}>
-      <Background />
-      <Vignette />
-      <Burst />
-      <Card />
-      <Cta />
-      <Avatar />
-      <Caption />
-      <ReactCaption />
-      <Audio src={staticFile(data.audio)} />
-      {data.music && <Audio src={staticFile(data.music)} volume={0.1} loop />}
-    </AbsoluteFill>
-  );
-};
+export const DioRoasting = makeRoasting(roastingJson);
+export const DioAyla = makeRoasting(aylaJson);

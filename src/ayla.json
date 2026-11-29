@@ -1,0 +1,628 @@
+{
+ "fps": 30,
+ "durationInFrames": 986,
+ "audio": "ayla/audio.wav",
+ "music": null,
+ "hasClips": false,
+ "mouth": "000000000000000000000000000000000000003311222ggcc11555333300000000000000000000000000000000000011333331113333300000000000000000000000003333335511444556633333fffc211111444444444000000000044455555551133333344441144000000000004411333000000000000000000000000000000000000000000000000000000000aaaa006600005511331100220000111555555000000000666333555111133333366633333300000000000222211555500000033113333663333000000aaaa000000000000000000000000000000000000222226644455666444444411133332200000000000aaad33666333333111444000111004440000000000000000000000000000000000000000330000005555552ccdd3330000333333663311111114444400000006633113311100000000555553333333333331133333663333355553311440000000000000000000660011441bddd00000000000033333662221155553333333333333311115555555555555522cddd3300000000000000000000000000000000000066000000002220002222222225555555222220000000000000001110000000011000555500333311333bbff544422222000000000000000000000000000000000000000000000000000000000000000000000000000000",
+ "words": [
+  {
+   "f": 12,
+   "e": 32,
+   "cap": "WOI!",
+   "hl": false,
+   "react": true
+  },
+  {
+   "f": 34,
+   "e": 45,
+   "cap": "JANGAN",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 45,
+   "e": 53,
+   "cap": "BELI",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 53,
+   "e": 66,
+   "cap": "AYLA!",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 70,
+   "e": 91,
+   "cap": "SERIUS!",
+   "hl": false,
+   "react": true
+  },
+  {
+   "f": 93,
+   "e": 116,
+   "cap": "JANGAN!",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 130,
+   "e": 136,
+   "cap": "KALAU",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 136,
+   "e": 142,
+   "cap": "KALIAN",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 142,
+   "e": 149,
+   "cap": "HOBI",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 149,
+   "e": 158,
+   "cap": "MAMPIR",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 158,
+   "e": 161,
+   "cap": "KE",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 161,
+   "e": 182,
+   "cap": "SPBU",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 184,
+   "e": 190,
+   "cap": "MOBIL",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 190,
+   "e": 195,
+   "cap": "INI",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 195,
+   "e": 201,
+   "cap": "NGGAK",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 201,
+   "e": 218,
+   "cap": "COCOK!",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 218,
+   "e": 229,
+   "cap": "SOALNYA",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 229,
+   "e": 253,
+   "cap": "IRIT",
+   "hl": true,
+   "react": true
+  },
+  {
+   "f": 253,
+   "e": 271,
+   "cap": "BANGET!",
+   "hl": false,
+   "react": true
+  },
+  {
+   "f": 292,
+   "e": 304,
+   "cap": "BODINYA",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 304,
+   "e": 330,
+   "cap": "KECIL",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 332,
+   "e": 341,
+   "cap": "PARKIR",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 341,
+   "e": 367,
+   "cap": "GAMPANG",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 367,
+   "e": 382,
+   "cap": "NYELIP",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 382,
+   "e": 389,
+   "cap": "JUGA",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 389,
+   "e": 408,
+   "cap": "GAMPANG!",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 422,
+   "e": 445,
+   "cap": "YESSS!",
+   "hl": false,
+   "react": true
+  },
+  {
+   "f": 445,
+   "e": 452,
+   "cap": "DASAR",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 452,
+   "e": 459,
+   "cap": "MOBIL",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 459,
+   "e": 486,
+   "cap": "MURAH",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 490,
+   "e": 504,
+   "cap": "TAMPANGNYA",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 504,
+   "e": 513,
+   "cap": "SOK",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 513,
+   "e": 529,
+   "cap": "SPORTY!",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 554,
+   "e": 574,
+   "cap": "NANTI",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 574,
+   "e": 583,
+   "cap": "TETANGGA",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 583,
+   "e": 589,
+   "cap": "KIRA",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 589,
+   "e": 593,
+   "cap": "KALIAN",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 593,
+   "e": 601,
+   "cap": "BANYAK",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 601,
+   "e": 616,
+   "cap": "DUIT",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 616,
+   "e": 628,
+   "cap": "PADAHAL",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 628,
+   "e": 647,
+   "cap": "CICILANNYA",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 647,
+   "e": 652,
+   "cap": "MASIH",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 652,
+   "e": 665,
+   "cap": "RAMAH",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 665,
+   "e": 668,
+   "cap": "DI",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 668,
+   "e": 684,
+   "cap": "KANTONG!",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 695,
+   "e": 707,
+   "cap": "POKOKNYA",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 707,
+   "e": 725,
+   "cap": "JANGAN",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 725,
+   "e": 735,
+   "cap": "BELI",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 735,
+   "e": 740,
+   "cap": "AYLA",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 740,
+   "e": 746,
+   "cap": "KALAU",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 746,
+   "e": 750,
+   "cap": "BELUM",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 750,
+   "e": 761,
+   "cap": "SIAP",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 761,
+   "e": 767,
+   "cap": "BIKIN",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 767,
+   "e": 776,
+   "cap": "TETANGGA",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 776,
+   "e": 792,
+   "cap": "JULIT",
+   "hl": true,
+   "react": true
+  },
+  {
+   "f": 805,
+   "e": 818,
+   "cap": "TAPI",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 818,
+   "e": 824,
+   "cap": "KALAU",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 824,
+   "e": 836,
+   "cap": "PENASARAN",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 836,
+   "e": 856,
+   "cap": "CICILANNYA",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 862,
+   "e": 884,
+   "cap": "KETIK",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 884,
+   "e": 895,
+   "cap": "AYLA",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 895,
+   "e": 899,
+   "cap": "DI",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 899,
+   "e": 916,
+   "cap": "KOMENTAR!",
+   "hl": true,
+   "react": false
+  }
+ ],
+ "lines": [
+  {
+   "f": 12,
+   "d": 14,
+   "kind": "react",
+   "face": 5,
+   "text": "WOI!",
+   "i": 0,
+   "cap": "WOI!"
+  },
+  {
+   "f": 34,
+   "d": 24,
+   "kind": "talk",
+   "face": -1,
+   "text": "Jangan beli Ayla!",
+   "i": 5
+  },
+  {
+   "f": 70,
+   "d": 14,
+   "kind": "react",
+   "face": 1,
+   "text": "SERIUS!",
+   "i": 4,
+   "cap": "SERIUS!"
+  },
+  {
+   "f": 93,
+   "d": 16,
+   "kind": "talk",
+   "face": -1,
+   "text": "Jangan!",
+   "i": 6
+  },
+  {
+   "f": 130,
+   "d": 82,
+   "kind": "talk",
+   "face": -1,
+   "text": "Kalau kalian hobi mampir ke SPBU, mobil ini nggak cocok!",
+   "i": 7
+  },
+  {
+   "f": 229,
+   "d": 35,
+   "kind": "react",
+   "face": 1,
+   "text": "IRIT BANGET!",
+   "i": 17,
+   "cap": "IRIT BANGET!"
+  },
+  {
+   "f": 292,
+   "d": 109,
+   "kind": "talk",
+   "face": -1,
+   "text": "Bodinya kecil, parkir gampang, nyelip juga gampang!",
+   "i": 8
+  },
+  {
+   "f": 422,
+   "d": 19,
+   "kind": "react",
+   "face": 3,
+   "text": "YESSS!",
+   "i": 26,
+   "cap": "YESSS!"
+  },
+  {
+   "f": 445,
+   "d": 76,
+   "kind": "talk",
+   "face": -1,
+   "text": "Dasar mobil murah, tampangnya sok sporty!",
+   "i": 9
+  },
+  {
+   "f": 554,
+   "d": 122,
+   "kind": "talk",
+   "face": -1,
+   "text": "Nanti tetangga kira kalian banyak duit, padahal cicilannya masih ramah di kantong!",
+   "i": 10
+  },
+  {
+   "f": 776,
+   "d": 14,
+   "kind": "react",
+   "face": 2,
+   "text": "JULIT!",
+   "i": 54,
+   "cap": "JULIT!"
+  },
+  {
+   "f": 805,
+   "d": 103,
+   "kind": "talk",
+   "face": -1,
+   "text": "Tapi kalau penasaran cicilannya, ketik Ayla di komentar!",
+   "i": 11
+  }
+ ],
+ "shots": [
+  {
+   "f": 0,
+   "clip": "ayla_depan",
+   "t": 0.0,
+   "label": "AYLA",
+   "d": 130
+  },
+  {
+   "f": 130,
+   "clip": "spbu",
+   "t": 1.0,
+   "label": "SPBU",
+   "d": 88
+  },
+  {
+   "f": 218,
+   "clip": "ayla_dashboard",
+   "t": 0.0,
+   "label": "IRIT",
+   "d": 74
+  },
+  {
+   "f": 292,
+   "clip": "ayla_samping",
+   "t": 0.0,
+   "label": "BODI KECIL",
+   "d": 40
+  },
+  {
+   "f": 332,
+   "clip": "ayla_parkir",
+   "t": 0.0,
+   "label": "PARKIR",
+   "d": 113
+  },
+  {
+   "f": 445,
+   "clip": "ayla_depan",
+   "t": 4.0,
+   "label": "TAMPANG SPORTY",
+   "d": 109
+  },
+  {
+   "f": 554,
+   "clip": "ayla_rumah",
+   "t": 0.0,
+   "label": "TETANGGA",
+   "d": 141
+  },
+  {
+   "f": 695,
+   "clip": "ayla_belakang",
+   "t": 0.0,
+   "label": "AYLA",
+   "d": 291
+  }
+ ],
+ "card": {
+  "user": "@calon_pembeli",
+  "text": "Bang, Ayla bagus nggak? Rencana mau ambil nih",
+  "f": 12,
+  "e": 109
+ },
+ "cta": {
+  "name": "DIO DAIHATSU",
+  "phone": "0822-5699-6949",
+  "promo": "CICILAN RAMAH DI KANTONG",
+  "handle": "@dio.daihatsu",
+  "fine": "*Syarat & ketentuan berlaku",
+  "comment": "AYLA",
+  "f": 805,
+  "follow": 862
+ }
+}

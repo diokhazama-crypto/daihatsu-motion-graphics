@@ -4,7 +4,8 @@ import { GranMaxIklan } from "./GranMaxIklan";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 import roasting from "./roasting.json";
-import { DioRoasting } from "./DioRoasting";
+import { DioAyla, DioRoasting } from "./DioRoasting";
+import ayla from "./ayla.json";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -32,6 +33,15 @@ export const RemotionRoot: React.FC = () => (
       component={DioRoasting}
       durationInFrames={roasting.durationInFrames}
       fps={roasting.fps}
+      width={1080}
+      height={1920}
+    />
+    {/* Ayla "jangan beli Ayla!": rekaman suara sendiri (scripts/build_ayla.py) */}
+    <Composition
+      id="DioAyla"
+      component={DioAyla}
+      durationInFrames={ayla.durationInFrames}
+      fps={ayla.fps}
       width={1080}
       height={1920}
     />

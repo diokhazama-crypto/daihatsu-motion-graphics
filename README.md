@@ -38,6 +38,16 @@ npx remotion render DioRoasting out/dio_roasting.mp4 --crf=20
 - **Latar video**: memakai `public/clips/*.mp4` (`shot=(klip, detik, label)`). Kalau klip belum ada, latar berupa placeholder berlabel. Jalankan ulang `build_roasting.py` setelah klip ada.
 - **Suara asli**: suara saat ini dari TTS (`id-ID-ArdiNeural`). Untuk rekaman sendiri, ganti `public/roasting/audio.wav`. Lip-sync dan teks mengikuti timing TTS, jadi rekaman harus mengikuti ritme yang sama.
 
+### Pakai rekaman suara sendiri (`DioAyla`)
+
+```bash
+python3 scripts/build_ayla.py        # assets/ayla/voice.wav + scripts/ayla_words.json -> public/ayla/audio.wav, src/ayla.json
+npx remotion render DioAyla out/dio_ayla.mp4 --crf=20
+```
+
+`scripts/ayla_words.json` berisi timing per kata dari transkrip rekaman. Ejaan teks yang tampil di layar bisa dikoreksi langsung di file itu.
+Reaksi close-up, latar, kartu komentar, dan CTA "ketik AYLA" diatur di bagian atas `build_ayla.py`.
+
 ## Struktur
 
 ```
