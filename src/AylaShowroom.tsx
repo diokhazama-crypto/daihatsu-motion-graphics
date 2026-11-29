@@ -51,7 +51,7 @@ const useFonts = () => {
 
 // Panjang efek (frame) di sisi keluar / masuk untuk tiap jenis transisi
 const LEN: Record<string, [number, number]> = {
-  fadein: [0, 40],
+  fadein: [0, 12],
   flash: [3, 16],
   whip: [6, 7],
   whiprgb: [6, 9],
@@ -239,8 +239,8 @@ const ShotView: React.FC<{ s: Shot; i: number; next?: Shot }> = ({ s, i, next })
     : `saturate(${(1.12 * fx.sat).toFixed(3)}) contrast(1.06) brightness(${(1.02 * fx.bright).toFixed(3)}) sepia(0.06)`;
   const needSvg = fx.hb + fx.vb > 0.3 || fx.disp > 0.5 || fx.rgb > 0.5;
   const fid = `fx${i}`;
-  const endBlur = s.end ? interpolate(f, [0, 40], [0, 14], clamp) : 0;
-  const endDim = s.end ? interpolate(f, [0, 40], [0, 0.5], clamp) : 0;
+  const endBlur = s.end ? interpolate(f, [0, 20], [0, 14], clamp) : 0;
+  const endDim = s.end ? interpolate(f, [0, 20], [0, 0.5], clamp) : 0;
 
   return (
     <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
@@ -316,9 +316,9 @@ const Spec: React.FC<{ t: Txt }> = ({ t }) => {
 
 const End: React.FC<{ t: Txt }> = ({ t }) => {
   const f = useCurrentFrame();
-  const a = interpolate(f, [4, 22], [0, 1], { ...clamp, easing: outCubic });
-  const b = interpolate(f, [14, 32], [0, 1], { ...clamp, easing: outCubic });
-  const c = interpolate(f, [28, 44], [0, 1], { ...clamp, easing: outCubic });
+  const a = interpolate(f, [2, 12], [0, 1], { ...clamp, easing: outCubic });
+  const b = interpolate(f, [6, 18], [0, 1], { ...clamp, easing: outCubic });
+  const c = interpolate(f, [12, 22], [0, 1], { ...clamp, easing: outCubic });
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", color: "#fff", textShadow: shadow }}>
       <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 52, letterSpacing: interpolate(a, [0, 1], [40, 18]), opacity: a }}>
@@ -363,7 +363,7 @@ export const AylaShowroom: React.FC = () => {
   useFonts();
   const frame = useCurrentFrame();
   const total = data.durationInFrames;
-  const fadeOut = interpolate(frame, [total - 30, total - 1], [0, 1], clamp);
+  const fadeOut = interpolate(frame, [total - 18, total - 1], [0, 1], clamp);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       {shots.map((s, i) => (

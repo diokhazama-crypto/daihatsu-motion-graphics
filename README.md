@@ -9,13 +9,13 @@ Potongan, zoom, flash dan teks semuanya dikunci ke ketukan lagu.
 |----|-----|--------|
 | `GranMaxPromo` | v1-v2: jedag jedug TikTok, sinkron lagu MP3 | 60 detik |
 | `GranMaxIklan` | v3: iklan profesional, pakai lagu MP3 yang sama, potongan tiap bar | 60 detik |
-| `AylaShowroom` | v4: Ayla merah & hitam, transisi ala video referensi (flash, whip, RGB glitch, warp, zoom blur, light burn, flash oranye, light leak) | 36 detik |
+| `AylaShowroom` | v4: Ayla merah & hitam, transisi ala video referensi (flash, whip, RGB glitch, warp, zoom blur, light burn, flash oranye, light leak) | 14,4 detik (lagu MP3 150 BPM) |
 
 Render versi 4 (Ayla):
 
 ```bash
 scripts/prep_ayla.sh <video_ayla_merah.mp4> <video_ayla_hitam.mp4>   # public/clips/ayla_*.mp4
-python3 scripts/build_ayla.py        # src/ayla.json + public/ayla_music.wav (edit SHOTS/TEXTS di sini)
+python3 scripts/build_ayla.py assets/ayla_song.mp3   # src/ayla.json + public/ayla_music.wav (edit SHOTS/TEXTS di sini)
 npx remotion render AylaShowroom out/ayla_showroom.mp4 --crf=18 --audio-bitrate=320k
 ```
 

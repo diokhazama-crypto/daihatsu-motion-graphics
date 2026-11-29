@@ -1,15 +1,20 @@
 """Versi 4 - AylaShowroom: gaya transisi ala video referensi (flash, whip, RGB glitch,
-zoom blur, warp, light leak, light burn, flash warna).
+zoom blur, warp, light leak, light burn, flash oranye), dikunci ke lagu MP3.
 
+Lagu: assets/ayla_song.mp3 (14,4 dtk, 150 BPM -> 1 ketukan = 0,4 dtk = 12 frame).
+  ketukan 1      hantaman bass pertama  -> flash ke judul
+  ketukan 1-16   bagian tenang          -> detail Ayla hitam, potong tiap 2 ketukan
+  ketukan 17     DROP (bass tiap 4 ketukan: 17, 21, 25, 29, 33) -> Ayla merah
+  ketukan 29     penutup / CTA
 Menghasilkan:
   src/ayla.json          timeline shot + teks (dalam frame)
-  public/ayla_music.wav  musik 120 BPM + efek suara transisi (disintesis, bebas hak cipta)
-
-120 BPM @ 30 fps -> 1 ketukan = 15 frame, 1 bar = 60 frame = 2 detik.
-Jalankan: python3 scripts/build_ayla.py
+  public/ayla_music.wav  lagu MP3 + efek suara transisi tipis
+Jalankan: python3 scripts/build_ayla.py [lagu.mp3]
 """
 import json
 import os
+import subprocess
+import sys
 import wave
 
 import numpy as np
@@ -17,42 +22,40 @@ from scipy.signal import butter, sosfilt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FPS = 30
-BPM = 120
-BEAT_F = 15  # frame per ketukan
+BPM = 150
+BEAT_F = 12  # frame per ketukan
+SONG = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "assets", "ayla_song.mp3")
+SFX_GAIN = 0.35  # efek suara di bawah lagu
 
 # (ketukan_mulai, klip, transisi_masuk, rate, ekstra)
 # transisi: fadein | flash | whip | rgb | zoom | warp | burn | colorflash | leak | whiprgb
 SHOTS = [
-    (0, "ayla_red_wide", "fadein", 0.9, {}),
-    # bagian 1: detail Ayla hitam, cepat (tiap 2 ketukan)
-    (8, "ayla_blk_headlamp", "flash", 1.0, {"bw": 1}),
-    (10, "ayla_blk_wheel", "whip", 1.0, {"bw": 1}),
-    (12, "ayla_blk_mirror", "whip", 1.0, {"bw": 1}),
-    (14, "ayla_blk_handle", "whip", 1.0, {"bw": 1}),
-    # bagian 2: Ayla hitam, tiap bar
-    (16, "ayla_blk_front", "rgb", 0.65, {"bw": 1}),
-    (24, "ayla_blk_interior", "zoom", 1.0, {"bw": 1}),
-    (28, "ayla_blk_gear", "warp", 0.65, {"bw": 1}),
-    (32, "ayla_blk_tail", "zoom", 1.0, {"bw": 1}),
-    (36, "ayla_blk_badge", "whip", 1.0, {"bw": 1}),
-    # bagian 3: Ayla merah di showroom
-    (40, "ayla_red_front", "burn", 1.0, {}),
-    (44, "ayla_red_rear", "colorflash", 1.0, {}),
-    (48, "ayla_red_side", "zoom", 1.0, {}),
-    (52, "ayla_red_door", "leak", 1.0, {}),
-    (56, "ayla_red_dash", "whiprgb", 0.6, {}),
-    (60, "ayla_blk_hero", "zoom", 1.0, {"bw": 1}),
+    (0, "ayla_blk_hero", "fadein", 1.0, {"bw": 1}),
+    (1, "ayla_red_wide", "flash", 0.9, {}),
+    # bagian tenang: detail Ayla hitam tiap 2 ketukan
+    (5, "ayla_blk_headlamp", "whip", 1.0, {"bw": 1}),
+    (7, "ayla_blk_wheel", "whip", 1.0, {"bw": 1}),
+    (9, "ayla_blk_mirror", "whip", 1.0, {"bw": 1}),
+    (11, "ayla_blk_handle", "warp", 1.0, {"bw": 1}),
+    (13, "ayla_blk_front", "rgb", 1.0, {"bw": 1}),
+    # DROP: Ayla merah, potong tiap 2 ketukan
+    (17, "ayla_red_front", "burn", 1.0, {}),
+    (19, "ayla_red_rear", "colorflash", 1.0, {}),
+    (21, "ayla_blk_tail", "zoom", 1.0, {"bw": 1}),
+    (23, "ayla_red_side", "leak", 1.0, {}),
+    (25, "ayla_red_door", "whiprgb", 1.0, {}),
+    (27, "ayla_red_dash", "zoom", 0.7, {}),
     # penutup
-    (64, "ayla_red_wide", "flash", 0.9, {"end": 1}),
+    (29, "ayla_red_wide", "flash", 0.9, {"end": 1}),
 ]
-TOTAL_BEATS = 72
+TOTAL_BEATS = 36
 
 # (ketukan_mulai, ketukan_selesai, gaya, data)
 TEXTS = [
-    (0.8, 7.4, "title", {"top": "ALL NEW", "main": "AYLA", "sub": "DAIHATSU"}),
-    (16.6, 23.4, "spec", {"a": "1.2 R CVT", "b": "Ultra Black Solid"}),
-    (40.6, 43.5, "spec", {"a": "Tampil", "b": "Lebih Berani"}),
-    (64.6, 72, "end", {"top": "DAIHATSU", "main": "AYLA", "cta": "Test drive di dealer Daihatsu terdekat"}),
+    (1.2, 4.9, "title", {"top": "ALL NEW", "main": "AYLA", "sub": "DAIHATSU"}),
+    (13.2, 16.9, "spec", {"a": "1.2 R CVT", "b": "Ultra Black Solid"}),
+    (17.3, 20.9, "spec", {"a": "Tampil", "b": "Lebih Berani"}),
+    (29.3, 36, "end", {"top": "DAIHATSU", "main": "AYLA", "cta": "Test drive di dealer Daihatsu terdekat"}),
 ]
 
 
@@ -100,63 +103,6 @@ def hz(m):
     return 440 * 2 ** ((m - 69) / 12)
 
 
-def env(n, a=0.005, r=0.2):
-    t = np.arange(n) / SR
-    e = np.minimum(1, t / max(a, 1e-4)) * np.exp(-t / r)
-    return e
-
-
-def kick():
-    t = tt(0.45)
-    fr = 50 + 110 * np.exp(-t * 28)
-    s = np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t * 7)
-    s += flt(rng.standard_normal(len(t)), "high", 3000) * np.exp(-t * 120) * 0.15
-    return np.tanh(s * 1.6) * 0.8
-
-
-def snare():
-    t = tt(0.3)
-    n = flt(rng.standard_normal(len(t)), "band", [1500, 7000]) * np.exp(-t * 16)
-    b = np.sin(2 * np.pi * 190 * t) * np.exp(-t * 25)
-    return (n * 0.6 + b * 0.5) * 0.7
-
-
-def hat(open_=False):
-    t = tt(0.25 if open_ else 0.06)
-    return flt(rng.standard_normal(len(t)), "high", 8000) * np.exp(-t * (14 if open_ else 70)) * 0.25
-
-
-def saw(fr, t, voices=5, det=0.18):
-    out = np.zeros_like(t)
-    for v in range(voices):
-        d = 1 + (v - voices // 2) * det / 100
-        ph = rng.random()
-        out += 2 * ((t * fr * d + ph) % 1) - 1
-    return out / voices
-
-
-def bass_note(m, d):
-    t = tt(d)
-    s = saw(hz(m), t, 2, 0.1) + 0.6 * np.sin(2 * np.pi * hz(m - 12) * t)
-    s = flt(s, "low", 500)
-    return np.tanh(s * 1.4) * env(len(t), 0.004, d * 0.7) * 0.45
-
-
-def stab(ms, d=0.22):
-    t = tt(d)
-    s = sum(saw(hz(m), t) for m in ms) / len(ms)
-    s = flt(s, "low", 3200)
-    return s * env(len(t), 0.003, d * 0.5) * 0.35
-
-
-def pad(ms, d, fc=1200):
-    t = tt(d)
-    s = sum(saw(hz(m), t, 5, 0.3) for m in ms) / len(ms)
-    s = flt(s, "low", fc)
-    a = np.minimum(1, t / 0.6) * np.minimum(1, (d - t) / 0.6)
-    return s * a * 0.22
-
-
 def whoosh(d=0.5, up=True):
     t = tt(d)
     n = rng.standard_normal(len(t))
@@ -178,17 +124,6 @@ def impact():
     return np.tanh((b + n) * 1.3) * 0.7
 
 
-def riser(d):
-    t = tt(d)
-    n = rng.standard_normal(len(t))
-    out = np.zeros_like(n)
-    blk = 2048
-    for i in range(0, len(n), blk):
-        fc = 300 + 7000 * (i / len(n)) ** 2
-        out[i:i + blk] = flt(n[i:i + blk], "band", [fc * 0.7, fc * 1.3])
-    return out * (t / d) ** 2 * 0.35
-
-
 def glitch(d=0.35):
     t = tt(d)
     s = np.sign(np.sin(2 * np.pi * 220 * t * (1 + 3 * (rng.random(len(t)) > 0.97))))
@@ -203,77 +138,46 @@ def shimmer(d=1.0):
     return s * np.sin(np.pi * t / d) ** 2 * 0.2
 
 
+def load_song(N):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", SONG, "-ac", "2", "-ar", str(SR), "-f", "s16le", "-"],
+                         check=True, capture_output=True).stdout
+    st = np.frombuffer(raw, dtype=np.int16).reshape(-1, 2).astype(float) / 32768
+    out = np.zeros((N, 2))
+    n = min(N, len(st))
+    out[:n] = st[:n]
+    return out
+
+
 def build_audio(data):
-    total = data["durationInFrames"] / FPS + 0.5
-    N = int(total * SR)
-    drums, music, sfx = np.zeros(N), np.zeros(N), np.zeros(N)
-    # progresi A minor: Am F C G (1 bar per akor)
-    prog = [(57, [69, 72, 76]), (53, [65, 69, 72]), (48, [64, 67, 72]), (55, [67, 71, 74])]
-    bars = TOTAL_BEATS // 4
-    for bar in range(bars):
-        t0 = bar * 4 * BEAT
-        root, ch = prog[bar % 4]
-        intro, outro = bar < 2, bar >= 16
-        breakdown = bar in (10,)  # tarik napas sebelum bagian merah
-        place(music, pad([m - 12 for m in ch], 4 * BEAT + 0.6, 900 if intro else 1600), t0, 1.0)
-        if intro:
-            for b in range(4):
-                place(drums, hat(), t0 + b * BEAT + BEAT / 2, 0.6)
-            continue
-        if outro:
-            if bar == 16:
-                place(drums, kick(), t0, 1.0)
-            continue
-        for b in range(4):
-            tb = t0 + b * BEAT
-            if not breakdown:
-                place(drums, kick(), tb, 1.0)
-            if b in (1, 3):
-                place(drums, snare(), tb, 0.8 if not breakdown else 0.4)
-            place(drums, hat(), tb + BEAT / 2, 0.8)
-            place(drums, hat(), tb + BEAT / 4, 0.3)
-            place(drums, hat(), tb + 3 * BEAT / 4, 0.3)
-            # bass oktaf ala 8th
-            if not breakdown:
-                place(music, bass_note(root - 12, BEAT / 2 * 0.9), tb, 1.0)
-                place(music, bass_note(root, BEAT / 2 * 0.9), tb + BEAT / 2, 0.8)
-        # stab sinkop
-        if not breakdown:
-            for off in (0, 0.75, 1.5, 2.5, 3.25):
-                place(music, stab(ch), t0 + off * BEAT, 1.0 if bar >= 11 else 0.75)
-    # riser sebelum drop & sebelum bagian merah & penutup
-    place(sfx, riser(4 * BEAT), 0 * BEAT + 4 * BEAT, 0.9)       # beat 4-8
-    place(sfx, riser(4 * BEAT), 36 * BEAT, 1.0)                 # beat 36-40
-    place(sfx, riser(2 * BEAT), 62 * BEAT, 0.8)
-    # SFX per transisi
+    tot = data["durationInFrames"] / FPS
+    N = int(tot * SR)
+    song = load_song(N)
+    sfx = np.zeros(N)
     for s in data["shots"]:
         t = s["f"] / FPS
         k = s["in"]
         if k in ("flash", "burn", "colorflash"):
-            place(sfx, impact(), t, 0.9)
+            place(sfx, impact(), t, 0.8)
         if k in ("whip", "whiprgb", "zoom", "warp"):
-            place(sfx, whoosh(0.45, up=k != "zoom"), t - 0.25, 0.8)
+            place(sfx, whoosh(0.4, up=k != "zoom"), t - 0.22, 0.9)
         if k in ("rgb", "whiprgb"):
             place(sfx, glitch(), t - 0.05, 0.7)
         if k == "leak":
-            place(sfx, shimmer(1.2), t - 0.4, 1.0)
-    mix = drums * 0.9 + music * 0.8 + sfx * 0.9
-    mix = flt(mix, "high", 25)
-    # fade out 1 dtk terakhir
-    tot = data["durationInFrames"] / FPS
+            place(sfx, shimmer(0.9), t - 0.35, 1.0)
+    sfx = flt(sfx, "high", 30) * SFX_GAIN
+    mix = song + sfx[:, None]
     tv = np.arange(N) / SR
-    mix *= np.clip((tot - tv) / 1.5, 0, 1)
-    mix = np.tanh(mix * 1.2) / np.tanh(1.2)
-    mix /= max(1e-6, np.max(np.abs(mix))) / 0.89
-    st = np.stack([mix, mix], 1)
-    # sedikit stereo: delay kecil pada kanal kanan untuk musik
+    mix *= np.clip((tot - tv) / 0.6, 0, 1)[:, None]  # rapikan ujung
+    peak = np.max(np.abs(mix))
+    if peak > 0.97:
+        mix *= 0.97 / peak
     out = os.path.join(ROOT, "public", data["music"])
     with wave.open(out, "wb") as w:
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(SR)
-        w.writeframes((st * 32767).astype(np.int16).tobytes())
-    print("ok", out, f"{N / SR:.1f} dtk")
+        w.writeframes((mix * 32767).astype(np.int16).tobytes())
+    print("ok", out, f"{N / SR:.2f} dtk")
 
 
 if __name__ == "__main__":

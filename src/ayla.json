@@ -1,133 +1,109 @@
 {
  "fps": 30,
- "durationInFrames": 1080,
+ "durationInFrames": 432,
  "music": "ayla_music.wav",
  "shots": [
   {
    "f": 0,
-   "d": 120,
-   "clip": "ayla_red_wide",
+   "d": 12,
+   "clip": "ayla_blk_hero",
    "in": "fadein",
-   "rate": 0.9
-  },
-  {
-   "f": 120,
-   "d": 30,
-   "clip": "ayla_blk_headlamp",
-   "in": "flash",
    "rate": 1.0,
    "bw": 1
   },
   {
-   "f": 150,
-   "d": 30,
+   "f": 12,
+   "d": 48,
+   "clip": "ayla_red_wide",
+   "in": "flash",
+   "rate": 0.9
+  },
+  {
+   "f": 60,
+   "d": 24,
+   "clip": "ayla_blk_headlamp",
+   "in": "whip",
+   "rate": 1.0,
+   "bw": 1
+  },
+  {
+   "f": 84,
+   "d": 24,
    "clip": "ayla_blk_wheel",
    "in": "whip",
    "rate": 1.0,
    "bw": 1
   },
   {
-   "f": 180,
-   "d": 30,
+   "f": 108,
+   "d": 24,
    "clip": "ayla_blk_mirror",
    "in": "whip",
    "rate": 1.0,
    "bw": 1
   },
   {
-   "f": 210,
-   "d": 30,
+   "f": 132,
+   "d": 24,
    "clip": "ayla_blk_handle",
-   "in": "whip",
+   "in": "warp",
    "rate": 1.0,
    "bw": 1
   },
   {
-   "f": 240,
-   "d": 120,
+   "f": 156,
+   "d": 48,
    "clip": "ayla_blk_front",
    "in": "rgb",
-   "rate": 0.65,
-   "bw": 1
-  },
-  {
-   "f": 360,
-   "d": 60,
-   "clip": "ayla_blk_interior",
-   "in": "zoom",
    "rate": 1.0,
    "bw": 1
   },
   {
-   "f": 420,
-   "d": 60,
-   "clip": "ayla_blk_gear",
-   "in": "warp",
-   "rate": 0.65,
-   "bw": 1
+   "f": 204,
+   "d": 24,
+   "clip": "ayla_red_front",
+   "in": "burn",
+   "rate": 1.0
   },
   {
-   "f": 480,
-   "d": 60,
+   "f": 228,
+   "d": 24,
+   "clip": "ayla_red_rear",
+   "in": "colorflash",
+   "rate": 1.0
+  },
+  {
+   "f": 252,
+   "d": 24,
    "clip": "ayla_blk_tail",
    "in": "zoom",
    "rate": 1.0,
    "bw": 1
   },
   {
-   "f": 540,
-   "d": 60,
-   "clip": "ayla_blk_badge",
-   "in": "whip",
-   "rate": 1.0,
-   "bw": 1
-  },
-  {
-   "f": 600,
-   "d": 60,
-   "clip": "ayla_red_front",
-   "in": "burn",
-   "rate": 1.0
-  },
-  {
-   "f": 660,
-   "d": 60,
-   "clip": "ayla_red_rear",
-   "in": "colorflash",
-   "rate": 1.0
-  },
-  {
-   "f": 720,
-   "d": 60,
+   "f": 276,
+   "d": 24,
    "clip": "ayla_red_side",
-   "in": "zoom",
-   "rate": 1.0
-  },
-  {
-   "f": 780,
-   "d": 60,
-   "clip": "ayla_red_door",
    "in": "leak",
    "rate": 1.0
   },
   {
-   "f": 840,
-   "d": 60,
-   "clip": "ayla_red_dash",
+   "f": 300,
+   "d": 24,
+   "clip": "ayla_red_door",
    "in": "whiprgb",
-   "rate": 0.6
+   "rate": 1.0
   },
   {
-   "f": 900,
-   "d": 60,
-   "clip": "ayla_blk_hero",
+   "f": 324,
+   "d": 24,
+   "clip": "ayla_red_dash",
    "in": "zoom",
-   "rate": 1.0,
-   "bw": 1
+   "rate": 0.7
   },
   {
-   "f": 960,
-   "d": 120,
+   "f": 348,
+   "d": 84,
    "clip": "ayla_red_wide",
    "in": "flash",
    "rate": 0.9,
@@ -136,30 +112,30 @@
  ],
  "texts": [
   {
-   "f": 12,
-   "d": 99,
+   "f": 14,
+   "d": 45,
    "style": "title",
    "top": "ALL NEW",
    "main": "AYLA",
    "sub": "DAIHATSU"
   },
   {
-   "f": 249,
-   "d": 102,
+   "f": 158,
+   "d": 45,
    "style": "spec",
    "a": "1.2 R CVT",
    "b": "Ultra Black Solid"
   },
   {
-   "f": 609,
+   "f": 208,
    "d": 43,
    "style": "spec",
    "a": "Tampil",
    "b": "Lebih Berani"
   },
   {
-   "f": 969,
-   "d": 111,
+   "f": 352,
+   "d": 80,
    "style": "end",
    "top": "DAIHATSU",
    "main": "AYLA",
