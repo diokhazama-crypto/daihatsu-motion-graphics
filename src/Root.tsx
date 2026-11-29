@@ -3,6 +3,8 @@ import { GranMaxPromo } from "./GranMaxPromo";
 import { GranMaxIklan } from "./GranMaxIklan";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
+import roasting from "./roasting.json";
+import { DioRoasting } from "./DioRoasting";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -21,6 +23,15 @@ export const RemotionRoot: React.FC = () => (
       component={GranMaxIklan}
       durationInFrames={iklan.durationInFrames}
       fps={iklan.fps}
+      width={1080}
+      height={1920}
+    />
+    {/* Roasting: karakter sales Daihatsu (gaya presenter kartun) */}
+    <Composition
+      id="DioRoasting"
+      component={DioRoasting}
+      durationInFrames={roasting.durationInFrames}
+      fps={roasting.fps}
       width={1080}
       height={1920}
     />

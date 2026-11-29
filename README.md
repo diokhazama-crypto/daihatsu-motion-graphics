@@ -18,6 +18,26 @@ python3 scripts/build_iklan.py        # src/iklan.json (edit SHOTS/TEXTS/CTA di 
 npx remotion render GranMaxIklan out/granmax_iklan.mp4 --crf=18
 ```
 
+## Roasting dengan karakter (`DioRoasting`)
+
+Gaya video "roasting" ala presenter kartun di kanan bawah: karakter sales Daihatsu
+(`assets/avatar/*_sheet.png`) bicara dengan lip-sync, kedip, goyang, angguk tiap kata, dan
+condong ganti pose tiap kalimat. Saat ada sisipan heboh ("WADUH!", "HAJAR!") gambar langsung
+dipotong ke close-up ekspresi dengan garis kejut dan teks besar. Teks muncul satu kata per layar.
+Pembukanya komentar penonton, lalu segmen "Pertama! / Kedua! Mesin! / Masuk ke kabin!",
+dan ditutup promo, kontak, dan Follow. Setiap hujatan dibalik jadi pujian.
+
+```bash
+pip install edge-tts numpy pillow
+python3 scripts/prep_avatar.py       # sprite green screen -> public/avatar/*.png (mulut & kedip ditempel ke 1 badan)
+python3 scripts/build_roasting.py    # naskah -> suara TTS + lip-sync -> public/roasting/audio.wav, src/roasting.json
+npx remotion render DioRoasting out/dio_roasting.mp4 --crf=20
+```
+
+- **Naskah / ekspresi / latar**: edit `LINES` di `scripts/build_roasting.py` (`kind="react"` + `face=0..7` untuk close-up).
+- **Latar video**: memakai `public/clips/*.mp4` (`shot=(klip, detik, label)`). Kalau klip belum ada, latar berupa placeholder berlabel. Jalankan ulang `build_roasting.py` setelah klip ada.
+- **Suara asli**: suara saat ini dari TTS (`id-ID-ArdiNeural`). Untuk rekaman sendiri, ganti `public/roasting/audio.wav`. Lip-sync dan teks mengikuti timing TTS, jadi rekaman harus mengikuti ritme yang sama.
+
 ## Struktur
 
 ```
