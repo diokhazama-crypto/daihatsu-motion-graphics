@@ -48,6 +48,19 @@ npx remotion render DioAyla out/dio_ayla.mp4 --crf=20
 `scripts/ayla_words.json` berisi timing per kata dari transkrip rekaman. Ejaan teks yang tampil di layar bisa dikoreksi langsung di file itu.
 Reaksi close-up, latar, kartu komentar, dan CTA "ketik AYLA" diatur di bagian atas `build_ayla.py`.
 
+## Gaya "Dio roasting" (disimpan sebagai skill)
+
+Footage dan voice over dari user, ditambah karakter presenter sales Daihatsu (badan diam, lip-sync), teks per kata,
+close-up reaksi, kartu komentar, dan CTA. Panduan lengkap ada di `.claude/skills/dio-roasting/SKILL.md`;
+di Claude Code cukup ketik `/dio-roasting` atau "buat video Dio roasting" sambil mengirim videonya.
+
+```bash
+python3 scripts/dio_prepare.py <video.mp4>   # footage + suara + transkrip per kata
+# isi REACTS / HL / CARD / CTA di scripts/build_vo_dio.py
+python3 scripts/build_vo_dio.py
+npx remotion render DioVO out/dio_vo.mp4 --crf=23
+```
+
 ## Struktur
 
 ```

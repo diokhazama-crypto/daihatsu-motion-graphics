@@ -2,12 +2,13 @@
 ditambah karakter presenter (lip-sync ke voice over), teks per kata, reaksi & CTA.
 Memakai mesin build_ayla.py dengan konfigurasi sendiri.
 
-Persiapan (sekali):
-  ffmpeg -i assets/vo_dio/source.mp4 -vn -ac 1 -ar 44100 assets/vo_dio/voice.wav
-  ffmpeg -i assets/vo_dio/source.mp4 -an -vf "scale=1080:1920,fps=30,format=yuv420p" -c:v libx264 -crf 18 public/clips/vo_dio.mp4
-Jalankan: python3 scripts/build_vo_dio.py  ->  npx remotion render DioVO out/dio_vo.mp4
+Gaya "Dio roasting" (lihat .claude/skills/dio-roasting/SKILL.md):
+  1. python3 scripts/dio_prepare.py <video.mp4>   (footage, suara, transkrip per kata bernomor)
+  2. isi REACTS / HL / CARD / CTA di bawah sesuai nomor kata
+  3. python3 scripts/build_vo_dio.py  ->  npx remotion render DioVO out/dio_vo.mp4 --crf=23
 """
 import os
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -29,7 +30,9 @@ ba.REACTS = [
 ]
 ba.HL = {"daihatsu", "banyak", "sigra", "ayla", "terios", "praktis", "gagah", "promo", "cicilannya", "dio", "grogot",
          "keluarga", "harian"}
-ba.SHOTS = [(0, "vo_dio", 0.0, 19.4, "FOOTAGE")]  # footage asli utuh, tidak dipotong
+_dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                            os.path.join(ba.ROOT, "assets", "vo_dio", "source.mp4")], capture_output=True, text=True).stdout)
+ba.SHOTS = [(0, "vo_dio", 0.0, _dur, "FOOTAGE")]  # footage asli utuh, tidak dipotong
 ba.CARD = {"user": "@calon_pembeli", "text": "Kak, mobil baru buat keluarga yang bagus apa ya?", "until_word": 5}
 ba.CTA = {"name": "DIO DAIHATSU", "phone": "0822-5699-6949", "promo": "PROMO & CICILAN RINGAN",
           "handle": "@dio.daihatsu", "fine": "*Syarat & ketentuan berlaku", "comment": None,
