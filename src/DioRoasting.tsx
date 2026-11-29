@@ -199,12 +199,12 @@ const makeRoasting = (data: RoastData): React.FC => {
     }
 
     const sway = 1.5 * Math.sin(t * 2 * Math.PI * 0.32) + 0.7 * Math.sin(t * 2 * Math.PI * 0.77 + 1.3);
-    const breathe = 1 + 0.008 * Math.sin(t * 2 * Math.PI * 0.4);
+    const breathe = 1; // tanpa denyut napas (badan diam, tidak bergetar)
     const enter = interpolate(f, [0, 16], [700, 0], { ...clamp, easing: outBack });
 
-    const rot = sway + lean - nod * 2.2;
-    const ty = enter - open * 10 - nod * 14;
-    const sc = 1.02 + pop * 0.045;
+    const rot = lean * 0.6; // hanya condong pelan antar kalimat
+    const ty = enter;
+    const sc = 1.02;
 
     // reaksi close-up
     let faceV = 0;
@@ -213,8 +213,8 @@ const makeRoasting = (data: RoastData): React.FC => {
     if (r) {
       const k = f - r.f;
       faceV = f >= r.f - 1 && f < r.f + r.d + 10 ? 1 : 0; // potong keras, seperti referensi
-      faceScale = interpolate(k, [-3, 4], [0.7, 1], { ...clamp, easing: outBack }) * (1 + 0.02 * Math.sin(k * 0.5));
-      faceRot = Math.sin(k * 1.9) * 5 * Math.exp(-Math.max(0, k) / 5) + ([5, 6].includes(r.face) ? Math.sin(k * 3) * 1.2 : 0);
+      faceScale = interpolate(k, [-3, 4], [0.7, 1], { ...clamp, easing: outBack }) ;
+      faceRot = 0;
     }
 
     const layer: React.CSSProperties = { position: "absolute", left: 0, top: 0, width: SPR, height: SPR };
