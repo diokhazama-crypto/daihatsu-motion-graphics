@@ -19,6 +19,10 @@ import {
 } from "remotion";
 import roastingJson from "./roasting.json";
 import aylaJson from "./ayla.json";
+import rig from "./rig.json";
+
+const RIG_K = 0.72; // skala badan rig di layar
+const POSES_HANDS = { point: 1, palm: 1, palmup: 1, fist: 1, thumb: 1, ok: 1, relax: 1 };
 
 // Gaya "roasting" ala presenter kartun kanan-bawah: karakter sales Daihatsu lip-sync,
 // kedip, goyang & angguk tiap kata; sisipan heboh = potong ke close-up ekspresi.
@@ -31,7 +35,7 @@ type RoastData = any;
 const makeRoasting = (data: RoastData): React.FC => {
   type Word = { f: number; e: number; cap: string; hl: boolean; react: boolean };
   type Line = { f: number; d: number; kind: string; face: number; text: string; i: number; cap?: string };
-  type Shot = { f: number; d: number; clip: string; t: number; label: string };
+  type Shot = { f: number; d: number; clip: string; t: number; label: string; rate?: number };
   const words = data.words as Word[];
   const lines = data.lines as Line[];
   const shots = data.shots as Shot[];
@@ -99,6 +103,7 @@ const makeRoasting = (data: RoastData): React.FC => {
           <OffthreadVideo
             src={staticFile(`clips/${s.clip}.mp4`)}
             startFrom={Math.round(s.t * fps)}
+            playbackRate={s.rate ?? 1}
             muted
             style={{ width: "100%", height: "100%", objectFit: "cover" }}
           />
@@ -161,6 +166,106 @@ const makeRoasting = (data: RoastData): React.FC => {
     );
   };
 
+  // ------------------------------------------------------------------ rig lengan
+  // sudut: derajat searah jarum jam dari arah "ke bawah" (0 = lengan menggantung, + = ke kiri layar)
+  type ArmPose = { a1: number; aF: number; hand: string; bend: number };
+  const REST_A: ArmPose = { a1: 10, aF: 6, hand: "relax", bend: 0 };
+  const REST_B: ArmPose = { a1: -10, aF: -6, hand: "relax", bend: 0 };
+  const POSES: Record<string, { A: ArmPose; B: ArmPose }> = {
+    rest: { A: REST_A, B: REST_B },
+    point: { A: { a1: 62, aF: 148, hand: "point", bend: 38 }, B: REST_B },
+    pointUp: { A: { a1: 40, aF: 172, hand: "point", bend: 55 }, B: REST_B },
+    palms: { A: { a1: 36, aF: 170, hand: "palm", bend: -6 }, B: { a1: -18, aF: -176, hand: "palm", bend: 8 } },
+    explain: { A: { a1: 30, aF: 160, hand: "palmup", bend: 14 }, B: REST_B },
+    open: { A: { a1: 40, aF: 158, hand: "palmup", bend: 14 }, B: { a1: -20, aF: -168, hand: "palmup", bend: -14 } },
+    thumb: { A: REST_A, B: { a1: -16, aF: -176, hand: "thumb", bend: 0 } },
+    ok: { A: REST_A, B: { a1: -16, aF: -176, hand: "ok", bend: 0 } },
+    fist: { A: REST_A, B: { a1: -24, aF: -176, hand: "fist", bend: 0 } },
+  };
+  const CYCLE = ["point", "explain", "palms", "open", "thumb", "point", "ok"];
+  const poseName = (l: Line | undefined, i: number) => (l ? (l as Line & { pose?: string }).pose ?? CYCLE[i % CYCLE.length] : "rest");
+
+  const ang = (v: [number, number]) => (Math.atan2(-v[0], v[1]) * 180) / Math.PI;
+  const rot = (v: [number, number], d: number): [number, number] => {
+    const r = (d * Math.PI) / 180;
+    return [v[0] * Math.cos(r) - v[1] * Math.sin(r), v[0] * Math.sin(r) + v[1] * Math.cos(r)];
+  };
+
+  const armPoseAt = (f: number, side: "A" | "B"): ArmPose => {
+    const idx = talkLines.findIndex((l, i) => f >= l.f - 8 && (i === talkLines.length - 1 || f < talkLines[i + 1].f - 8));
+    const cur = POSES[poseName(talkLines[idx], idx)] ?? POSES.rest;
+    const prev = POSES[idx <= 0 ? "rest" : poseName(talkLines[idx - 1], idx - 1)] ?? POSES.rest;
+    const t0 = idx < 0 ? 0 : talkLines[idx].f - 8;
+    const k = idx < 0 ? 1 : interpolate(f, [t0, t0 + 10], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+    const a = prev[side];
+    const b = cur[side];
+    const p: ArmPose = {
+      a1: a.a1 + (b.a1 - a.a1) * k,
+      aF: a.aF + (b.aF - a.aF) * k,
+      bend: a.bend + (b.bend - a.bend) * k,
+      hand: k < 0.5 ? a.hand : b.hand,
+    };
+    // gerak siku & pergelangan mengikuti kata (lebih kuat di kata penting) + ayunan pelan
+    const dir = side === "A" ? 1 : -1;
+    const active = b.hand !== "relax";
+    let beat = 0;
+    for (const w of words) {
+      if (w.react || w.f > f || f - w.f > 24) continue;
+      beat += kick(f - w.f, 5) * (w.hl ? 1.5 : 0.8);
+    }
+    const idle = Math.sin((f / 30) * 2 * Math.PI * 0.35 + (side === "A" ? 0 : 1.7));
+    if (active) {
+      p.aF += dir * (beat * 7 + idle * 3);
+      p.a1 += dir * (beat * 2.5 + idle * 1.2);
+      p.bend += dir * (beat * 14 + idle * 4);
+    }
+    return p;
+  };
+
+  const RigArm: React.FC<{ side: "A" | "B"; f: number }> = ({ side, f }) => {
+    const p = armPoseAt(f, side);
+    const up = rig.parts[`upper${side}` as "upperA"];
+    const fo = rig.parts[`fore${side}` as "foreA"];
+    const S = side === "A" ? rig.shoulderA : rig.shoulderB;
+    const vU: [number, number] = [up.end[0] - up.pivot[0], up.end[1] - up.pivot[1]];
+    const r1 = p.a1 - ang(vU);
+    const dU = rot(vU, r1);
+    const E: [number, number] = [S[0] + dU[0], S[1] + dU[1]];
+    const vF: [number, number] = [fo.end[0] - fo.pivot[0], fo.end[1] - fo.pivot[1]];
+    const r2 = p.aF - ang(vF);
+    const dF = rot(vF, r2);
+    const Wp: [number, number] = [E[0] + dF[0], E[1] + dF[1]];
+    const hands = rig.hands as Record<string, { w: number; h: number; wrist: number[]; stub: string }>;
+    const names = Object.keys(POSES_HANDS);
+    const part = (src: string, w: number, h: number, pv: number[], at: number[], deg: number, sc = 1, show = true) => (
+      <Img
+        key={src}
+        src={staticFile(`rig/${src}.png`)}
+        style={{
+          position: "absolute",
+          width: w,
+          height: h,
+          left: at[0] - pv[0],
+          top: at[1] - pv[1],
+          transformOrigin: `${pv[0]}px ${pv[1]}px`,
+          transform: `rotate(${deg}deg) scale(${sc})`,
+          opacity: show ? 1 : 0,
+        }}
+      />
+    );
+    return (
+      <>
+        {part(`fore${side}`, fo.w, fo.h, fo.pivot, E, r2)}
+        {part(`upper${side}`, up.w, up.h, up.pivot, S, r1)}
+        {names.map((hn) => {
+          const h = hands[`${hn}_${side}`];
+          const natural = p.aF + 180 - (h.stub === "up" ? 180 : 0);
+          return part(`hand_${hn}_${side}`, h.w, h.h, h.wrist, Wp, natural + p.bend, rig.handScale, hn === p.hand);
+        })}
+      </>
+    );
+  };
+
   // ------------------------------------------------------------------ karakter
   const OPEN = [0, 0.35, 0.65, 1, 0.7, 0.55, 0];
   const SPR = 886; // ukuran sprite (px)
@@ -202,9 +307,8 @@ const makeRoasting = (data: RoastData): React.FC => {
     const breathe = 1; // tanpa denyut napas (badan diam, tidak bergetar)
     const enter = interpolate(f, [0, 16], [700, 0], { ...clamp, easing: outBack });
 
-    const rot = lean * 0.6; // hanya condong pelan antar kalimat
+    void lean; void sway; void breathe; void nod; void pop; void open; void t;
     const ty = enter;
-    const sc = 1.02;
 
     // reaksi close-up
     let faceV = 0;
@@ -220,26 +324,27 @@ const makeRoasting = (data: RoastData): React.FC => {
     const layer: React.CSSProperties = { position: "absolute", left: 0, top: 0, width: SPR, height: SPR };
     return (
       <>
-        {/* badan bicara (semua sprite dimuat, hanya satu yang tampil -> tanpa kedip loading) */}
+        {/* badan + lengan rig (badan diam; bahu/siku/pergelangan bergerak) */}
         <div
           style={{
             position: "absolute",
-            width: SPR,
-            height: SPR,
-            left: 1080 - SPR + 150,
-            top: 1920 - SPR + 20,
-            transformOrigin: "50% 100%",
-            transform: `translateY(${ty}px) rotate(${rot}deg) scale(${sc * breathe}, ${sc})`,
+            width: rig.body.w,
+            height: rig.body.h,
+            left: 720 - (rig.body.w / 2) * RIG_K,
+            top: 1920 - rig.body.h * RIG_K + 70,
+            transformOrigin: "0 0",
+            transform: `translateY(${ty}px) scale(${RIG_K})`,
             opacity: 1 - faceV,
             filter: "drop-shadow(0 12px 24px rgba(0,0,0,0.45))",
           }}
         >
+          <Img src={staticFile("rig/body.png")} style={{ position: "absolute", left: 0, top: 0 }} />
           {[0, 1, 2, 3, 4, 5, 6].map((m) => (
-            <React.Fragment key={m}>
-              <Img src={staticFile(`avatar/talk_${m}.png`)} style={{ ...layer, opacity: !blink && m === mouth ? 1 : 0 }} />
-              <Img src={staticFile(`avatar/blink_${m}.png`)} style={{ ...layer, opacity: blink && m === mouth ? 1 : 0 }} />
-            </React.Fragment>
+            <Img key={m} src={staticFile(`rig/mouth_${m}.png`)} style={{ position: "absolute", left: rig.face.mouth[0], top: rig.face.mouth[1], opacity: m === mouth ? 1 : 0 }} />
           ))}
+          <Img src={staticFile("rig/eyes_closed.png")} style={{ position: "absolute", left: rig.face.eyes[0], top: rig.face.eyes[1], opacity: blink ? 1 : 0 }} />
+          <RigArm side="A" f={f} />
+          <RigArm side="B" f={f} />
         </div>
         {/* close-up ekspresi */}
         <div

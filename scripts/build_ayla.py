@@ -37,17 +37,29 @@ REACTS = [
 ]
 HL = {"ayla", "ayla!", "spbu", "irit", "kecil", "gampang", "murah", "sporty", "duit", "ramah", "kantong",
       "julit", "penasaran", "ketik", "komentar"}
-# ganti latar mulai kata ke-N: (indeks kata, klip, detik, label). Klip Ayla belum ada -> placeholder.
+# latar: (indeks kata mulai, klip, detik mulai, detik akhir, label). Footage: public/clips/ayla.mp4
+# bagian bersih footage: depan 1.8-5.6 | close depan 6.2-8.6 | belakang 9.7-11.8 | samping 12.6-14.2
+#                        interior 15.6-17.6 | dashboard 18.0-19.3
+# Kalau bagian lebih pendek dari durasi ucapan, video diperlambat (min 0.5x) supaya tidak kena transisi.
 SHOTS = [
-    (0, "ayla_depan", 0.0, "AYLA"),
-    (6, "spbu", 1.0, "SPBU"),
-    (16, "ayla_dashboard", 0.0, "IRIT"),
-    (19, "ayla_samping", 0.0, "BODI KECIL"),
-    (21, "ayla_parkir", 0.0, "PARKIR"),
-    (27, "ayla_depan", 4.0, "TAMPANG SPORTY"),
-    (33, "ayla_rumah", 0.0, "TETANGGA"),
-    (45, "ayla_belakang", 0.0, "AYLA"),
+    (0, "ayla", 1.8, 5.6, "TAMPAK DEPAN"),
+    (3, "ayla", 6.2, 8.6, "CLOSE DEPAN"),
+    (6, "ayla", 9.7, 11.8, "BELAKANG"),
+    (16, "ayla", 18.0, 19.3, "DASHBOARD"),
+    (19, "ayla", 12.6, 14.2, "SAMPING"),
+    (21, "ayla", 3.4, 5.6, "TAMPAK DEPAN"),
+    (27, "ayla", 6.2, 8.6, "CLOSE DEPAN"),
+    (33, "ayla", 12.6, 14.2, "SAMPING"),
+    (39, "ayla", 15.6, 17.6, "INTERIOR"),
+    (45, "ayla", 9.7, 11.8, "BELAKANG"),
+    (55, "ayla", 1.8, 5.6, "TAMPAK DEPAN"),
 ]
+# pose tangan per kalimat (kata pertama kalimat -> pose):
+# point | pointUp | palms | explain | open | thumb | ok | fist | rest
+POSE_BY_FIRST_WORD = {
+    "jangan": "palms", "kalau": "point", "soalnya": "explain", "bodinya": "explain", "dasar": "point",
+    "nanti": "open", "padahal": "explain", "pokoknya": "palms", "tapi": "pointUp",
+}
 CARD = {"user": "@calon_pembeli", "text": "Bang, Ayla bagus nggak? Rencana mau ambil nih", "until_word": 5}
 CTA = {"name": "DIO DAIHATSU", "phone": "0822-5699-6949", "promo": "CICILAN RAMAH DI KANTONG",
        "handle": "@dio.daihatsu", "fine": "*Syarat & ketentuan berlaku", "comment": "AYLA",
@@ -119,17 +131,24 @@ def build():
     code = "".join(chr(ord("a") + m) if b else str(m) for m, b in zip(mouth, bl))
 
     # "kalimat" (untuk ganti condong badan): dipecah di tanda baca akhir
+    def emit(a, b):
+        f0 = int(round(words[a]["s"] * FPS))
+        first = re.sub(r"[^a-z]", "", words[a]["w"].lower())
+        lines.append({"f": f0, "d": int(round((words[b]["e"] - words[a]["s"]) * FPS)), "kind": "talk", "face": -1,
+                      "text": " ".join(x["w"] for x in words[a:b + 1]), "i": len(lines),
+                      "pose": POSE_BY_FIRST_WORD.get(first)})
+
     start = None
     for i, w in enumerate(words):
         if i in react_idx:
+            if start is not None:
+                emit(start, i - 1)
             start = None
             continue
         if start is None:
             start = i
         if re.search(r"[!.?]$", w["w"]) or i == len(words) - 1:
-            f0 = int(round(words[start]["s"] * FPS))
-            lines.append({"f": f0, "d": int(round((w["e"] - words[start]["s"]) * FPS)), "kind": "talk", "face": -1,
-                          "text": " ".join(x["w"] for x in words[start:i + 1]), "i": len(lines)})
+            emit(start, i)
             start = None
     lines.sort(key=lambda l: l["f"])
 
@@ -142,11 +161,13 @@ def build():
                           "react": i in react_idx})
 
     shots = []
-    for k, (i, clip, sec, label) in enumerate(SHOTS):
+    for k, (i, clip, sec, sec_end, label) in enumerate(SHOTS):
         f0 = 0 if k == 0 else int(round(words[i]["s"] * FPS))
-        shots.append({"f": f0, "clip": clip, "t": sec, "label": label})
+        shots.append({"f": f0, "clip": clip, "t": sec, "end": sec_end, "label": label})
     for k, s in enumerate(shots):
         s["d"] = (shots[k + 1]["f"] if k + 1 < len(shots) else nf) - s["f"]
+        need = s["d"] / FPS
+        s["rate"] = round(max(0.5, min(1.0, (s.pop("end") - s["t"]) / need)), 3)
     clips_dir = os.path.join(ROOT, "public", "clips")
     has_clips = all(os.path.exists(os.path.join(clips_dir, s["clip"] + ".mp4")) for s in shots)
 

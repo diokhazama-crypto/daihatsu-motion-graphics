@@ -3,7 +3,7 @@
  "durationInFrames": 986,
  "audio": "ayla/audio.wav",
  "music": null,
- "hasClips": false,
+ "hasClips": true,
  "mouth": "000000000000000000000000000000000000003311222ggcc11555333300000000000000000000000000000000000011333331113333300000000000000000000000003333335511444556633333fffc211111444444444000000000044455555551133333344441144000000000004411333000000000000000000000000000000000000000000000000000000000aaaa006600005511331100220000111555555000000000666333555111133333366633333300000000000222211555500000033113333663333000000aaaa000000000000000000000000000000000000222226644455666444444411133332200000000000aaad33666333333111444000111004440000000000000000000000000000000000000000330000005555552ccdd3330000333333663311111114444400000006633113311100000000555553333333333331133333663333355553311440000000000000000000660011441bddd00000000000033333662221155553333333333333311115555555555555522cddd3300000000000000000000000000000000000066000000002220002222222225555555222220000000000000001110000000011000555500333311333bbff544422222000000000000000000000000000000000000000000000000000000000000000000000000000000",
  "words": [
   {
@@ -464,7 +464,8 @@
    "kind": "talk",
    "face": -1,
    "text": "Jangan beli Ayla!",
-   "i": 5
+   "i": 5,
+   "pose": "palms"
   },
   {
    "f": 70,
@@ -481,7 +482,8 @@
    "kind": "talk",
    "face": -1,
    "text": "Jangan!",
-   "i": 6
+   "i": 6,
+   "pose": "palms"
   },
   {
    "f": 130,
@@ -489,7 +491,17 @@
    "kind": "talk",
    "face": -1,
    "text": "Kalau kalian hobi mampir ke SPBU, mobil ini nggak cocok!",
-   "i": 7
+   "i": 7,
+   "pose": "point"
+  },
+  {
+   "f": 218,
+   "d": 10,
+   "kind": "talk",
+   "face": -1,
+   "text": "Soalnya",
+   "i": 8,
+   "pose": "explain"
   },
   {
    "f": 229,
@@ -506,7 +518,8 @@
    "kind": "talk",
    "face": -1,
    "text": "Bodinya kecil, parkir gampang, nyelip juga gampang!",
-   "i": 8
+   "i": 9,
+   "pose": "explain"
   },
   {
    "f": 422,
@@ -523,7 +536,8 @@
    "kind": "talk",
    "face": -1,
    "text": "Dasar mobil murah, tampangnya sok sporty!",
-   "i": 9
+   "i": 10,
+   "pose": "point"
   },
   {
    "f": 554,
@@ -531,7 +545,17 @@
    "kind": "talk",
    "face": -1,
    "text": "Nanti tetangga kira kalian banyak duit, padahal cicilannya masih ramah di kantong!",
-   "i": 10
+   "i": 11,
+   "pose": "open"
+  },
+  {
+   "f": 695,
+   "d": 81,
+   "kind": "talk",
+   "face": -1,
+   "text": "Pokoknya jangan beli Ayla kalau belum siap bikin tetangga",
+   "i": 12,
+   "pose": "palms"
   },
   {
    "f": 776,
@@ -548,65 +572,98 @@
    "kind": "talk",
    "face": -1,
    "text": "Tapi kalau penasaran cicilannya, ketik Ayla di komentar!",
-   "i": 11
+   "i": 13,
+   "pose": "pointUp"
   }
  ],
  "shots": [
   {
    "f": 0,
-   "clip": "ayla_depan",
-   "t": 0.0,
-   "label": "AYLA",
-   "d": 130
+   "clip": "ayla",
+   "t": 1.8,
+   "label": "TAMPAK DEPAN",
+   "d": 53,
+   "rate": 1.0
+  },
+  {
+   "f": 53,
+   "clip": "ayla",
+   "t": 6.2,
+   "label": "CLOSE DEPAN",
+   "d": 77,
+   "rate": 0.935
   },
   {
    "f": 130,
-   "clip": "spbu",
-   "t": 1.0,
-   "label": "SPBU",
-   "d": 88
+   "clip": "ayla",
+   "t": 9.7,
+   "label": "BELAKANG",
+   "d": 88,
+   "rate": 0.716
   },
   {
    "f": 218,
-   "clip": "ayla_dashboard",
-   "t": 0.0,
-   "label": "IRIT",
-   "d": 74
+   "clip": "ayla",
+   "t": 18.0,
+   "label": "DASHBOARD",
+   "d": 74,
+   "rate": 0.527
   },
   {
    "f": 292,
-   "clip": "ayla_samping",
-   "t": 0.0,
-   "label": "BODI KECIL",
-   "d": 40
+   "clip": "ayla",
+   "t": 12.6,
+   "label": "SAMPING",
+   "d": 40,
+   "rate": 1.0
   },
   {
    "f": 332,
-   "clip": "ayla_parkir",
-   "t": 0.0,
-   "label": "PARKIR",
-   "d": 113
+   "clip": "ayla",
+   "t": 3.4,
+   "label": "TAMPAK DEPAN",
+   "d": 113,
+   "rate": 0.584
   },
   {
    "f": 445,
-   "clip": "ayla_depan",
-   "t": 4.0,
-   "label": "TAMPANG SPORTY",
-   "d": 109
+   "clip": "ayla",
+   "t": 6.2,
+   "label": "CLOSE DEPAN",
+   "d": 109,
+   "rate": 0.661
   },
   {
    "f": 554,
-   "clip": "ayla_rumah",
-   "t": 0.0,
-   "label": "TETANGGA",
-   "d": 141
+   "clip": "ayla",
+   "t": 12.6,
+   "label": "SAMPING",
+   "d": 62,
+   "rate": 0.774
+  },
+  {
+   "f": 616,
+   "clip": "ayla",
+   "t": 15.6,
+   "label": "INTERIOR",
+   "d": 79,
+   "rate": 0.759
   },
   {
    "f": 695,
-   "clip": "ayla_belakang",
-   "t": 0.0,
-   "label": "AYLA",
-   "d": 291
+   "clip": "ayla",
+   "t": 9.7,
+   "label": "BELAKANG",
+   "d": 110,
+   "rate": 0.573
+  },
+  {
+   "f": 805,
+   "clip": "ayla",
+   "t": 1.8,
+   "label": "TAMPAK DEPAN",
+   "d": 181,
+   "rate": 0.63
   }
  ],
  "card": {
