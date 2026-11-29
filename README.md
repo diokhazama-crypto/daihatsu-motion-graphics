@@ -31,8 +31,13 @@ dan ditutup promo, kontak, dan Follow. Setiap hujatan dibalik jadi pujian.
 pip install edge-tts numpy pillow
 python3 scripts/prep_avatar.py       # sprite green screen -> public/avatar/*.png (mulut & kedip ditempel ke 1 badan)
 python3 scripts/build_roasting.py    # naskah -> suara TTS + lip-sync -> public/roasting/audio.wav, src/roasting.json
-npx remotion render DioRoasting out/dio_roasting.mp4 --crf=20
+npx remotion render DioRoastingToon out/dio_roasting_toon.mp4 --crf=20   # karakter digambar kode (SVG)
+npx remotion render DioRoasting out/dio_roasting.mp4 --crf=20             # karakter dari foto (sprite)
 ```
+
+- **Versi karakter kode** (`src/Toon.tsx`): karakter vektor dengan rig kepala, alis, mata, mulut, dan
+  lengan IK (bahu-siku-tangan). Karakter bisa menunjuk konten, tangan di pinggang, tangan terbuka,
+  dan saat reaksi bisa ketawa, kaget, kepal tangan, atau pegang dagu. Pose per kalimat diatur lewat `pose=` di `LINES`.
 
 - **Naskah / ekspresi / latar**: edit `LINES` di `scripts/build_roasting.py` (`kind="react"` + `face=0..7` untuk close-up).
 - **Latar video**: memakai `public/clips/*.mp4` (`shot=(klip, detik, label)`). Kalau klip belum ada, latar berupa placeholder berlabel. Jalankan ulang `build_roasting.py` setelah klip ada.

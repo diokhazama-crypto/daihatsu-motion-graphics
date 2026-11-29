@@ -1,10 +1,10 @@
 {
  "fps": 30,
- "durationInFrames": 2323,
+ "durationInFrames": 2341,
  "audio": "roasting/audio.wav",
  "music": null,
  "hasClips": false,
- "mouth": "000000000066666633333330000000000000000000000aaaa044441111555113336633331111444444400000664441144443333333333333334443366444113334411133331114440000000000000000000000000000000000000001133336666633333330000006644441133662224444333333333333311444441155550033355533355544441112222666000011dddd3311222226633333110000000000003333333664441115550000000000033333333333333333333333333331122211333355000000000000000000000000000000000001133344444114444411444000000066663333333300000000000000000000000000000000000113333111144444444444112221122222222255000000444445555555113311555554466444eeee1144114446663333111333000000006663336644455522222226633355555554444113331133311550000066666221113333666000000000000000000000aggg63333333111333322000001133003311133000000000002222211333300000aaaa0114444400000666333333441113333311444400000000003333311144440000000000222226622222000000000006633114411333222222333444336gfff55112200000000000000000000000000000000000000112222222111100000000000000000000000066662222211155550000000333111144444555fbbf55511222200000000004444411111115555555555550000011555555111221133333666665511336633663333311333daaa00000033331122221122220000000033366633331113330000066333111113333366555500000113333dbbd3322114444445555553333333332222222111222222111333330000000666633333333000000000000000000000000000000001111111333111555551155550000000000011551155555113333000000000444eeaa2222266600000004446666222211133000000006664444112222113330000000000000000000000000000000000112211114444666555551111222000001122221111113333366633333000000000004411333333333333366333333366333322000aaaa06622211222233336644411222211222000000555664466551133333331111444400000000066441133333333355555111144eeaa0000000000000000000000000000000000000446665555555555511111441100000006633664466551133355544441122221133331133000000000000066446655533dfff55444333333444333331122222114400000011333663333322233113311133333112222000000000000000000000000000000000003331144441112cccb1133300000000005551133322226664444411444000000033311333334444443333111333311144440000000002222211555511333aaaa0113333111113311551133333111111114444000000000044444443333333551113333111100000004444666666333333333333311155500000664441112222114440aaaa00665555522222233344444444444445555113333112222211220000000000000000000000000aaaa0000000000000000000000000000000000000000000000000000",
+ "mouth": "000000000066666633333330000000000000000000000aaaa044441111555113336633331111444444400000664441144443333333333333334443366444113334411133331114440000000000000000000000000000000000000001133336666633333330000006644441133662224444333333333333311444441155550033355533355544441112222666000011dddd3311222226633333110000000000003333333664441115550000000000033333333333333333333333333331122211333355000000000000000000000000000000000001133344444114444411444000000066663333333300000000000000000000000000000000000000000000000003333111144444444444112221122222222255000000444445555553333311fffb1446644444441144114446663333311332200000000663336644665552222222233355115554444113331133311550000066666221113333666000000000aaaa00000000066663333330011133322000001113333331111000000000002222cbbb3333000000000114444440000066333333441113333311444440000000003333311144444000000000022222662222200000000006633114444433322cddd33344446655555111220000000000000000000000000000000000000111222222211110000000000000000000000066662222211155550000000033dddd44444555511555551122200000000004444441111115555555555555000000555333111221133333366333551133333gggd33311133330000000003331122222112220000000033366633333113330000066333111111333336655faaa0000333111133322114444444555333333333332222222211122222211133333000000666663333333aaaa00000000000000000000000000000000000333113333111555511155550000000002222551155555bbdd3300000000044444002222266600000004466666222211111000000006644444422221133300000000000000000000000000000000000022111114444666555551111220000000222211551113333366333330000000004444411333333333335566dddd33333331110000000066222211222233336644112222211220000000556644665511333333311114444400000000066441133dddd3355555111144440000000000000000000000000000000000000011446665555555555511444411100000006633664466555333555555511222211333311333000000aaaa0336644665553335555544433333344433333112222114400000011133366333332223311331113333311222200000000000000000000000000000000000000114441112222111333300000000055551133322226664444411444000001133111333334444433355111333311144400000000aacc2211555551133300000113331111113311551133333111111114444000000000444444433333333311133331112200000004446666222333330003333311555500000ggee11112222114440000000665555522222233344444444444455544113331122222112200000000aaaa0000000000000000000000000000000000000000000000000000000000000000000000",
  "words": [
   {
    "f": 10,
@@ -317,1119 +317,1133 @@
   {
    "f": 477,
    "e": 492,
-   "cap": "EITS",
+   "cap": "EH",
    "hl": false,
    "react": true
   },
   {
-   "f": 501,
-   "e": 510,
-   "cap": "JANGAN",
+   "f": 492,
+   "e": 504,
+   "cap": "EH",
    "hl": false,
-   "react": false
+   "react": true
   },
   {
-   "f": 510,
+   "f": 513,
    "e": 522,
-   "cap": "BURU-BURU",
+   "cap": "JANGAN",
    "hl": false,
    "react": false
   },
   {
    "f": 522,
-   "e": 542,
+   "e": 534,
+   "cap": "BURU-BURU",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 534,
+   "e": 554,
    "cap": "NGEREMEHIN",
    "hl": false,
    "react": false
   },
   {
-   "f": 545,
-   "e": 550,
+   "f": 557,
+   "e": 562,
    "cap": "KOTAK",
    "hl": false,
    "react": false
   },
   {
-   "f": 550,
-   "e": 558,
+   "f": 562,
+   "e": 571,
    "cap": "INILAH",
    "hl": false,
    "react": false
   },
   {
-   "f": 558,
-   "e": 562,
+   "f": 571,
+   "e": 574,
    "cap": "YANG",
    "hl": false,
    "react": false
   },
   {
-   "f": 562,
-   "e": 567,
+   "f": 574,
+   "e": 579,
    "cap": "TIAP",
    "hl": false,
    "react": false
   },
   {
-   "f": 567,
-   "e": 575,
+   "f": 579,
+   "e": 587,
    "cap": "SUBUH",
    "hl": true,
    "react": false
   },
   {
-   "f": 575,
-   "e": 580,
+   "f": 587,
+   "e": 592,
    "cap": "UDAH",
    "hl": false,
    "react": false
   },
   {
-   "f": 580,
-   "e": 588,
+   "f": 592,
+   "e": 600,
    "cap": "NONGKRONG",
    "hl": false,
    "react": false
   },
   {
-   "f": 588,
-   "e": 589,
+   "f": 600,
+   "e": 601,
    "cap": "DI",
    "hl": false,
    "react": false
   },
   {
-   "f": 589,
-   "e": 610,
+   "f": 601,
+   "e": 623,
    "cap": "PASAR",
    "hl": false,
    "react": false
   },
   {
-   "f": 610,
-   "e": 616,
+   "f": 623,
+   "e": 628,
    "cap": "PAS",
    "hl": false,
    "react": false
   },
   {
-   "f": 616,
-   "e": 623,
+   "f": 628,
+   "e": 636,
    "cap": "MOBIL",
    "hl": false,
    "react": false
   },
   {
-   "f": 623,
-   "e": 629,
+   "f": 636,
+   "e": 642,
    "cap": "KEREN",
    "hl": false,
    "react": false
   },
   {
-   "f": 629,
-   "e": 631,
+   "f": 642,
+   "e": 644,
    "cap": "LO",
    "hl": false,
    "react": false
   },
   {
-   "f": 631,
-   "e": 638,
+   "f": 644,
+   "e": 650,
    "cap": "MASIH",
    "hl": false,
    "react": false
   },
   {
-   "f": 638,
-   "e": 645,
+   "f": 650,
+   "e": 657,
    "cap": "TIDUR",
    "hl": false,
    "react": false
   },
   {
-   "f": 645,
-   "e": 647,
+   "f": 657,
+   "e": 659,
    "cap": "DI",
    "hl": false,
    "react": false
   },
   {
-   "f": 647,
-   "e": 663,
+   "f": 659,
+   "e": 675,
    "cap": "GARASI",
    "hl": true,
    "react": false
   },
   {
-   "f": 666,
-   "e": 705,
+   "f": 678,
+   "e": 717,
    "cap": "PERTAMA",
    "hl": true,
    "react": false
   },
   {
-   "f": 705,
-   "e": 726,
+   "f": 717,
+   "e": 739,
    "cap": "BAKNYA",
    "hl": false,
    "react": false
   },
   {
-   "f": 729,
-   "e": 751,
+   "f": 742,
+   "e": 763,
    "cap": "RATA",
    "hl": false,
    "react": false
   },
   {
-   "f": 751,
-   "e": 773,
+   "f": 763,
+   "e": 785,
    "cap": "LEGA",
    "hl": false,
    "react": false
   },
   {
-   "f": 773,
-   "e": 784,
+   "f": 785,
+   "e": 797,
    "cap": "KUAT",
    "hl": true,
    "react": false
   },
   {
-   "f": 787,
-   "e": 792,
+   "f": 800,
+   "e": 804,
    "cap": "MAU",
    "hl": false,
    "react": false
   },
   {
-   "f": 792,
-   "e": 798,
+   "f": 804,
+   "e": 810,
    "cap": "ANGKUT",
    "hl": false,
    "react": false
   },
   {
-   "f": 798,
-   "e": 819,
+   "f": 810,
+   "e": 831,
    "cap": "SAYUR",
    "hl": false,
    "react": false
   },
   {
-   "f": 819,
-   "e": 841,
+   "f": 831,
+   "e": 854,
    "cap": "GALON",
    "hl": false,
    "react": false
   },
   {
-   "f": 841,
-   "e": 863,
+   "f": 854,
+   "e": 875,
    "cap": "SEMEN",
    "hl": false,
    "react": false
   },
   {
-   "f": 863,
-   "e": 871,
+   "f": 875,
+   "e": 883,
    "cap": "SAMPAI",
    "hl": false,
    "react": false
   },
   {
-   "f": 871,
-   "e": 879,
+   "f": 883,
+   "e": 892,
    "cap": "KULKAS",
    "hl": true,
    "react": false
   },
   {
-   "f": 879,
-   "e": 888,
+   "f": 892,
+   "e": 901,
    "cap": "TETANGGA",
    "hl": false,
    "react": false
   },
   {
-   "f": 888,
-   "e": 894,
+   "f": 901,
+   "e": 906,
    "cap": "JUGA",
    "hl": false,
    "react": false
   },
   {
-   "f": 894,
-   "e": 907,
+   "f": 906,
+   "e": 920,
    "cap": "BISA",
    "hl": false,
    "react": false
   },
   {
-   "f": 916,
-   "e": 933,
+   "f": 929,
+   "e": 946,
    "cap": "HAJAR",
    "hl": false,
    "react": true
   },
   {
-   "f": 942,
-   "e": 980,
+   "f": 955,
+   "e": 992,
    "cap": "KEDUA",
    "hl": true,
    "react": false
   },
   {
-   "f": 980,
-   "e": 998,
+   "f": 992,
+   "e": 1011,
    "cap": "MESIN",
    "hl": true,
    "react": false
   },
   {
-   "f": 1001,
-   "e": 1009,
+   "f": 1014,
+   "e": 1021,
    "cap": "1,5",
    "hl": false,
    "react": false
   },
   {
-   "f": 1019,
-   "e": 1038,
+   "f": 1031,
+   "e": 1050,
    "cap": "LITER",
    "hl": false,
    "react": false
   },
   {
-   "f": 1038,
-   "e": 1046,
+   "f": 1050,
+   "e": 1059,
    "cap": "DUAL",
    "hl": false,
    "react": false
   },
   {
-   "f": 1046,
-   "e": 1067,
+   "f": 1059,
+   "e": 1079,
    "cap": "VVT-I",
    "hl": false,
    "react": false
   },
   {
-   "f": 1070,
-   "e": 1079,
+   "f": 1082,
+   "e": 1091,
    "cap": "DIPAKAI",
    "hl": false,
    "react": false
   },
   {
-   "f": 1079,
-   "e": 1087,
+   "f": 1091,
+   "e": 1099,
    "cap": "KERJA",
    "hl": false,
    "react": false
   },
   {
-   "f": 1087,
-   "e": 1090,
+   "f": 1099,
+   "e": 1103,
    "cap": "DARI",
    "hl": false,
    "react": false
   },
   {
-   "f": 1090,
-   "e": 1097,
+   "f": 1103,
+   "e": 1110,
    "cap": "PAGI",
    "hl": false,
    "react": false
   },
   {
-   "f": 1097,
-   "e": 1105,
+   "f": 1110,
+   "e": 1117,
    "cap": "SAMPAI",
    "hl": false,
    "react": false
   },
   {
-   "f": 1105,
-   "e": 1125,
+   "f": 1117,
+   "e": 1137,
    "cap": "MALAM",
    "hl": false,
    "react": false
   },
   {
-   "f": 1125,
-   "e": 1131,
+   "f": 1137,
+   "e": 1143,
    "cap": "NGGAK",
    "hl": false,
    "react": false
   },
   {
-   "f": 1131,
-   "e": 1149,
+   "f": 1143,
+   "e": 1161,
    "cap": "REWEL",
    "hl": true,
    "react": false
   },
   {
-   "f": 1149,
-   "e": 1154,
+   "f": 1161,
+   "e": 1166,
    "cap": "NGGAK",
    "hl": false,
    "react": false
   },
   {
-   "f": 1154,
-   "e": 1169,
+   "f": 1166,
+   "e": 1181,
    "cap": "MANJA",
    "hl": true,
    "react": false
   },
   {
-   "f": 1172,
-   "e": 1178,
+   "f": 1184,
+   "e": 1191,
    "cap": "MASUK",
    "hl": false,
    "react": false
   },
   {
-   "f": 1178,
-   "e": 1179,
+   "f": 1191,
+   "e": 1192,
    "cap": "KE",
    "hl": false,
    "react": false
   },
   {
-   "f": 1179,
-   "e": 1195,
+   "f": 1192,
+   "e": 1207,
    "cap": "KABIN",
    "hl": true,
    "react": false
   },
   {
-   "f": 1198,
-   "e": 1205,
+   "f": 1210,
+   "e": 1218,
    "cap": "JANGAN",
    "hl": false,
    "react": false
   },
   {
-   "f": 1205,
-   "e": 1212,
+   "f": 1218,
+   "e": 1224,
    "cap": "NGAREP",
    "hl": false,
    "react": false
   },
   {
-   "f": 1212,
-   "e": 1216,
+   "f": 1224,
+   "e": 1229,
    "cap": "JOK",
    "hl": false,
    "react": false
   },
   {
-   "f": 1216,
-   "e": 1222,
+   "f": 1229,
+   "e": 1235,
    "cap": "KULIT",
    "hl": false,
    "react": false
   },
   {
-   "f": 1222,
-   "e": 1228,
+   "f": 1235,
+   "e": 1240,
    "cap": "SAMA",
    "hl": false,
    "react": false
   },
   {
-   "f": 1228,
-   "e": 1234,
+   "f": 1240,
+   "e": 1246,
    "cap": "LAYAR",
    "hl": false,
    "react": false
   },
   {
-   "f": 1234,
-   "e": 1242,
+   "f": 1246,
+   "e": 1255,
    "cap": "SEGEDE",
    "hl": false,
    "react": false
   },
   {
-   "f": 1242,
-   "e": 1251,
+   "f": 1255,
+   "e": 1264,
    "cap": "TV",
    "hl": true,
    "react": false
   },
   {
-   "f": 1251,
-   "e": 1266,
+   "f": 1264,
+   "e": 1278,
    "cap": "YA",
    "hl": false,
    "react": false
   },
   {
-   "f": 1266,
-   "e": 1280,
+   "f": 1278,
+   "e": 1292,
    "cap": "BANG",
    "hl": false,
    "react": false
   },
   {
-   "f": 1289,
-   "e": 1301,
-   "cap": "HMM",
+   "f": 1301,
+   "e": 1308,
+   "cap": "MASA",
    "hl": false,
    "react": true
   },
   {
-   "f": 1310,
-   "e": 1315,
+   "f": 1308,
+   "e": 1318,
+   "cap": "SIH",
+   "hl": false,
+   "react": true
+  },
+  {
+   "f": 1327,
+   "e": 1332,
    "cap": "TAPI",
    "hl": false,
    "react": false
   },
   {
-   "f": 1315,
-   "e": 1320,
+   "f": 1332,
+   "e": 1338,
    "cap": "AC",
    "hl": false,
    "react": false
   },
   {
-   "f": 1320,
-   "e": 1341,
+   "f": 1338,
+   "e": 1359,
    "cap": "DINGIN",
    "hl": true,
    "react": false
   },
   {
-   "f": 1341,
-   "e": 1349,
+   "f": 1359,
+   "e": 1367,
    "cap": "SETIR",
    "hl": false,
    "react": false
   },
   {
-   "f": 1349,
-   "e": 1368,
+   "f": 1367,
+   "e": 1386,
    "cap": "RINGAN",
    "hl": true,
    "react": false
   },
   {
-   "f": 1368,
-   "e": 1376,
+   "f": 1386,
+   "e": 1394,
    "cap": "JOK",
    "hl": false,
    "react": false
   },
   {
-   "f": 1376,
-   "e": 1388,
+   "f": 1394,
+   "e": 1406,
    "cap": "EMPUK",
    "hl": true,
    "react": false
   },
   {
-   "f": 1391,
-   "e": 1397,
+   "f": 1409,
+   "e": 1415,
    "cap": "SOPIR",
    "hl": false,
    "react": false
   },
   {
-   "f": 1397,
-   "e": 1417,
+   "f": 1415,
+   "e": 1435,
    "cap": "BETAH",
    "hl": true,
    "react": false
   },
   {
-   "f": 1417,
-   "e": 1424,
+   "f": 1435,
+   "e": 1441,
    "cap": "BOS",
    "hl": false,
    "react": false
   },
   {
-   "f": 1424,
-   "e": 1436,
+   "f": 1441,
+   "e": 1454,
    "cap": "TENANG",
    "hl": true,
    "react": false
   },
   {
-   "f": 1445,
-   "e": 1460,
+   "f": 1463,
+   "e": 1477,
    "cap": "MANTAP",
    "hl": false,
    "react": true
   },
   {
-   "f": 1469,
-   "e": 1474,
+   "f": 1486,
+   "e": 1492,
    "cap": "TERUS",
    "hl": false,
    "react": false
   },
   {
-   "f": 1474,
-   "e": 1481,
+   "f": 1492,
+   "e": 1499,
    "cap": "SOAL",
    "hl": false,
    "react": false
   },
   {
-   "f": 1481,
-   "e": 1498,
+   "f": 1499,
+   "e": 1515,
    "cap": "BIAYA",
    "hl": true,
    "react": false
   },
   {
-   "f": 1501,
-   "e": 1510,
+   "f": 1518,
+   "e": 1528,
    "cap": "SERVIS",
    "hl": false,
    "react": false
   },
   {
-   "f": 1510,
-   "e": 1532,
+   "f": 1528,
+   "e": 1550,
    "cap": "GAMPANG",
    "hl": true,
    "react": false
   },
   {
-   "f": 1532,
-   "e": 1539,
+   "f": 1550,
+   "e": 1557,
    "cap": "SUKU",
    "hl": false,
    "react": false
   },
   {
-   "f": 1539,
-   "e": 1546,
+   "f": 1557,
+   "e": 1564,
    "cap": "CADANG",
    "hl": false,
    "react": false
   },
   {
-   "f": 1546,
-   "e": 1552,
+   "f": 1564,
+   "e": 1569,
    "cap": "ADA",
    "hl": false,
    "react": false
   },
   {
-   "f": 1552,
-   "e": 1554,
+   "f": 1569,
+   "e": 1572,
    "cap": "DI",
    "hl": false,
    "react": false
   },
   {
-   "f": 1554,
-   "e": 1579,
+   "f": 1572,
+   "e": 1596,
    "cap": "MANA-MANA",
    "hl": false,
    "react": false
   },
   {
-   "f": 1579,
-   "e": 1589,
+   "f": 1596,
+   "e": 1607,
    "cap": "BENGKEL",
    "hl": false,
    "react": false
   },
   {
-   "f": 1589,
-   "e": 1594,
+   "f": 1607,
+   "e": 1612,
    "cap": "MANA",
    "hl": false,
    "react": false
   },
   {
-   "f": 1594,
-   "e": 1599,
+   "f": 1612,
+   "e": 1616,
    "cap": "PUN",
    "hl": false,
    "react": false
   },
   {
-   "f": 1599,
-   "e": 1612,
+   "f": 1616,
+   "e": 1629,
    "cap": "KENAL",
    "hl": false,
    "react": false
   },
   {
-   "f": 1615,
-   "e": 1619,
+   "f": 1632,
+   "e": 1636,
    "cap": "INI",
    "hl": false,
    "react": false
   },
   {
-   "f": 1619,
-   "e": 1627,
+   "f": 1636,
+   "e": 1644,
    "cap": "MOBIL",
    "hl": false,
    "react": false
   },
   {
-   "f": 1627,
-   "e": 1631,
+   "f": 1644,
+   "e": 1648,
    "cap": "YANG",
    "hl": false,
    "react": false
   },
   {
-   "f": 1631,
-   "e": 1636,
+   "f": 1648,
+   "e": 1653,
    "cap": "NYARI",
    "hl": true,
    "react": false
   },
   {
-   "f": 1636,
-   "e": 1653,
+   "f": 1653,
+   "e": 1671,
    "cap": "DUIT",
    "hl": false,
    "react": false
   },
   {
-   "f": 1653,
-   "e": 1661,
+   "f": 1671,
+   "e": 1679,
    "cap": "BUKAN",
    "hl": false,
    "react": false
   },
   {
-   "f": 1661,
-   "e": 1663,
+   "f": 1679,
+   "e": 1681,
    "cap": "YANG",
    "hl": false,
    "react": false
   },
   {
-   "f": 1663,
-   "e": 1673,
+   "f": 1681,
+   "e": 1690,
    "cap": "NGABISIN",
    "hl": true,
    "react": false
   },
   {
-   "f": 1673,
-   "e": 1682,
+   "f": 1690,
+   "e": 1700,
    "cap": "DUIT",
    "hl": false,
    "react": false
   },
   {
-   "f": 1691,
-   "e": 1709,
+   "f": 1709,
+   "e": 1727,
    "cap": "SEKARANG",
    "hl": false,
    "react": true
   },
   {
-   "f": 1718,
-   "e": 1723,
+   "f": 1736,
+   "e": 1741,
    "cap": "COBA",
    "hl": false,
    "react": false
   },
   {
-   "f": 1723,
-   "e": 1731,
+   "f": 1741,
+   "e": 1748,
    "cap": "PIKIR",
    "hl": false,
    "react": false
   },
   {
-   "f": 1731,
-   "e": 1736,
+   "f": 1748,
+   "e": 1753,
    "cap": "PAKE",
    "hl": false,
    "react": false
   },
   {
-   "f": 1736,
-   "e": 1747,
+   "f": 1753,
+   "e": 1765,
    "cap": "OTAK",
    "hl": true,
    "react": false
   },
   {
-   "f": 1750,
-   "e": 1752,
+   "f": 1768,
+   "e": 1770,
    "cap": "LO",
    "hl": false,
    "react": false
   },
   {
-   "f": 1752,
-   "e": 1756,
+   "f": 1770,
+   "e": 1774,
    "cap": "MAU",
    "hl": false,
    "react": false
   },
   {
-   "f": 1756,
-   "e": 1764,
+   "f": 1774,
+   "e": 1782,
    "cap": "MOBIL",
    "hl": false,
    "react": false
   },
   {
-   "f": 1764,
-   "e": 1768,
+   "f": 1782,
+   "e": 1785,
    "cap": "YANG",
    "hl": false,
    "react": false
   },
   {
-   "f": 1768,
-   "e": 1776,
+   "f": 1785,
+   "e": 1793,
    "cap": "DIPUJI",
    "hl": false,
    "react": false
   },
   {
-   "f": 1776,
-   "e": 1800,
+   "f": 1793,
+   "e": 1817,
    "cap": "TETANGGA",
    "hl": true,
    "react": false
   },
   {
-   "f": 1800,
-   "e": 1805,
+   "f": 1817,
+   "e": 1823,
    "cap": "ATAU",
    "hl": false,
    "react": false
   },
   {
-   "f": 1805,
-   "e": 1813,
+   "f": 1823,
+   "e": 1831,
    "cap": "MOBIL",
    "hl": false,
    "react": false
   },
   {
-   "f": 1813,
-   "e": 1816,
+   "f": 1831,
+   "e": 1834,
    "cap": "YANG",
    "hl": false,
    "react": false
   },
   {
-   "f": 1816,
-   "e": 1821,
+   "f": 1834,
+   "e": 1839,
    "cap": "BIKIN",
    "hl": false,
    "react": false
   },
   {
-   "f": 1821,
-   "e": 1830,
+   "f": 1839,
+   "e": 1848,
    "cap": "USAHA",
    "hl": true,
    "react": false
   },
   {
-   "f": 1830,
-   "e": 1833,
+   "f": 1848,
+   "e": 1851,
    "cap": "LO",
    "hl": false,
    "react": false
   },
   {
-   "f": 1833,
-   "e": 1839,
+   "f": 1851,
+   "e": 1857,
    "cap": "JALAN",
    "hl": false,
    "react": false
   },
   {
-   "f": 1839,
-   "e": 1852,
+   "f": 1857,
+   "e": 1870,
    "cap": "TERUS",
-   "hl": false,
-   "react": false
-  },
-  {
-   "f": 1855,
-   "e": 1861,
-   "cap": "GRAN",
-   "hl": false,
-   "react": false
-  },
-  {
-   "f": 1861,
-   "e": 1867,
-   "cap": "MAX",
-   "hl": false,
-   "react": false
-  },
-  {
-   "f": 1867,
-   "e": 1873,
-   "cap": "EMANG",
    "hl": false,
    "react": false
   },
   {
    "f": 1873,
-   "e": 1877,
+   "e": 1879,
+   "cap": "GRAN",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 1879,
+   "e": 1885,
+   "cap": "MAX",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 1885,
+   "e": 1891,
+   "cap": "EMANG",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 1891,
+   "e": 1895,
    "cap": "NGGAK",
    "hl": false,
    "react": false
   },
   {
-   "f": 1877,
-   "e": 1893,
+   "f": 1895,
+   "e": 1911,
    "cap": "GANTENG",
    "hl": true,
    "react": false
   },
   {
-   "f": 1902,
-   "e": 1916,
+   "f": 1920,
+   "e": 1934,
    "cap": "ADUH",
    "hl": false,
    "react": true
   },
   {
-   "f": 1925,
-   "e": 1929,
+   "f": 1943,
+   "e": 1947,
    "cap": "TAPI",
    "hl": false,
    "react": false
   },
   {
-   "f": 1929,
-   "e": 1935,
+   "f": 1947,
+   "e": 1952,
    "cap": "SOAL",
    "hl": false,
    "react": false
   },
   {
-   "f": 1935,
-   "e": 1956,
+   "f": 1952,
+   "e": 1973,
    "cap": "KERJA",
    "hl": false,
    "react": false
   },
   {
-   "f": 1956,
-   "e": 1961,
+   "f": 1973,
+   "e": 1979,
    "cap": "DIA",
    "hl": false,
    "react": false
   },
   {
-   "f": 1961,
-   "e": 1965,
+   "f": 1979,
+   "e": 1983,
    "cap": "NGGAK",
    "hl": false,
    "react": false
   },
   {
-   "f": 1965,
-   "e": 1970,
+   "f": 1983,
+   "e": 1988,
    "cap": "PERNAH",
    "hl": false,
    "react": false
   },
   {
-   "f": 1970,
-   "e": 1985,
+   "f": 1988,
+   "e": 2003,
    "cap": "BOLOS",
    "hl": true,
    "react": false
   },
   {
-   "f": 1988,
-   "e": 1994,
+   "f": 2006,
+   "e": 2012,
    "cap": "LAGI",
    "hl": false,
    "react": false
   },
   {
-   "f": 1994,
-   "e": 1999,
+   "f": 2012,
+   "e": 2017,
    "cap": "ADA",
    "hl": false,
    "react": false
   },
   {
-   "f": 1999,
-   "e": 2005,
+   "f": 2017,
+   "e": 2022,
    "cap": "PROMO",
    "hl": true,
    "react": false
   },
   {
-   "f": 2005,
-   "e": 2010,
+   "f": 2022,
+   "e": 2028,
    "cap": "AKHIR",
    "hl": false,
    "react": false
   },
   {
-   "f": 2010,
-   "e": 2030,
+   "f": 2028,
+   "e": 2048,
    "cap": "TAHUN",
    "hl": false,
    "react": false
   },
   {
-   "f": 2030,
-   "e": 2038,
+   "f": 2048,
+   "e": 2055,
    "cap": "DP",
    "hl": false,
    "react": false
   },
   {
-   "f": 2038,
-   "e": 2051,
+   "f": 2055,
+   "e": 2069,
    "cap": "RINGAN",
    "hl": true,
    "react": false
   },
   {
-   "f": 2054,
-   "e": 2062,
+   "f": 2072,
+   "e": 2080,
    "cap": "LANGSUNG",
    "hl": false,
    "react": false
   },
   {
-   "f": 2062,
-   "e": 2067,
+   "f": 2080,
+   "e": 2085,
    "cap": "CHAT",
    "hl": false,
    "react": false
   },
   {
-   "f": 2067,
-   "e": 2071,
+   "f": 2085,
+   "e": 2089,
    "cap": "DIO",
    "hl": true,
    "react": false
   },
   {
-   "f": 2071,
-   "e": 2098,
+   "f": 2089,
+   "e": 2115,
    "cap": "DAIHATSU",
    "hl": true,
    "react": false
   },
   {
-   "f": 2098,
-   "e": 2109,
+   "f": 2115,
+   "e": 2126,
    "cap": "NOMORNYA",
    "hl": false,
    "react": false
   },
   {
-   "f": 2109,
-   "e": 2113,
+   "f": 2126,
+   "e": 2131,
    "cap": "ADA",
    "hl": false,
    "react": false
   },
   {
-   "f": 2113,
-   "e": 2116,
+   "f": 2131,
+   "e": 2133,
    "cap": "DI",
    "hl": false,
    "react": false
   },
   {
-   "f": 2116,
-   "e": 2129,
+   "f": 2133,
+   "e": 2147,
    "cap": "LAYAR",
    "hl": false,
    "react": false
   },
   {
-   "f": 2132,
-   "e": 2140,
+   "f": 2150,
+   "e": 2158,
    "cap": "COMMENT",
    "hl": true,
    "react": false
   },
   {
-   "f": 2140,
-   "e": 2149,
+   "f": 2158,
+   "e": 2167,
    "cap": "PENDAPAT",
    "hl": false,
    "react": false
   },
   {
-   "f": 2149,
-   "e": 2165,
+   "f": 2167,
+   "e": 2183,
    "cap": "KALIAN",
    "hl": false,
    "react": false
   },
   {
-   "f": 2168,
-   "e": 2174,
+   "f": 2186,
+   "e": 2191,
    "cap": "FOLLOW",
    "hl": true,
    "react": false
   },
   {
-   "f": 2174,
-   "e": 2192,
+   "f": 2191,
+   "e": 2210,
    "cap": "TERUS",
    "hl": false,
    "react": false
   },
   {
-   "f": 2192,
-   "e": 2198,
+   "f": 2210,
+   "e": 2216,
    "cap": "BIAR",
    "hl": false,
    "react": false
   },
   {
-   "f": 2198,
-   "e": 2210,
+   "f": 2216,
+   "e": 2228,
    "cap": "PENGETAHUAN",
    "hl": false,
    "react": false
   },
   {
-   "f": 2210,
-   "e": 2223,
+   "f": 2228,
+   "e": 2240,
    "cap": "OTOMOTIF",
    "hl": false,
    "react": false
   },
   {
-   "f": 2223,
-   "e": 2225,
+   "f": 2240,
+   "e": 2243,
    "cap": "LO",
    "hl": false,
    "react": false
   },
   {
-   "f": 2225,
-   "e": 2231,
+   "f": 2243,
+   "e": 2248,
    "cap": "NAIK",
    "hl": false,
    "react": false
   },
   {
-   "f": 2231,
-   "e": 2244,
+   "f": 2248,
+   "e": 2262,
    "cap": "LEVEL",
    "hl": true,
    "react": false
@@ -1442,7 +1456,8 @@
    "kind": "talk",
    "face": -1,
    "text": "Bang! Roasting Gran Max dong!",
-   "i": 0
+   "i": 0,
+   "pose": "pointUp"
   },
   {
    "f": 88,
@@ -1450,7 +1465,8 @@
    "kind": "talk",
    "face": -1,
    "text": "Mobil kotak yang katanya cuma buat angkut galon!",
-   "i": 1
+   "i": 1,
+   "pose": "pointUp"
   },
   {
    "f": 155,
@@ -1459,6 +1475,7 @@
    "face": 3,
    "text": "Hahaha!",
    "i": 2,
+   "pose": null,
    "cap": "HAHAHA!"
   },
   {
@@ -1467,7 +1484,8 @@
    "kind": "talk",
    "face": -1,
    "text": "Gran Max!",
-   "i": 3
+   "i": 3,
+   "pose": null
   },
   {
    "f": 207,
@@ -1475,7 +1493,8 @@
    "kind": "talk",
    "face": -1,
    "text": "Mobil yang bentuknya kayak kardus mi instan dikasih roda empat!",
-   "i": 4
+   "i": 4,
+   "pose": null
   },
   {
    "f": 284,
@@ -1483,7 +1502,8 @@
    "kind": "talk",
    "face": -1,
    "text": "Nggak ada emblem balap, nggak ada body kit, nggak ada gaya-gayanya sama sekali!",
-   "i": 5
+   "i": 5,
+   "pose": null
   },
   {
    "f": 400,
@@ -1492,6 +1512,7 @@
    "face": 1,
    "text": "Waduh!",
    "i": 6,
+   "pose": null,
    "cap": "WADUH!"
   },
   {
@@ -1500,245 +1521,275 @@
    "kind": "talk",
    "face": -1,
    "text": "Tapi tunggu dulu, Bang!",
-   "i": 7
+   "i": 7,
+   "pose": null
   },
   {
    "f": 477,
-   "d": 16,
+   "d": 29,
    "kind": "react",
    "face": 5,
-   "text": "Eits!",
+   "text": "Eh, eh!",
    "i": 8,
-   "cap": "EITS!"
+   "pose": null,
+   "cap": "EH, EH!"
   },
   {
-   "f": 501,
+   "f": 513,
    "d": 42,
    "kind": "talk",
    "face": -1,
    "text": "Jangan buru-buru ngeremehin.",
-   "i": 9
+   "i": 9,
+   "pose": null
   },
   {
-   "f": 545,
+   "f": 557,
    "d": 119,
    "kind": "talk",
    "face": -1,
    "text": "Kotak inilah yang tiap subuh udah nongkrong di pasar, pas mobil keren lo masih tidur di garasi!",
-   "i": 10
+   "i": 10,
+   "pose": null
   },
   {
-   "f": 666,
+   "f": 678,
    "d": 62,
    "kind": "talk",
    "face": -1,
    "text": "Pertama! Baknya.",
-   "i": 11
+   "i": 11,
+   "pose": null
   },
   {
-   "f": 729,
+   "f": 742,
    "d": 56,
    "kind": "talk",
    "face": -1,
    "text": "Rata, lega, kuat.",
-   "i": 12
+   "i": 12,
+   "pose": null
   },
   {
-   "f": 787,
+   "f": 800,
    "d": 121,
    "kind": "talk",
    "face": -1,
    "text": "Mau angkut sayur, galon, semen, sampai kulkas tetangga juga bisa!",
-   "i": 13
+   "i": 13,
+   "pose": null
   },
   {
-   "f": 916,
+   "f": 929,
    "d": 18,
    "kind": "react",
    "face": 4,
    "text": "Hajar!",
    "i": 14,
+   "pose": null,
    "cap": "HAJAR!"
   },
   {
-   "f": 942,
+   "f": 955,
    "d": 57,
    "kind": "talk",
    "face": -1,
    "text": "Kedua! Mesin!",
-   "i": 15
+   "i": 15,
+   "pose": null
   },
   {
-   "f": 1001,
+   "f": 1014,
    "d": 66,
    "kind": "talk",
    "face": -1,
    "text": "Satu koma lima liter, Dual VVT-i.",
-   "i": 16
+   "i": 16,
+   "pose": null
   },
   {
-   "f": 1070,
+   "f": 1082,
    "d": 100,
    "kind": "talk",
    "face": -1,
    "text": "Dipakai kerja dari pagi sampai malam, nggak rewel, nggak manja!",
-   "i": 17
+   "i": 17,
+   "pose": null
   },
   {
-   "f": 1172,
+   "f": 1184,
    "d": 24,
    "kind": "talk",
    "face": -1,
    "text": "Masuk ke kabin!",
-   "i": 18
+   "i": 18,
+   "pose": null
   },
   {
-   "f": 1198,
+   "f": 1210,
    "d": 83,
    "kind": "talk",
    "face": -1,
    "text": "Jangan ngarep jok kulit sama layar segede TV ya, Bang.",
-   "i": 19
+   "i": 19,
+   "pose": null
   },
   {
-   "f": 1289,
-   "d": 13,
+   "f": 1301,
+   "d": 18,
    "kind": "react",
    "face": 2,
-   "text": "Hmm...",
+   "text": "Masa sih?",
    "i": 20,
-   "cap": "HMM..."
+   "pose": null,
+   "cap": "MASA SIH?"
   },
   {
-   "f": 1310,
+   "f": 1327,
    "d": 79,
    "kind": "talk",
    "face": -1,
    "text": "Tapi AC dingin, setir ringan, jok empuk.",
-   "i": 21
+   "i": 21,
+   "pose": null
   },
   {
-   "f": 1391,
+   "f": 1409,
    "d": 46,
    "kind": "talk",
    "face": -1,
    "text": "Sopir betah, bos tenang!",
-   "i": 22
+   "i": 22,
+   "pose": null
   },
   {
-   "f": 1445,
+   "f": 1463,
    "d": 15,
    "kind": "react",
    "face": 0,
    "text": "Mantap!",
    "i": 23,
+   "pose": null,
    "cap": "MANTAP!"
   },
   {
-   "f": 1469,
+   "f": 1486,
    "d": 30,
    "kind": "talk",
    "face": -1,
    "text": "Terus soal biaya.",
-   "i": 24
+   "i": 24,
+   "pose": null
   },
   {
-   "f": 1501,
+   "f": 1518,
    "d": 112,
    "kind": "talk",
    "face": -1,
    "text": "Servis gampang, suku cadang ada di mana-mana, bengkel mana pun kenal.",
-   "i": 25
+   "i": 25,
+   "pose": null
   },
   {
-   "f": 1615,
+   "f": 1632,
    "d": 68,
    "kind": "talk",
    "face": -1,
    "text": "Ini mobil yang nyari duit, bukan yang ngabisin duit!",
-   "i": 26
+   "i": 26,
+   "pose": null
   },
   {
-   "f": 1691,
+   "f": 1709,
    "d": 19,
    "kind": "react",
    "face": 7,
    "text": "Sekarang!",
    "i": 27,
+   "pose": null,
    "cap": "SEKARANG!"
   },
   {
-   "f": 1718,
+   "f": 1736,
    "d": 30,
    "kind": "talk",
    "face": -1,
    "text": "Coba pikir pake otak!",
-   "i": 28
+   "i": 28,
+   "pose": null
   },
   {
-   "f": 1750,
+   "f": 1768,
    "d": 103,
    "kind": "talk",
    "face": -1,
    "text": "Lo mau mobil yang dipuji tetangga, atau mobil yang bikin usaha lo jalan terus?",
-   "i": 29
+   "i": 29,
+   "pose": null
   },
   {
-   "f": 1855,
+   "f": 1873,
    "d": 39,
    "kind": "talk",
    "face": -1,
    "text": "Gran Max emang nggak ganteng.",
-   "i": 30
+   "i": 30,
+   "pose": null
   },
   {
-   "f": 1902,
+   "f": 1920,
    "d": 15,
    "kind": "react",
    "face": 6,
    "text": "Aduh!",
    "i": 31,
+   "pose": null,
    "cap": "ADUH!"
   },
   {
-   "f": 1925,
+   "f": 1943,
    "d": 61,
    "kind": "talk",
    "face": -1,
    "text": "Tapi soal kerja, dia nggak pernah bolos!",
-   "i": 32
+   "i": 32,
+   "pose": null
   },
   {
-   "f": 1988,
+   "f": 2006,
    "d": 64,
    "kind": "talk",
    "face": -1,
    "text": "Lagi ada promo akhir tahun, DP ringan!",
-   "i": 33
+   "i": 33,
+   "pose": "pointUp"
   },
   {
-   "f": 2054,
+   "f": 2072,
    "d": 77,
    "kind": "talk",
    "face": -1,
    "text": "Langsung chat Dio Daihatsu, nomornya ada di layar!",
-   "i": 34
+   "i": 34,
+   "pose": "pointUp"
   },
   {
-   "f": 2132,
+   "f": 2150,
    "d": 34,
    "kind": "talk",
    "face": -1,
    "text": "Comment pendapat kalian!",
-   "i": 35
+   "i": 35,
+   "pose": "open"
   },
   {
-   "f": 2168,
+   "f": 2186,
    "d": 77,
    "kind": "talk",
    "face": -1,
    "text": "Follow terus, biar pengetahuan otomotif lo naik level!",
-   "i": 36
+   "i": 36,
+   "pose": "point"
   }
  ],
  "shots": [
@@ -1761,101 +1812,101 @@
    "clip": "pu_silver",
    "t": 8.88,
    "label": "TAMPAK DEPAN",
-   "d": 217
+   "d": 229
   },
   {
-   "f": 501,
+   "f": 513,
    "clip": "pasar",
    "t": 0.2,
    "label": "DI PASAR",
    "d": 165
   },
   {
-   "f": 666,
+   "f": 678,
    "clip": "pu_silver",
    "t": 25.48,
    "label": "BAK",
-   "d": 121
+   "d": 122
   },
   {
-   "f": 787,
+   "f": 800,
    "clip": "detail",
    "t": 101.0,
    "label": "BAK RATA",
    "d": 155
   },
   {
-   "f": 942,
+   "f": 955,
    "clip": "pu_silver",
    "t": 32.67,
    "label": "MESIN",
-   "d": 128
+   "d": 127
   },
   {
-   "f": 1070,
+   "f": 1082,
    "clip": "spbu",
    "t": 18.0,
    "label": "DI JALAN",
    "d": 102
   },
   {
-   "f": 1172,
+   "f": 1184,
    "clip": "pu_silver",
    "t": 12.97,
    "label": "KABIN",
-   "d": 138
+   "d": 143
   },
   {
-   "f": 1310,
+   "f": 1327,
    "clip": "detail",
    "t": 28.0,
    "label": "AC & SETIR",
-   "d": 81
+   "d": 82
   },
   {
-   "f": 1391,
+   "f": 1409,
    "clip": "detail",
    "t": 85.0,
    "label": "JOK",
-   "d": 78
+   "d": 77
   },
   {
-   "f": 1469,
+   "f": 1486,
    "clip": "spbu",
    "t": 1.0,
    "label": "BIAYA",
    "d": 146
   },
   {
-   "f": 1615,
+   "f": 1632,
    "clip": "pasar",
    "t": 4.6,
    "label": "CARI CUAN",
-   "d": 103
+   "d": 104
   },
   {
-   "f": 1718,
+   "f": 1736,
    "clip": "blindvan",
    "t": 32.0,
    "label": "BLIND VAN",
    "d": 32
   },
   {
-   "f": 1750,
+   "f": 1768,
    "clip": "pasar",
    "t": 10.5,
    "label": "USAHA JALAN",
    "d": 105
   },
   {
-   "f": 1855,
+   "f": 1873,
    "clip": "blindvan",
    "t": 50.8,
    "label": "GRAN MAX",
    "d": 70
   },
   {
-   "f": 1925,
+   "f": 1943,
    "clip": "pu_silver",
    "t": 36.27,
    "label": "SIAP KERJA",
@@ -1874,7 +1925,7 @@
   "promo": "PROMO AKHIR TAHUN · DP RINGAN",
   "handle": "@dio.daihatsu",
   "fine": "*Syarat & ketentuan berlaku",
-  "f": 1988,
-  "follow": 2168
+  "f": 2006,
+  "follow": 2186
  }
 }

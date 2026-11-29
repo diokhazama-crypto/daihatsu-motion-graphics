@@ -18,6 +18,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import data from "./roasting.json";
+import { ToonAvatar } from "./Toon";
 
 // Gaya "roasting" ala presenter kartun kanan-bawah: karakter sales Daihatsu lip-sync,
 // kedip, goyang & angguk tiap kata; sisipan heboh = potong ke close-up ekspresi.
@@ -369,7 +370,7 @@ const Cta: React.FC = () => {
         }}
       >
         <div style={{ background: RED, padding: "26px 0", textAlign: "center" }}>
-          <div style={{ ...capStyle(76, "#fff"), WebkitTextStroke: "0px", textShadow: "0 4px 0 rgba(0,0,0,0.35)", transform: "skewX(-8deg)" }}>
+          <div style={{ ...capStyle(56, "#fff"), WebkitTextStroke: "0px", textShadow: "0 4px 0 rgba(0,0,0,0.35)", transform: "skewX(-8deg)" }}>
             {c.promo}
           </div>
         </div>
@@ -438,7 +439,7 @@ const Vignette: React.FC = () => (
   <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,0.45) 100%)", pointerEvents: "none" }} />
 );
 
-export const DioRoasting: React.FC = () => {
+export const DioRoasting: React.FC<{ toon?: boolean }> = ({ toon }) => {
   useFonts();
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
@@ -447,7 +448,7 @@ export const DioRoasting: React.FC = () => {
       <Burst />
       <Card />
       <Cta />
-      <Avatar />
+      {toon ? <ToonAvatar /> : <Avatar />}
       <Caption />
       <ReactCaption />
       <Audio src={staticFile(data.audio)} />
