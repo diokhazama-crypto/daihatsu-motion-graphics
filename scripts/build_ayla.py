@@ -62,6 +62,9 @@ POSE_BY_FIRST_WORD = {
 }
 # karakter: "sprite" = karakter foto tanpa tangan (versi pertama) | "rig" = karakter bertangan
 CHARACTER = "sprite"
+OUT_JSON = "ayla.json"  # di src/
+AUDIO_REL = "ayla/audio.wav"  # di public/
+CAP_Y = 330  # posisi teks per kata (px dari atas)
 CARD = {"user": "@calon_pembeli", "text": "Bang, Ayla bagus nggak? Rencana mau ambil nih", "until_word": 5}
 CTA = {"name": "DIO DAIHATSU", "phone": "0822-5699-6949", "promo": "CICILAN RAMAH DI KANTONG",
        "handle": "@dio.daihatsu", "fine": "*Syarat & ketentuan berlaku", "comment": "AYLA",
@@ -178,10 +181,10 @@ def build():
     cta = {k: v for k, v in CTA.items() if not k.endswith("_word")}
     cta.update(f=int(round(words[CTA["start_word"]]["s"] * FPS)), follow=int(round(words[CTA["comment_word"]]["s"] * FPS)))
 
-    out = {"fps": FPS, "durationInFrames": nf, "audio": "ayla/audio.wav", "music": None, "hasClips": has_clips,
-           "character": CHARACTER,
+    out = {"fps": FPS, "durationInFrames": nf, "audio": AUDIO_REL, "music": None, "hasClips": has_clips,
+           "character": CHARACTER, "capY": CAP_Y,
            "mouth": code, "words": out_words, "lines": lines, "shots": shots, "card": card, "cta": cta}
-    json.dump(out, open(os.path.join(ROOT, "src", "ayla.json"), "w"), indent=1, ensure_ascii=False)
+    json.dump(out, open(os.path.join(ROOT, "src", OUT_JSON), "w"), indent=1, ensure_ascii=False)
     print(f"durasi {total:.1f} dtk, {nf} frame, klip tersedia: {has_clips}")
 
 

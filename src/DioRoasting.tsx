@@ -19,6 +19,7 @@ import {
 } from "remotion";
 import roastingJson from "./roasting.json";
 import aylaJson from "./ayla.json";
+import voDioJson from "./vo_dio.json";
 import rig from "./rig.json";
 
 const RIG_K = 0.62; // skala badan rig di layar
@@ -572,7 +573,7 @@ const makeRoasting = (data: RoastData): React.FC => {
     const s = interpolate(k, [0, 4], [1.35, 1], { ...clamp, easing: outCubic });
     const len = cur.cap.length;
     const size = Math.min(140, 960 / (len * 0.5));
-    const y = f < data.card.e + 6 ? 760 : f >= data.cta.f ? 800 : 330;
+    const y = f < data.card.e + 6 ? 760 : f >= data.cta.f ? 800 : (data.capY ?? 330);
     return (
       <AbsoluteFill style={{ alignItems: "center", top: y, height: 220 }}>
         <div style={{ ...capStyle(size, cur.hl ? YELLOW : "#fff"), transform: `skewX(-10deg) scale(${s}) rotate(${cur.hl ? -3 : 0}deg)` }}>{cur.cap}</div>
@@ -761,3 +762,4 @@ const makeRoasting = (data: RoastData): React.FC => {
 
 export const DioRoasting = makeRoasting(roastingJson);
 export const DioAyla = makeRoasting(aylaJson);
+export const DioVO = makeRoasting(voDioJson);

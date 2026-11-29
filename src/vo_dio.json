@@ -1,0 +1,353 @@
+{
+ "fps": 30,
+ "durationInFrames": 583,
+ "audio": "vo_dio/audio.wav",
+ "music": null,
+ "hasClips": true,
+ "character": "sprite",
+ "capY": 930,
+ "mouth": "000000000115555555555566444556633311444666444eeec222114444111100000000000005555113333333344466555550000001133331133330000000000000000000000000000000000000000000001133115555113333113331114444444444664444002222114444113330000000000000333113333113333666003333000555566444411133331115555000aaaa000336666111112221155555111333311000333666555550000000000000000000000006662223331133333333333336644664411333115555555dddd330000000000000000033331144441144444444555111155555551133113311441144441144440aaaa00000000000000000000000000000000000000000000000000000000000000000000000000000000000aaaa000",
+ "words": [
+  {
+   "f": 0,
+   "e": 16,
+   "cap": "LAGI",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 16,
+   "e": 22,
+   "cap": "CARI",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 22,
+   "e": 29,
+   "cap": "MOBIL",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 29,
+   "e": 39,
+   "cap": "BARU",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 39,
+   "e": 46,
+   "cap": "BUAT",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 46,
+   "e": 70,
+   "cap": "KELUARGA",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 73,
+   "e": 79,
+   "cap": "DI",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 79,
+   "e": 92,
+   "cap": "DAIHATSU",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 92,
+   "e": 117,
+   "cap": "PILIHANNYA",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 117,
+   "e": 133,
+   "cap": "BANYAK",
+   "hl": true,
+   "react": true
+  },
+  {
+   "f": 133,
+   "e": 152,
+   "cap": "BANGET",
+   "hl": false,
+   "react": true
+  },
+  {
+   "f": 158,
+   "e": 166,
+   "cap": "ADA",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 166,
+   "e": 178,
+   "cap": "SIGRA",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 178,
+   "e": 183,
+   "cap": "YANG",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 183,
+   "e": 196,
+   "cap": "COCOK",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 196,
+   "e": 201,
+   "cap": "BUAT",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 201,
+   "e": 227,
+   "cap": "KELUARGA",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 229,
+   "e": 241,
+   "cap": "AYLA",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 241,
+   "e": 247,
+   "cap": "YANG",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 247,
+   "e": 263,
+   "cap": "PRAKTIS",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 263,
+   "e": 269,
+   "cap": "BUAT",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 269,
+   "e": 290,
+   "cap": "HARIAN",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 291,
+   "e": 299,
+   "cap": "SAMPAI",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 299,
+   "e": 314,
+   "cap": "TERIOS",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 314,
+   "e": 321,
+   "cap": "YANG",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 321,
+   "e": 337,
+   "cap": "TAMPIL",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 337,
+   "e": 357,
+   "cap": "GAGAH",
+   "hl": true,
+   "react": true
+  },
+  {
+   "f": 361,
+   "e": 379,
+   "cap": "PENASARAN",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 379,
+   "e": 385,
+   "cap": "SAMA",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 385,
+   "e": 393,
+   "cap": "PROMO",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 393,
+   "e": 398,
+   "cap": "DAN",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 398,
+   "e": 420,
+   "cap": "CICILANNYA",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 428,
+   "e": 440,
+   "cap": "LANGSUNG",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 440,
+   "e": 453,
+   "cap": "HUBUNGI",
+   "hl": false,
+   "react": false
+  },
+  {
+   "f": 453,
+   "e": 464,
+   "cap": "DIO",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 464,
+   "e": 476,
+   "cap": "DAIHATSU",
+   "hl": true,
+   "react": false
+  },
+  {
+   "f": 476,
+   "e": 495,
+   "cap": "GROGOT",
+   "hl": true,
+   "react": false
+  }
+ ],
+ "lines": [
+  {
+   "f": 0,
+   "d": 63,
+   "kind": "talk",
+   "face": -1,
+   "text": "Lagi cari mobil baru buat keluarga.",
+   "i": 2,
+   "pose": null
+  },
+  {
+   "f": 73,
+   "d": 44,
+   "kind": "talk",
+   "face": -1,
+   "text": "Di Daihatsu pilihannya",
+   "i": 3,
+   "pose": null
+  },
+  {
+   "f": 117,
+   "d": 28,
+   "kind": "react",
+   "face": 1,
+   "text": "BANYAK BANGET!",
+   "i": 9,
+   "cap": "BANYAK BANGET!"
+  },
+  {
+   "f": 158,
+   "d": 178,
+   "kind": "talk",
+   "face": -1,
+   "text": "Ada Sigra yang cocok buat keluarga, Ayla yang praktis buat harian, sampai Terios yang tampil",
+   "i": 4,
+   "pose": null
+  },
+  {
+   "f": 337,
+   "d": 14,
+   "kind": "react",
+   "face": 4,
+   "text": "GAGAH!",
+   "i": 26,
+   "cap": "GAGAH!"
+  },
+  {
+   "f": 361,
+   "d": 127,
+   "kind": "talk",
+   "face": -1,
+   "text": "Penasaran sama promo dan cicilannya, langsung hubungi Dio Daihatsu Grogot.",
+   "i": 5,
+   "pose": null
+  }
+ ],
+ "shots": [
+  {
+   "f": 0,
+   "clip": "vo_dio",
+   "t": 0.0,
+   "label": "FOOTAGE",
+   "d": 583,
+   "rate": 0.998
+  }
+ ],
+ "card": {
+  "user": "@calon_pembeli",
+  "text": "Kak, mobil baru buat keluarga yang bagus apa ya?",
+  "f": 0,
+  "e": 63
+ },
+ "cta": {
+  "name": "DIO DAIHATSU",
+  "phone": "0822-5699-6949",
+  "promo": "PROMO & CICILAN RINGAN",
+  "handle": "@dio.daihatsu",
+  "fine": "*Syarat & ketentuan berlaku",
+  "comment": null,
+  "f": 361,
+  "follow": 440
+ }
+}

@@ -4,7 +4,8 @@ import { GranMaxIklan } from "./GranMaxIklan";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 import roasting from "./roasting.json";
-import { DioAyla, DioRoasting } from "./DioRoasting";
+import { DioAyla, DioRoasting, DioVO } from "./DioRoasting";
+import voDio from "./vo_dio.json";
 import ayla from "./ayla.json";
 
 export const RemotionRoot: React.FC = () => (
@@ -42,6 +43,15 @@ export const RemotionRoot: React.FC = () => (
       component={DioAyla}
       durationInFrames={ayla.durationInFrames}
       fps={ayla.fps}
+      width={1080}
+      height={1920}
+    />
+    {/* Dio Daihatsu voice over: footage + VO jadi, ditambah karakter (scripts/build_vo_dio.py) */}
+    <Composition
+      id="DioVO"
+      component={DioVO}
+      durationInFrames={voDio.durationInFrames}
+      fps={voDio.fps}
       width={1080}
       height={1920}
     />
