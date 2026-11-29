@@ -36,11 +36,10 @@ OUTDIR = os.path.join(ROOT, "public", "roasting")
 # face: 0 senyum miring 1 kaget 2 curiga 3 ketawa 4 sombong 5 marah 6 panik 7 mikir
 # hl  : kata yang diberi warna kuning
 # shot: (klip, detik, label) -> ganti latar mulai kalimat ini
-# pose: (versi karakter kode) point | pointUp | explain | open | hip  (kosong = bergiliran)
 # ---------------------------------------------------------------------------
 LINES = [
-    dict(t="Bang! Roasting Gran Max dong!", card=True, pose="pointUp", shot=("pu_silver", 4.8, "GRAN MAX PICK UP")),
-    dict(t="Mobil kotak yang katanya cuma buat angkut galon!", card=True, pose="pointUp", hl=["galon"]),
+    dict(t="Bang! Roasting Gran Max dong!", card=True, shot=("pu_silver", 4.8, "GRAN MAX PICK UP")),
+    dict(t="Mobil kotak yang katanya cuma buat angkut galon!", card=True, hl=["galon"]),
     dict(t="Hahaha!", kind="react", face=3, cap="HAHAHA!"),
     dict(t="Gran Max!", hl=["gran", "max"], shot=("pu_silver", 39.7, "GRAN MAX")),
     dict(t="Mobil yang bentuknya kayak kardus mi instan dikasih roda empat!", hl=["kardus"]),
@@ -79,10 +78,10 @@ LINES = [
     dict(t="Gran Max emang nggak ganteng.", hl=["ganteng"], shot=("blindvan", 50.8, "GRAN MAX")),
     dict(t="Aduh!", kind="react", face=6, cap="ADUH!"),
     dict(t="Tapi soal kerja, dia nggak pernah bolos!", hl=["bolos"], shot=("pu_silver", 36.27, "SIAP KERJA")),
-    dict(t="Lagi ada promo akhir tahun, DP ringan!", hl=["promo", "ringan"], cta=True, pose="pointUp"),
-    dict(t="Langsung chat Dio Daihatsu, nomornya ada di layar!", hl=["dio", "daihatsu"], pose="pointUp"),
-    dict(t="Comment pendapat kalian!", hl=["comment"], pose="open"),
-    dict(t="Follow terus, biar pengetahuan otomotif lo naik level!", hl=["follow", "level!"], follow=True, pose="point"),
+    dict(t="Lagi ada promo akhir tahun, DP ringan!", hl=["promo", "ringan"], cta=True),
+    dict(t="Langsung chat Dio Daihatsu, nomornya ada di layar!", hl=["dio", "daihatsu"]),
+    dict(t="Comment pendapat kalian!", hl=["comment"]),
+    dict(t="Follow terus, biar pengetahuan otomotif lo naik level!", hl=["follow", "level!"], follow=True),
 ]
 
 CARD = {"user": "@pelanggan_setia", "text": "Bang. Roasting Gran Max dong! Mobil kotak yang katanya cuma buat angkut galon wkwk"}
@@ -253,7 +252,7 @@ def build():
         dur = len(a) / SR
         f0 = int(round(start * FPS))
         lines.append({"f": f0, "d": int(round(dur * FPS)) + 1, "kind": kind, "face": L.get("face", -1),
-                      "text": L["t"], "i": i, "pose": L.get("pose")})
+                      "text": L["t"], "i": i})
         hl = [h.lower() for h in L.get("hl", [])]
         cw = L.get("cap_words", {})
         for j, w in enumerate(ws):

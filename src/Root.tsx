@@ -35,15 +35,5 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
     />
-    {/* Roasting: karakter digambar dengan kode (SVG, lengan bisa menunjuk/gestur) */}
-    <Composition
-      id="DioRoastingToon"
-      component={DioRoasting}
-      defaultProps={{ toon: true }}
-      durationInFrames={roasting.durationInFrames}
-      fps={roasting.fps}
-      width={1080}
-      height={1920}
-    />
   </>
 );
