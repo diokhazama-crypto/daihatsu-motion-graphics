@@ -6,3 +6,5 @@ public/iklan_music.wav
 assets/
 .DS_Store
 public/roasting/
+public/ayla/
+__pycache__/
