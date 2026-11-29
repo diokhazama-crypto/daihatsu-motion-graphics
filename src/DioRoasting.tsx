@@ -451,11 +451,14 @@ const makeRoasting = (data: RoastData): React.FC => {
     }
 
     const sway = 1.5 * Math.sin(t * 2 * Math.PI * 0.32) + 0.7 * Math.sin(t * 2 * Math.PI * 0.77 + 1.3);
-    const breathe = 1; // tanpa denyut napas (badan diam, tidak bergetar)
+    // motion "awal" = gerak versi pertama (angguk/goyang tiap kata, condong per kalimat, napas); lainnya = badan diam
+    const lively = data.motion === "awal";
+    const breathe = lively ? 1 + 0.008 * Math.sin(t * 2 * Math.PI * 0.4) : 1;
     const enter = interpolate(f, [0, 16], [700, 0], { ...clamp, easing: outBack });
 
-    void lean; void sway; void breathe; void nod; void pop; void open; void t;
-    const ty = enter;
+    const ty = lively ? enter - open * 10 - nod * 14 : enter;
+    const bodyRot = lively ? sway + lean - nod * 2.2 : 0;
+    const bodySc = lively ? 1.02 + pop * 0.045 : 1.02;
 
     // reaksi close-up
     let faceV = 0;
@@ -464,8 +467,8 @@ const makeRoasting = (data: RoastData): React.FC => {
     if (r) {
       const k = f - r.f;
       faceV = f >= r.f - 1 && f < r.f + r.d + 10 ? 1 : 0; // potong keras, seperti referensi
-      faceScale = interpolate(k, [-3, 4], [0.7, 1], { ...clamp, easing: outBack }) ;
-      faceRot = 0;
+      faceScale = interpolate(k, [-3, 4], [0.7, 1], { ...clamp, easing: outBack }) * (lively ? 1 + 0.02 * Math.sin(k * 0.5) : 1);
+      faceRot = lively ? Math.sin(k * 1.9) * 5 * Math.exp(-Math.max(0, k) / 5) + ([5, 6].includes(r.face) ? Math.sin(k * 3) * 1.2 : 0) : 0;
     }
 
     const layer: React.CSSProperties = { position: "absolute", left: 0, top: 0, width: SPR, height: SPR };
@@ -481,7 +484,7 @@ const makeRoasting = (data: RoastData): React.FC => {
             height: SPR,
             left: 1080 - SPR + 150,
             top: 1920 - SPR + 20,
-            transform: `translateY(${ty}px) scale(1.02)`,
+            transform: `translateY(${ty}px) rotate(${bodyRot}deg) scale(${bodySc * breathe}, ${bodySc})`,
             transformOrigin: "50% 100%",
             opacity: 1 - faceV,
             filter: "drop-shadow(0 12px 24px rgba(0,0,0,0.45))",
