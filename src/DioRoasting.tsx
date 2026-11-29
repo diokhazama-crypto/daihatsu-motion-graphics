@@ -174,11 +174,11 @@ const makeRoasting = (data: RoastData): React.FC => {
   const POSES: Record<string, { A: ArmPose; B: ArmPose }> = {
     rest: { A: REST_A, B: REST_B },
     // aturan: |bend| pergelangan <= 12 derajat (telapak lurus dgn lengan bawah), tekukan siku <= ~105 derajat
-    point: { A: { a1: 66, aF: 160, hand: "point", bend: 12 }, B: REST_B },
-    pointUp: { A: { a1: 72, aF: 172, hand: "point", bend: 12 }, B: REST_B },
-    palms: { A: { a1: 58, aF: 160, hand: "palm", bend: -8 }, B: { a1: -40, aF: -150, hand: "palm", bend: 8 } },
+    point: { A: { a1: 42, aF: 162, hand: "point", bend: 12 }, B: REST_B },
+    pointUp: { A: { a1: 46, aF: 170, hand: "point", bend: 12 }, B: REST_B },
+    palms: { A: { a1: 58, aF: 160, hand: "palm", bend: -8 }, B: { a1: -26, aF: -146, hand: "palm", bend: 10 } },
     explain: { A: { a1: 50, aF: 154, hand: "palmup", bend: 10 }, B: REST_B },
-    open: { A: { a1: 50, aF: 154, hand: "palmup", bend: 10 }, B: { a1: -45, aF: -148, hand: "palmup", bend: -10 } },
+    open: { A: { a1: 50, aF: 154, hand: "palmup", bend: 10 }, B: { a1: -30, aF: -136, hand: "palmup", bend: -10 } },
     thumb: { A: REST_A, B: { a1: -50, aF: -152, hand: "thumb", bend: -8 } },
     ok: { A: REST_A, B: { a1: -50, aF: -152, hand: "ok", bend: -8 } },
     fist: { A: REST_A, B: { a1: -50, aF: -152, hand: "fist", bend: -8 } },
@@ -359,8 +359,9 @@ const makeRoasting = (data: RoastData): React.FC => {
       <>
         {/* belakang badan: kulit lengan atas (tidak "tembus" badan)
             depan badan: lengan baju (ikut berputar, menggantikan lengan baju bawaan) -> lengan bawah -> telapak */}
+        {/* belakang badan: kulit lengan (pangkal di dalam lengan baju) -> lengan baju; depan: telapak */}
+        {layer === "back" && bendy.slices}
         {layer === "back" && part(`sleeve${side}`, up.w, up.h, up.pivot, S, r1, AX, AY)}
-        {layer === "front" && bendy.slices}
         {layer === "front" && names.map((hn) => {
           const h = hands[`${hn}_${side}`];
           const natural = p.aF + 180 - (h.stub === "up" ? 180 : 0);
@@ -434,7 +435,7 @@ const makeRoasting = (data: RoastData): React.FC => {
             position: "absolute",
             width: rig.body.w,
             height: rig.body.h,
-            left: 575 - (rig.body.w / 2) * RIG_K,
+            left: 545 - (rig.body.w / 2) * RIG_K,
             top: 1920 - rig.body.h * RIG_K + 70,
             transformOrigin: "0 0",
             transform: `translateY(${ty}px) scale(${RIG_K})`,

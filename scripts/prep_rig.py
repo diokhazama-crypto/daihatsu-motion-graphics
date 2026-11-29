@@ -243,7 +243,9 @@ def arm_texture(side, meta):
     bot_u = rows[-1]
     _, wb = row_center(ua / 255.0, bot_u - 45)
     cut_u = int(bot_u - wb * 0.6)
-    U = up[hem - 1:cut_u].copy()
+    U = up[hem + 4:cut_u].copy()
+    PRE = 70  # baris kulit tambahan ke dalam lengan baju (tertutup lengan baju)
+    U = np.concatenate([np.repeat(U[:1], PRE, 0), U], 0)
     # lengan bawah diskalakan sF supaya lebarnya sama
     sF = fm["scale"]
     foS = np.array(Image.fromarray(fo.clip(0, 255).astype(np.uint8), "RGBA").resize(
@@ -267,10 +269,10 @@ def arm_texture(side, meta):
     t = np.linspace(0, 1, k)[:, None, None]
     T = np.concatenate([U[:-k], U[-k:] * (1 - t) + F[:k] * t, F[k:]], 0)
     # pangkal (di lengan baju) dipudarkan sedikit
-    T[:4, :, 3] *= np.linspace(0.3, 1, 4)[:, None]
+
     yE = U.shape[0] - k / 2  # pusat siku (koordinat tekstur, sebelum skala)
     yW = (U.shape[0] - k) + (fm["end"][1] * sF - cut_f)  # titik pergelangan
-    start = (hem - 6) - um["pivot"][1]  # jarak sendi bahu -> awal tekstur
+    start = (hem + 4 - PRE * UPPER_STRETCH) - um["pivot"][1]  # jarak sendi bahu -> awal tekstur
     img = Image.fromarray(T.clip(0, 255).astype(np.uint8), "RGBA")
     img = img.resize((round(W * ARM_SX), round(T.shape[0] * ARM_SY)), Image.LANCZOS)
     img.save(os.path.join(OUT, f"arm{side}.png"))
