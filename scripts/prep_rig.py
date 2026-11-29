@@ -20,8 +20,14 @@ SRC = os.path.join(ROOT, "assets", "rig")
 OUT = os.path.join(ROOT, "public", "rig")
 
 # titik di badan (piksel body.png)
-SHOULDER_A = (258, 735)  # bahu kiri layar
-SHOULDER_B = (828, 735)  # bahu kanan layar
+SHOULDER_A = (246, 730)  # sendi bahu kiri layar (pusat putar lengan baju)
+SHOULDER_B = (840, 730)  # sendi bahu kanan layar
+# lengan baju bawaan badan dihapus (diganti lengan baju part yang ikut berputar):
+# garis jahitan bahu kiri dari (262,665) ke (300,900); kanan dicerminkan
+SEAM_L = ((262, 662), (302, 905))
+SEAM_R = ((824, 662), (786, 905))
+ARM_SX, ARM_SY = 0.72, 0.9  # proporsi lengan terhadap badan (lebar, panjang)
+FORE_TAPER = (1.0, 0.9)  # lengan bawah mengecil ke pergelangan
 FACE_EYES = ((480, 330), (606, 330))  # pusat mata di body.png
 OLD_EYES = ((402, 242), (502, 242))  # pusat mata di sprite lama (talk_*.png, 886px)
 MOUTH = (544, 452)
@@ -136,6 +142,20 @@ def arms():
         h, w = aa.shape
         rows = np.nonzero(aa.max(1) > 0.5)[0]
         top, bot = rows[0], rows[-1]
+        # taper: tiap baris dipersempit (di sekitar garis tengah) dari FORE_TAPER[0] di siku ke [1] di pergelangan
+        arr = load_rgba(f"fore{side}")
+        tap = arr.copy() * 0
+        for y in range(arr.shape[0]):
+            xs = np.nonzero(arr[y, :, 3] > 10)[0]
+            if len(xs) < 2:
+                continue
+            c = (xs[0] + xs[-1]) / 2
+            k = FORE_TAPER[0] + (FORE_TAPER[1] - FORE_TAPER[0]) * np.clip((y - top) / (bot - top), 0, 1)
+            src_x = c + (np.arange(arr.shape[1]) - c) / k
+            for ch in range(4):
+                tap[y, :, ch] = np.interp(src_x, np.arange(arr.shape[1]), arr[y, :, ch], left=0, right=0)
+        save_rgba(tap, f"fore{side}")
+        aa = tap[..., 3] / 255.0
         cx_t, wt = row_center(aa, top + 45)
         cx_b, ww = row_center(aa, bot - 40)
         sF = wb / wt
@@ -145,7 +165,7 @@ def arms():
         m = (arr[..., 3] > 240)
         m[: int(bot - 70)] = False
         meta[f"fore{side}"] = {"w": w, "h": h, "pivot": [float(pivot[0]), float(pivot[1])], "end": [float(end[0]), float(end[1])],
-                               "scale": round(float(sF), 4), "wristW": float(ww * sF),
+                               "scale": round(float(sF), 4), "wristW": float(ww * sF * ARM_SX),
                                "wristColor": [float(arr[..., c][m].mean()) for c in range(3)]}
     return meta
 
@@ -188,7 +208,7 @@ def hands(fore):
             arr[..., 3] *= ramp
             save_rgba(arr, fname)
             meta[f"{name}_{side}"] = {"w": arr.shape[1], "h": H, "wrist": [float(wrist[0]), float(wrist[1])], "stub": stub,
-                                      "scale": round(float(fore[f"fore{side}"]["wristW"] / ww * 1.04), 4)}
+                                      "scale": round(float(fore[f"fore{side}"]["wristW"] / ww * 1.0), 4)}
     return meta
 
 
@@ -257,11 +277,20 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     rgb, a = key(os.path.join(SRC, "body.png"))
     a[-3:] = 0
+    # hapus lengan baju bawaan badan (di luar garis jahitan bahu), tepi dihaluskan
+    H, W = a.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    for (x0, y0), (x1, y1), left in ((*SEAM_L, True), (*SEAM_R, False)):
+        sx = x0 + (yy - y0) * (x1 - x0) / (y1 - y0)
+        inside = (yy >= y0 - 30) & (yy <= y1 + 25)
+        d = (sx - xx) if left else (xx - sx)  # >0 = di luar garis (lengan baju)
+        a = np.where(inside, a * np.clip(1 - (d + 1.5) / 3, 0, 1), a)
     Image.fromarray(np.dstack([rgb, a * 255]).clip(0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, "body.png"))
     am = arms()
     hm = hands(am)
     fm = face_patches()
     rig = {"body": {"w": a.shape[1], "h": a.shape[0]}, "shoulderA": SHOULDER_A, "shoulderB": SHOULDER_B,
+           "armSX": ARM_SX, "armSY": ARM_SY,
            "parts": am, "hands": hm, "face": fm}
     json.dump(rig, open(os.path.join(ROOT, "src", "rig.json"), "w"), indent=1)
     print("rig ok", {k: v.get("scale") for k, v in am.items()}, sorted({v["scale"] for v in hm.values()}))

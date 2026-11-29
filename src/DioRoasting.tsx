@@ -227,18 +227,20 @@ const makeRoasting = (data: RoastData): React.FC => {
     const up = rig.parts[`upper${side}` as "upperA"];
     const fo = rig.parts[`fore${side}` as "foreA"];
     const S = side === "A" ? rig.shoulderA : rig.shoulderB;
-    const vU: [number, number] = [up.end[0] - up.pivot[0], up.end[1] - up.pivot[1]];
+    const AX = rig.armSX;
+    const AY = rig.armSY;
+    const vU: [number, number] = [(up.end[0] - up.pivot[0]) * AX, (up.end[1] - up.pivot[1]) * AY];
     const r1 = p.a1 - ang(vU);
     const dU = rot(vU, r1);
     const E: [number, number] = [S[0] + dU[0], S[1] + dU[1]];
     const sF = (fo as { scale?: number }).scale ?? 1;
-    const vF: [number, number] = [(fo.end[0] - fo.pivot[0]) * sF, (fo.end[1] - fo.pivot[1]) * sF];
+    const vF: [number, number] = [(fo.end[0] - fo.pivot[0]) * sF * AX, (fo.end[1] - fo.pivot[1]) * sF * AY];
     const r2 = p.aF - ang(vF);
     const dF = rot(vF, r2);
     const Wp: [number, number] = [E[0] + dF[0], E[1] + dF[1]];
     const hands = rig.hands as Record<string, { w: number; h: number; wrist: number[]; stub: string; scale: number }>;
     const names = Object.keys(POSES_HANDS);
-    const part = (src: string, w: number, h: number, pv: number[], at: number[], deg: number, sc = 1, show = true) => (
+    const part = (src: string, w: number, h: number, pv: number[], at: number[], deg: number, sx = 1, sy = sx, show = true) => (
       <Img
         key={src}
         src={staticFile(`rig/${src}.png`)}
@@ -249,22 +251,22 @@ const makeRoasting = (data: RoastData): React.FC => {
           left: at[0] - pv[0],
           top: at[1] - pv[1],
           transformOrigin: `${pv[0]}px ${pv[1]}px`,
-          transform: `rotate(${deg}deg) scale(${sc})`,
+          transform: `rotate(${deg}deg) scale(${sx}, ${sy})`,
           opacity: show ? 1 : 0,
         }}
       />
     );
     return (
       <>
-        {/* belakang badan: lengan atas + lengan baju (bahu baju di badan menutup sendi bahu, tidak "tembus")
-            depan badan: lengan bawah (menutup siku) + telapak */}
-        {layer === "back" && part(`upperSkin${side}`, up.w, up.h, up.pivot, S, r1)}
-        {layer === "back" && part(`sleeve${side}`, up.w, up.h, up.pivot, S, r1)}
-        {layer === "front" && part(`fore${side}`, fo.w, fo.h, fo.pivot, E, r2, sF)}
+        {/* belakang badan: kulit lengan atas (tidak "tembus" badan)
+            depan badan: lengan baju (ikut berputar, menggantikan lengan baju bawaan) -> lengan bawah -> telapak */}
+        {layer === "back" && part(`upperSkin${side}`, up.w, up.h, up.pivot, S, r1, AX, AY)}
+        {layer === "front" && part(`sleeve${side}`, up.w, up.h, up.pivot, S, r1, AX, AY)}
+        {layer === "front" && part(`fore${side}`, fo.w, fo.h, fo.pivot, E, r2, sF * AX, sF * AY)}
         {layer === "front" && names.map((hn) => {
           const h = hands[`${hn}_${side}`];
           const natural = p.aF + 180 - (h.stub === "up" ? 180 : 0);
-          return part(`hand_${hn}_${side}`, h.w, h.h, h.wrist, Wp, natural + p.bend, h.scale, hn === p.hand);
+          return part(`hand_${hn}_${side}`, h.w, h.h, h.wrist, Wp, natural + p.bend, h.scale, h.scale, hn === p.hand);
         })}
       </>
     );
