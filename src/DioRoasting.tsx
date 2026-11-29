@@ -222,6 +222,49 @@ const makeRoasting = (data: RoastData): React.FC => {
     return p;
   };
 
+  // tabung kulit berujung bulat, lebar mengecil; shading: tepi gelap -> tengah terang + kilap lembut
+  const ArmTube: React.FC<{ id: string; pts: [number, number][]; ws: number[] }> = ({ id, pts, ws }) => {
+    const shape = (k: number, dx = 0, dy = 0) => {
+      const out: React.ReactNode[] = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ax, ay] = pts[i];
+        const [bx, by] = pts[i + 1];
+        const L = Math.hypot(bx - ax, by - ay) || 1;
+        const nx = -(by - ay) / L;
+        const ny = (bx - ax) / L;
+        const wa = (ws[i] * k) / 2;
+        const wb = (ws[i + 1] * k) / 2;
+        out.push(
+          <polygon
+            key={`s${i}`}
+            points={`${ax + nx * wa + dx},${ay + ny * wa + dy} ${bx + nx * wb + dx},${by + ny * wb + dy} ${bx - nx * wb + dx},${by - ny * wb + dy} ${ax - nx * wa + dx},${ay - ny * wa + dy}`}
+          />,
+        );
+      }
+      pts.forEach(([x, y], i) => out.push(<circle key={`c${i}`} cx={x + dx} cy={y + dy} r={(ws[i] * k) / 2} />));
+      return out;
+    };
+    // arah cahaya dari kiri-atas -> kilap sedikit ke kiri
+    return (
+      <svg width={rig.body.w} height={rig.body.h} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+        <defs>
+          <clipPath id={`tube${id}`}>{shape(1)}</clipPath>
+          <filter id={`b1${id}`} x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation={7} />
+          </filter>
+          <filter id={`b2${id}`} x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation={9} />
+          </filter>
+        </defs>
+        <g fill="rgb(232,152,108)">{shape(1)}</g>
+        <g clipPath={`url(#tube${id})`}>
+          <g fill="rgb(250,180,140)" filter={`url(#b1${id})`}>{shape(0.72)}</g>
+          <g fill="rgb(255,203,170)" opacity={0.85} filter={`url(#b2${id})`}>{shape(0.32, -5, -2)}</g>
+        </g>
+      </svg>
+    );
+  };
+
   const RigArm: React.FC<{ side: "A" | "B"; f: number; layer: "back" | "front" }> = ({ side, f, layer }) => {
     const p = armPoseAt(f, side);
     const up = rig.parts[`upper${side}` as "upperA"];
@@ -238,6 +281,15 @@ const makeRoasting = (data: RoastData): React.FC => {
     const r2 = p.aF - ang(vF);
     const dF = rot(vF, r2);
     const Wp: [number, number] = [E[0] + dF[0], E[1] + dF[1]];
+    // kulit lengan = satu tabung utuh (bahu -> siku -> pergelangan): siku tanpa sambungan
+    const uLen = Math.hypot(dU[0], dU[1]);
+    const P0: [number, number] = [S[0] + (dU[0] / uLen) * uLen * 0.42, S[1] + (dU[1] / uLen) * uLen * 0.42];
+    const fLen = Math.hypot(dF[0], dF[1]);
+    const Wx: [number, number] = [Wp[0] + (dF[0] / fLen) * 10, Wp[1] + (dF[1] / fLen) * 10];
+    const wU = 120 * AX;
+    const wE = 112 * AX;
+    const wW = (fo as { wristW?: number }).wristW ?? 58;
+    void sF;
     const hands = rig.hands as Record<string, { w: number; h: number; wrist: number[]; stub: string; scale: number }>;
     const names = Object.keys(POSES_HANDS);
     const part = (src: string, w: number, h: number, pv: number[], at: number[], deg: number, sx = 1, sy = sx, show = true) => (
@@ -260,9 +312,8 @@ const makeRoasting = (data: RoastData): React.FC => {
       <>
         {/* belakang badan: kulit lengan atas (tidak "tembus" badan)
             depan badan: lengan baju (ikut berputar, menggantikan lengan baju bawaan) -> lengan bawah -> telapak */}
-        {layer === "back" && part(`upperSkin${side}`, up.w, up.h, up.pivot, S, r1, AX, AY)}
+        {layer === "front" && <ArmTube id={side} pts={[P0, E, Wx]} ws={[wU, wE, wW]} />}
         {layer === "front" && part(`sleeve${side}`, up.w, up.h, up.pivot, S, r1, AX, AY)}
-        {layer === "front" && part(`fore${side}`, fo.w, fo.h, fo.pivot, E, r2, sF * AX, sF * AY)}
         {layer === "front" && names.map((hn) => {
           const h = hands[`${hn}_${side}`];
           const natural = p.aF + 180 - (h.stub === "up" ? 180 : 0);
