@@ -27,7 +27,9 @@ SHOULDER_B = (840, 730)  # sendi bahu kanan layar
 SEAM_L = ((262, 662), (302, 905))
 SEAM_R = ((824, 662), (786, 905))
 ARM_SX, ARM_SY = 0.82, 0.92  # proporsi lengan terhadap badan (lebar, panjang)
-FORE_TAPER = (1.0, 0.9)  # lengan bawah mengecil ke pergelangan
+FORE_TAPER = (1.0, 1.0)  # (lengan bawah sudah mengecil alami)
+UPPER_STRETCH = 2.3  # kulit lengan atas di bawah lengan baju dipanjangkan -> siku di dekat pinggang
+HAND_BOOST = 1.1  # telapak sedikit lebih besar dari pergelangan (anatomi)
 FACE_EYES = ((480, 330), (606, 330))  # pusat mata di body.png
 OLD_EYES = ((402, 242), (502, 242))  # pusat mata di sprite lama (talk_*.png, 886px)
 MOUTH = (544, 452)
@@ -208,7 +210,7 @@ def hands(fore):
             arr[..., 3] *= ramp
             save_rgba(arr, fname)
             meta[f"{name}_{side}"] = {"w": arr.shape[1], "h": H, "wrist": [float(wrist[0]), float(wrist[1])], "stub": stub,
-                                      "scale": round(float(fore[f"fore{side}"]["wristW"] / ww * 1.0), 4)}
+                                      "scale": round(float(fore[f"fore{side}"]["wristW"] / ww * HAND_BOOST), 4)}
     return meta
 
 
@@ -241,7 +243,7 @@ def arm_texture(side, meta):
     bot_u = rows[-1]
     _, wb = row_center(ua / 255.0, bot_u - 45)
     cut_u = int(bot_u - wb * 0.6)
-    U = up[hem + 3:cut_u].copy()
+    U = up[hem - 1:cut_u].copy()
     # lengan bawah diskalakan sF supaya lebarnya sama
     sF = fm["scale"]
     foS = np.array(Image.fromarray(fo.clip(0, 255).astype(np.uint8), "RGBA").resize(
@@ -255,14 +257,20 @@ def arm_texture(side, meta):
     W = int(max(U.shape[1], F.shape[1]) + 20)
     U = recenter_rows(U, W)
     F = recenter_rows(F, W)
+    # panjangkan kulit lengan atas (warna rata -> aman diregang), ujung siku tetap
+    k0 = 40
+    body_u = U[:-k0]
+    newh = int(round(body_u.shape[0] * UPPER_STRETCH))
+    body_u = np.array(Image.fromarray(body_u.clip(0, 255).astype(np.uint8), "RGBA").resize((W, newh), Image.LANCZOS)).astype(np.float32)
+    U = np.concatenate([body_u, U[-k0:]], 0)
     k = 24
     t = np.linspace(0, 1, k)[:, None, None]
     T = np.concatenate([U[:-k], U[-k:] * (1 - t) + F[:k] * t, F[k:]], 0)
     # pangkal (di lengan baju) dipudarkan sedikit
-    T[:10, :, 3] *= np.linspace(0, 1, 10)[:, None]
+    T[:4, :, 3] *= np.linspace(0.3, 1, 4)[:, None]
     yE = U.shape[0] - k / 2  # pusat siku (koordinat tekstur, sebelum skala)
     yW = (U.shape[0] - k) + (fm["end"][1] * sF - cut_f)  # titik pergelangan
-    start = (hem + 3) - um["pivot"][1]  # jarak sendi bahu -> awal tekstur
+    start = (hem - 6) - um["pivot"][1]  # jarak sendi bahu -> awal tekstur
     img = Image.fromarray(T.clip(0, 255).astype(np.uint8), "RGBA")
     img = img.resize((round(W * ARM_SX), round(T.shape[0] * ARM_SY)), Image.LANCZOS)
     img.save(os.path.join(OUT, f"arm{side}.png"))
