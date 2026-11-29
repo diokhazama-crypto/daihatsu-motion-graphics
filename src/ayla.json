@@ -1,0 +1,169 @@
+{
+ "fps": 30,
+ "durationInFrames": 1080,
+ "music": "ayla_music.wav",
+ "shots": [
+  {
+   "f": 0,
+   "d": 120,
+   "clip": "ayla_red_wide",
+   "in": "fadein",
+   "rate": 0.9
+  },
+  {
+   "f": 120,
+   "d": 30,
+   "clip": "ayla_blk_headlamp",
+   "in": "flash",
+   "rate": 1.0,
+   "bw": 1
+  },
+  {
+   "f": 150,
+   "d": 30,
+   "clip": "ayla_blk_wheel",
+   "in": "whip",
+   "rate": 1.0,
+   "bw": 1
+  },
+  {
+   "f": 180,
+   "d": 30,
+   "clip": "ayla_blk_mirror",
+   "in": "whip",
+   "rate": 1.0,
+   "bw": 1
+  },
+  {
+   "f": 210,
+   "d": 30,
+   "clip": "ayla_blk_handle",
+   "in": "whip",
+   "rate": 1.0,
+   "bw": 1
+  },
+  {
+   "f": 240,
+   "d": 120,
+   "clip": "ayla_blk_front",
+   "in": "rgb",
+   "rate": 0.65,
+   "bw": 1
+  },
+  {
+   "f": 360,
+   "d": 60,
+   "clip": "ayla_blk_interior",
+   "in": "zoom",
+   "rate": 1.0,
+   "bw": 1
+  },
+  {
+   "f": 420,
+   "d": 60,
+   "clip": "ayla_blk_gear",
+   "in": "warp",
+   "rate": 0.65,
+   "bw": 1
+  },
+  {
+   "f": 480,
+   "d": 60,
+   "clip": "ayla_blk_tail",
+   "in": "zoom",
+   "rate": 1.0,
+   "bw": 1
+  },
+  {
+   "f": 540,
+   "d": 60,
+   "clip": "ayla_blk_badge",
+   "in": "whip",
+   "rate": 1.0,
+   "bw": 1
+  },
+  {
+   "f": 600,
+   "d": 60,
+   "clip": "ayla_red_front",
+   "in": "burn",
+   "rate": 1.0
+  },
+  {
+   "f": 660,
+   "d": 60,
+   "clip": "ayla_red_rear",
+   "in": "colorflash",
+   "rate": 1.0
+  },
+  {
+   "f": 720,
+   "d": 60,
+   "clip": "ayla_red_side",
+   "in": "zoom",
+   "rate": 1.0
+  },
+  {
+   "f": 780,
+   "d": 60,
+   "clip": "ayla_red_door",
+   "in": "leak",
+   "rate": 1.0
+  },
+  {
+   "f": 840,
+   "d": 60,
+   "clip": "ayla_red_dash",
+   "in": "whiprgb",
+   "rate": 0.6
+  },
+  {
+   "f": 900,
+   "d": 60,
+   "clip": "ayla_blk_hero",
+   "in": "zoom",
+   "rate": 1.0,
+   "bw": 1
+  },
+  {
+   "f": 960,
+   "d": 120,
+   "clip": "ayla_red_wide",
+   "in": "flash",
+   "rate": 0.9,
+   "end": 1
+  }
+ ],
+ "texts": [
+  {
+   "f": 12,
+   "d": 99,
+   "style": "title",
+   "top": "ALL NEW",
+   "main": "AYLA",
+   "sub": "DAIHATSU"
+  },
+  {
+   "f": 249,
+   "d": 102,
+   "style": "spec",
+   "a": "1.2 R CVT",
+   "b": "Ultra Black Solid"
+  },
+  {
+   "f": 609,
+   "d": 43,
+   "style": "spec",
+   "a": "Tampil",
+   "b": "Lebih Berani"
+  },
+  {
+   "f": 969,
+   "d": 111,
+   "style": "end",
+   "top": "DAIHATSU",
+   "main": "AYLA",
+   "cta": "Test drive di dealer Daihatsu terdekat"
+  }
+ ]
+}
