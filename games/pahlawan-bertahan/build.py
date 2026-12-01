@@ -11,5 +11,7 @@ html = re.sub(r'src="(img/[^"]+)"', lambda m: f'src="{spr[m.group(1)]}"', html)
 html = html.replace('const load = s => { const i = new Image(); i.src = s; return i; };',
                     'const load = s => { const i = new Image(); i.src = SPR[s] || s; return i; };')
 html = html.replace('<script>', '<script>const SPR=' + json.dumps({k: v for k, v in spr.items()}) + ';</script>\n<script>', 1)
+for f in glob.glob('fonts/*.woff2'):
+    html = html.replace(f'url("{f}")', 'url("data:font/woff2;base64,' + base64.b64encode(open(f, 'rb').read()).decode() + '")')
 open('../super-enci.html', 'w').write(html)
 print('ok', round(len(html) / 1e6, 1), 'MB')
