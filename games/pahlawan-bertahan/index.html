@@ -146,26 +146,26 @@ const BAL = {
 };
 // Item toko — urutan sama dengan gambar kartu. hp = berapa kali kena baru hilang (hati), rech = detik tunggu sebelum bisa beli lagi
 const ITEMS = [
-  { name:'Burung Kilat',    cost:75,  kind:'shoot',  cd:1.5, dmg:1, proj:'feather', col:'#22d3ee', hp:5, rech:6 },
+  { name:'Burung Kilat',    cost:50,  kind:'shoot',  cd:1.5, dmg:1, proj:'feather', col:'#22d3ee', hp:5, rech:6 },
   { name:'Awan Angin',      cost:50,  kind:'slow',   hp:4, rech:6 },
-  { name:'Hamster Petir',   cost:125, kind:'bomb',   dmg:18, rech:20 },
-  { name:'Roket Robot',     cost:200, kind:'shoot',  cd:3, dmg:4, proj:'rocket', col:'#f97316', hp:6, rech:15, splash:true },
-  { name:'Lebah Lucu',      cost:100, kind:'shoot',  cd:.8, dmg:1, proj:'sting', col:'#eab308', hp:5, rech:8 },
-  { name:'UFO Ajaib',       cost:175, kind:'beam',   cd:4, dmg:3, hp:5, rech:12 },
-  { name:'Peri Benang',     cost:150, kind:'shoot',  cd:1.6, dmg:1, proj:'yarn', col:'#ec4899', hp:5, rech:10, slowHit:2.5 },
-  { name:'Kelinci Super',   cost:125, kind:'knock',  cd:6, dmg:3, hp:5, rech:10 },
-  { name:'Robot Montir',    cost:100, kind:'repair', cd:4, heal:1, hp:6, rech:10 },
-  { name:'Drone Hati',      cost:200, kind:'shoot',  cd:1.4, dmg:1, proj:'heart', col:'#ec4899', hp:5, rech:15, double:true },
+  { name:'Hamster Petir',   cost:50, kind:'bomb',   dmg:18, rech:20 },
+  { name:'Roket Robot',     cost:50, kind:'shoot',  cd:3, dmg:4, proj:'rocket', col:'#f97316', hp:6, rech:15, splash:true },
+  { name:'Lebah Lucu',      cost:50, kind:'shoot',  cd:.8, dmg:1, proj:'sting', col:'#eab308', hp:5, rech:8 },
+  { name:'UFO Ajaib',       cost:50, kind:'beam',   cd:4, dmg:3, hp:5, rech:12 },
+  { name:'Peri Benang',     cost:50, kind:'shoot',  cd:1.6, dmg:1, proj:'yarn', col:'#ec4899', hp:5, rech:10, slowHit:2.5 },
+  { name:'Kelinci Super',   cost:50, kind:'knock',  cd:6, dmg:3, hp:5, rech:10 },
+  { name:'Robot Montir',    cost:50, kind:'repair', cd:4, heal:1, hp:6, rech:10 },
+  { name:'Drone Hati',      cost:50, kind:'shoot',  cd:1.4, dmg:1, proj:'heart', col:'#ec4899', hp:5, rech:15, double:true },
   { name:'Bintang Laut',    cost:50,  kind:'produce', every:14, amount:1, hp:4, rech:6 },
-  { name:'Ikan Gelembung',  cost:175, kind:'shoot',  cd:2.5, dmg:2, proj:'bubble', col:'#38bdf8', hp:5, rech:12, stun:1.5 },
-  { name:'Perisai Kucing',  cost:250, kind:'wall',   hp:30, rech:20 },
-  { name:'Kunang-kunang',   cost:75,  kind:'aura',   cd:1.5, dmg:1, range:1.3, hp:4, rech:8 },
+  { name:'Ikan Gelembung',  cost:50, kind:'shoot',  cd:2.5, dmg:2, proj:'bubble', col:'#38bdf8', hp:5, rech:12, stun:1.5 },
+  { name:'Perisai Kucing',  cost:50, kind:'wall',   hp:30, rech:20 },
+  { name:'Kunang-kunang',   cost:50,  kind:'aura',   cd:1.5, dmg:1, range:1.3, hp:4, rech:8 },
   { name:'Semanggi Hoki',   cost:50,  kind:'produce', every:20, amount:2, hp:4, rech:6 },
-  { name:'Anjing Super',    cost:225, kind:'shoot',  cd:1.8, dmg:3, proj:'bone', col:'#b45309', hp:6, rech:15 },
-  { name:'Burung Hantu',    cost:150, kind:'shoot',  cd:2, dmg:1, proj:'feather', col:'#a855f7', hp:5, rech:10, three:true },
-  { name:'Ubur-ubur',       cost:100, kind:'stun',   cd:2, dmg:2, range:1.3, hp:5, rech:10 },
-  { name:'Kura-kura',       cost:125, kind:'wall',   hp:15, rech:12 },
-  { name:'Bintang Pelangi', cost:250, kind:'rainbow', dmg:8, rech:30 },
+  { name:'Anjing Super',    cost:50, kind:'shoot',  cd:1.8, dmg:3, proj:'bone', col:'#b45309', hp:6, rech:15 },
+  { name:'Burung Hantu',    cost:50, kind:'shoot',  cd:2, dmg:1, proj:'feather', col:'#a855f7', hp:5, rech:10, three:true },
+  { name:'Ubur-ubur',       cost:50, kind:'stun',   cd:2, dmg:2, range:1.3, hp:5, rech:10 },
+  { name:'Kura-kura',       cost:50, kind:'wall',   hp:15, rech:12 },
+  { name:'Bintang Pelangi', cost:50, kind:'rainbow', dmg:8, rech:30 },
 ];
 ITEMS.forEach((it, i) => it.id = i + 1);
 const ITEM = id => ITEMS[id - 1];
@@ -521,7 +521,7 @@ function spawn(q) {
   const T = ETYPES[q.type], n = G.wave;
   const hp = Math.round(T.boss ? T.hp + n * T.hpWave : T.hp * (1 + (n - 1) * BAL.hpPerWave));
   const e = { type:q.type, T, art:T.art, lane:q.lane, h:T.h, hp, max:hp, speed:T.speed * (.9 + Math.random() * .2),
-              anim:'walk', at:Math.random(), hurt:0, kv:0, stunT:0, slowT:0, windT:0,
+              anim:'walk', at:Math.random(), hurt:0, kv:0, stunT:0, slowT:0, windT:0, yarnT:0, burnT:0, charT:0, liftT:0, dizzyT:0, shockT:0,
               cd:(T.ranged ? T.ranged.cd : T.bolt ? T.bolt.cd : T.ball ? T.ball.cd : 3) * (.5 + Math.random() * .5),
               dashT:T.dash ? T.dash.every * (.5 + Math.random() * .5) : 0, dashing:0, blinkT:T.blink ? T.blink.every : 0 };
   if (T.boss) { e.boss = true; e.x = W + e.h * .12; e.y = H - 8; G.shake = 12; vibrate([60, 40, 60]); }
@@ -673,18 +673,18 @@ function unitUpdate(u, dt) {
   } else if (it.kind === 'produce') {
     if (u.t >= it.every) { u.t = 0; u.pulse = 1; for (let i = 0; i < it.amount; i++) dropStar(u.x + (i - (it.amount - 1) / 2) * 30, u.y - 60, u.y - 20); SFX.ready(); }
   } else if (it.kind === 'slow') {
-    for (const e of ahead(u.lane, CW * 3)) e.windT = .3;
+    for (const e of ahead(u.lane, CW * 3)) { e.windT = .3; if (!e.boss) e.x += 6 * dt; }   // tertiup angin: lambat & agak terdorong
     if (Math.random() < dt * 6) G.fx.push({ k:'wind', x:u.x + 30, y:u.y - 30 - Math.random() * 30, vx:160, vy:0, life:.8, max:.8 });
   } else if (it.kind === 'bomb') {
     if (u.t > 1.2 && !u.dead) {
       u.dead = true; G.grid[u.lane][u.col] = null; G.shake = 12; vibrate(60); SFX.boss();
       G.fx.push({ k:'boom', x:u.x, y:u.y - 30, life:.6, max:.6 }); comic('DUARR!', u.x, u.y - 80, 1.4);
-      for (const e of active()) if (Math.abs((e.boss ? 2 : e.lane) - u.lane) <= (e.boss ? 2 : 1) && Math.abs(e.x - u.x) < CW * 1.6) damage(e, it.dmg);
+      for (const e of active()) if (Math.abs((e.boss ? 2 : e.lane) - u.lane) <= (e.boss ? 2 : 1) && Math.abs(e.x - u.x) < CW * 1.6) { damage(e, it.dmg); e.charT = 2.5; e.stunT = Math.max(e.stunT, e.boss ? 0 : .8); e.stunKind = 'char'; }
     }
   } else if (it.kind === 'beam') {
     if ((u.cd -= dt) > 0) return;
     const e = ahead(u.lane).sort((a, b) => a.x - b.x)[0]; if (!e) { u.cd = .3; return; }
-    G.fx.push({ k:'beam', x0:u.x, y0:u.y - 40, x1:e.x, y1:e.y - e.h * .5, life:.4, max:.4 }); damage(e, it.dmg);
+    G.fx.push({ k:'beam', x0:u.x, y0:u.y - 40, x1:e.x, y1:e.y - e.h * .5, life:.6, max:.6 }); damage(e, it.dmg); e.liftT = .7; if (!e.boss) e.stunT = Math.max(e.stunT, .6), e.stunKind = 'lift';
     u.cd = it.cd; u.pulse = 1; SFX.zap();
   } else if (it.kind === 'knock') {
     if ((u.cd -= dt) > 0) return;
@@ -699,7 +699,7 @@ function unitUpdate(u, dt) {
     if ((u.cd -= dt) > 0) return;
     const near = active().filter(e => inLane(e, u.lane) && Math.abs(e.x - u.x) < CW * it.range);
     if (!near.length) { u.cd = .2; return; }
-    near.forEach(e => { damage(e, it.dmg); if (it.kind === 'stun') e.stunT = 1; });
+    near.forEach(e => { damage(e, it.dmg); if (it.kind === 'stun') { if (!e.boss) e.stunT = 1; e.stunKind = 'shock'; e.shockT = 1; } else e.burnT = 3; });
     G.fx.push({ k:'ring', x:u.x, y:u.y - 30, r:CW * it.range, col:it.kind === 'stun' ? '#c4b5fd' : '#fde047', life:.4, max:.4 });
     u.cd = it.cd; u.pulse = 1; SFX.zap();
   }
@@ -747,6 +747,17 @@ function collectStar(s) {
 }
 
 // ---------- efek ----------
+function hitFx(s, e) {
+  const x = s.x, y = s.y;
+  if (s.type === 'feather') for (let i = 0; i < 5; i++) G.fx.push({ k:'feather', x, y, vx:(Math.random() - .2) * 160, vy:-60 - Math.random() * 80, g:120, rot:Math.random() * 6, vr:(Math.random() - .5) * 8, c:s.col, life:.9 });
+  else if (s.type === 'heart' || s.type === 'star') for (let i = 0; i < 4; i++) G.fx.push({ k:'heart', x, y, vx:(Math.random() - .5) * 140, vy:-80 - Math.random() * 60, g:200, c:s.col, life:.7 });
+  else if (s.type === 'sting') { G.fx.push({ k:'txt', txt:'!', x:e.x, y:e.y - e.h - 6, life:.5, max:.5, big:.6, col:'#facc15' }); burst(x, y, 4, ['#facc15', '#fff']); }
+  else if (s.type === 'rocket') { G.fx.push({ k:'boom', x, y, life:.45, max:.45, small:true }); G.shake = Math.max(G.shake, 3); }
+  else if (s.type === 'bubble') burst(x, y, 8, ['#e0f2fe', '#7dd3fc', '#fff']);
+  else if (s.type === 'bone') { burst(x, y, 6, ['#fef3c7', '#facc15']); comic('BONK!', e.x, e.y - e.h, .7); }
+  else if (s.type === 'yarn') burst(x, y, 6, ['#f9a8d4', '#ec4899']);
+  else burst(x, y, 5, [s.col, '#fff']);
+}
 function comic(txt, x, y, big = 1) { G.fx.push({ k:'txt', txt, x:Math.min(W - 80, Math.max(80, x)), y:Math.max(110, y), life:.95, max:.95, big, col:['#facc15','#f472b6','#2dd4bf','#a78bfa'][Math.random() * 4 | 0] }); }
 function burst(x, y, n, cols) {
   cols = cols || ['#facc15','#f472b6','#5eead4','#c4b5fd','#fff'];
@@ -835,7 +846,8 @@ function update(dt) {
 
   // musuh
   for (const e of G.enemies) {
-    e.at += dt; e.hurt -= dt; e.slowT -= dt; e.windT -= dt;
+    e.at += dt; e.hurt -= dt; e.slowT -= dt; e.windT -= dt; e.yarnT -= dt; e.burnT -= dt; e.charT -= dt; e.liftT -= dt; e.dizzyT -= dt;
+    if (e.burnT > 0 && isActive(e) && (e.burnAcc = (e.burnAcc || 0) + dt) > 1.2) { e.burnAcc = 0; damage(e, 1); }   // kepanasan: -1 tiap 1,2 detik
     if (e.stunT > 0 && isActive(e)) { e.stunT -= dt; continue; }
     const A = ART[e.art].anims && ART[e.art].anims[e.anim];
     const dur = A ? A.n / A.fps : .5;
@@ -883,9 +895,10 @@ function update(dt) {
       const b = enemyBox(e);
       const ok = e.boss ? (inLane(e, s.lane) && s.x > b.x1) : (e.lane === s.lane && Math.abs(s.x - e.x) < 26);
       if (ok) {
-        damage(e, s.dmg); s.dead = true; burst(s.x, s.y, 5, [s.col, '#fff']);
-        if (s.stun && !e.boss) e.stunT = s.stun;
-        if (s.slow) e.slowT = s.slow;
+        damage(e, s.dmg); s.dead = true; hitFx(s, e);
+        if (s.stun && !e.boss) { e.stunT = s.stun; e.stunKind = 'bubble'; }
+        if (s.slow) { e.slowT = s.slow; e.yarnT = s.slow; }
+        if (s.type === 'bone') e.dizzyT = 1.2;
         if (s.splash) { G.fx.push({ k:'boom', x:s.x, y:s.y, life:.35, max:.35, small:true }); for (const o of active()) if (o !== e && o.lane === e.lane && Math.abs(o.x - e.x) < 70) damage(o, 2); }
         break;
       }
@@ -906,7 +919,7 @@ function update(dt) {
   for (const s of G.stars) {
     s.t += dt;
     if (s.y < s.ty) { s.y += 90 * dt; s.x += Math.sin(s.t * 3) * 40 * dt + s.vx * dt; }
-    else if ((s.wait += dt) > 7) collectStar(s);   // diambil otomatis kalau lupa diketuk
+    if (s.t > 10 && !s.gone) collectStar(s);       // diambil otomatis kalau 10 detik tidak diketuk
   }
   G.stars = G.stars.filter(s => !s.gone);
 
@@ -1148,17 +1161,54 @@ function drawEnemy(e) {
     else if (e.anim === 'idle') sy = 1 + Math.sin(G.t * 3) * .02;
   } else if (e.anim === 'eat') { const ph = Math.sin(G.t * 14); sy = 1 + ph * .04; }
   ctx.save();
-  if (e.stunT > 0) ctx.filter = 'saturate(.3) brightness(1.3)';
+  if (e.slowT > 0 || e.windT > 0) ctx.filter = 'hue-rotate(160deg) saturate(.7) brightness(1.15)';   // lambat: kebiruan
+  if (e.burnT > 0) ctx.filter = 'sepia(.6) saturate(2.2) hue-rotate(-20deg)';                     // kepanasan: oranye
+  if (e.charT > 0) ctx.filter = 'brightness(.35) contrast(1.2)';                                  // gosong
+  if (e.stunT > 0 && e.stunKind === 'shock') ctx.filter = Math.sin(G.t * 50) > 0 ? 'brightness(2) saturate(.2)' : 'none';
   if (e.hurt > 0 && isActive(e)) ctx.filter = 'brightness(1.6)';
-  drawEFrameObj(f, e.x, e.y + 4 + bob, s, rot, sx, sy);
+  const lift = e.liftT > 0 ? -Math.sin(Math.min(1, e.liftT / .7) * Math.PI) * 26 : 0;
+  drawEFrameObj(f, e.x + (e.stunKind === 'shock' && e.stunT > 0 ? Math.sin(G.t * 90) * 3 : 0), e.y + 4 + bob + lift, s, rot, sx, sy);
   ctx.restore();
-  if (e.stunT > 0) for (let i = 0; i < 3; i++) { ctx.fillStyle = '#fde047'; starPath(e.x + Math.cos(G.t * 6 + i * 2.1) * 22, e.y - e.h - 6 + Math.sin(G.t * 6 + i * 2.1) * 6, 6, 0); ctx.fill(); }
-  if (e.slowT > 0 || e.windT > 0) { ctx.fillStyle = '#bae6fd88'; ctx.beginPath(); ctx.ellipse(e.x, e.y, e.h * .3, 6, 0, 0, 7); ctx.fill(); }
+  drawStatus(e, lift);
   if ((e.hp < e.max || e.boss || e.T.elite) && isAlive(e)) {
     const big = e.boss, w = big ? 300 : e.T.elite ? 70 : 46, x = big ? W / 2 - 150 : e.x - w / 2, y = big ? TOP + 8 : b.y1 - 12, hh = big ? 18 : 7;
     ctx.fillStyle = '#ffffffdd'; ctx.beginPath(); ctx.roundRect(x - 3, y - 3, w + 6, hh + 6, 10); ctx.fill();
     ctx.fillStyle = e.T.elite ? '#facc15' : '#f472b6'; ctx.beginPath(); ctx.roundRect(x, y, Math.max(hh, w * Math.max(0, e.hp / e.max)), hh, 8); ctx.fill();
     if (big) outlined('BOS GUGU GAGA RAKSASA', W / 2, y + hh / 2, 14, '#fff', 'center', '#1e3a8a');
+  }
+}
+
+// efek keadaan di tubuh musuh (seperti di game tower-defense)
+function drawStatus(e, lift) {
+  const cx = e.x, top = e.y - e.h + lift, mid = e.y - e.h * .5 + lift, r = e.h * .55;
+  if (e.stunT > 0 && e.stunKind === 'bubble') {          // terkurung gelembung
+    const g = ctx.createRadialGradient(cx - r * .3, mid - r * .3, r * .1, cx, mid, r);
+    g.addColorStop(0, '#ffffffaa'); g.addColorStop(.7, '#7dd3fc33'); g.addColorStop(1, '#38bdf8aa');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, mid, r, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  if (e.stunT > 0 && e.stunKind === 'shock' || e.shockT > 0) {   // kesetrum
+    e.shockT -= 1 / 60;
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+    for (let k = 0; k < 3; k++) { ctx.beginPath(); let x = cx - r * .6 + Math.random() * r * 1.2, y = top + Math.random() * e.h * .3; ctx.moveTo(x, y);
+      for (let j = 0; j < 4; j++) { x += (Math.random() - .5) * 20; y += 10 + Math.random() * 8; ctx.lineTo(x, y); } ctx.stroke(); }
+  }
+  if (e.yarnT > 0) {                                        // terikat benang
+    ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 3;
+    for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.ellipse(cx, mid + (k - 1) * e.h * .18, r * .55, r * .14, Math.sin(G.t * 2 + k) * .2, 0, 7); ctx.stroke(); }
+  }
+  if (e.windT > 0) {                                        // tertiup angin
+    ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    for (let k = 0; k < 3; k++) { const x = cx - r + ((G.t * 120 + k * 30) % (r * 2)), y = top + e.h * (.25 + k * .22); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 16, y); ctx.stroke(); }
+  }
+  if (e.burnT > 0) for (let k = 0; k < 3; k++) {            // kepanasan: api kecil
+    const x = cx + (k - 1) * r * .45, y = top + e.h * .15 + Math.sin(G.t * 12 + k) * 3, f = 8 + Math.sin(G.t * 20 + k) * 3;
+    ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.moveTo(x, y - f * 1.6); ctx.quadraticCurveTo(x + f, y, x, y + f * .4); ctx.quadraticCurveTo(x - f, y, x, y - f * 1.6); ctx.fill();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(x, y, f * .35, 0, 7); ctx.fill();
+  }
+  if (e.charT > 0 && Math.random() < .3) G.fx.push({ k:'dot', x:cx + (Math.random() - .5) * r, y:top + 10, vx:(Math.random() - .5) * 20, vy:-50, g:-10, r:6 + Math.random() * 6, c:'#6b7280aa', life:.8 });
+  if (e.liftT > 0) { ctx.fillStyle = '#fde04744'; ctx.beginPath(); ctx.moveTo(cx - r * .5, e.y + 4); ctx.lineTo(cx + r * .5, e.y + 4); ctx.lineTo(cx + 8, top - 40); ctx.lineTo(cx - 8, top - 40); ctx.fill(); }
+  if (e.dizzyT > 0 || (e.stunT > 0 && e.stunKind === 'lift')) for (let i = 0; i < 3; i++) {   // pusing berbintang
+    ctx.fillStyle = '#fde047'; starPath(cx + Math.cos(G.t * 6 + i * 2.1) * 22, top - 6 + Math.sin(G.t * 6 + i * 2.1) * 6, 6, 0); ctx.fill();
   }
 }
 
@@ -1211,7 +1261,7 @@ function drawObjs() {
 
 function drawStars() {
   for (const s of G.stars) {
-    const pulse = 1 + Math.sin(s.t * 8) * .12, fade = s.wait > 5 ? .6 + Math.sin(s.t * 20) * .4 : 1;
+    const pulse = 1 + Math.sin(s.t * 8) * .12, fade = s.t > 8 ? .6 + Math.sin(s.t * 20) * .4 : 1;
     ctx.globalAlpha = fade;
     ctx.fillStyle = '#fde04766'; ctx.beginPath(); ctx.arc(s.x, s.y, 30 * pulse, 0, 7); ctx.fill();
     ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; starPath(s.x, s.y, 22 * pulse, s.t); ctx.fill(); ctx.stroke();
@@ -1226,6 +1276,8 @@ function drawFx() {
     else if (f.k === 'star') { ctx.fillStyle = f.c; starPath(f.x, f.y, f.r, f.life * 5); ctx.fill(); }
     else if (f.k === 'conf') { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.fillStyle = f.c; ctx.fillRect(-f.r, -f.r / 2, f.r * 2, f.r); ctx.restore(); }
     else if (f.k === 'fly') { ctx.fillStyle = '#facc15'; starPath(f.x, f.y, 18, f.life * 10); ctx.fill(); }
+    else if (f.k === 'feather') { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.fillStyle = f.c; ctx.beginPath(); ctx.ellipse(0, 0, 8, 3, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    else if (f.k === 'heart') { ctx.fillStyle = f.c; heartPath(f.x, f.y, 7); ctx.fill(); }
     else if (f.k === 'ghost') { const k = 1 - f.life / f.max; ctx.globalAlpha = (1 - k) * .7; drawImg(UIMG[f.id - 1], f.x, f.y - k * 60, 66 * (1 - k * .3), 1, 1, Math.sin(k * 12) * .2); }
     else if (f.k === 'wind') { ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, 8, -1, 1.5); ctx.stroke(); }
     else if (f.k === 'smoke') { const k = 1 - f.life / f.max; ctx.fillStyle = '#c4b5fdaa'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(f.x + Math.cos(i * 1.3) * 20 * (1 + k), f.y + Math.sin(i * 1.3) * 14 * (1 + k), 16 * (1 + k), 0, 7); ctx.fill(); } }
@@ -1291,6 +1343,9 @@ function drawHud() {
     const lift = sel ? -3 + Math.sin(G.t * 8) * 2 : 0;
     if (sel) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.roundRect(x - 3, y - 3 + lift, TRAY.cw + 6, TRAY.ch + 6, 10); ctx.fill(); }
     const img = CARD[id - 1]; if (img.complete && img.naturalWidth) ctx.drawImage(img, x, y + lift, TRAY.cw, TRAY.ch);
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x + 4, y + lift + 61, TRAY.cw - 8, 16, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#facc15'; starPath(x + 14, y + lift + 69, 6, 0); ctx.fill();
+    outlined(String(it.cost), x + 34, y + lift + 69.5, 12, '#4c1d95', 'center', '#fff');
     const cool = G.cool[id] || 0, poor = G.money < it.cost;
     if (poor) { ctx.fillStyle = '#1e1b4b88'; ctx.beginPath(); ctx.roundRect(x, y + lift, TRAY.cw, TRAY.ch, 8); ctx.fill(); }
     if (cool > 0) { const k = cool / it.rech; ctx.fillStyle = '#1e1b4baa'; ctx.fillRect(x, y + lift, TRAY.cw, TRAY.ch * k); }
