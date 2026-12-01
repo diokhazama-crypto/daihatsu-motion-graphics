@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
 <style>
   :root { --pink:#ec4899; --pinkD:#9d174d; --teal:#14b8a6; --tealD:#0f766e; --ink:#4c1d95; }
-  html,body { margin:0; height:100%; background:#0c4a6e; overflow:hidden; touch-action:none; position:fixed; inset:0;
+  html,body { margin:0; height:100%; background:linear-gradient(#60c8f5 0%, #bae6fd 17%, #86efac 17%, #8ce8ac 100%); overflow:hidden; touch-action:none; position:fixed; inset:0;
     font-family:"Baloo 2",system-ui,sans-serif; user-select:none; -webkit-user-select:none;
     -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
   canvas { position:absolute; display:block; }
@@ -51,6 +51,7 @@
   #menu .row { display:flex; gap:3vw; align-items:center; z-index:1; }
   #playBtn { font-size:min(9vh,6.5vw); animation:pulse 1.1s ease-in-out infinite; }
   @keyframes pulse { 50% { transform:scale(1.07); } }
+  .fsTop { position:absolute; top:max(2vh,env(safe-area-inset-top)); right:max(2vw,env(safe-area-inset-right)); z-index:2; }
   .trophy { position:absolute; top:max(2vh,env(safe-area-inset-top)); left:max(2vw,env(safe-area-inset-left)); z-index:2; font-weight:800; color:#fff;
     background:#0006; border-radius:99px; padding:.2em .9em; font-size:min(4.4vh,3.2vw); }
 
@@ -87,6 +88,7 @@
   <div class="sun"></div>
   <div class="cloud" style="top:8vh"></div><div class="cloud" style="top:20vh;animation-delay:-14s;animation-duration:40s"></div>
   <div class="trophy" id="trophy">🏆 0</div>
+  <button class="btn teal small fsTop" id="fsMenu">⛶ Layar Penuh</button>
   <h1 class="logo"><b>Super Enci</b><span>&amp; Tim Kucing Super!</span></h1>
   <div id="team">
     <img src="img/ungu_idle.png" alt=""><img src="img/putih_idle.png" alt="">
@@ -101,7 +103,10 @@
     <div class="opts">
       <button class="btn teal small" id="musicBtn">🎵 Musik: ON</button>
       <button class="btn teal small" id="sfxBtn">🔊 Suara: ON</button>
+      <button class="btn teal small" id="voiceBtn">🗣️ Suara Enci: ON</button>
+      <button class="btn teal small" id="fsBtn">⛶ Layar Penuh: ON</button>
     </div>
+    <p id="fsTip" class="hidden" style="font-size:min(3.4vh,2.6vw)">Di iPhone: ketuk <b>Bagikan</b> → <b>Tambah ke Layar Utama</b> supaya layar penuh</p>
     <div class="opts">
       <button class="btn small" id="homeBtn">🏠 Menu</button>
       <button class="btn" id="resumeBtn">LANJUT ▶</button>
@@ -236,43 +241,128 @@ const BG = document.createElement('canvas'); BG.width = W * 2; BG.height = H * 2
 })();
 
 // ================== SUARA ==================
-let AC = null, sfxOn = store.get('sfx', true), musicOn = store.get('music', true), musicTimer = null;
-function initAudio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); }
-function tone(f, dur, type = 'sine', vol = .15, f2 = null, when = 0, music = false) {
-  if (!AC || (music ? !musicOn : !sfxOn)) return;
-  const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+let AC = null, sfxOn = store.get('sfx', true), musicOn = store.get('music', true), voiceOn = store.get('voice', true);
+let busS, busM, noiseBuf;
+function initAudio() {
+  if (!AC) {
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(AC.destination);
+    busS = AC.createGain(); busM = AC.createGain(); busS.connect(comp); busM.connect(comp);
+    // gema lembut supaya terdengar lebih "mahal"
+    const d = AC.createDelay(1), fb = AC.createGain(), wet = AC.createGain(), lp = AC.createBiquadFilter();
+    d.delayTime.value = .21; fb.gain.value = .28; wet.gain.value = .18; lp.type = 'lowpass'; lp.frequency.value = 3000;
+    busS.connect(d); busM.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(comp);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+    const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    applyVol();
+  }
+  if (AC.state === 'suspended') AC.resume();
+}
+function applyVol() { if (!AC) return; busS.gain.value = sfxOn ? 1 : 0; busM.gain.value = musicOn ? .5 : 0; }
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function osc(f, t, dur, { type = 'sine', vol = .2, a = .005, f2 = null, bus = busS, vib = 0, vibF = 0 } = {}) {
+  const o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + .02);
+  if (vib) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = vibF; lg.gain.value = vib; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + .05); }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .05);
 }
+function noise(t, dur, { vol = .2, type = 'highpass', f = 6000, f2 = null, q = 1, bus = busS } = {}) {
+  const src = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
+  src.buffer = noiseBuf; fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur); fl.Q.value = q;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+  src.connect(fl); fl.connect(g); g.connect(bus); src.start(t, Math.random() * .5); src.stop(t + dur + .02);
+}
+// alat musik
+const marimba = (m, t, vol = .18, bus = busS) => { const f = mtof(m); osc(f, t, .45, { vol, bus }); osc(f * 4, t, .12, { vol:vol * .25, bus }); };
+const glock = (m, t, vol = .12, bus = busS) => { const f = mtof(m); osc(f, t, .9, { vol, bus, a:.002 }); osc(f * 2.76, t, .35, { vol:vol * .35, bus, a:.002 }); osc(f * 5.4, t, .15, { vol:vol * .15, bus, a:.002 }); };
+const pluck = (m, t, vol = .22, bus = busS) => osc(mtof(m), t, .3, { type:'triangle', vol, bus });
+const aOK = () => AC && AC.state === 'running';
+const now = () => AC.currentTime + .01;
 const SFX = {
-  shoot: () => tone(700 + Math.random() * 300, .08, 'triangle', .045, 1400),
-  hit:   () => tone(300, .07, 'square', .035, 180),
-  pop:   () => { tone(500, .12, 'sine', .2, 1500); tone(1800, .08, 'sine', .08, 2400, .05); },
-  boing: () => tone(160, .35, 'sine', .25, 520),
-  star:  () => { tone(1320, .1, 'triangle', .12); tone(1760, .18, 'triangle', .12, null, .08); },
-  tap:   () => tone(900 + Math.random() * 500, .08, 'sine', .08, 1800),
-  zap:   () => { tone(1200, .15, 'sawtooth', .05, 300); tone(600, .12, 'sine', .1, 1200); },
-  skill: () => { tone(400, .3, 'square', .06, 1600); tone(800, .25, 'triangle', .1, 1600, .1); },
-  ready: () => { tone(1046, .1, 'triangle', .08); tone(1568, .15, 'triangle', .08, null, .1); },
-  fanfare: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', .15, null, i * .13)),
-  boss:  () => [196, 185, 175, 165].forEach((f, i) => tone(f, .3, 'square', .07, null, i * .25)),
-  super: () => { for (let i = 0; i < 10; i++) tone(400 + i * 140, .2, 'triangle', .1, null, i * .05); },
-  click: () => tone(660, .08, 'triangle', .12, 990),
+  shoot: () => { if (!aOK()) return; osc(900 + Math.random() * 300, now(), .09, { type:'triangle', vol:.045, f2:1700 }); },
+  hit:   () => { if (!aOK()) return; const t = now(); noise(t, .06, { vol:.08, type:'bandpass', f:1800, q:2 }); osc(260, t, .08, { vol:.06, f2:160 }); },
+  pop:   () => { if (!aOK()) return; const t = now(); osc(320, t, .09, { vol:.28, f2:1100 }); noise(t, .04, { vol:.06, f:3000 }); glock(84 + (Math.random() * 3 | 0) * 2, t + .04, .07); },
+  boing: () => { if (!aOK()) return; osc(140, now(), .5, { vol:.25, f2:420, vib:35, vibF:16 }); },
+  star:  () => { if (!aOK()) return; const t = now(); [88, 92, 95, 100].forEach((m, i) => glock(m, t + i * .05, .09)); },
+  tap:   () => { if (!aOK()) return; glock(84 + [0, 2, 4, 7, 9][Math.random() * 5 | 0], now(), .08); },
+  zap:   () => { if (!aOK()) return; const t = now(); osc(1500, t, .18, { type:'triangle', vol:.08, f2:500 }); [96, 100].forEach((m, i) => glock(m, t + .03 + i * .05, .06)); },
+  skill: () => { if (!aOK()) return; const t = now(); noise(t, .4, { vol:.18, type:'bandpass', f:500, f2:4000, q:1.2 }); [72, 76, 79, 84].forEach((m, i) => marimba(m, t + i * .06, .14)); },
+  ready: () => { if (!aOK()) return; const t = now(); glock(91, t, .1); glock(96, t + .1, .1); },
+  fanfare: () => { if (!aOK()) return; const t = now();
+    [72, 76, 79, 84, 79, 84].forEach((m, i) => { marimba(m, t + i * .12, .18); glock(m + 12, t + i * .12, .05); });
+    [60, 64, 67, 72].forEach(m => osc(mtof(m), t + .72, 1.2, { type:'triangle', vol:.06 })); noise(t + .72, .5, { vol:.05, f:7000 }); },
+  boss:  () => { if (!aOK()) return; const t = now();
+    [57, 56, 55, 54].forEach((m, i) => { osc(mtof(m), t + i * .22, .25, { type:'square', vol:.05 }); osc(mtof(m) / 2, t + i * .22, .25, { vol:.15 }); });
+    osc(90, t, .35, { vol:.3, f2:40 }); },
+  hihi:  () => { if (!aOK()) return; const t = now(); [0, .14, .28].forEach((d, i) => osc(560 - i * 50, t + d, .11, { type:'triangle', vol:.12, vib:30, vibF:25 })); },
+  super: () => { if (!aOK()) return; const t = now();
+    [0, 4, 7, 12, 16, 19, 24, 28, 31, 36, 40, 43].forEach((n, i) => glock(72 + n, t + i * .045, .08));
+    noise(t, .9, { vol:.15, type:'bandpass', f:300, f2:6000 }); },
+  click: () => { if (!aOK()) return; marimba(79, now(), .15); },
 };
-const MELODY = [523,0,659,0,784,659,698,0,587,0,698,0,880,698,784,0, 659,0,784,0,1047,880,784,0,698,659,587,659,523,0,0,0];
-const BASS   = [131,0,0,0,175,0,0,0,147,0,0,0,196,0,0,0];
-let beat = 0;
+
+// ---------- musik (3 lagu) ----------
+const NOTE = s => { if (!s || s === '_') return null; const m = s.match(/^([A-G])(#?)(\d)$/); return 12 * (+m[3] + 1) + { C:0, D:2, E:4, F:5, G:7, A:9, B:11 }[m[1]] + (m[2] ? 1 : 0); };
+const SONGS = {
+  main: { bpm:112, drums:true, chords:['C','G','Am','F','C','G','F','G'],
+    mel:'E5 _ G5 _ C6 _ G5 E5  D5 _ G5 _ B5 _ A5 G5  C5 _ E5 _ A5 _ G5 E5  F5 _ A5 _ C6 _ A5 _  G5 E5 G5 C6 _ C6 D6 E6  D6 _ B5 _ G5 _ A5 B5  C6 _ A5 _ F5 _ A5 G5  G5 _ _ _ D5 _ _ _' },
+  boss: { bpm:136, drums:true, chords:['Am','Am','F','G'],
+    mel:'A4 _ C5 A4 E5 _ C5 _  A4 _ C5 A4 E5 D5 C5 B4  A4 _ C5 F5 A5 _ F5 _  G5 _ D5 _ B4 _ D5 _' },
+  menu: { bpm:96, drums:false, chords:['C','Am','F','G'],
+    mel:'E5 _ _ G5 _ _ E5 _  C5 _ _ E5 _ _ A5 _  A5 _ _ G5 _ _ F5 _  D5 _ _ _ G5 _ _ _' },
+};
+const CHORD = { C:[48,52,55], G:[43,47,50], Am:[45,48,52], F:[41,45,48] };
+for (const k in SONGS) SONGS[k].notes = SONGS[k].mel.trim().split(/\s+/).map(NOTE);
+let song = 'menu', step = 0, nextT = 0, musicTimer = null;
 function startMusic() {
-  if (musicTimer) return;
+  if (musicTimer || !AC) return;
+  nextT = AC.currentTime + .1;
   musicTimer = setInterval(() => {
-    if (!AC || document.hidden || scene === 'loading') return;
-    const m = MELODY[beat % MELODY.length], b = BASS[beat % BASS.length];
-    const v = scene === 'play' ? 1 : .6;
-    if (m) tone(m, .2, 'triangle', .032 * v, null, 0, true); if (b) tone(b, .4, 'sine', .065 * v, null, 0, true);
-    beat++;
-  }, 190);
+    if (!AC || AC.state !== 'running') return;
+    const inGame = scene === 'play' || scene === 'paused' || scene === 'victory';
+    const want = inGame ? (G && G.enemies.some(e => e.boss && isAlive(e)) ? 'boss' : 'main') : 'menu';
+    if (want !== song) { song = want; step = 0; }
+    const S = SONGS[song], dt = 60 / S.bpm / 2;
+    if (nextT < AC.currentTime) nextT = AC.currentTime + .05;
+    while (nextT < AC.currentTime + .2) { playStep(S, step, nextT); step = (step + 1) % S.notes.length; nextT += dt; }
+  }, 40);
 }
+function playStep(S, i, t) {
+  const q = scene === 'paused' ? .4 : 1, b = busM, m = S.notes[i];
+  if (m) { marimba(m, t, .16 * q, b); glock(m + 12, t, .025 * q, b); }
+  const ch = CHORD[S.chords[Math.floor(i / 8) % S.chords.length]], st = i % 8;
+  if (st === 0 || st === 4) pluck(ch[0] + (st === 4 ? 7 : 0), t, .2 * q, b);
+  if (st === 2 || st === 6) ch.forEach(n => osc(mtof(n + 12), t, .18, { type:'triangle', vol:.035 * q, bus:b }));
+  if (S.drums) {
+    if (st === 0 || st === 4) osc(110, t, .14, { vol:.22 * q, f2:45, bus:b });
+    if (st === 2 || st === 6) noise(t, .1, { vol:.06 * q, type:'bandpass', f:1500, q:.8, bus:b });
+    noise(t, .03, { vol:(st % 2 ? .015 : .03) * q, f:8000, bus:b });
+  }
+}
+
+// ---------- suara Enci (pakai suara bahasa Indonesia bawaan HP) ----------
+let VOICE = null, lastSay = 0;
+function pickVoice() { try { VOICE = speechSynthesis.getVoices().find(v => /^id([-_]|$)/i.test(v.lang)) || null; } catch (e) {} }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text, important = false) {
+  if (!voiceOn || !VOICE) return;
+  const t = performance.now(); if (!important && t - lastSay < 1800) return; lastSay = t;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text);
+        u.voice = VOICE; u.lang = VOICE.lang; u.pitch = 1.7; u.rate = 1.08; u.volume = 1; speechSynthesis.speak(u); } catch (e) {}
+}
+const cheer = () => ['Hore!', 'Hebat!', 'Keren sekali!', 'Pintar!', 'Yeay, berhasil!'][Math.random() * 5 | 0];
+
+// ---------- layar penuh ----------
+const ROOT = document.documentElement;
+const FS_OK = !!(ROOT.requestFullscreen || ROOT.webkitRequestFullscreen);
+let wantFS = store.get('fs', true);
+const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+async function enterFS() {
+  try { if (ROOT.requestFullscreen) await ROOT.requestFullscreen({ navigationUI:'hide' }); else if (ROOT.webkitRequestFullscreen) ROOT.webkitRequestFullscreen(); } catch (e) {}
+  try { await screen.orientation.lock('landscape'); } catch (e) {}
+}
+function exitFS() { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
 
 // ================== ALUR LAYAR ==================
 let scene = 'loading';
@@ -284,20 +374,34 @@ function showMenu() {
 function syncBtns() {
   $('musicBtn').textContent = `🎵 Musik: ${musicOn ? 'ON' : 'OFF'}`;
   $('sfxBtn').textContent = `🔊 Suara: ${sfxOn ? 'ON' : 'OFF'}`;
+  $('voiceBtn').textContent = `🗣️ Suara Enci: ${voiceOn ? 'ON' : 'OFF'}`;
+  $('voiceBtn').classList.toggle('hidden', !VOICE);
+  $('fsBtn').textContent = `⛶ Layar Penuh: ${wantFS ? 'ON' : 'OFF'}`;
+  $('fsBtn').classList.toggle('hidden', !FS_OK); $('fsMenu').classList.toggle('hidden', !FS_OK);
+  $('fsMenu').textContent = isFS() ? '⛶ Keluar Layar Penuh' : '⛶ Layar Penuh';
+  $('fsTip').classList.toggle('hidden', FS_OK);
 }
-function pause() { if (scene !== 'play') return; scene = 'paused'; showOnly('pause'); syncBtns(); }
+syncBtns();
+document.addEventListener('fullscreenchange', () => { syncBtns(); resize(); });
+document.addEventListener('webkitfullscreenchange', () => { syncBtns(); resize(); });
+// sentuhan pertama di mana saja menyalakan suara & musik menu
+document.addEventListener('pointerdown', () => { initAudio(); startMusic(); });
+function pause() { if (scene !== 'play') return; scene = 'paused'; showOnly('pause'); syncBtns(); try { speechSynthesis.cancel(); } catch (e) {} }
 $('playBtn').addEventListener('click', async () => {
   initAudio(); startMusic(); SFX.click();
-  try { await document.documentElement.requestFullscreen({ navigationUI:'hide' }); } catch (e) {}
-  try { await screen.orientation.lock('landscape'); } catch (e) {}
+  if (wantFS && FS_OK) enterFS();
   newGame(); scene = 'play'; showOnly('none');
+  say('Ayo Super Enci, beraksi!', true);
 });
 $('resumeBtn').onclick = () => { SFX.click(); scene = 'play'; showOnly('none'); };
-$('homeBtn').onclick = () => { SFX.click(); showMenu(); };
-$('musicBtn').onclick = () => { musicOn = !musicOn; store.set('music', musicOn); syncBtns(); SFX.click(); };
-$('sfxBtn').onclick = () => { sfxOn = !sfxOn; store.set('sfx', sfxOn); syncBtns(); SFX.click(); };
+$('homeBtn').onclick = () => { SFX.click(); showMenu(); syncBtns(); };
+$('musicBtn').onclick = () => { musicOn = !musicOn; store.set('music', musicOn); applyVol(); syncBtns(); SFX.click(); };
+$('sfxBtn').onclick = () => { sfxOn = !sfxOn; store.set('sfx', sfxOn); applyVol(); syncBtns(); SFX.click(); };
+$('voiceBtn').onclick = () => { voiceOn = !voiceOn; store.set('voice', voiceOn); syncBtns(); SFX.click(); if (voiceOn) say('Halo!', true); };
+$('fsBtn').onclick = () => { wantFS = !wantFS; store.set('fs', wantFS); wantFS ? enterFS() : exitFS(); syncBtns(); SFX.click(); };
+$('fsMenu').onclick = () => { initAudio(); SFX.click(); if (isFS()) { wantFS = false; exitFS(); } else { wantFS = true; enterFS(); } store.set('fs', wantFS); syncBtns(); };
 $('nextBtn').onclick = () => { SFX.click(); scene = 'play'; showOnly('none'); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); if (AC) document.hidden ? AC.suspend() : AC.resume(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); try { speechSynthesis.cancel(); } catch (e) {} } if (AC) document.hidden ? AC.suspend() : AC.resume(); });
 
 // ================== GAME ==================
 let G;
@@ -320,6 +424,7 @@ function startWave() {
   G.phase = 'banner'; G.phaseT = 2.4;
   setBanner(boss ? 'BOS TIKUS DATANG!' : `Gelombang ${n}`, boss ? 'Ayo Super Enci, kalahkan bosnya! 💪' : 'Siap-siap, Tim Super Enci! ⭐', 2.4);
   boss ? SFX.boss() : SFX.star();
+  if (n > 1) say(boss ? 'Awas! Bos tikus datang!' : `Gelombang ${n}!`, true);
   for (const h of G.heroes) setPose(h, 'happy', .8);
 }
 function later(sec, fn) { G.timers.push({ t:G.t + sec, fn }); }
@@ -360,6 +465,7 @@ function defeat(e) {
     for (const h of G.heroes) setPose(h, 'win', 3);
     const tr = store.get('trophy', 0) + 1; store.set('trophy', tr);
     $('vicText').textContent = `Super Enci & Tim Kucing dapat piala ke-${tr}! 🏆`;
+    say('Hore! Bos tikusnya kalah! Kita dapat piala!', true);
     later(2.3, () => { scene = 'victory'; showOnly('victory'); });
   } else if (Math.random() < .3) dropStar(e.x, e.y - 40);
 }
@@ -379,7 +485,7 @@ function useSkill(h) {
   h.charge = 0; h.readyT = 0;
   const p = heroPos(h);
   SFX.skill(); vibrate(40); G.shake = 6;
-  comic(h.skillName, p.x + 120, p.y - 100, 1.1);
+  comic(h.skillName, p.x + 120, p.y - 100, 1.1); say(h.skillName);
   burst(p.x, p.y - 50, 18, [h.col, '#fff', '#facc15']);
   if (h.skill === 'dash') { h.dash = { x:p.x, dir:1, hit:new Set() }; }
   else if (h.skill === 'tornado') { G.objs.push({ k:'tornado', lane:h.lane, x:p.x + 30, hit:new Set(), t:0 }); setPose(h, 'jump', .6); }
@@ -424,7 +530,7 @@ function update(dt) {
       G.phase = 'clear'; G.phaseT = 3.2; confetti(90); SFX.fanfare();
       for (const h of G.heroes) setPose(h, 'win', 3);
       if (G.wave > store.get('best', 0)) store.set('best', G.wave);
-      setBanner('HEBAT! 🌟', `Gelombang ${G.wave} selesai!`, 2.6);
+      setBanner('HEBAT! 🌟', `Gelombang ${G.wave} selesai!`, 2.6); say(cheer(), true);
     }
   }
   if (G.phase === 'clear' && (G.phaseT -= dt) <= 0) startWave();
@@ -478,7 +584,7 @@ function update(dt) {
     const A = ENEMY.anims[e.anim], dur = A ? A.n / A.fps : 0;
     if (e.anim === 'walk') {
       if (e.hurt <= 0) e.x -= e.speed * dt;
-      if (e.boss && !e.taunted && e.x < W - 200) { e.taunted = true; setAnim(e, 'idle'); comic('Hihihi!', e.x - 40, e.y - e.h, 1.4); SFX.boss(); vibrate(80); }
+      if (e.boss && !e.taunted && e.x < W - 200) { e.taunted = true; setAnim(e, 'idle'); comic('Hihihi!', e.x - 40, e.y - e.h, 1.4); SFX.hihi(); vibrate(80); }
       const reach = e.boss ? e.h * .22 : 14;
       if (e.x - reach < HERO_X + 48) {
         setAnim(e, 'lempar'); e.kv = e.boss ? 420 : 560;
@@ -537,14 +643,14 @@ function onTap(x, y) {
     if (G.starsHave >= SUPER_NEED && G.superX === null) {
       G.starsHave = 0; G.superX = 0; SFX.super(); G.shake = 10; vibrate([50, 30, 50, 30, 120]);
       for (const h of G.heroes) setPose(h, 'win', 1.4);
-      setBanner('KEKUATAN SUPER ENCI!', 'Pelangiii! 🌈', 1.8);
+      setBanner('KEKUATAN SUPER ENCI!', 'Pelangiii! 🌈', 1.8); say('Kekuatan super Enci! Pelangiii!', true);
     } else SFX.tap();
     return;
   }
   for (const s of G.stars) if (Math.hypot(x - s.x, y - s.y) < 52) {
     s.life = 0; SFX.star(); burst(s.x, s.y, 8, ['#facc15','#fff']);
     G.fx.push({ k:'fly', x0:s.x, y0:s.y, x1:SUPER_BTN.x, y1:SUPER_BTN.y, x:s.x, y:s.y, life:.6, max:.6 });
-    later(.6, () => { G.starsHave = Math.min(SUPER_NEED, G.starsHave + 1); });
+    later(.6, () => { G.starsHave = Math.min(SUPER_NEED, G.starsHave + 1); if (G.starsHave === SUPER_NEED) { SFX.ready(); say('Bintangnya penuh! Ketuk pelangi!', true); } });
     return;
   }
   // ketuk kucing -> jurus spesial
@@ -574,6 +680,7 @@ function onTap(x, y) {
 }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); initAudio();
+  if (wantFS && FS_OK && !isFS()) enterFS();   // masuk lagi kalau tidak sengaja keluar dari layar penuh
   const r = cv.getBoundingClientRect();
   onTap((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H);
 });
