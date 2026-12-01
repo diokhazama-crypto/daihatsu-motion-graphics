@@ -135,7 +135,7 @@
     </div>
     <p id="fsTip" class="hidden" style="font-size:min(3.4vh,2.6vw)">Di iPhone: ketuk <b>Bagikan</b> → <b>Tambah ke Layar Utama</b> supaya layar penuh</p>
     <div class="opts">
-      <button class="btn small" id="homeBtn">🗺️ Peta</button>
+      <button class="btn small" id="homeBtn">🏠 Menu</button>
       <button class="btn" id="resumeBtn">LANJUT ▶</button>
     </div>
   </div>
@@ -150,16 +150,8 @@
       <img class="main" src="img/gadis_win.png" alt=""><img src="img/oranye_win.png" alt=""><img src="img/pink_win.png" alt="">
     </div>
     <p id="vicText">Super Enci dapat piala! 🏆</p>
-    <div class="opts"><button class="btn small" id="vicMap">🗺️ Peta</button><button class="btn" id="nextBtn">LANJUT ▶</button></div>
+    <button class="btn" id="nextBtn">LANJUT ▶</button>
   </div>
-</div>
-
-<div class="screen full hidden" id="map">
-  <button class="btn teal small topbar" id="mapBack">🏠 Menu</button>
-  <h2>Peta Petualangan</h2>
-  <div id="worlds" style="display:flex;flex-direction:column;gap:2.4vh;"></div>
-  <button class="btn small" id="mapAlbum">📒 Album Stiker</button>
-  <div style="height:3vh;flex:none"></div>
 </div>
 
 <div class="screen full hidden" id="album">
@@ -174,9 +166,9 @@
 <div class="screen dim hidden" id="preview">
   <div class="panel">
     <h2 id="pvTitle">Level 1</h2>
-    <p>Hari ini yang datang:</p>
+    <p>Musuh yang akan datang:</p>
     <div id="pvList"></div>
-    <div class="opts"><button class="btn small" id="pvBack">🗺️ Peta</button><button class="btn" id="pvGo">MULAI ▶</button></div>
+    <div class="opts"><button class="btn small" id="pvBack">🏠 Menu</button><button class="btn" id="pvGo">MULAI ▶</button></div>
   </div>
 </div>
 
@@ -234,15 +226,15 @@ const ETYPES = {
   listrik:{ name:'Bos Listrik',    hp:45, speed:12, h:100, bite:2, art:'listrik', bolt:{ cd:5.5, range:3.5, dmg:1 }, elite:true },
   gugu:   { name:'Bos Gugu Gaga Raksasa', hp:160, hpWave:35, speed:10, h:74 * BOSS_SCALE, bite:5, art:'gugu', ball:{ cd:4.2, dmg:3 }, boss:true },
 };
-// Peta: 3 dunia x 4 level, level ke-4 tiap dunia = bos
+// Satu permainan panjang: tiap 4 gelombang ada bos, setelah bos latar berganti (progres tetap)
+const BOSS_EVERY = 4;
 const WORLDS = [
   { name:'Taman Bunga',  emoji:'🌷', theme:'taman',  pool:['prof', 'prof', 'roket'] },
   { name:'Pantai Ceria', emoji:'🏖️', theme:'pantai', pool:['prof', 'roket', 'ninja', 'ninja', 'robo'] },
   { name:'Negeri Salju', emoji:'❄️', theme:'salju',  pool:['prof', 'roket', 'ninja', 'robo', 'robo'] },
 ];
-const LEVELS = [];
-WORLDS.forEach((w, wi) => { for (let k = 0; k < 4; k++) LEVELS.push({ world:wi, k, num:wi * 4 + k + 1, waves:k === 0 ? 2 : 3, boss:k === 3, diff:wi * 4 + k + 1 }); });
-const hasElite = L => L.world >= 2 || (L.world === 1 && L.k >= 2);
+const worldOf = n => Math.floor((n - 1) / BOSS_EVERY) % WORLDS.length;     // latar untuk gelombang ke-n
+const poolOf = n => WORLDS[Math.min(WORLDS.length - 1, Math.floor((n - 1) / BOSS_EVERY))].pool;
 const ENEMY_INFO = {
   prof:    { img:'img/musuh/idle1.png',        desc:'Menembak bola hijau' },
   roket:   { img:'img/musuh2/roket_idle.png',  desc:'Meluncur cepat! WUSHH!' },
@@ -274,8 +266,8 @@ const HEROES = [
 ];
 // ================================================
 
-const W = 960, H = 540, TOP = 92, LH = 88, PANEL_W = 110, HERO_X = 162;
-const COL0 = 126, CW = 76, COL_MIN = 1, COL_MAX = 9;   // petak rumput untuk menaruh teman
+const W = 960, H = 540, TOP = 92, LH = 88, PANEL_W = 66, HERO_X = 120;
+const COL0 = 82, CW = 76, COL_MIN = 1, COL_MAX = 10;   // petak rumput untuk menaruh teman
 const laneFeet = l => TOP + LH * l + LH - 6;
 const laneMid = l => laneFeet(l) - 45;
 const colX = c => COL0 + c * CW + CW / 2;
@@ -363,8 +355,8 @@ function paintBg(name) {
   for (let l = 1; l < 5; l++) { b.setLineDash([10, 10]); b.beginPath(); b.moveTo(COL0 + CW, TOP + l * LH); b.lineTo(W - 20, TOP + l * LH); b.stroke(); }
   b.setLineDash([]);
   // panel rumah Enci (tempat ikon teman)
-  b.fillStyle = '#fdf2f8'; b.beginPath(); b.roundRect(0, TOP - 4, PANEL_W, H - TOP + 10, [0, 18, 0, 0]); b.fill();
-  b.strokeStyle = '#f9a8d4'; b.lineWidth = 4; b.beginPath(); b.moveTo(PANEL_W, TOP + 10); b.lineTo(PANEL_W, H); b.stroke();
+  b.fillStyle = '#fdf2f8'; b.fillRect(0, 0, PANEL_W, H);
+  b.strokeStyle = '#f9a8d4'; b.lineWidth = 4; b.beginPath(); b.moveTo(PANEL_W, 0); b.lineTo(PANEL_W, H); b.stroke();
   b.fillStyle = '#fff7ed';
   for (let y = TOP; y < H; y += 22) { b.beginPath(); b.roundRect(PANEL_W + 4, y, 10, 20, 3); b.fill(); }
   for (let l = 0; l < 5; l++) {
@@ -504,7 +496,7 @@ function exitFS() { try { (document.exitFullscreen || document.webkitExitFullscr
 
 // ================== ALUR LAYAR ==================
 let scene = 'loading', albumFrom = 'menu';
-const SCREENS = ['loading','menu','pause','victory','map','album','preview'];
+const SCREENS = ['loading','menu','pause','victory','album','preview'];
 function showOnly(id) { for (const s of SCREENS) $(s).classList.toggle('hidden', s !== id); }
 const ALBUM = () => store.get('album', { items:[], enemies:[] });
 function addSticker(kind, key) {
@@ -514,24 +506,7 @@ function addSticker(kind, key) {
 function showMenu() {
   scene = 'menu'; showOnly('menu'); paintBg('taman');
   const a = ALBUM();
-  $('trophy').textContent = `🏆 ${store.get('trophy', 0)}  ·  Level ${store.get('level', 1)}  ·  📒 ${a.items.length + a.enemies.length}`;
-}
-function showMap() {
-  scene = 'map'; showOnly('map');
-  const unlocked = store.get('level', 1), box = $('worlds'); box.innerHTML = '';
-  WORLDS.forEach((w, wi) => {
-    const row = document.createElement('div'); row.className = 'world';
-    row.innerHTML = `<div class="wname">${w.emoji} ${w.name}</div>`;
-    LEVELS.filter(L => L.world === wi).forEach(L => {
-      const b = document.createElement('button'), open = L.num <= unlocked;
-      b.className = 'lv' + (L.boss ? ' boss' : '') + (open ? '' : ' locked') + (L.num === unlocked ? ' cur' : '') + (L.num < unlocked ? ' done' : '');
-      b.textContent = open ? (L.boss ? '👑' : L.num) : '🔒';
-      b.onclick = () => { if (open) { SFX.click(); showPreview(L.num - 1); } else { SFX.hit(); say('Selesaikan level sebelumnya dulu ya!'); } };
-      row.appendChild(b);
-    });
-    box.appendChild(row);
-  });
-  const cur = box.querySelector('.cur'); if (cur) cur.scrollIntoView({ block:'center' });
+  $('trophy').textContent = `🏆 ${store.get('trophy', 0)}  ·  Rekor gelombang ${store.get('best', 0)}  ·  📒 ${a.items.length + a.enemies.length}`;
 }
 function showAlbum(from) {
   albumFrom = from; scene = 'album'; showOnly('album');
@@ -542,37 +517,24 @@ function showAlbum(from) {
     return `<div class="stk${on ? '' : ' off'}"><img src="${srcOf(ENEMY_INFO[k].img)}" alt="" style="transform:scaleX(-1)"><span>${on ? ETYPES[k].name : '?'}</span></div>`; }).join('');
   $('albumCount').textContent = `${a.items.length + a.enemies.length} / ${ITEMS.length + Object.keys(ETYPES).length} stiker`;
 }
-let pvLevel = 0;
-function levelEnemies(L) {
-  const set = [...new Set(WORLDS[L.world].pool)];
-  if (hasElite(L)) set.push('listrik');
-  if (L.boss) set.push('gugu');
-  return set;
+function showPreview() {
+  scene = 'preview'; showOnly('preview'); paintBg('taman');
+  $('pvTitle').textContent = 'Siap-siap, Super Enci!';
+  $('pvList').innerHTML = [...new Set(poolOf(1)), 'gugu'].map(k => `<div class="pv${k === 'gugu' ? ' big' : ''}"><img src="${srcOf(ENEMY_INFO[k].img)}" alt=""><b>${ETYPES[k].name}</b><small>${k === 'gugu' ? 'Datang tiap 4 gelombang!' : ENEMY_INFO[k].desc}</small></div>`).join('');
+  say('Ayo lihat siapa yang datang!', true);
 }
-function showPreview(li) {
-  pvLevel = li; scene = 'preview'; showOnly('preview');
-  const L = LEVELS[li], w = WORLDS[L.world];
-  $('pvTitle').textContent = `Level ${L.num} · ${w.emoji} ${w.name}`;
-  $('pvList').innerHTML = levelEnemies(L).map(k => `<div class="pv${k === 'gugu' ? ' big' : ''}"><img src="${srcOf(ENEMY_INFO[k].img)}" alt=""><b>${ETYPES[k].name}</b><small>${ENEMY_INFO[k].desc}</small></div>`).join('');
-  say(L.boss ? 'Awas, ada Bos Gugu Gaga Raksasa!' : 'Ayo lihat siapa yang datang!', true);
-}
-function startLevel(li) {
+function startGame() {
   initAudio(); startMusic(); SFX.click();
   if (wantFS && FS_OK) enterFS();
-  newGame(li); scene = 'play'; showOnly('none');
+  newGame(); scene = 'play'; showOnly('none');
   say('Ayo Super Enci, beraksi!', true);
 }
-function levelDone() {
-  const L = G.L, nextNum = L.num + 1;
-  if (nextNum > store.get('level', 1)) store.set('level', Math.min(LEVELS.length, nextNum));
-  let txt = `Level ${L.num} selesai! Hebat, Super Enci & Tim Kucing!`;
-  if (L.boss) { const tr = store.get('trophy', 0) + 1; store.set('trophy', tr); txt = `Bos Gugu Gaga Raksasa kalah! Dapat piala ke-${tr}! 🏆`; }
-  if (L.num === LEVELS.length) txt = 'TAMAT! Semua dunia sudah diselamatkan! 🎉🏆';
-  $('vicTitle').textContent = L.boss ? 'HORE! BOS KALAH!' : 'LEVEL SELESAI!';
-  $('vicText').textContent = txt;
-  $('nextBtn').textContent = L.num < LEVELS.length ? 'LANJUT ▶' : 'PETA 🗺️';
+function bossWon() {
+  const tr = store.get('trophy', 0) + 1; store.set('trophy', tr);
+  $('vicTitle').textContent = 'HORE! BOS KALAH!';
+  $('vicText').textContent = `Bos Gugu Gaga Raksasa kalah! Dapat piala ke-${tr}! 🏆 Teman & bintangmu tetap ada, ayo lanjut!`;
   scene = 'victory'; showOnly('victory');
-  say(L.boss ? 'Hore! Kita dapat piala!' : 'Hore! Level selesai!', true);
+  say('Hore! Kita dapat piala!', true);
 }
 function syncBtns() {
   $('musicBtn').textContent = `🎵 Musik: ${musicOn ? 'ON' : 'OFF'}`;
@@ -589,30 +551,26 @@ document.addEventListener('fullscreenchange', () => { syncBtns(); resize(); });
 document.addEventListener('webkitfullscreenchange', () => { syncBtns(); resize(); });
 document.addEventListener('pointerdown', () => { initAudio(); startMusic(); });
 function pause() { if (scene !== 'play') return; scene = 'paused'; showOnly('pause'); syncBtns(); try { speechSynthesis.cancel(); } catch (e) {} }
-$('playBtn').addEventListener('click', () => { initAudio(); startMusic(); SFX.click(); if (wantFS && FS_OK) enterFS(); showMap(); });
+$('playBtn').addEventListener('click', () => { initAudio(); startMusic(); SFX.click(); if (wantFS && FS_OK) enterFS(); showPreview(); });
 $('albumBtn').onclick = () => { SFX.click(); showAlbum('menu'); };
-$('mapAlbum').onclick = () => { SFX.click(); showAlbum('map'); };
-$('albumBack').onclick = () => { SFX.click(); albumFrom === 'map' ? showMap() : showMenu(); };
-$('mapBack').onclick = () => { SFX.click(); showMenu(); };
-$('pvGo').onclick = () => startLevel(pvLevel);
-$('pvBack').onclick = () => { SFX.click(); showMap(); };
+$('albumBack').onclick = () => { SFX.click(); showMenu(); };
+$('pvGo').onclick = () => startGame();
+$('pvBack').onclick = () => { SFX.click(); showMenu(); };
 $('resumeBtn').onclick = () => { SFX.click(); scene = 'play'; showOnly('none'); };
-$('homeBtn').onclick = () => { SFX.click(); showMap(); syncBtns(); };
+$('homeBtn').onclick = () => { SFX.click(); showMenu(); syncBtns(); };
 $('musicBtn').onclick = () => { musicOn = !musicOn; store.set('music', musicOn); applyVol(); syncBtns(); SFX.click(); };
 $('sfxBtn').onclick = () => { sfxOn = !sfxOn; store.set('sfx', sfxOn); applyVol(); syncBtns(); SFX.click(); };
 $('voiceBtn').onclick = () => { voiceOn = !voiceOn; store.set('voice', voiceOn); syncBtns(); SFX.click(); if (voiceOn) say('Halo!', true); };
 $('fsBtn').onclick = () => { wantFS = !wantFS; store.set('fs', wantFS); wantFS ? enterFS() : exitFS(); syncBtns(); SFX.click(); };
 $('fsMenu').onclick = () => { initAudio(); SFX.click(); if (isFS()) { wantFS = false; exitFS(); } else { wantFS = true; enterFS(); } store.set('fs', wantFS); syncBtns(); };
-$('vicMap').onclick = () => { SFX.click(); showMap(); };
-$('nextBtn').onclick = () => { SFX.click(); const n = G.level + 1; n < LEVELS.length ? showPreview(n) : showMap(); };
+$('nextBtn').onclick = () => { SFX.click(); scene = 'play'; showOnly('none'); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); try { speechSynthesis.cancel(); } catch (e) {} } if (AC) document.hidden ? AC.suspend() : AC.resume(); });
 
 // ================== GAME ==================
 let G;
-function newGame(li) {
-  const L = LEVELS[li];
-  paintBg(WORLDS[L.world].theme);
-  G = { level:li, L, waveNo:0, moneyAcc:0, diffN:1, timers:[], t:0, wave:0, phase:'banner', phaseT:0, queue:[], spawnT:0, enemies:[], shots:[], eshots:[], fx:[], stars:[], objs:[],
+function newGame() {
+  paintBg('taman');
+  G = { world:0, seen:new Set(), waveNo:0, moneyAcc:0, diffN:1, timers:[], t:0, wave:0, phase:'banner', phaseT:0, queue:[], spawnT:0, enemies:[], shots:[], eshots:[], fx:[], stars:[], objs:[],
         units:[], grid:[...Array(5)].map(() => Array(12).fill(null)), money:START_MONEY, moneyShow:START_MONEY,
         unlocked:[], cool:{}, newCard:{}, trayX:0, sel:null, drag:null, press:null,
         starT:5, shake:0, banner:'', bannerSub:'', bannerT:0, bannerMax:1, popped:0, waveTotal:1, waveDone:0, superId:0,
@@ -624,35 +582,39 @@ function later(sec, fn) { G.timers.push({ t:G.t + sec, fn }); }
 function setBanner(a, b, t) { G.banner = a; G.bannerSub = b; G.bannerT = t; G.bannerMax = t; }
 
 function startWave() {
-  const L = G.L, w = ++G.waveNo; G.wave = w;
-  const last = w === L.waves, boss = L.boss && last;
-  const n = L.diff + (w - 1) * .6; G.diffN = n;
+  const n = ++G.waveNo; G.wave = n;
+  const boss = n % BOSS_EVERY === 0; G.diffN = n;
   if (!G.unlocked.length) ITEMS.forEach(it => G.unlocked.push(it.id));   // semua teman terbuka
+  // ganti latar setelah bos (teman & bintang tetap)
+  const wi = worldOf(n), moved = wi !== G.world;
+  if (moved) { G.world = wi; paintBg(WORLDS[wi].theme); }
   const count = Math.max(3, Math.min(16, Math.round(3 + n * 1.1)) - (boss ? 2 : 0));
   const rushFrom = count >= 4 ? count - Math.max(2, Math.floor(count / 3)) : count;
-  const pool = WORLDS[L.world].pool;
+  const pool = poolOf(n);
   G.queue = [];
   if (boss) G.queue.push({ type:'gugu', lane:2 });
   for (let i = 0; i < count; i++) G.queue.push({ type:pool[Math.random() * pool.length | 0], lane:Math.random() * 5 | 0, rush:i >= rushFrom });
-  const elites = hasElite(L) && (w > 1 || last) ? (L.world >= 2 && last ? 2 : 1) : 0;
+  const elites = n >= 6 ? (n >= 11 ? 2 : 1) : 0;
   for (let i = 0; i < elites; i++) G.queue.splice(Math.max(1, rushFrom - i), 0, { type:'listrik', lane:1 + (Math.random() * 3 | 0) });
   G.rushOn = false;
   G.waveTotal = G.queue.length; G.waveDone = 0;
   G.spawnGap = Math.max(2.2, 5 - n * .2);
   G.spawnT = boss ? 3 : 2;
   G.phase = 'banner'; G.phaseT = 2.6;
+  // musuh baru diumumkan
+  const fresh = [...new Set(G.queue.map(q => q.type))].filter(t => !G.seen.has(t) && t !== 'gugu');
+  fresh.forEach(t => G.seen.add(t));
   if (boss) { setBanner('BOS GUGU GAGA RAKSASA!', 'Awas, besar sekali! Ayo Super Enci! 💪', 2.6); SFX.boss(); say('Awas! Bos Gugu Gaga Raksasa datang!', true); }
-  else {
-    setBanner(`Gelombang ${w} dari ${L.waves}`, w === 1 ? 'Seret teman dari kiri ke rumput! ⭐' : last ? 'Gelombang terakhir! 💪' : 'Siap-siap! ⭐', 2.6); SFX.star();
-    if (w > 1) say(last ? 'Gelombang terakhir!' : `Gelombang ${w}!`, true);
-  }
+  else if (moved) { setBanner(`${WORLDS[wi].emoji} ${WORLDS[wi].name}!`, `Gelombang ${n} · teman & bintang tetap ada ⭐`, 2.8); SFX.fanfare(); say(`Selamat datang di ${WORLDS[wi].name}!`, true); }
+  else if (n > 1 && fresh.length) { setBanner(`Gelombang ${n}`, `Musuh baru: ${fresh.map(t => ETYPES[t].name).join(' & ')}!`, 2.8); SFX.boss(); say(`Awas, musuh baru! ${ETYPES[fresh[0]].name}!`, true); }
+  else { setBanner(`Gelombang ${n}`, n === 1 ? 'Seret teman dari kiri ke rumput! ⭐' : 'Siap-siap! ⭐', 2.6); SFX.star(); if (n > 1) say(`Gelombang ${n}!`, true); }
   for (const h of G.heroes) setPose(h, 'happy', .8);
 }
 
 // ---------- musuh ----------
 function spawn(q) {
   const T = ETYPES[q.type], n = G.diffN;
-  const hp = Math.round(T.boss ? T.hp + G.L.diff * T.hpWave : T.hp * (1 + (n - 1) * BAL.hpPerWave));
+  const hp = Math.round(T.boss ? T.hp + n * T.hpWave : T.hp * (1 + (n - 1) * BAL.hpPerWave));
   const e = { type:q.type, T, art:T.art, lane:q.lane, h:T.h, hp, max:hp, speed:T.speed * (.9 + Math.random() * .2),
               anim:'walk', at:Math.random(), hurt:0, kv:0, stunT:0, slowT:0, windT:0, yarnT:0, burnT:0, charT:0, liftT:0, dizzyT:0, shockT:0,
               cd:(T.ranged ? T.ranged.cd : T.bolt ? T.bolt.cd : T.ball ? T.ball.cd : 3) * (.5 + Math.random() * .5),
@@ -687,6 +649,7 @@ function defeat(e) {
     for (let i = 0; i < 5; i++) dropStar(e.x - 140 + i * 60, e.y - e.h / 2);
     for (const h of G.heroes) setPose(h, 'win', 3);
     setBanner('BOS KALAH! 🎉', 'Hebat sekali!', 2.4); say('Hore! Bos Gugu Gaga Raksasa kalah!', true);
+    later(2.4, bossWon);
   } else if (e.T.elite) { dropStar(e.x, e.y - 40); dropStar(e.x + 30, e.y - 60); }
   else if (Math.random() < BAL.dropChance) dropStar(e.x, e.y - 40);
 }
@@ -875,8 +838,8 @@ function dropStar(x, y, ty) {
 }
 function collectStar(s) {
   s.gone = true; SFX.star(); burst(s.x, s.y, 8, ['#facc15', '#fff']);
-  G.fx.push({ k:'fly', x0:s.x, y0:s.y, x1:40, y1:40, x:s.x, y:s.y, life:.6, max:.6 });
-  later(.6, () => { G.money += STAR_VALUE; G.fx.push({ k:'txtHud', txt:'+' + STAR_VALUE, x:136, y:66, life:.9, max:.9, col:'#facc15' }); });
+  G.fx.push({ k:'fly', x0:s.x, y0:s.y, x1:WALLET.x + 36, y1:34, x:s.x, y:s.y, life:.6, max:.6 });
+  later(.6, () => { G.money += STAR_VALUE; G.fx.push({ k:'txtHud', txt:'+' + STAR_VALUE, x:WALLET.x + 36, y:104, life:.9, max:.9, col:'#facc15' }); });
 }
 
 // ---------- efek ----------
@@ -912,7 +875,7 @@ function update(dt) {
   G.t += dt; G.bannerT -= dt; G.shake *= .88;
   const due = G.timers.filter(x => x.t <= G.t); G.timers = G.timers.filter(x => x.t > G.t); due.forEach(x => x.fn());
   G.moneyShow += (G.money - G.moneyShow) * Math.min(1, dt * 10);
-  if (G.phase !== 'done' && G.phase !== 'over') { G.moneyAcc += dt; while (G.moneyAcc >= 1) { G.moneyAcc -= 1; G.money += MONEY_PER_SEC; } }
+  { G.moneyAcc += dt; while (G.moneyAcc >= 1) { G.moneyAcc -= 1; G.money += MONEY_PER_SEC; } }
   for (const id in G.cool) G.cool[id] = Math.max(0, G.cool[id] - dt);
   for (const id in G.newCard) G.newCard[id] = Math.max(0, G.newCard[id] - dt);
 
@@ -926,14 +889,13 @@ function update(dt) {
       } else { G.queue.shift(); spawn(q); G.spawnT = (q.rush ? .9 : G.spawnGap) * (.6 + Math.random() * .8); }
     }
     if (!G.queue.length && !G.enemies.some(isAlive)) {
-      const last = G.waveNo >= G.L.waves;
-      G.phase = last ? 'done' : 'clear'; G.phaseT = last ? 2.8 : 3.4; confetti(last ? 150 : 90); SFX.fanfare();
+      G.phase = 'clear'; G.phaseT = 3.4; confetti(90); SFX.fanfare();
       for (const h of G.heroes) setPose(h, 'win', 3);
-      setBanner(last ? 'LEVEL SELESAI! 🎉' : 'HEBAT! 🌟', last ? 'Kalian hebat sekali!' : `Gelombang ${G.waveNo} selesai!`, 2.6); say(cheer(), true);
+      if (G.waveNo > store.get('best', 0)) store.set('best', G.waveNo);
+      setBanner('HEBAT! 🌟', `Gelombang ${G.waveNo} selesai!`, 2.6); say(cheer(), true);
     }
   }
   if (G.phase === 'clear' && (G.phaseT -= dt) <= 0) startWave();
-  if (G.phase === 'done' && (G.phaseT -= dt) <= 0) { G.phase = 'over'; levelDone(); }
   if ((G.starT -= dt) <= 0) { dropStar(220 + Math.random() * (W - 320), -20); G.starT = BAL.skyStarMin + Math.random() * (BAL.skyStarMax - BAL.skyStarMin); }
 
   // hero
@@ -1078,11 +1040,16 @@ function update(dt) {
 
 // ================== SENTUHAN ==================
 const PAUSE_BTN = { x:W - 38, y:46, r:28 };
-const PANEL = { x0:5, y0:TOP + 2, cw:50, ch:(H - TOP - 4) / 10, r:20 };
-function iconPos(i) { return { x:PANEL.x0 + (i % 2) * PANEL.cw + PANEL.cw / 2, y:PANEL.y0 + Math.floor(i / 2) * PANEL.ch + PANEL.ch / 2 - 2 }; }
+const WALLET = { x:812, y:8, w:72, h:76 };
+const TOPBAR = { x0:PANEL_W + 6, step:73.5, y:43, r:31 };
+// 10 teman di kiri (1 kolom), 10 teman di atas
+function iconPos(i) {
+  if (i < 10) return { x:PANEL_W / 2, y:27 + i * 54, r:24 };
+  return { x:TOPBAR.x0 + TOPBAR.step / 2 + (i - 10) * TOPBAR.step, y:TOPBAR.y, r:TOPBAR.r };
+}
 function cardAt(x, y) {
-  if (x > PANEL_W || y < TOP) return null;
-  for (let i = 0; i < G.unlocked.length; i++) { const p = iconPos(i); if (Math.hypot(x - p.x, y - p.y) < PANEL.r + 5) return G.unlocked[i]; }
+  if (!(x < PANEL_W || (y < TOP && x < WALLET.x - 4))) return null;
+  for (let i = 0; i < G.unlocked.length; i++) { const p = iconPos(i); if (Math.hypot(x - p.x, y - p.y) < p.r + 6) return G.unlocked[i]; }
   return null;
 }
 function toLogical(ev) { const r = cv.getBoundingClientRect(); return { x:(ev.clientX - r.left) / r.width * W, y:(ev.clientY - r.top) / r.height * H }; }
@@ -1125,8 +1092,7 @@ cv.addEventListener('pointerdown', ev => {
   if (scene !== 'play' || !G) return;
   const { x, y } = toLogical(ev);
   if (Math.hypot(x - PAUSE_BTN.x, y - PAUSE_BTN.y) < PAUSE_BTN.r + 12) { SFX.click(); pause(); return; }
-  if (y < TOP) return;
-  if (x < PANEL_W) {
+  if (x < PANEL_W || (y < TOP && x < WALLET.x - 4)) {
     try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
     G.press = { x0:x, y0:y, card:cardAt(x, y), mode:null };
     return;
@@ -1313,10 +1279,10 @@ function drawEnemy(e) {
   ctx.restore();
   drawStatus(e, lift);
   if ((e.hp < e.max || e.boss || e.T.elite) && isAlive(e)) {
-    const big = e.boss, w = big ? 300 : e.T.elite ? 70 : 46, x = big ? 470 : e.x - w / 2, y = big ? 37 : b.y1 - 12, hh = big ? 18 : 7;
+    const big = e.boss, w = big ? 300 : e.T.elite ? 70 : 46, x = big ? 330 : e.x - w / 2, y = big ? TOP + 6 : b.y1 - 12, hh = big ? 18 : 7;
     ctx.fillStyle = '#ffffffdd'; ctx.beginPath(); ctx.roundRect(x - 3, y - 3, w + 6, hh + 6, 10); ctx.fill();
     ctx.fillStyle = e.T.elite ? '#facc15' : '#f472b6'; ctx.beginPath(); ctx.roundRect(x, y, Math.max(hh, w * Math.max(0, e.hp / e.max)), hh, 8); ctx.fill();
-    if (big) outlined('BOS GUGU GAGA RAKSASA', 620, y + hh / 2, 14, '#fff', 'center', '#1e3a8a');
+    if (big) outlined('BOS GUGU GAGA RAKSASA', 480, y + hh / 2, 14, '#fff', 'center', '#1e3a8a');
   }
 }
 
@@ -1479,40 +1445,43 @@ function drawDrag() {
 }
 
 function drawHud() {
-  // dompet bintang
-  ctx.fillStyle = '#fffbebee'; ctx.beginPath(); ctx.roundRect(8, 8, 104, 76, 18); ctx.fill();
-  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke();
-  ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; starPath(40, 36, 21, Math.sin(G.t * 2) * .1); ctx.fill(); ctx.stroke();
-  outlined(String(Math.round(G.moneyShow)), 60, 66, 24, '#fff', 'center', '#b45309');
-  // ikon teman di panel kiri
+  // papan ikon atas
+  ctx.fillStyle = '#ffffff66'; ctx.beginPath(); ctx.roundRect(PANEL_W + 2, 4, WALLET.x - PANEL_W - 8, 84, 16); ctx.fill();
+  // ikon teman
   G.unlocked.forEach((id, i) => {
     const it = ITEM(id), p = iconPos(i), sel = G.sel === id || (G.drag && G.drag.id === id);
     const cool = G.cool[id] || 0, poor = G.money < it.cost, ok = !poor && cool <= 0;
-    const r = PANEL.r * (sel ? 1.1 + Math.sin(G.t * 8) * .05 : 1);
+    const r = p.r * (sel ? 1.08 + Math.sin(G.t * 8) * .04 : 1);
     if (sel) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(p.x, p.y, r + 5, 0, 7); ctx.fill(); }
     ctx.fillStyle = ok ? '#fff' : '#e5e7eb'; ctx.strokeStyle = ok ? '#c084fc' : '#cbd5e1'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill(); ctx.stroke();
     ctx.save(); if (!ok) ctx.filter = 'grayscale(.8) brightness(.85)';
-    drawImg(UIMG[id - 1], p.x, p.y + r * .78, r * 1.62);
+    drawImg(UIMG[id - 1], p.x, p.y + r * .8, r * 1.65);
     ctx.restore();
     if (cool > 0) { ctx.fillStyle = '#1e1b4b88'; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cool / it.rech); ctx.closePath(); ctx.fill(); }
-    ctx.fillStyle = ok ? '#facc15' : '#cbd5e1'; ctx.beginPath(); ctx.roundRect(p.x - 13, p.y + r - 6, 26, 12, 6); ctx.fill();
-    ctx.font = '800 10px "Baloo 2", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4c1d95'; ctx.fillText(String(it.cost), p.x, p.y + r + .5);
+    const pw = p.r > 28 ? 34 : 28, ph = p.r > 28 ? 15 : 13;
+    ctx.fillStyle = ok ? '#facc15' : '#cbd5e1'; ctx.beginPath(); ctx.roundRect(p.x - pw / 2, p.y + r - ph / 2 - 2, pw, ph, ph / 2); ctx.fill();
+    ctx.font = `800 ${p.r > 28 ? 12 : 10}px "Baloo 2", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4c1d95'; ctx.fillText(String(it.cost), p.x, p.y + r - 1.5);
   });
-  // level & kemajuan gelombang
-  const px = 150, prog = Math.min(1, G.waveDone / Math.max(1, G.waveTotal));
-  ctx.fillStyle = '#ffffffcc'; ctx.beginPath(); ctx.roundRect(px, 12, 290, 66, 20); ctx.fill();
-  outlined(`Level ${G.L.num} · ${WORLDS[G.L.world].name}`, px + 14, 31, 17, '#fff');
-  outlined(`Gelombang ${G.waveNo}/${G.L.waves}`, px + 14, 58, 15, '#fff');
-  ctx.fillStyle = '#e9d5ff'; ctx.beginPath(); ctx.roundRect(px + 140, 52, 128, 12, 6); ctx.fill();
-  ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.roundRect(px + 140, 52, Math.max(12, 128 * prog), 12, 6); ctx.fill();
-  ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(px + 270, 44); ctx.lineTo(px + 282, 49); ctx.lineTo(px + 270, 54); ctx.fill();
+  // dompet bintang (kanan atas)
+  const wl = WALLET;
+  ctx.fillStyle = '#fffbebee'; ctx.beginPath(); ctx.roundRect(wl.x, wl.y, wl.w, wl.h, 18); ctx.fill();
+  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; starPath(wl.x + wl.w / 2, wl.y + 27, 19, Math.sin(G.t * 2) * .1); ctx.fill(); ctx.stroke();
+  outlined(String(Math.round(G.moneyShow)), wl.x + wl.w / 2, wl.y + 59, 21, '#fff', 'center', '#b45309');
   // tombol jeda
   const q = PAUSE_BTN;
   ctx.fillStyle = '#ffffffdd'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.fill(); ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.roundRect(q.x - 10, q.y - 11, 7, 22, 3); ctx.roundRect(q.x + 3, q.y - 11, 7, 22, 3); ctx.fill();
-  // "+10" di samping dompet
-  for (const f of G.fx) if (f.k === 'txtHud') { ctx.globalAlpha = Math.min(1, f.life * 2); outlined(f.txt, f.x, f.y - (1 - f.life / f.max) * 24, 20, f.col, 'center', '#b45309'); }
+  // info gelombang (kanan bawah)
+  const bx = W - 330, by = H - 34, prog = Math.min(1, G.waveDone / Math.max(1, G.waveTotal)), left = BOSS_EVERY - ((G.waveNo - 1) % BOSS_EVERY) - 1;
+  ctx.fillStyle = '#ffffffcc'; ctx.beginPath(); ctx.roundRect(bx, by - 15, 316, 30, 15); ctx.fill();
+  outlined(`${WORLDS[G.world].emoji} Gelombang ${G.waveNo}`, bx + 10, by, 15, '#fff');
+  ctx.fillStyle = '#e9d5ff'; ctx.beginPath(); ctx.roundRect(bx + 134, by - 5, 80, 10, 5); ctx.fill();
+  ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.roundRect(bx + 134, by - 5, Math.max(10, 80 * prog), 10, 5); ctx.fill();
+  outlined(left ? `Bos: ${left} lagi` : 'BOS!', bx + 222, by, 13, '#bfdbfe', 'left', '#1e3a8a');
+  // "+10" di bawah dompet
+  for (const f of G.fx) if (f.k === 'txtHud') { ctx.globalAlpha = Math.min(1, f.life * 2); outlined(f.txt, f.x, f.y - (1 - f.life / f.max) * 20, 20, f.col, 'center', '#b45309'); }
   ctx.globalAlpha = 1;
 }
 
