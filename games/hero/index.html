@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Patroli Pahlawan Mungil</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --pink:#ec4899; --teal:#14b8a6; --ink:#3b0764; }
+  html,body { margin:0; height:100%; background:#1e1b4b; overflow:hidden; touch-action:none;
+    font-family:"Baloo 2",system-ui,sans-serif; color:var(--ink); user-select:none; -webkit-user-select:none; }
+  #wrap { position:relative; width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; }
+  #stage { position:relative; width:min(100vw, 177.78vh); aspect-ratio:16/9; }
+  canvas { width:100%; height:100%; display:block; border-radius:12px; }
+  .screen { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:1.5vmin; background:linear-gradient(#fdf2f8ee,#ccfbf1ee); border-radius:12px; text-align:center; padding:2vmin; box-sizing:border-box; }
+  h1 { margin:0; font-size:clamp(22px,6vmin,56px); line-height:1; color:var(--pink); text-shadow:0 3px 0 #fff; }
+  p { margin:0; font-size:clamp(13px,2.6vmin,22px); font-weight:600; }
+  #heroes { display:flex; gap:1.5vmin; flex-wrap:wrap; justify-content:center; }
+  .hero { background:#fff; border:4px solid transparent; border-radius:18px; padding:1vmin; cursor:pointer;
+    width:clamp(64px,15vmin,140px); transition:transform .15s; box-shadow:0 4px 0 #0002; }
+  .hero img { width:100%; height:clamp(64px,15vmin,140px); object-fit:contain; display:block; }
+  .hero span { font-weight:800; font-size:clamp(11px,2.2vmin,18px); }
+  .hero.sel { border-color:var(--pink); transform:translateY(-6px) scale(1.05); }
+  button { font:inherit; font-weight:800; font-size:clamp(16px,3.4vmin,28px); padding:.4em 1.6em; border:0; border-radius:999px;
+    background:var(--pink); color:#fff; cursor:pointer; box-shadow:0 5px 0 #9d174d; }
+  button:active { transform:translateY(3px); box-shadow:0 2px 0 #9d174d; }
+  #endImg { height:clamp(90px,28vmin,260px); }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="c" width="960" height="540"></canvas>
+
+  <div class="screen" id="menu">
+    <h1>Patroli Pahlawan Mungil</h1>
+    <p>Pilih pahlawanmu!</p>
+    <div id="heroes"></div>
+    <p>Lompat: <b>Spasi / ↑ / ketuk layar</b> &nbsp;·&nbsp; bisa lompat 2× di udara</p>
+    <p>Tangkap tikus 🐭 · hindari rintangan · 3 nyawa ❤️</p>
+    <button id="play">Main!</button>
+  </div>
+
+  <div class="screen hidden" id="end">
+    <img id="endImg" alt="">
+    <h1 id="endTitle">Hebat!</h1>
+    <p id="endText"></p>
+    <button id="again">Main Lagi</button>
+    <p style="opacity:.7;cursor:pointer" id="toMenu">↩ ganti pahlawan</p>
+  </div>
+</div></div>
+
+<script>
+const HEROES = [
+  { id:'pink',   name:'Kitty Benang' },
+  { id:'putih',  name:'Salju' },
+  { id:'oranye', name:'Jingga' },
+  { id:'ungu',   name:'Tutul Ungu' },
+  { id:'gadis',  name:'Super Ara' },
+];
+const POSES = ['idle','happy','run','jump','dizzy','win'];
+const IMG = {};
+function load(src) { const i = new Image(); i.src = src; return i; }
+for (const h of HEROES) { IMG[h.id] = {}; for (const p of POSES) IMG[h.id][p] = load(`${h.id}_${p}.png`); }
+const MOUSE = load('mouse.png');
+
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d');
+const W = 960, H = 540, GROUND = 450, GRAV = 2600, JUMP = 980;
+
+let heroId = 'pink';
+try { heroId = localStorage.getItem('ppm-hero') || heroId; } catch (e) {}
+let best = 0; try { best = +localStorage.getItem('ppm-best') || 0; } catch (e) {}
+
+// ---- Menu ----
+const heroesEl = $('heroes');
+for (const h of HEROES) {
+  const d = document.createElement('div');
+  d.className = 'hero' + (h.id === heroId ? ' sel' : '');
+  d.innerHTML = `<img src="${h.id}_idle.png" alt="${h.name}"><span>${h.name}</span>`;
+  d.onclick = () => {
+    heroId = h.id; try { localStorage.setItem('ppm-hero', heroId); } catch (e) {}
+    document.querySelectorAll('.hero').forEach(x => x.classList.remove('sel')); d.classList.add('sel');
+    d.querySelector('img').src = `${h.id}_happy.png`;
+    setTimeout(() => d.querySelector('img').src = `${h.id}_idle.png`, 600);
+  };
+  heroesEl.appendChild(d);
+}
+$('play').onclick = start; $('again').onclick = start;
+$('toMenu').onclick = () => { $('end').classList.add('hidden'); $('menu').classList.remove('hidden'); };
+
+// ---- Input ----
+function jump() {
+  if (!G || !G.alive) return;
+  const p = G.p;
+  if (p.onGround) { p.vy = -JUMP; p.onGround = false; p.jumps = 1; puff(p.x, GROUND, 6); }
+  else if (p.jumps < 2) { p.vy = -JUMP * 0.85; p.jumps = 2; sparkle(p.x, p.y - 60, 8, '#f9a8d4'); }
+}
+addEventListener('keydown', e => {
+  if ([' ','ArrowUp','w','W'].includes(e.key)) { e.preventDefault(); jump(); }
+});
+cv.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+
+// ---- Game ----
+let G = null, last = 0;
+function start() {
+  $('menu').classList.add('hidden'); $('end').classList.add('hidden');
+  G = { alive:true, t:0, speed:360, dist:0, mice:0, lives:3, inv:0, pose:null, poseT:0,
+        p:{ x:200, y:GROUND, vy:0, onGround:true, jumps:0 },
+        obs:[], mice_:[], fx:[], spawnO:1.4, spawnM:0.8, bgx:0 };
+  last = performance.now(); requestAnimationFrame(loop);
+}
+
+const OBST = [
+  { kind:'box',  w:58, h:58 },
+  { kind:'cone', w:46, h:64 },
+  { kind:'yarn', w:52, h:52 },
+  { kind:'puddle', w:110, h:18 },
+];
+function spawnObstacle() {
+  const o = { ...OBST[Math.random() * OBST.length | 0] };
+  if (o.kind === 'box' && Math.random() < .35) o.h = 110; // tumpukan 2 kotak
+  o.x = W + 60; G.obs.push(o);
+}
+function spawnMouse() {
+  const high = Math.random() < .35;
+  G.mice_.push({ x:W + 40, y: high ? GROUND - 150 - Math.random() * 80 : GROUND, vx: 60 + Math.random() * 60,
+                 hop: high ? 0 : Math.random() * 6, float: high });
+}
+
+function hit() {
+  G.lives--; G.inv = 1.6; G.pose = 'dizzy'; G.poseT = 0.9;
+  sparkle(G.p.x, G.p.y - 80, 12, '#fde047');
+  if (G.lives <= 0) { G.alive = false; setTimeout(gameOver, 900); }
+}
+function score() { return Math.floor(G.dist / 100) + G.mice * 10; }
+
+function gameOver() {
+  const s = score(), rec = s > best;
+  if (rec) { best = s; try { localStorage.setItem('ppm-best', best); } catch (e) {} }
+  $('endImg').src = `${heroId}_${rec ? 'win' : 'dizzy'}.png`;
+  $('endTitle').textContent = rec ? 'Rekor Baru! 🎉' : 'Aduh, pusing!';
+  $('endText').textContent = `Skor ${s} · ${G.mice} tikus tertangkap · Rekor ${best}`;
+  $('end').classList.remove('hidden');
+}
+
+function update(dt) {
+  G.t += dt;
+  if (G.alive) {
+    G.speed = Math.min(820, G.speed + 9 * dt);
+    G.dist += G.speed * dt;
+  }
+  const sp = G.alive ? G.speed : G.speed * 0.2;
+  G.bgx += sp * dt;
+
+  const p = G.p;
+  p.vy += GRAV * dt; p.y += p.vy * dt;
+  if (p.y >= GROUND) { if (!p.onGround) puff(p.x, GROUND, 4); p.y = GROUND; p.vy = 0; p.onGround = true; p.jumps = 0; }
+  G.inv = Math.max(0, G.inv - dt);
+  if (G.poseT > 0 && (G.poseT -= dt) <= 0) G.pose = null;
+
+  if (G.alive) {
+    if ((G.spawnO -= dt) <= 0) { spawnObstacle(); G.spawnO = Math.max(0.75, 1.9 - G.speed / 700) + Math.random() * 0.9; }
+    if ((G.spawnM -= dt) <= 0) { spawnMouse(); G.spawnM = 0.9 + Math.random() * 1.4; }
+  }
+  for (const o of G.obs) o.x -= sp * dt;
+  for (const m of G.mice_) { m.x -= (sp - m.vx) * dt; m.hop += dt * 14; }
+  G.obs = G.obs.filter(o => o.x > -150);
+
+  // tabrakan (hitbox pemain diperkecil biar adil)
+  const px1 = p.x - 30, px2 = p.x + 30, py1 = p.y - 95, py2 = p.y - 8;
+  if (G.alive && G.inv <= 0) for (const o of G.obs) {
+    const top = GROUND - o.h + (o.kind === 'puddle' ? 10 : 0);
+    if (px2 > o.x + 8 && px1 < o.x + o.w - 8 && py2 > top) { hit(); break; }
+  }
+  G.mice_ = G.mice_.filter(m => {
+    if (G.alive && Math.abs(m.x - p.x) < 55 && Math.abs((m.y - 25) - (p.y - 55)) < 70) {
+      G.mice++; if (!G.pose || G.pose === 'happy') { G.pose = 'happy'; G.poseT = 0.35; }
+      sparkle(m.x, m.y - 30, 10, '#facc15'); G.fx.push({ txt:'+10', x:m.x, y:m.y - 60, life:0.8 });
+      return false;
+    }
+    return m.x > -80;
+  });
+  for (const f of G.fx) { f.life -= dt; f.x += (f.vx || 0) * dt; f.y += (f.vy ?? -60) * dt; if (f.vy !== undefined) f.vy += 400 * dt; }
+  G.fx = G.fx.filter(f => f.life > 0);
+}
+
+function puff(x, y, n) { for (let i = 0; i < n; i++) G.fx.push({ dot:'#fff', r:4 + Math.random() * 6, x:x - 20 + Math.random() * 20, y, vx:-80 - Math.random() * 120, vy:-60 - Math.random() * 80, life:.4 }); }
+function sparkle(x, y, n, c) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 120 + Math.random() * 180;
+  G.fx.push({ star:c, r:5 + Math.random() * 5, x, y, vx:Math.cos(a) * s, vy:Math.sin(a) * s - 100, life:.6 }); } }
+
+// ---- Gambar ----
+function drawBg() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#a5f3fc'); g.addColorStop(1, '#fbcfe8');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // awan
+  ctx.fillStyle = '#ffffffcc';
+  for (let i = 0; i < 5; i++) {
+    const x = ((i * 260 - G.bgx * 0.1) % 1300 + 1300) % 1300 - 150, y = 60 + (i % 3) * 45;
+    for (const [dx, dy, r] of [[0,0,28],[30,-12,34],[64,0,26]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, 7); ctx.fill(); }
+  }
+  // gedung kota
+  const cols = ['#c4b5fd','#f9a8d4','#99f6e4','#fcd34d'];
+  for (let i = 0; i < 12; i++) {
+    const w = 90, x = ((i * 110 - G.bgx * 0.35) % 1320 + 1320) % 1320 - 120, h = 120 + (i * 53 % 130);
+    ctx.fillStyle = cols[i % 4]; ctx.fillRect(x, GROUND - 30 - h, w, h + 30);
+    ctx.fillStyle = '#ffffff99';
+    for (let wy = GROUND - h - 10; wy < GROUND - 50; wy += 34) for (let wx = x + 14; wx < x + w - 20; wx += 26) ctx.fillRect(wx, wy, 14, 18);
+  }
+  // jalan
+  ctx.fillStyle = '#6ee7b7'; ctx.fillRect(0, GROUND - 6, W, 14);
+  ctx.fillStyle = '#a78bfa'; ctx.fillRect(0, GROUND + 8, W, H - GROUND);
+  ctx.fillStyle = '#c4b5fd';
+  for (let x = -(G.bgx % 80); x < W; x += 80) ctx.fillRect(x, GROUND + 40, 44, 8);
+}
+
+function drawObstacle(o) {
+  const x = o.x, y = GROUND;
+  if (o.kind === 'box') {
+    for (let k = 0; k < o.h / 55 | 0; k++) {
+      const by = y - 55 * (k + 1);
+      ctx.fillStyle = '#d97706'; rr(x, by, o.w, 55, 6); ctx.fill();
+      ctx.strokeStyle = '#92400e'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + 6, by + 6); ctx.lineTo(x + o.w - 6, by + 49); ctx.moveTo(x + o.w - 6, by + 6); ctx.lineTo(x + 6, by + 49); ctx.stroke();
+    }
+  } else if (o.kind === 'cone') {
+    ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(x + o.w / 2, y - o.h); ctx.lineTo(x + o.w, y - 6); ctx.lineTo(x, y - 6); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(x + 12, y - 38, o.w - 24, 9);
+    ctx.fillStyle = '#c2410c'; ctx.fillRect(x - 4, y - 8, o.w + 8, 8);
+  } else if (o.kind === 'yarn') {
+    const r = o.w / 2, cx = x + r, cy = y - r, a = -G.t * 6;
+    ctx.fillStyle = '#7c3aed'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 3;
+    for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.ellipse(cx, cy, r * .9, r * .35, a + k * .6, 0, 7); ctx.stroke(); }
+  } else if (o.kind === 'puddle') {
+    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.ellipse(x + o.w / 2, y + 2, o.w / 2, 12, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.ellipse(x + o.w / 2 - 18, y - 2, 18, 4, 0, 0, 7); ctx.fill();
+  }
+}
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+
+function sprite(img, x, footY, hgt, rot = 0, sx = 1, sy = 1) {
+  if (!img.complete || !img.naturalWidth) return;
+  const w = hgt * img.naturalWidth / img.naturalHeight;
+  ctx.save(); ctx.translate(x, footY); ctx.rotate(rot); ctx.scale(sx, sy);
+  ctx.drawImage(img, -w / 2, -hgt, w, hgt); ctx.restore();
+}
+
+function drawPlayer() {
+  const p = G.p, set = IMG[heroId];
+  let pose = G.pose || (p.onGround ? 'run' : 'jump');
+  if (!G.alive) pose = 'dizzy';
+  if (G.inv > 0 && G.alive && Math.floor(G.t * 14) % 2) return; // kedip saat kebal
+  // bayangan
+  const shrink = Math.max(.3, 1 - (GROUND - p.y) / 300);
+  ctx.fillStyle = '#0002'; ctx.beginPath(); ctx.ellipse(p.x, GROUND + 4, 40 * shrink, 9 * shrink, 0, 0, 7); ctx.fill();
+  // animasi lari: memantul + squash
+  let bob = 0, sx = 1, sy = 1, rot = 0;
+  if (pose === 'run') { const ph = Math.sin(G.t * 22); bob = Math.abs(ph) * -8; sy = 1 + ph * .03; sx = 1 - ph * .03; rot = .04 * Math.sin(G.t * 11); }
+  if (pose === 'jump') rot = Math.max(-.25, Math.min(.2, p.vy / 3000));
+  const hgt = heroId === 'gadis' ? 135 : 120;
+  sprite(set[pose], p.x, p.y + bob + 6, hgt, rot, sx, sy);
+}
+
+function drawMouse(m) {
+  const y = m.float ? m.y + Math.sin(m.hop) * 10 : m.y - Math.abs(Math.sin(m.hop)) * 6;
+  if (m.float) { // balon
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(m.x + 5, y - 45); ctx.lineTo(m.x + 12, y - 85); ctx.stroke();
+    ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.ellipse(m.x + 12, y - 105, 18, 22, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff8'; ctx.beginPath(); ctx.ellipse(m.x + 6, y - 112, 5, 7, 0, 0, 7); ctx.fill();
+  }
+  sprite(MOUSE, m.x, y + 2, 58);
+}
+
+function drawHud() {
+  ctx.font = '800 30px "Baloo 2", sans-serif'; ctx.textBaseline = 'top';
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#3b0764'; ctx.lineWidth = 6;
+  const t1 = `Skor ${score()}`, t2 = `🐭 ${G.mice}`, t3 = '❤️'.repeat(Math.max(0, G.lives)) + '🤍'.repeat(3 - Math.max(0, G.lives));
+  ctx.strokeText(t1, 24, 18); ctx.fillText(t1, 24, 18);
+  ctx.strokeText(t2, 24, 54); ctx.fillText(t2, 24, 54);
+  ctx.textAlign = 'right'; ctx.fillText(t3, W - 24, 18);
+  ctx.font = '600 20px "Baloo 2", sans-serif'; ctx.lineWidth = 4;
+  ctx.strokeText(`Rekor ${best}`, W - 24, 58); ctx.fillText(`Rekor ${best}`, W - 24, 58);
+  ctx.textAlign = 'left';
+}
+
+function drawFx() {
+  for (const f of G.fx) {
+    ctx.globalAlpha = Math.min(1, f.life * 2.5);
+    if (f.txt) { ctx.font = '800 28px "Baloo 2"'; ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 5;
+      ctx.strokeText(f.txt, f.x, f.y); ctx.fillText(f.txt, f.x, f.y); }
+    else if (f.dot) { ctx.fillStyle = f.dot; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+    else if (f.star) { ctx.fillStyle = f.star; star(f.x, f.y, f.r); }
+  }
+  ctx.globalAlpha = 1;
+}
+function star(x, y, r) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr2 = i % 2 ? r * .45 : r;
+  ctx.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } ctx.fill(); }
+
+function draw() {
+  drawBg();
+  for (const o of G.obs) drawObstacle(o);
+  for (const m of G.mice_) drawMouse(m);
+  drawPlayer();
+  drawFx();
+  drawHud();
+}
+
+function loop(t) {
+  const dt = Math.min(0.04, (t - last) / 1000); last = t;
+  update(dt); draw();
+  if (G.alive || $('end').classList.contains('hidden')) requestAnimationFrame(loop);
+}
+
+// latar belakang menu
+G = { alive:false, t:0, speed:360, dist:0, mice:0, lives:3, inv:0, pose:null, poseT:0,
+      p:{ x:200, y:GROUND, vy:0, onGround:true, jumps:0 }, obs:[], mice_:[], fx:[], bgx:0 };
+drawBg();
+</script>
+</body>
+</html>
