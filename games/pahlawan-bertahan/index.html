@@ -144,27 +144,27 @@ const BAL = {
   skyStarMin:10, skyStarMax:14,       // bintang jatuh dari langit (jarang)
   dropChance:.1,                      // peluang musuh menjatuhkan bintang
 };
-// Item toko — urutan sama dengan gambar kartu. rech = detik tunggu sebelum bisa beli lagi
+// Item toko — urutan sama dengan gambar kartu. hp = berapa kali kena baru hilang (hati), rech = detik tunggu sebelum bisa beli lagi
 const ITEMS = [
-  { name:'Burung Kilat',    cost:75,  kind:'shoot',  cd:1.5, dmg:1, proj:'feather', col:'#22d3ee', hp:30, rech:6 },
-  { name:'Awan Angin',      cost:50,  kind:'slow',   hp:30, rech:6 },
+  { name:'Burung Kilat',    cost:75,  kind:'shoot',  cd:1.5, dmg:1, proj:'feather', col:'#22d3ee', hp:5, rech:6 },
+  { name:'Awan Angin',      cost:50,  kind:'slow',   hp:4, rech:6 },
   { name:'Hamster Petir',   cost:125, kind:'bomb',   dmg:18, rech:20 },
-  { name:'Roket Robot',     cost:200, kind:'shoot',  cd:3, dmg:4, proj:'rocket', col:'#f97316', hp:40, rech:15, splash:true },
-  { name:'Lebah Lucu',      cost:100, kind:'shoot',  cd:.8, dmg:1, proj:'sting', col:'#eab308', hp:30, rech:8 },
-  { name:'UFO Ajaib',       cost:175, kind:'beam',   cd:4, dmg:3, hp:40, rech:12 },
-  { name:'Peri Benang',     cost:150, kind:'shoot',  cd:1.6, dmg:1, proj:'yarn', col:'#ec4899', hp:30, rech:10, slowHit:2.5 },
-  { name:'Kelinci Super',   cost:125, kind:'knock',  cd:6, dmg:3, hp:40, rech:10 },
-  { name:'Robot Montir',    cost:100, kind:'repair', cd:3, heal:6, hp:60, rech:10 },
-  { name:'Drone Hati',      cost:200, kind:'shoot',  cd:1.4, dmg:1, proj:'heart', col:'#ec4899', hp:40, rech:15, double:true },
-  { name:'Bintang Laut',    cost:50,  kind:'produce', every:14, amount:1, hp:30, rech:6 },
-  { name:'Ikan Gelembung',  cost:175, kind:'shoot',  cd:2.5, dmg:2, proj:'bubble', col:'#38bdf8', hp:40, rech:12, stun:1.5 },
-  { name:'Perisai Kucing',  cost:250, kind:'wall',   hp:320, rech:20 },
-  { name:'Kunang-kunang',   cost:75,  kind:'aura',   cd:1.5, dmg:1, range:1.3, hp:30, rech:8 },
-  { name:'Semanggi Hoki',   cost:50,  kind:'produce', every:20, amount:2, hp:30, rech:6 },
-  { name:'Anjing Super',    cost:225, kind:'shoot',  cd:1.8, dmg:3, proj:'bone', col:'#b45309', hp:50, rech:15 },
-  { name:'Burung Hantu',    cost:150, kind:'shoot',  cd:2, dmg:1, proj:'feather', col:'#a855f7', hp:40, rech:10, three:true },
-  { name:'Ubur-ubur',       cost:100, kind:'stun',   cd:2, dmg:2, range:1.3, hp:40, rech:10 },
-  { name:'Kura-kura',       cost:125, kind:'wall',   hp:160, rech:12 },
+  { name:'Roket Robot',     cost:200, kind:'shoot',  cd:3, dmg:4, proj:'rocket', col:'#f97316', hp:6, rech:15, splash:true },
+  { name:'Lebah Lucu',      cost:100, kind:'shoot',  cd:.8, dmg:1, proj:'sting', col:'#eab308', hp:5, rech:8 },
+  { name:'UFO Ajaib',       cost:175, kind:'beam',   cd:4, dmg:3, hp:5, rech:12 },
+  { name:'Peri Benang',     cost:150, kind:'shoot',  cd:1.6, dmg:1, proj:'yarn', col:'#ec4899', hp:5, rech:10, slowHit:2.5 },
+  { name:'Kelinci Super',   cost:125, kind:'knock',  cd:6, dmg:3, hp:5, rech:10 },
+  { name:'Robot Montir',    cost:100, kind:'repair', cd:4, heal:1, hp:6, rech:10 },
+  { name:'Drone Hati',      cost:200, kind:'shoot',  cd:1.4, dmg:1, proj:'heart', col:'#ec4899', hp:5, rech:15, double:true },
+  { name:'Bintang Laut',    cost:50,  kind:'produce', every:14, amount:1, hp:4, rech:6 },
+  { name:'Ikan Gelembung',  cost:175, kind:'shoot',  cd:2.5, dmg:2, proj:'bubble', col:'#38bdf8', hp:5, rech:12, stun:1.5 },
+  { name:'Perisai Kucing',  cost:250, kind:'wall',   hp:30, rech:20 },
+  { name:'Kunang-kunang',   cost:75,  kind:'aura',   cd:1.5, dmg:1, range:1.3, hp:4, rech:8 },
+  { name:'Semanggi Hoki',   cost:50,  kind:'produce', every:20, amount:2, hp:4, rech:6 },
+  { name:'Anjing Super',    cost:225, kind:'shoot',  cd:1.8, dmg:3, proj:'bone', col:'#b45309', hp:6, rech:15 },
+  { name:'Burung Hantu',    cost:150, kind:'shoot',  cd:2, dmg:1, proj:'feather', col:'#a855f7', hp:5, rech:10, three:true },
+  { name:'Ubur-ubur',       cost:100, kind:'stun',   cd:2, dmg:2, range:1.3, hp:5, rech:10 },
+  { name:'Kura-kura',       cost:125, kind:'wall',   hp:15, rech:12 },
   { name:'Bintang Pelangi', cost:250, kind:'rainbow', dmg:8, rech:30 },
 ];
 ITEMS.forEach((it, i) => it.id = i + 1);
@@ -172,14 +172,14 @@ const ITEM = id => ITEMS[id - 1];
 // kartu yang terbuka: 4 di awal, lalu 2 teman baru tiap gelombang
 const UNLOCK = [[11, 1, 2, 19], [5, 15], [7, 14], [8, 3], [18, 9], [12, 17], [6, 16], [4, 10], [13, 20]];
 
-// Musuh — masing-masing punya kekuatan sendiri
+// Musuh — masing-masing punya kekuatan sendiri. bite = hati yang hilang per gigitan (1 gigitan/detik)
 const ETYPES = {
-  prof:   { name:'Profesor Tikus', hp:12, speed:18, h:74,  bite:3, art:'prof',    ranged:{ cd:3.8, range:3.2, dmg:3, proj:'green' } },
-  roket:  { name:'Kapten Roket',   hp:9,  speed:28, h:76,  bite:3, art:'roket',   dash:{ every:6, dur:1.1, mult:3.2, dmg:8 } },
-  ninja:  { name:'Ninja Bayang',   hp:8,  speed:24, h:72,  bite:2, art:'ninja',   ranged:{ cd:3, range:4, dmg:2, proj:'gear' }, blink:{ every:9 } },
-  robo:   { name:'Robo Tikus',     hp:30, speed:13, h:80,  bite:7, art:'robo',    ranged:{ cd:4.5, range:2.2, dmg:5, proj:'laser' } },
-  listrik:{ name:'Bos Listrik',    hp:45, speed:12, h:100, bite:6, art:'listrik', bolt:{ cd:5.5, range:3.5, dmg:4 }, elite:true },
-  gugu:   { name:'Bos Gugu Gaga Raksasa', hp:160, hpWave:35, speed:10, h:74 * BOSS_SCALE, bite:30, art:'gugu', ball:{ cd:4.2, dmg:10 }, boss:true },
+  prof:   { name:'Profesor Tikus', hp:12, speed:18, h:74,  bite:1, art:'prof',    ranged:{ cd:3.8, range:3.2, dmg:1, proj:'green' } },
+  roket:  { name:'Kapten Roket',   hp:9,  speed:28, h:76,  bite:1, art:'roket',   dash:{ every:6, dur:1.1, mult:3.2, dmg:3 } },
+  ninja:  { name:'Ninja Bayang',   hp:8,  speed:24, h:72,  bite:1, art:'ninja',   ranged:{ cd:3, range:4, dmg:1, proj:'gear' }, blink:{ every:9 } },
+  robo:   { name:'Robo Tikus',     hp:30, speed:13, h:80,  bite:2, art:'robo',    ranged:{ cd:4.5, range:2.2, dmg:2, proj:'laser' } },
+  listrik:{ name:'Bos Listrik',    hp:45, speed:12, h:100, bite:2, art:'listrik', bolt:{ cd:5.5, range:3.5, dmg:1 }, elite:true },
+  gugu:   { name:'Bos Gugu Gaga Raksasa', hp:160, hpWave:35, speed:10, h:74 * BOSS_SCALE, bite:5, art:'gugu', ball:{ cd:4.2, dmg:3 }, boss:true },
 };
 function wavePool(n) {
   const p = ['prof', 'prof'];
@@ -370,6 +370,8 @@ const SFX = {
     [0, 4, 7, 12, 16, 19, 24, 28, 31, 36, 40, 43].forEach((n, i) => glock(72 + n, t + i * .045, .08));
     noise(t, .9, { vol:.15, type:'bandpass', f:300, f2:6000 }); },
   click: () => { if (!aOK()) return; marimba(79, now(), .15); },
+  bite:  () => { if (!aOK()) return; const t = now(); noise(t, .06, { vol:.12, type:'bandpass', f:900, q:3 }); osc(220, t, .07, { type:'square', vol:.05, f2:120 }); },
+  sad:   () => { if (!aOK()) return; const t = now(); [76, 72, 67].forEach((m, i) => marimba(m, t + i * .14, .14)); },
 };
 
 // ---------- musik (3 lagu) ----------
@@ -571,10 +573,11 @@ function unitAhead(e) {
 }
 function hurtUnit(u, d) {
   if (u.dead) return;
-  u.hp -= d; u.hurt = .15;
+  u.hp -= d; u.hurt = .3;
   if (u.hp <= 0) {
     u.dead = true; G.grid[u.lane][u.col] = null;
-    burst(u.x, u.y - 30, 12, ['#fff', '#cbd5e1', '#f9a8d4']); SFX.hit(); comic('Dadah!', u.x, u.y - 70, .8);
+    burst(u.x, u.y - 30, 16, ['#fff', '#cbd5e1', '#f9a8d4']); SFX.sad(); comic('Dadah!', u.x, u.y - 70, .9);
+    G.fx.push({ k:'ghost', id:u.it.id, x:u.x, y:u.y, life:1, max:1 });
   }
 }
 function heroInLane(l) { return G.heroes.find(h => h.lane === l); }
@@ -844,9 +847,11 @@ function update(dt) {
         else if (e.dashing <= 0) setAnim(e, 'walk');
       } else if (e.anim === 'serang' || e.anim === 'hit') { if (e.at > Math.max(dur, .55)) setAnim(e, u ? 'eat' : 'walk'); }
       else if (u) {
-        if (e.anim !== 'eat') setAnim(e, 'eat');
-        hurtUnit(u, e.T.bite * dt);
-        if (Math.random() < dt * 2) comic('Nyam!', u.x + 10, u.y - 60, .6);
+        if (e.anim !== 'eat') { setAnim(e, 'eat'); e.biteT = .5; }
+        if ((e.biteT -= dt) <= 0) {
+          e.biteT = 1; hurtUnit(u, e.T.bite); SFX.bite();
+          comic('Nyam!', u.x + 10, u.y - 70, .7); burst(u.x + 10, u.y - 40, 4, ['#fff', '#fca5a5']);
+        }
       } else {
         if (e.anim === 'eat') setAnim(e, 'walk');
         const sp = e.speed * (e.slowT > 0 ? .5 : 1) * (e.windT > 0 ? .5 : 1);
@@ -1068,14 +1073,25 @@ function drawUnit(u) {
   ctx.fillStyle = '#0002'; ctx.beginPath(); ctx.ellipse(u.x, u.y + 2, 26, 7, 0, 0, 7); ctx.fill();
   if (u.it.kind === 'produce' && u.t > u.it.every - 1.5) { ctx.fillStyle = '#fde04766'; ctx.beginPath(); ctx.arc(u.x, u.y - 34, 34 + Math.sin(G.t * 12) * 4, 0, 7); ctx.fill(); }
   if (u.it.kind === 'bomb') { const k = Math.min(1, u.t / 1.2); ctx.fillStyle = `rgba(250,204,21,${.3 + k * .4})`; ctx.beginPath(); ctx.arc(u.x, u.y - 32, 30 + k * 20, 0, 7); ctx.fill(); }
-  ctx.save(); if (u.hurt > 0) ctx.filter = 'brightness(1.7)';
-  const sh = u.it.kind === 'bomb' ? Math.sin(G.t * 60) * .08 : 0;
-  drawImg(img, u.x, u.y - 2 + bob * .5, 66 * pop, (1 + p * .12) * pop, (1 - p * .06) * pop, sh);
+  ctx.save(); if (u.hurt > 0) ctx.filter = 'brightness(1.6) saturate(1.4)';
+  const sh = u.it.kind === 'bomb' ? Math.sin(G.t * 60) * .08 : u.hurt > 0 ? Math.sin(G.t * 70) * .12 : 0;
+  drawImg(img, u.x + (u.hurt > 0 ? Math.sin(G.t * 80) * 3 : 0), u.y - 2 + bob * .5, 66 * pop, (1 + p * .12) * pop, (1 - p * .06) * pop, sh);
   ctx.restore();
-  if (u.hp < u.max) {
-    const w = 46, x = u.x - w / 2, y = u.y - 76;
-    ctx.fillStyle = '#ffffffdd'; ctx.beginPath(); ctx.roundRect(x - 2, y - 2, w + 4, 10, 5); ctx.fill();
-    ctx.fillStyle = u.hp / u.max > .4 ? '#4ade80' : '#f97316'; ctx.beginPath(); ctx.roundRect(x, y, Math.max(6, w * u.hp / u.max), 6, 3); ctx.fill();
+  if (u.it.hp) {   // nyawa: hati kecil (atau bar untuk penghalang tebal)
+    const y = u.y - 80;
+    if (u.max <= 8) {
+      const n = u.max, gap = 13, x0 = u.x - (n - 1) * gap / 2;
+      for (let i = 0; i < n; i++) {
+        const full = i < Math.ceil(u.hp), pulse = full && i === Math.ceil(u.hp) - 1 && u.hurt > 0 ? 1.4 : 1;
+        ctx.fillStyle = full ? '#f43f5e' : '#ffffffaa'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+        heartPath(x0 + i * gap, y + 4, 7.5 * pulse); ctx.fill(); ctx.stroke();
+      }
+    } else {
+      const w = 50, x = u.x - w / 2;
+      ctx.fillStyle = '#ffffffdd'; ctx.beginPath(); ctx.roundRect(x - 2, y - 2, w + 4, 10, 5); ctx.fill();
+      ctx.fillStyle = u.hp / u.max > .4 ? '#f43f5e' : '#fb923c'; ctx.beginPath(); ctx.roundRect(x, y, Math.max(6, w * u.hp / u.max), 6, 3); ctx.fill();
+      ctx.fillStyle = '#f43f5e'; heartPath(x - 8, y + 4, 7); ctx.fill();
+    }
   }
 }
 
@@ -1210,6 +1226,7 @@ function drawFx() {
     else if (f.k === 'star') { ctx.fillStyle = f.c; starPath(f.x, f.y, f.r, f.life * 5); ctx.fill(); }
     else if (f.k === 'conf') { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.fillStyle = f.c; ctx.fillRect(-f.r, -f.r / 2, f.r * 2, f.r); ctx.restore(); }
     else if (f.k === 'fly') { ctx.fillStyle = '#facc15'; starPath(f.x, f.y, 18, f.life * 10); ctx.fill(); }
+    else if (f.k === 'ghost') { const k = 1 - f.life / f.max; ctx.globalAlpha = (1 - k) * .7; drawImg(UIMG[f.id - 1], f.x, f.y - k * 60, 66 * (1 - k * .3), 1, 1, Math.sin(k * 12) * .2); }
     else if (f.k === 'wind') { ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, 8, -1, 1.5); ctx.stroke(); }
     else if (f.k === 'smoke') { const k = 1 - f.life / f.max; ctx.fillStyle = '#c4b5fdaa'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(f.x + Math.cos(i * 1.3) * 20 * (1 + k), f.y + Math.sin(i * 1.3) * 14 * (1 + k), 16 * (1 + k), 0, 7); ctx.fill(); } }
     else if (f.k === 'boom') { const k = 1 - f.life / f.max, r = (f.small ? 40 : 120) * (.3 + k);
