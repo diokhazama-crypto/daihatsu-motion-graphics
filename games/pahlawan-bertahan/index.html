@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#7dd3fc">
+<title>Pahlawan Mungil</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  html,body { margin:0; height:100%; background:#0c4a6e; overflow:hidden; touch-action:none;
+    font-family:"Baloo 2",system-ui,sans-serif; user-select:none; -webkit-user-select:none;
+    -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
+  canvas { position:absolute; display:block; }
+  .screen { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column;
+    background:radial-gradient(circle at 50% 40%, #fdf2f8, #a5f3fc); gap:2vh; text-align:center; z-index:5; }
+  .screen h1 { margin:0; color:#ec4899; font-size:min(9vh,7vw); line-height:1; text-shadow:0 4px 0 #fff, 0 6px 0 #be185d33; }
+  #team { display:flex; align-items:flex-end; justify-content:center; height:42vh; }
+  #team img { height:28vh; margin:0 -1vw; animation:bob 1.2s ease-in-out infinite; filter:drop-shadow(0 6px 4px #0003); }
+  #team img.main { height:42vh; z-index:1; }
+  #team img:nth-child(2n) { animation-delay:.3s; }
+  @keyframes bob { 50% { transform:translateY(-3vh) rotate(2deg); } }
+  #play { font:inherit; font-size:min(8vh,6vw); padding:.15em 1.4em; border:0; border-radius:999px; color:#fff;
+    background:linear-gradient(#f472b6,#db2777); box-shadow:0 .25em 0 #9d174d; animation:pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform:scale(1.08); } }
+  #rotate { display:none; background:linear-gradient(#a5f3fc,#fbcfe8); z-index:9; }
+  #rotate .ph { font-size:22vw; animation:rot 1.6s ease-in-out infinite; }
+  #rotate p { font-size:7vw; color:#7e22ce; margin:0; font-weight:800; }
+  @keyframes rot { 0%,20% { transform:rotate(0); } 60%,100% { transform:rotate(-90deg); } }
+  @media (orientation:portrait) { #rotate { display:flex; } }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="screen" id="menu">
+  <h1>Pahlawan Mungil<br><span style="font-size:.6em;color:#0d9488">Jaga Rumah!</span></h1>
+  <div id="team">
+    <img src="img/ungu_idle.png" alt=""><img src="img/putih_idle.png" alt="">
+    <img class="main" src="img/gadis_happy.png" alt=""><img src="img/oranye_idle.png" alt=""><img src="img/pink_idle.png" alt="">
+  </div>
+  <button id="play">MAIN ▶</button>
+</div>
+<div class="screen" id="rotate"><div class="ph">📱</div><p>Putar HP-nya ya! 🔄</p></div>
+
+<script>
+// ================== PENGATURAN (gampang diganti) ==================
+const ENEMY = {
+  folder:'img/musuh/', h:74, ref:230, flip:true,   // h = tinggi musuh biasa di layar; flip = gambar asli menghadap kanan
+  anims:{ idle:{ n:4, fps:5, loop:true }, walk:{ n:6, fps:9, loop:true }, kalah:{ n:6, fps:10 },
+          lempar:{ n:6, fps:11 }, bangkit:{ n:4, fps:7 } },
+  // [lebar, tinggi, titik-tengah-x] tiap frame (hasil potong sprite sheet)
+  frames:{"idle":[[158,239,76],[169,234,80],[156,234,74],[153,235,80]],"walk":[[142,231,68],[147,227,74],[147,226,70],[133,229,63],[140,230,70],[139,230,70]],"kalah":[[190,214,93],[202,214,103],[231,214,114],[205,218,103],[233,219,108],[284,181,153]],"lempar":[[152,196,72],[159,192,73],[146,193,73],[140,183,70],[134,182,67],[140,165,70]],"bangkit":[[165,166,80],[146,166,76],[153,191,76],[134,203,66]]},
+};
+const BOSS_EVERY = 3;        // bos muncul tiap 3 gelombang
+const BOSS_SCALE = 5;        // bos 5x lebih besar
+const SUPER_NEED = 5;        // bintang yang dibutuhkan untuk Kekuatan Super
+// ==================================================================
+
+const W = 960, H = 540, TOP = 92, LH = 88, HERO_X = 100;
+const laneFeet = l => TOP + LH * l + LH - 6;
+const HEROES = [
+  { id:'ungu',   shot:'star',  col:'#a855f7', atk:'run'   },
+  { id:'putih',  shot:'wind',  col:'#14b8a6', atk:'run'   },
+  { id:'gadis',  shot:'heart', col:'#ec4899', atk:'happy' },
+  { id:'oranye', shot:'fist',  col:'#f97316', atk:'run'   },
+  { id:'pink',   shot:'yarn',  col:'#db2777', atk:'run'   },
+];
+const POSES = ['idle','happy','run','jump','dizzy','win'];
+const IMG = {};
+const load = s => { const i = new Image(); i.src = s; return i; };
+for (const h of HEROES) { IMG[h.id] = {}; for (const p of POSES) IMG[h.id][p] = load(`img/${h.id}_${p}.png`); }
+const EF = {};
+for (const a in ENEMY.anims) EF[a] = [...Array(ENEMY.anims[a].n)].map((_, i) => load(`${ENEMY.folder}${a}${i + 1}.png`));
+
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d');
+let scale = 1, dpr = 1;
+function resize() {
+  dpr = Math.min(2, devicePixelRatio || 1);
+  scale = Math.min(innerWidth / W, innerHeight / H);
+  const cw = W * scale, ch = H * scale;
+  cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+  cv.style.left = (innerWidth - cw) / 2 + 'px'; cv.style.top = (innerHeight - ch) / 2 + 'px';
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+}
+addEventListener('resize', resize); resize();
+
+// ================== SUARA (dibuat langsung, tanpa file) ==================
+let AC = null, muted = false, musicTimer = null;
+function initAudio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); }
+function tone(f, dur, type = 'sine', vol = .15, f2 = null, when = 0) {
+  if (!AC || muted) return;
+  const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + .02);
+}
+const SFX = {
+  shoot: () => tone(700 + Math.random() * 300, .08, 'triangle', .05, 1400),
+  hit:   () => tone(300, .07, 'square', .04, 180),
+  pop:   () => { tone(500, .12, 'sine', .2, 1500); tone(1800, .08, 'sine', .08, 2400, .05); },
+  boing: () => tone(160, .35, 'sine', .25, 520),
+  star:  () => { tone(1320, .1, 'triangle', .12); tone(1760, .18, 'triangle', .12, null, .08); },
+  tap:   () => tone(900 + Math.random() * 500, .08, 'sine', .08, 1800),
+  zap:   () => { tone(1200, .15, 'sawtooth', .05, 300); tone(600, .12, 'sine', .1, 1200); },
+  fanfare: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .15, null, i * .13)),
+  boss:  () => [196, 185, 175, 165].forEach((f, i) => tone(f, .3, 'square', .07, null, i * .25)),
+  super: () => { for (let i = 0; i < 8; i++) tone(400 + i * 150, .2, 'triangle', .1, null, i * .06); },
+};
+const MELODY = [523,0,659,0,784,659,698,0,587,0,698,0,880,698,784,0, 659,0,784,0,1047,880,784,0,698,659,587,659,523,0,0,0];
+const BASS   = [131,0,0,0,175,0,0,0,147,0,0,0,196,0,0,0];
+let beat = 0;
+function startMusic() {
+  if (musicTimer) return;
+  musicTimer = setInterval(() => {
+    if (!AC || muted || document.hidden) { beat++; return; }
+    const m = MELODY[beat % MELODY.length], b = BASS[beat % BASS.length];
+    if (m) tone(m, .2, 'triangle', .035); if (b) tone(b, .4, 'sine', .07);
+    beat++;
+  }, 190);
+}
+
+// ================== GAME ==================
+let G;
+function newGame() {
+  G = { t:0, wave:0, phase:'banner', phaseT:0, queue:[], spawnT:0, enemies:[], shots:[], fx:[], stars:[],
+        starsHave:0, starT:3, superX:null, shake:0, banner:'', bannerSub:'', bannerT:0, popped:0,
+        heroes: HEROES.map((h, i) => ({ ...h, lane:i, cd:.5 + Math.random(), pose:'idle', poseT:0, kick:0 })) };
+  startWave();
+}
+function startWave() {
+  const n = ++G.wave, boss = n % BOSS_EVERY === 0;
+  const count = Math.min(22, 4 + n * 2) - (boss ? Math.floor(n / 2) : 0);
+  G.queue = [];
+  if (boss) G.queue.push({ boss:true });
+  for (let i = 0; i < count; i++) G.queue.push({ lane: Math.random() * 5 | 0 });
+  G.spawnGap = Math.max(1.0, 2.6 - n * .12);
+  G.spawnT = boss ? 3 : .5;
+  G.phase = 'banner'; G.phaseT = 2.4;
+  setBanner(boss ? 'BOS TIKUS DATANG!' : `Gelombang ${n}`, boss ? 'Ayo semua, kalahkan bosnya! 💪' : 'Siap-siap, tim! ⭐', 2.4);
+  boss ? SFX.boss() : SFX.star();
+}
+function setBanner(a, b, t) { G.banner = a; G.bannerSub = b; G.bannerT = t; G.bannerMax = t; }
+
+function spawn(q) {
+  const n = G.wave;
+  if (q.boss) {
+    const hp = 45 + n * 8;
+    G.enemies.push({ boss:true, lane:2, x:W + 200, y:H - 10, h:ENEMY.h * BOSS_SCALE, hp, max:hp,
+                     speed:18, anim:'walk', at:0, hurt:0, kv:0 });
+    G.shake = 12;
+  } else {
+    const hp = 3 + Math.floor(n / 2);
+    G.enemies.push({ lane:q.lane, x:W + 50, y:laneFeet(q.lane), h:ENEMY.h, hp, max:hp,
+                     speed:32 + n * 2 + Math.random() * 12, anim:'walk', at:Math.random(), hurt:0, kv:0 });
+  }
+}
+const isActive = e => e.anim === 'walk' || e.anim === 'idle';
+const walking = () => G.enemies.filter(isActive);
+const isAlive = e => e.anim !== 'kalah' && e.anim !== 'bubble';
+function setAnim(e, a) { e.anim = a; e.at = 0; }
+function enemyBox(e) {
+  const w = e.h * .5;
+  return { x1:e.x - w / 2, x2:e.x + w / 2, y1:e.y - e.h, y2:e.y };
+}
+
+function damage(e, d, force = false) {
+  if (!isActive(e) && !force) return;
+  e.hp -= d; e.hurt = .18;
+  if (e.hp <= 0) defeat(e); else SFX.hit();
+}
+function defeat(e) {
+  setAnim(e, 'kalah'); e.hurt = 0;
+  SFX.pop(); G.popped++;
+  comic(['POP!','HORE!','YEAY!','KENA!'][Math.random() * 4 | 0], e.x, e.y - e.h - 10, e.boss ? 2 : 1);
+  burst(e.x, e.y - e.h / 2, e.boss ? 40 : 14);
+  if (e.boss) {
+    G.shake = 16; confetti(120); SFX.fanfare();
+    for (let i = 0; i < 5; i++) dropStar(e.x - 100 + i * 50, e.y - e.h / 2);
+    for (const h of G.heroes) setPose(h, 'win', 2.5);
+    setBanner('BOS KALAH! 🎉', 'Kalian hebat sekali!', 2.2);
+  } else if (Math.random() < .3) dropStar(e.x, e.y - 40);
+}
+
+function setPose(h, p, t) { h.pose = p; h.poseT = t; }
+function heroAt(h) { return { x:HERO_X + (h.id === 'gadis' ? 10 : 0), y:laneFeet(h.lane) }; }
+
+function fire(h) {
+  const p = heroAt(h);
+  G.shots.push({ type:h.shot, col:h.col, x:p.x + 40, y:p.y - 45, vx:420, lane:h.lane, rot:0, dmg:1 });
+  setPose(h, h.atk, .25); h.kick = 1; SFX.shoot();
+}
+
+function dropStar(x, y) {
+  G.stars.push({ x, y, ty: TOP + 40 + Math.random() * (H - TOP - 80), vx:(Math.random() - .5) * 60, life:9, t:0 });
+}
+
+// ---------- efek ----------
+function comic(txt, x, y, big = 1) { G.fx.push({ k:'txt', txt, x, y, life:.9, max:.9, big, col:['#facc15','#f472b6','#2dd4bf','#a78bfa'][Math.random() * 4 | 0] }); }
+function burst(x, y, n, cols) {
+  cols = cols || ['#facc15','#f472b6','#5eead4','#c4b5fd','#fff'];
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 80 + Math.random() * 260;
+    G.fx.push({ k:Math.random() < .5 ? 'star' : 'dot', x, y, vx:Math.cos(a) * s, vy:Math.sin(a) * s - 80, r:4 + Math.random() * 7,
+                c:cols[i % cols.length], life:.7 + Math.random() * .4, g:300 }); }
+}
+function confetti(n) {
+  const cols = ['#f472b6','#facc15','#2dd4bf','#a78bfa','#fb923c','#60a5fa'];
+  for (let i = 0; i < n; i++) G.fx.push({ k:'conf', x:Math.random() * W, y:-20 - Math.random() * 200, vx:(Math.random() - .5) * 80,
+    vy:80 + Math.random() * 120, r:5 + Math.random() * 5, rot:Math.random() * 6, vr:(Math.random() - .5) * 10,
+    c:cols[i % cols.length], life:3.5, g:40 });
+}
+
+// ---------- update ----------
+function update(dt) {
+  G.t += dt; G.bannerT -= dt; G.shake *= .88;
+
+  if (G.phase === 'banner' && (G.phaseT -= dt) <= 0) G.phase = 'fight';
+  if (G.phase === 'fight') {
+    if (G.queue.length && (G.spawnT -= dt) <= 0) { spawn(G.queue.shift()); G.spawnT = G.spawnGap * (.6 + Math.random() * .8); }
+    if (!G.queue.length && !G.enemies.some(isAlive)) {
+      G.phase = 'clear'; G.phaseT = 3.2; confetti(90); SFX.fanfare();
+      for (const h of G.heroes) setPose(h, 'win', 3);
+      if (G.bannerT < 0) setBanner('HEBAT! 🌟', `Gelombang ${G.wave} selesai!`, 2.6);
+    }
+  }
+  if (G.phase === 'clear' && (G.phaseT -= dt) <= 0) startWave();
+
+  if ((G.starT -= dt) <= 0) { dropStar(200 + Math.random() * (W - 300), -20); G.starT = 4 + Math.random() * 3; }
+
+  // pahlawan
+  for (const h of G.heroes) {
+    h.kick *= .85;
+    if (h.poseT > 0 && (h.poseT -= dt) <= 0) h.pose = 'idle';
+    h.cd -= dt;
+    if (G.phase === 'fight' && h.cd <= 0 && h.pose !== 'dizzy') {
+      const y = laneFeet(h.lane) - 45;
+      const target = walking().some(e => e.x < W - 10 && (e.boss ? (y > e.y - e.h && y < e.y) : e.lane === h.lane));
+      if (target) { fire(h); h.cd = h.id === 'gadis' ? .9 : 1.15; }
+    }
+  }
+
+  // musuh
+  for (const e of G.enemies) {
+    e.at += dt; e.hurt -= dt;
+    const A = ENEMY.anims[e.anim], dur = A ? A.n / A.fps : 0;
+    if (e.anim === 'walk') {
+      if (e.hurt <= 0) e.x -= e.speed * dt;
+      if (e.boss && !e.taunted && e.x < W - 190) {
+        e.taunted = true; setAnim(e, 'idle'); comic('Hihihi!', e.x, e.y - e.h - 10, 1.3); SFX.boss();
+      }
+      const reach = e.boss ? e.h * .22 : 14;
+      if (e.x - reach < HERO_X + 45) {           // menabrak pahlawan -> terlempar (BOING!)
+        setAnim(e, 'lempar'); e.kv = e.boss ? 420 : 560;
+        SFX.boing(); comic('BOING!', e.x, e.y - e.h, 1.2);
+        for (const h of G.heroes) if (e.boss || h.lane === e.lane) setPose(h, 'dizzy', .7);
+        if (e.boss) G.shake = 10;
+        damage(e, 1, true);
+      }
+    } else if (e.anim === 'idle') {
+      if (e.at > 1.6) setAnim(e, 'walk');
+    } else if (e.anim === 'lempar') {
+      e.x += e.kv * dt; e.kv *= Math.pow(.06, dt);
+      if (e.at > dur + .35) setAnim(e, 'bangkit');
+    } else if (e.anim === 'bangkit') {
+      if (e.at > dur + .1) setAnim(e, 'walk');
+    } else if (e.anim === 'kalah') {
+      if (e.at > dur + .5) { e.anim = 'bubble'; e.vy = -(e.boss ? 45 : 75); e.wob = Math.random() * 6; e.y -= e.h * .1; }
+    } else if (e.anim === 'bubble') {
+      e.y += e.vy * dt; e.x += Math.sin(G.t * 2 + e.wob) * 30 * dt;
+    }
+  }
+  G.enemies = G.enemies.filter(e => e.anim !== 'bubble' || e.y > -e.h - 60);
+
+  // tembakan
+  for (const s of G.shots) {
+    s.x += s.vx * dt; s.rot += dt * 10;
+    for (const e of G.enemies) {
+      if (!isActive(e)) continue;
+      const b = enemyBox(e);
+      const ok = e.boss ? (s.y > b.y1 - 70 && s.y < b.y2 && s.x > b.x1) : (e.lane === s.lane && Math.abs(s.x - e.x) < 26);
+      if (ok) { damage(e, s.dmg); s.dead = true; burst(s.x, s.y, 5, [s.col, '#fff']); break; }
+    }
+  }
+  G.shots = G.shots.filter(s => !s.dead && s.x < W + 40);
+
+  // kekuatan super (pelangi)
+  if (G.superX !== null) {
+    G.superX += 900 * dt;
+    for (const e of walking()) if (e.x < G.superX) {
+      if (e.boss) { if (!e.superHit) { e.superHit = true; damage(e, Math.ceil(e.max * .3)); } }
+      else defeat(e);
+    }
+    if (G.superX > W + 150) G.superX = null;
+  }
+
+  // bintang
+  for (const s of G.stars) {
+    s.t += dt;
+    if (s.y < s.ty) { s.y += 90 * dt; s.x += Math.sin(s.t * 3) * 40 * dt + s.vx * dt; } else s.life -= dt;
+  }
+  G.stars = G.stars.filter(s => s.life > 0);
+
+  for (const f of G.fx) {
+    f.life -= dt;
+    if (f.k === 'fly') { const k = Math.min(1, (f.max - f.life) / f.max); f.x = f.x0 + (f.x1 - f.x0) * k; f.y = f.y0 + (f.y1 - f.y0) * k - Math.sin(k * 3.14) * 120; }
+    else if (f.vx !== undefined) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += (f.g || 0) * dt; if (f.vr) f.rot += f.vr * dt; }
+    else if (f.k === 'txt') f.y -= 30 * dt;
+  }
+  G.fx = G.fx.filter(f => f.life > 0);
+}
+
+// ---------- sentuhan ----------
+const SUPER_BTN = { x:W - 150, y:46, r:36 }, SOUND_BTN = { x:W - 50, y:46, r:26 };
+function onTap(x, y) {
+  if (!G) return;
+  if (Math.hypot(x - SOUND_BTN.x, y - SOUND_BTN.y) < SOUND_BTN.r + 10) { muted = !muted; return; }
+  if (Math.hypot(x - SUPER_BTN.x, y - SUPER_BTN.y) < SUPER_BTN.r + 12) {
+    if (G.starsHave >= SUPER_NEED && G.superX === null) {
+      G.starsHave = 0; G.superX = 0; SFX.super(); G.shake = 8;
+      for (const h of G.heroes) setPose(h, 'win', 1.4);
+      setBanner('KEKUATAN SUPER!', 'Pelangiii! 🌈', 1.6);
+    } else SFX.tap();
+    return;
+  }
+  // ambil bintang
+  for (const s of G.stars) if (Math.hypot(x - s.x, y - s.y) < 50) {
+    s.life = 0; SFX.star(); burst(s.x, s.y, 8, ['#facc15','#fff']);
+    G.fx.push({ k:'fly', x0:s.x, y0:s.y, x1:SUPER_BTN.x, y1:SUPER_BTN.y, x:s.x, y:s.y, life:.6, max:.6 });
+    setTimeout(() => { G.starsHave = Math.min(SUPER_NEED, G.starsHave + 1); }, 600);
+    return;
+  }
+  // pecahkan gelembung
+  for (const e of G.enemies) if (e.anim === 'bubble') {
+    const r = e.h * .55;
+    if (Math.hypot(x - e.x, y - (e.y - e.h / 2)) < r + 20) {
+      e.y = -9999; SFX.pop(); burst(x, y, 16, ['#bae6fd','#fff','#f9a8d4']); comic('PLOP!', x, y - 20); return;
+    }
+  }
+  // sentuh musuh -> Super Ara menembak hati
+  let best = null, bd = 1e9;
+  for (const e of walking()) {
+    const b = enemyBox(e), pad = 22;
+    if (x > b.x1 - pad && x < b.x2 + pad && y > b.y1 - pad && y < b.y2 + pad) {
+      const d = Math.abs(x - e.x); if (d < bd) { bd = d; best = e; }
+    }
+  }
+  if (best) {
+    const g = G.heroes.find(h => h.id === 'gadis'), p = heroAt(g);
+    G.fx.push({ k:'zap', x0:p.x + 30, y0:p.y - 70, x1:x, y1:y, life:.3, max:.3 });
+    setPose(g, 'happy', .35); g.kick = 1; SFX.zap();
+    burst(x, y, 10, ['#f472b6','#fff','#facc15']); comic('ZAP!', x, y - 30, .9);
+    damage(best, 2); return;
+  }
+  // sentuh mana saja -> percikan
+  SFX.tap(); burst(x, y, 8);
+}
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); initAudio();
+  const r = cv.getBoundingClientRect();
+  onTap((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H);
+});
+
+// ---------- gambar ----------
+function drawImg(img, x, feet, h, flip = false, sx = 1, sy = 1, rot = 0) {
+  if (!img.complete || !img.naturalWidth) return;
+  const w = h * img.naturalWidth / img.naturalHeight;
+  ctx.save(); ctx.translate(x, feet); ctx.rotate(rot); ctx.scale(flip ? -sx : sx, sy);
+  ctx.drawImage(img, -w / 2, -h, w, h); ctx.restore();
+}
+function starPath(x, y, r, rot = 0) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = rot + i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .45 : r; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+  ctx.closePath();
+}
+function heartPath(x, y, s) {
+  ctx.beginPath(); ctx.moveTo(x, y + s * .35);
+  ctx.bezierCurveTo(x - s, y - s * .3, x - s * .45, y - s, x, y - s * .45);
+  ctx.bezierCurveTo(x + s * .45, y - s, x + s, y - s * .3, x, y + s * .35); ctx.closePath();
+}
+
+function drawBg() {
+  const g = ctx.createLinearGradient(0, 0, 0, TOP);
+  g.addColorStop(0, '#7dd3fc'); g.addColorStop(1, '#bae6fd');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, TOP);
+  ctx.fillStyle = '#fff';
+  for (let i = 0; i < 4; i++) { const x = ((i * 300 + G.t * 12) % 1200) - 120;
+    for (const [dx, dy, r] of [[0,30,18],[22,22,24],[48,30,18]]) { ctx.beginPath(); ctx.arc(x + dx, dy + 8, r, 0, 7); ctx.fill(); } }
+  for (let l = 0; l < 5; l++) {
+    const y = TOP + l * LH;
+    for (let c = 0; c < 12; c++) { ctx.fillStyle = (l + c) % 2 ? '#86efac' : '#a7f3d0'; ctx.fillRect(c * 80, y, 80, LH); }
+  }
+  // bunga hiasan
+  for (let i = 0; i < 14; i++) {
+    const x = 220 + (i * 137) % 700, y = TOP + 14 + (i * 61) % (H - TOP - 20);
+    ctx.fillStyle = ['#f9a8d4','#fde68a','#c4b5fd'][i % 3];
+    for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(x + Math.cos(k * 1.26) * 5, y + Math.sin(k * 1.26) * 5, 4, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
+  }
+  // rumah yang dijaga
+  ctx.fillStyle = '#fbcfe8'; ctx.fillRect(0, TOP, 46, H - TOP);
+  for (let l = 0; l < 5; l++) {
+    const y = TOP + l * LH;
+    ctx.fillStyle = '#fde68a'; ctx.fillRect(8, y + 30, 30, 30);
+    ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.moveTo(2, y + 32); ctx.lineTo(23, y + 10); ctx.lineTo(44, y + 32); ctx.fill();
+    ctx.fillStyle = '#7dd3fc'; ctx.fillRect(16, y + 38, 14, 12);
+  }
+  // lubang tikus di kanan
+  for (let l = 0; l < 5; l++) {
+    const y = laneFeet(l);
+    ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.ellipse(W - 8, y - 18, 22, 28, 0, Math.PI * .5, Math.PI * 1.5); ctx.fill();
+    ctx.fillStyle = '#422006'; ctx.beginPath(); ctx.ellipse(W - 6, y - 16, 15, 21, 0, Math.PI * .5, Math.PI * 1.5); ctx.fill();
+  }
+}
+
+function drawHero(h) {
+  const p = heroAt(h), img = IMG[h.id][h.pose] || IMG[h.id].idle;
+  const breathe = h.pose === 'idle' ? Math.sin(G.t * 3 + h.lane) * .025 : 0;
+  const hop = (h.pose === 'win') ? -Math.abs(Math.sin(G.t * 8 + h.lane)) * 14 : 0;
+  const k = h.kick;
+  ctx.fillStyle = '#0002'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 34, 8, 0, 0, 7); ctx.fill();
+  drawImg(img, p.x - k * 6, p.y + hop + 4, h.id === 'gadis' ? 112 : 96, false, 1 + k * .12 - breathe, 1 - k * .08 + breathe,
+          h.pose === 'dizzy' ? Math.sin(G.t * 20) * .08 : 0);
+}
+
+function enemyFrameIdx(e) {
+  const A = ENEMY.anims[e.anim], i = Math.floor(e.at * A.fps);
+  return A.loop ? i % A.n : Math.min(A.n - 1, i);
+}
+function drawEFrame(anim, i, x, feet, s, rot = 0) {
+  const img = EF[anim][i], [w, h, cx] = ENEMY.frames[anim][i];
+  if (!img.complete || !img.naturalWidth) return;
+  ctx.save(); ctx.translate(x, feet); ctx.rotate(rot); if (ENEMY.flip) ctx.scale(-1, 1);
+  ctx.drawImage(img, -cx * s, -h * s, w * s, h * s); ctx.restore();
+}
+function drawEnemy(e) {
+  const b = enemyBox(e), s = e.h / ENEMY.ref;
+  if (e.anim === 'bubble') {
+    const cx = e.x, cy = e.y - e.h / 2, r = e.h * .62;
+    ctx.save(); ctx.globalAlpha = .95;
+    drawEFrame('lempar', 5, cx, cy + r * .6, s * .75, Math.sin(G.t * 3) * .25);
+    const g = ctx.createRadialGradient(cx - r * .3, cy - r * .3, r * .1, cx, cy, r);
+    g.addColorStop(0, '#ffffffcc'); g.addColorStop(.6, '#bae6fd44'); g.addColorStop(1, '#f0abfccc');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+    return;
+  }
+  ctx.fillStyle = '#0002'; ctx.beginPath(); ctx.ellipse(e.x, e.y + 2, e.h * .26, e.h * .07, 0, 0, 7); ctx.fill();
+  if (e.boss) { // aura bos
+    ctx.fillStyle = `rgba(250,204,21,${.18 + Math.sin(G.t * 5) * .08})`;
+    ctx.beginPath(); ctx.ellipse(e.x, e.y - e.h * .45, e.h * .42, e.h * .55, 0, 0, 7); ctx.fill();
+  }
+  ctx.save();
+  let anim = e.anim, i = enemyFrameIdx(e);
+  if (e.hurt > 0 && isActive(e)) { anim = 'kalah'; i = 0; ctx.filter = 'brightness(1.6)'; }
+  drawEFrame(anim, i, e.x, e.y + 4, s);
+  ctx.restore();
+  // bar nyawa
+  if ((e.hp < e.max || e.boss) && isAlive(e)) {
+    const w = e.boss ? 260 : 46, x = e.x - w / 2, y = e.boss ? TOP + 6 : b.y1 - 12, hh = e.boss ? 16 : 7;
+    ctx.fillStyle = '#ffffffcc'; ctx.beginPath(); ctx.roundRect(x - 2, y - 2, w + 4, hh + 4, 8); ctx.fill();
+    ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.roundRect(x, y, w * Math.max(0, e.hp / e.max), hh, 6); ctx.fill();
+  }
+}
+
+function drawShot(s) {
+  ctx.save(); ctx.translate(s.x, s.y);
+  if (s.type === 'star') { ctx.fillStyle = s.col; starPath(0, 0, 13, s.rot); ctx.fill(); ctx.fillStyle = '#fde047'; starPath(0, 0, 6, s.rot); ctx.fill(); }
+  else if (s.type === 'heart') { ctx.fillStyle = s.col; heartPath(0, 4, 16); ctx.fill(); ctx.fillStyle = '#fff8'; ctx.beginPath(); ctx.arc(-5, -3, 3, 0, 7); ctx.fill(); }
+  else if (s.type === 'wind') { ctx.strokeStyle = s.col; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(-k * 8, 0, 8 + k * 3, -1.2 + s.rot, 1.6 + s.rot); ctx.stroke(); } }
+  else if (s.type === 'fist') { ctx.fillStyle = s.col; ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#fed7aa'; ctx.lineWidth = 3; for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-14 - k * 8, -6 + k * 3); ctx.lineTo(-20 - k * 8, -6 + k * 3); ctx.stroke(); } }
+  else if (s.type === 'yarn') { ctx.rotate(s.rot); ctx.fillStyle = s.col; ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#fbcfe8'; ctx.lineWidth = 2; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.ellipse(0, 0, 11, 4, k * .9, 0, 7); ctx.stroke(); } }
+  ctx.restore();
+}
+
+function drawStars() {
+  for (const s of G.stars) {
+    const pulse = 1 + Math.sin(s.t * 8) * .12, fade = Math.min(1, s.life);
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = '#fde04766'; ctx.beginPath(); ctx.arc(s.x, s.y, 30 * pulse, 0, 7); ctx.fill();
+    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; starPath(s.x, s.y, 22 * pulse, s.t); ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawSuper() {
+  if (G.superX === null) return;
+  const cols = ['#f87171','#fb923c','#facc15','#4ade80','#60a5fa','#a78bfa'];
+  ctx.globalAlpha = .75;
+  cols.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(G.superX - 120 + i * 20, TOP, 22, H - TOP); });
+  ctx.globalAlpha = .25; ctx.fillStyle = '#fff'; ctx.fillRect(0, TOP, Math.max(0, G.superX - 120), H - TOP);
+  ctx.globalAlpha = 1;
+}
+
+function drawFx() {
+  for (const f of G.fx) {
+    const a = Math.min(1, f.life * 2.5);
+    ctx.globalAlpha = a;
+    if (f.k === 'dot') { ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+    else if (f.k === 'star') { ctx.fillStyle = f.c; starPath(f.x, f.y, f.r, f.life * 5); ctx.fill(); }
+    else if (f.k === 'conf') { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.fillStyle = f.c; ctx.fillRect(-f.r, -f.r / 2, f.r * 2, f.r); ctx.restore(); }
+    else if (f.k === 'fly') { ctx.fillStyle = '#facc15'; starPath(f.x, f.y, 18, f.life * 10); ctx.fill(); }
+    else if (f.k === 'zap') {
+      const n = 7; ctx.fillStyle = '#ec4899';
+      for (let i = 0; i <= n; i++) { const k = i / n; heartPath(f.x0 + (f.x1 - f.x0) * k, f.y0 + (f.y1 - f.y0) * k + Math.sin(k * 9 + G.t * 30) * 6, 10 + Math.sin(k * 3.14) * 6); ctx.fill(); }
+    }
+    else if (f.k === 'txt') {
+      const k = 1 - f.life / f.max, s = (k < .15 ? k / .15 * 1.3 : 1.3 - Math.min(.3, (k - .15) * 2)) * f.big;
+      ctx.save(); ctx.translate(f.x, f.y); ctx.scale(s, s); ctx.rotate(-.08);
+      ctx.font = '800 34px "Baloo 2", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 7; ctx.strokeStyle = '#581c87'; ctx.strokeText(f.txt, 0, 0); ctx.fillStyle = f.col; ctx.fillText(f.txt, 0, 0);
+      ctx.restore();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function outlined(t, x, y, size, fill, align = 'left') {
+  ctx.font = `800 ${size}px "Baloo 2", sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineWidth = size / 5; ctx.strokeStyle = '#581c87'; ctx.strokeText(t, x, y); ctx.fillStyle = fill; ctx.fillText(t, x, y);
+}
+
+function drawHud() {
+  outlined(`Gelombang ${G.wave}`, 20, 30, 30, '#fff');
+  outlined(`🫧 ${G.popped}`, 20, 66, 24, '#fff');
+  // bintang terkumpul
+  for (let i = 0; i < SUPER_NEED; i++) {
+    const x = 330 + i * 46, y = 46, on = i < G.starsHave;
+    ctx.fillStyle = on ? '#facc15' : '#ffffff88'; ctx.strokeStyle = on ? '#fff' : '#0ea5e955'; ctx.lineWidth = 3;
+    starPath(x, y, 18, 0); ctx.fill(); ctx.stroke();
+  }
+  // tombol super
+  const ready = G.starsHave >= SUPER_NEED, b = SUPER_BTN, pul = ready ? 1 + Math.sin(G.t * 8) * .08 : 1;
+  ctx.save(); ctx.translate(b.x, b.y); ctx.scale(pul, pul);
+  if (ready) { ctx.fillStyle = '#fde04788'; ctx.beginPath(); ctx.arc(0, 0, b.r + 14, 0, 7); ctx.fill(); }
+  const g = ctx.createLinearGradient(0, -b.r, 0, b.r);
+  ready ? (g.addColorStop(0, '#f472b6'), g.addColorStop(.5, '#facc15'), g.addColorStop(1, '#2dd4bf')) : (g.addColorStop(0, '#cbd5e1'), g.addColorStop(1, '#94a3b8'));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, b.r, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.font = '30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🌈', 0, 2);
+  ctx.restore();
+  // tombol suara
+  ctx.fillStyle = '#ffffffcc'; ctx.beginPath(); ctx.arc(SOUND_BTN.x, SOUND_BTN.y, SOUND_BTN.r, 0, 7); ctx.fill();
+  ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(muted ? '🔇' : '🔊', SOUND_BTN.x, SOUND_BTN.y + 2);
+}
+
+function drawBanner() {
+  if (G.bannerT <= 0) return;
+  const k = 1 - G.bannerT / G.bannerMax, s = k < .12 ? k / .12 * 1.15 : (k < .2 ? 1.15 - (k - .12) * 2 : 1);
+  ctx.save(); ctx.globalAlpha = Math.min(1, G.bannerT * 3);
+  ctx.fillStyle = '#ffffffaa'; ctx.beginPath(); ctx.roundRect(W / 2 - 330, H / 2 - 80, 660, 150, 40); ctx.fill();
+  ctx.translate(W / 2, H / 2 - 20); ctx.scale(s, s); ctx.rotate(Math.sin(G.t * 6) * .02);
+  outlined(G.banner, 0, 0, 62, '#f472b6', 'center');
+  outlined(G.bannerSub, 0, 56, 28, '#5eead4', 'center');
+  ctx.restore();
+}
+
+function draw() {
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  ctx.save();
+  if (G.shake > .5) ctx.translate((Math.random() - .5) * G.shake, (Math.random() - .5) * G.shake);
+  drawBg();
+  drawStars();
+  const list = [...G.heroes.map(h => ({ y:laneFeet(h.lane), d:() => drawHero(h) })),
+                ...G.enemies.filter(e => e.anim !== 'bubble').map(e => ({ y:e.y + (e.boss ? 1000 : 0), d:() => drawEnemy(e) }))];
+  list.sort((a, b) => a.y - b.y).forEach(o => o.d());
+  for (const s of G.shots) drawShot(s);
+  drawSuper();
+  for (const e of G.enemies) if (e.anim === 'bubble') drawEnemy(e);
+  drawStars();
+  drawFx();
+  ctx.restore();
+  drawHud();
+  drawBanner();
+}
+
+let last = 0;
+function loop(t) {
+  const dt = Math.min(.04, (t - last) / 1000 || 0); last = t;
+  update(dt); draw();
+  requestAnimationFrame(loop);
+}
+
+$('play').addEventListener('click', async () => {
+  initAudio(); startMusic();
+  try { await document.documentElement.requestFullscreen({ navigationUI:'hide' }); } catch (e) {}
+  try { await screen.orientation.lock('landscape'); } catch (e) {}
+  $('menu').classList.add('hidden');
+  newGame(); last = performance.now(); requestAnimationFrame(loop);
+});
+document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend() : AC.resume(); });
+</script>
+</body>
+</html>
