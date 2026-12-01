@@ -169,8 +169,8 @@ const ITEMS = [
 ];
 ITEMS.forEach((it, i) => it.id = i + 1);
 const ITEM = id => ITEMS[id - 1];
-// kartu yang terbuka: 4 di awal, lalu 2 teman baru tiap gelombang
-const UNLOCK = [[11, 1, 2, 19], [5, 15], [7, 14], [8, 3], [18, 9], [12, 17], [6, 16], [4, 10], [13, 20]];
+// semua teman terbuka dari awal
+const UNLOCK = [ITEMS.map(it => it.id)];
 
 // Musuh — masing-masing punya kekuatan sendiri. bite = hati yang hilang per gigitan (1 gigitan/detik)
 const ETYPES = {
@@ -493,7 +493,7 @@ function startWave() {
   const n = ++G.wave, boss = n % BOSS_EVERY === 0;
   // buka kartu baru
   const fresh = (UNLOCK[n - 1] || []).filter(id => !G.unlocked.includes(id));
-  fresh.forEach(id => { G.unlocked.push(id); G.newCard[id] = 6; });
+  fresh.forEach(id => { G.unlocked.push(id); if (n > 1) G.newCard[id] = 6; });
   const count = Math.max(3, Math.min(18, 3 + Math.round(n * 1.5)) - (boss ? Math.floor(n / 2) : 0));
   const rushFrom = count >= 4 ? count - Math.max(2, Math.floor(count / 3)) : count;
   const pool = wavePool(n);
