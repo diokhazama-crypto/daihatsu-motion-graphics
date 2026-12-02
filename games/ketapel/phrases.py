@@ -38,3 +38,8 @@ P += ['Hmm, coba lagi ya!', 'Ketuk sekarang untuk jurus!', 'Lempar!', 'Hore! Bos
       'Maaf, kami tidak nakal lagi!', 'Kami menyerah!', 'Stiker baru!']
 def norm(t): return re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9 ]', ' ', t.lower())).strip()
 PHRASES = list(dict.fromkeys(P))
+# --- tambahan: suara di setiap momen (ditaruh di akhir supaya nomor file lama tetap) ---
+EXTRA = ['Ayo Enci, kalahkan tikus-tikus!', 'Ayo semua, robohkan bentengnya!', 'Siap? Ayo kita mulai!', 'Ayo Enci, kalahkan Gugu Gaga!',
+         'Ayo tarik ketapelnya!', 'Ayo Enci, lempar lagi!', 'Tikusnya masih ada, ayo!', 'Wuuush!', 'Kena!', 'Wah, roboh!', 'Hebat!',
+         'Mihuuu!', 'Tinggal satu tikus lagi!', 'Aduh, pusing!', 'Hore!', 'Keren sekali!', 'Wah, baloknya jatuh!', 'Terima kasih, kucing-kucing!']
+PHRASES = list(dict.fromkeys(P + EXTRA))

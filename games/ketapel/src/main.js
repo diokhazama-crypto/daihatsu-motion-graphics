@@ -126,7 +126,8 @@ function launch(pull) {
   setSpriteTex(P.spr, heroTex(P.hero, 'jump'));
   SFX.launch(); vibrate(15); sling.release();
   fx.dust(SLING.x, 20, 6);
-  if (G.pullCount >= 3) { fx.pop(pos.x, pos.y + 80, 0, 'LEMPAR!', 'pink'); say('Lempar!', true); }
+  if (G.pullCount >= 3) { fx.pop(pos.x, pos.y + 80, 0, 'LEMPAR!', 'pink'); say('Lempar!', true); } else say('Wuuush!', true);
+  G.idleT = 0;
   if (S.tut === 0) { S.tut = 1; saveS(); setTimeout(() => { if (G && G.proj === P && P.state === 'fly' && !P.skill) { tutorialTapHint(); } }, 450); }
   renderSel();
 }
@@ -197,7 +198,7 @@ function projHit(P, O, eo, rel) {
   if (P.heavy && rel > 6) { fx.shock(x, y, '#fb923c', 220); G.cam.shake = 6; SFX.boom(); }
   if (P.hero === 'hamster' && !P.skill && rel > 4) { P.skill = true; explode(x, y, 240, 15, 'confetti', P); endProj(P, true); return; }
   if (!P.landed && (O.label === 'ground' || O.label === 'plat' || (eo && eo.kind === 'block'))) {
-    P.landed = true; $('skillBtn').classList.add('hidden'); fx.dust(x, y - P.D.r, 12); SFX.thud(); P.dizzy = 1.4; setSpriteTex(P.spr, heroTex(P.hero, 'dizzy'));
+    P.landed = true; $('skillBtn').classList.add('hidden'); fx.dust(x, y - P.D.r, 12); SFX.thud(); P.dizzy = 1.4; setSpriteTex(P.spr, heroTex(P.hero, 'dizzy')); if (Math.random() < .35) setTimeout(() => say('Aduh, pusing!'), 600);
     if (rel > 9 && G.slowCool <= 0 && eo) slowMo(x, y);
   }
 }
@@ -215,6 +216,7 @@ function damage(e, d, src, rel = 0) {
 }
 function destroyBlock(e) {
   e.alive = false; Composite.remove(engine.world, e.body); e.mesh.visible = false; G.blocksDown++;
+  if (G.mode === 'play' && G.state === 'fly' && (G.hitSayT || 0) <= 0) { G.hitSayT = 2.2; say(pick(['Kena!', 'Wah, roboh!', 'Hebat!', 'Wah, baloknya jatuh!', 'Keren sekali!'])); }
   const p = e.body.position; fx.shatter({ x:p.x, y:p.y, w:e.w, h:e.h, vx:e.body.velocity.x }, e.shape === 'star' ? '#facc15' : COLORS[e.color], e.mat); SFX.breakIt(e.mat);
   if (G.mode === 'free' && G.eduSayT <= 0 && settings.level !== 'mati') { G.eduSayT = 2.6; const t = `${SHAPE_NAME[e.shape]} ${e.color}`; say(`${t}!`, true); fx.pop(p.x, p.y + 50, 0, t.toUpperCase() + '!', 'small', 1); }
   checkChallenge(e);
@@ -261,6 +263,7 @@ function killMouse(e, silent = false) {
   const al = store.get('enci-album', { items:[], enemies:[] }); if (!al.enemies.includes(e.type)) { al.enemies.push(e.type); store.set('enci-album', al); setTimeout(() => { toast('📒 Stiker baru: ' + e.D.name + '!'); say('Stiker baru!'); }, 2200); }
   if (e.boss) { $('hBoss').classList.add('hidden'); fx.confetti(p.x, p.y + 100, 150, 1.4); SFX.fanfare(); say('Hore! Bos Gugu Gaga Raksasa kalah!', true); slowMo(p.x, p.y); }
   G.misses = 0; G.assist = false;
+  if (G.mode === 'play' && G.mice.filter(m => m.alive).length === 1) setTimeout(() => say('Tinggal satu tikus lagi!', true), 1500);
   checkChallenge(e); renderMiceHud();
 }
 function mouseReact(dt) {
@@ -420,7 +423,7 @@ function endProj(P, instant = false) {
   // meleset?
   if (P.miceHit === 0 && P.dealt < 25) {
     G.misses++;
-    const m = pick(G.mice.filter(e => e.alive)); if (m && G.mode !== 'free') { m.taunt = 1.4; SFX.giggle(); fx.pop(m.body.position.x, m.body.position.y + m.D.h + 30, 0, 'Hihi, tidak kena!', 'small pink', 1.4); say('Hihi, tidak kena!'); }
+    const m = pick(G.mice.filter(e => e.alive)); if (m && G.mode !== 'free') { m.taunt = 1.4; SFX.giggle(); const line = pick(['Hihi, tidak kena!', 'Mihuuu!', 'Mihuuu!']); fx.pop(m.body.position.x, m.body.position.y + m.D.h + 30, 0, line, 'small pink', 1.4); say(line, true); }
     if (G.misses >= 3 && !G.assist) { G.assist = true; setTimeout(() => { say('Ayo, pasti bisa! Ikuti titik-titiknya ya!', true); toast('✨ Bantuan bidik aktif'); }, 900); }
   }
   // tikus menyerah setelah banyak lemparan
@@ -524,9 +527,10 @@ async function nextRound(first = false) {
   const T = THEMES[info.theme];
   fx.pop(SLING.x + 700, 700, 0, `${T.emoji} ${T.name}`, 'teal', 2);
   setTimeout(() => {
-    if (info.boss) { SFX.uhoh(); say('Awas! Bos Gugu Gaga Raksasa! Dia BESAR sekali!', true); }
-    else if (settings.level !== 'mati' && (first || Math.random() < .5)) say(T.say, true);
-  }, 400);
+    if (info.boss) { SFX.uhoh(); say('Awas! Bos Gugu Gaga Raksasa! Dia BESAR sekali!', true); setTimeout(() => say('Ayo Enci, kalahkan Gugu Gaga!', true), 3200); }
+    else if (G.mode === 'play') say(pick(['Ayo Enci, kalahkan tikus-tikus!', 'Ayo semua, robohkan bentengnya!', 'Siap? Ayo kita mulai!']), true);
+    if (!info.boss && settings.level !== 'mati' && (first || Math.random() < .4)) setTimeout(() => say(T.say, true), 2600);
+  }, 500);
   if (G.mode === 'play') {
     recordStat('rounds');
     const lv = settings.level, qChance = lv === 'banyak' ? .55 : lv === 'sedikit' ? .2 : 0, cChance = lv === 'banyak' ? .55 : lv === 'sedikit' ? .25 : 0;
@@ -535,7 +539,7 @@ async function nextRound(first = false) {
       const doQ = S.round > 1 && Math.random() < qChance;
       const afterQ = res => { if (res && res.ok) { addStars(5, SLING.x + 300, 400); if (res.q.hero && G.state === 'ready') { loadSling(res.q.hero); } } if (Math.random() < cChance) setTimeout(startChallenge, 600); };
       if (doQ) ask(null, afterQ); else afterQ(null);
-    }, 2600);
+    }, 5600);
   }
   if (S.tut === 0) setTimeout(tutorialDragHint, 1200);
 }
@@ -558,7 +562,7 @@ function showEnd() {
   [...$('endMice').children].forEach((el, i) => setTimeout(() => { el.insertAdjacentHTML('beforeend', `<b>${i + 1}</b>`); SFX.count(i + 1); say(numWord(i + 1), true); }, 1800 + i * 650));
   const after = 1800 + mice * 650 + 300;
   $('endText').textContent = '';
-  setTimeout(() => { $('endText').textContent = `Kita mengalahkan ${mice} tikus! ${G.blocksDown} balok jatuh!`; say(`Kita mengalahkan ${numWord(mice)} tikus!`, true); }, after);
+  setTimeout(() => { $('endText').textContent = `Kita mengalahkan ${mice} tikus! ${G.blocksDown} balok jatuh!`; say(`Kita mengalahkan ${numWord(mice)} tikus!`, true); setTimeout(() => say('Terima kasih, kucing-kucing!', true), 2600); }, after);
   $('endTeam').innerHTML = HEROES.map(h => `<img class="${h.id === 'gadis' ? 'main' : ''}" src="${imgSrc(`img/${h.id}_win.png`)}" alt="">`).join('');
   addStars(stars * 5, SLING.x, 300);
   if (G.bossEnt) { S.trophy++; saveS(); }
@@ -716,7 +720,8 @@ function frame(t) {
       acc += dt; let n = 0;
       while (acc >= 1 / 60 && n < 4) { Engine.update(engine, STEP); acc -= 1 / 60; n++; if (G.rec) recordFrame(); }
       projTick(dt); tornadoTick(dt); challengeTick(dt); roundCheck(dt);
-      G.eduSayT -= dt;
+      G.eduSayT -= dt; G.hitSayT = (G.hitSayT || 0) - dt;
+      if (G.state === 'ready' && G.mode !== 'menu') { G.idleT = (G.idleT || 0) + dt; if (G.idleT > 9) { G.idleT = 0; say(pick(['Ayo tarik ketapelnya!', 'Ayo Enci, lempar lagi!', 'Tikusnya masih ada, ayo!'])); } } else G.idleT = 0;
       // pengingat istirahat
       G.playSecs += dt; G.statT += dt; if (G.statT > 10) { recordStat('secs', 10); G.statT = 0; }
       if (settings.breakMin > 0 && G.playSecs > settings.breakMin * 60 && G.state === 'ready') { scene_ = 'break'; showOnly('breakScr'); say('Waktunya istirahat! Matanya capek.', true); }

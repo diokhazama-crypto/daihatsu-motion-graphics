@@ -145,7 +145,7 @@ export function say(text, important = false) {
   if (src && audio.ctx) {
     stopSay(); const my = {}; cur = my;
     if (!voiceBus) { voiceBus = audio.ctx.createGain(); voiceBus.gain.value = 1.6; voiceBus.connect(audio.ctx.destination); }
-    loadBuf(src).then(buf => { if (!buf || cur !== my) return; const s = audio.ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = 1.12; s.connect(voiceBus); s.start(); my.src = s; });
+    loadBuf(src).then(buf => { if (!buf || cur !== my) return; const s = audio.ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = 1; s.connect(voiceBus); s.start(); my.src = s; });
     return;
   }
   if (!SYS) return;
