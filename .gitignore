@@ -9,3 +9,4 @@ assets/
 # lagu komersial milik pengguna (hanya untuk dimainkan sendiri, tidak disimpan di repo)
 games/piano/songs/*.mp3
 games/piano-ajaib-enci.html
+__pycache__/
