@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffb3d9">
+<title>Piano Ajaib Enci</title>
+<style>
+  @font-face { font-family:"Baloo 2"; src:url("../pahlawan-bertahan/fonts/baloo2.woff2") format("woff2"); font-weight:400 800; font-display:block; }
+  :root { --pink:#ec4899; --pinkD:#9d174d; --ink:#6b21a8; }
+  html,body { margin:0; height:100%; overflow:hidden; position:fixed; inset:0; touch-action:none; font-family:"Baloo 2",system-ui,sans-serif;
+    user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; background:#ffd6ec; }
+  .hidden { display:none !important; }
+  img { -webkit-user-drag:none; pointer-events:none; }
+
+  /* ruang musik */
+  #room { position:fixed; inset:0; overflow:hidden;
+    background:radial-gradient(ellipse at 50% 120%, #ffc2e2 0 30%, transparent 31%),
+               linear-gradient(#bfe6ff 0%, #e9d7ff 38%, #ffd1ea 39%, #ffc0df 62%, #ffb0d6 100%); }
+  #room .win { position:absolute; left:50%; top:4vh; width:46vw; height:42vh; transform:translateX(-50%); border-radius:23vw 23vw 2vh 2vh;
+    background:linear-gradient(#7dd3fc,#c7ecff 70%,#fef9c3); border:1.6vh solid #fff; box-shadow:inset 0 0 0 .6vh #f9a8d4, 0 1vh 0 #f9a8d466; overflow:hidden; }
+  #room .win::before { content:""; position:absolute; left:10%; right:10%; bottom:-30%; height:80%; border-radius:50%;
+    background:radial-gradient(circle, transparent 54%, #f87171 55% 59%, #fb923c 60% 64%, #facc15 65% 69%, #4ade80 70% 74%, #60a5fa 75% 79%, #a78bfa 80% 84%, transparent 85%); opacity:.85; }
+  #room .win::after { content:""; position:absolute; left:50%; top:0; bottom:0; width:1.2vh; background:#fff; transform:translateX(-50%); box-shadow:0 0 0 0 #fff; }
+  .cloud { position:absolute; width:12vh; height:5vh; background:#fff; border-radius:99px; animation:drift 26s linear infinite; }
+  .cloud::before { content:""; position:absolute; width:6vh; height:6vh; border-radius:50%; background:#fff; left:2.5vh; top:-3vh; }
+  @keyframes drift { from { transform:translateX(-14vw); } to { transform:translateX(50vw); } }
+  .bunting { position:absolute; top:0; left:0; right:0; height:9vh; display:flex; justify-content:space-around; }
+  .bunting i { width:5vh; height:7vh; clip-path:polygon(0 0,100% 0,50% 100%); animation:sway 2.4s ease-in-out infinite; transform-origin:top center; }
+  @keyframes sway { 50% { transform:rotate(6deg); } }
+  .floatnote { position:absolute; font-size:5vh; opacity:.5; animation:floaty 6s ease-in-out infinite; }
+  @keyframes floaty { 50% { transform:translateY(-3vh) rotate(10deg); } }
+
+  /* panggung */
+  #stage { position:fixed; left:0; right:0; top:10vh; height:44vh; pointer-events:none; }
+  .dancer { position:absolute; bottom:0; transform-origin:50% 100%; transition:filter .2s; }
+  .dancer img { height:100%; display:block; filter:drop-shadow(0 1.2vh .8vh #9d174d33); }
+  #enci { left:9vw; height:40vh; } #catL { left:25vw; height:25vh; } #catR { right:22vw; height:25vh; } #catR2 { right:8vw; height:25vh; }
+  .beat { animation:beat .32s ease-out; }
+  @keyframes beat { 0% { transform:scale(1.12,.9) translateY(0); } 50% { transform:scale(.95,1.08) translateY(-2.5vh); } 100% { transform:none; } }
+  .idle { animation:idle 1.6s ease-in-out infinite; }
+  @keyframes idle { 50% { transform:translateY(-1vh) scale(1.01,.99); } }
+
+  /* keyboard */
+  #kb { position:fixed; left:50%; bottom:max(2vh,env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(94vw, 160vh); height:44vh;
+    background:linear-gradient(#ff8cc6,#ec4899); border-radius:5vh; box-shadow:0 1.4vh 0 #be185d, 0 2.5vh 3vh #9d174d44, inset 0 .8vh 0 #ffffff88; padding:3vh 2vw 2vh; box-sizing:border-box; }
+  #kb::before { content:""; position:absolute; left:4%; right:4%; top:1vh; height:1.2vh; border-radius:99px; background:#fff6; }
+  #keys { position:relative; display:flex; gap:1.2%; height:100%; }
+  .key { flex:1; position:relative; border:0; padding:0; background:none; touch-action:none; }
+  .key img { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; transition:transform .08s; }
+  .key img.p { opacity:0; }
+  .key.down img { transform:translateY(1vh) scale(.97); } .key.down img.n { opacity:0; } .key.down img.p { opacity:1; }
+  .key .lbl { position:absolute; left:0; right:0; top:8%; text-align:center; font-weight:800; font-size:4.2vh; color:#fff; text-shadow:0 .3vh 0 #0003; pointer-events:none; }
+  .key.hint img { animation:hint .5s ease-in-out infinite alternate; filter:brightness(1.25) drop-shadow(0 0 2vh #fff); }
+  @keyframes hint { to { transform:translateY(-1.5vh) scale(1.05); } }
+  .key.glow::after { content:""; position:absolute; left:10%; right:10%; top:-3vh; height:4vh; border-radius:50%; background:radial-gradient(#fff, #fff0 70%); animation:glow .35s ease-out forwards; pointer-events:none; }
+  @keyframes glow { to { opacity:0; transform:translateY(-4vh) scale(1.6); } }
+  .bkey { position:absolute; top:-4vh; width:7.5%; height:48%; border:0; padding:0; background:none; z-index:2; touch-action:none; }
+  .bkey img { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; transition:transform .08s; } .bkey img.p { opacity:0; }
+  .bkey.down img { transform:translateY(.8vh); } .bkey.down img.n { opacity:0; } .bkey.down img.p { opacity:1; }
+
+  /* atas */
+  .topbar { position:fixed; top:max(1.5vh,env(safe-area-inset-top)); left:max(2vw,env(safe-area-inset-left)); right:max(2vw,env(safe-area-inset-right)); display:flex; align-items:center; gap:2vw; z-index:5; }
+  .ib { width:11vh; height:11vh; border:0; background:none; padding:0; position:relative; filter:drop-shadow(0 .6vh .4vh #9d174d44); transition:transform .1s; }
+  .ib img { width:100%; height:100%; } .ib:active { transform:scale(.9); }
+  .hold::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(#fff9 calc(var(--p,0) * 360deg), transparent 0); pointer-events:none; }
+  #title { flex:1; text-align:center; color:#fff; font-weight:800; font-size:5vh; -webkit-text-stroke:.8vh var(--pink); paint-order:stroke fill; }
+  #prog { position:fixed; top:calc(max(1.5vh,env(safe-area-inset-top)) + 12vh); left:22vw; right:22vw; height:2.4vh; background:#fff; border-radius:99px; box-shadow:0 .4vh 0 #f9a8d4; z-index:5; }
+  #prog i { display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#f472b6,#a78bfa,#60a5fa); }
+  #prog b { position:absolute; top:50%; width:6vh; height:6vh; transform:translate(-50%,-50%); background:center/contain no-repeat; }
+  #quizBan { position:fixed; top:22vh; left:50%; transform:translateX(-50%); z-index:6; background:#fff; border:.6vh solid #facc15; border-radius:99px; padding:.4vh 3vw;
+    font-weight:800; color:var(--ink); font-size:5vh; display:flex; align-items:center; gap:1.5vw; box-shadow:0 .8vh 0 #0002; animation:pop .4s cubic-bezier(.2,1.6,.4,1); }
+  #quizBan i { width:6vh; height:6vh; border-radius:50%; border:.5vh solid #fff; box-shadow:0 0 0 .4vh #0002; }
+  @keyframes pop { from { transform:translateX(-50%) scale(.3); } }
+
+  #fx { position:fixed; inset:0; pointer-events:none; z-index:8; }
+
+  /* layar */
+  .screen { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.5vh; text-align:center;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing:border-box; }
+  .dim { background:#6b21a8aa; }
+  .btn { font:inherit; font-weight:800; border:0; border-radius:999px; color:#fff; letter-spacing:.02em; position:relative; overflow:hidden;
+    background:linear-gradient(#f9a8d4,#ec4899 45%,#db2777); box-shadow:0 .22em 0 var(--pinkD), 0 .4em .6em #0003, inset 0 .12em 0 #fff8;
+    font-size:min(7vh,5vw); padding:.12em 1.3em; text-shadow:0 2px 0 #9d174d; }
+  .btn:active { transform:translateY(.15em); }
+  .btn.small { font-size:min(4.6vh,3.3vw); }
+  .btn.purple { background:linear-gradient(#d8b4fe,#a855f7 45%,#9333ea); box-shadow:0 .22em 0 #6b21a8, 0 .4em .6em #0003, inset 0 .12em 0 #fff8; text-shadow:0 2px 0 #6b21a8; }
+  #menu { background:radial-gradient(circle at 50% 45%, #fff7fb, #ffd1ea 60%, #f9a8d4); }
+  #menu .logo { width:min(70vw,110vh); animation:pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform:scale(1.04) rotate(-1deg); } }
+  #menu .team { display:flex; align-items:flex-end; height:30vh; }
+  #menu .team img { height:22vh; margin:0 -1vh; animation:idle 1.4s ease-in-out infinite; } #menu .team img.main { height:30vh; }
+  #menu .team img:nth-child(2n) { animation-delay:.3s; }
+  #songs { background:radial-gradient(circle at 50% 40%, #fff7fb, #ffd1ea 70%, #f9a8d4); }
+  #songs h2 { margin:0; color:#fff; font-size:min(9vh,6vw); -webkit-text-stroke:1.2vh var(--pink); paint-order:stroke fill; }
+  #songList { display:flex; flex-wrap:wrap; gap:2vh 2vw; justify-content:center; max-width:92vw; }
+  .card { width:min(30vh,20vw); height:min(24vh,16vw); border:0; padding:0; background:none; position:relative; animation:cardIn .5s cubic-bezier(.2,1.6,.4,1) both; }
+  .card img.bg { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; }
+  .card .em { position:absolute; left:0; right:0; top:24%; font-size:min(8vh,5.4vw); line-height:1; }
+  .card b { position:absolute; left:6%; right:6%; bottom:13%; font-size:min(3.4vh,2.3vw); color:var(--ink); line-height:1; }
+  .card:active { transform:scale(.94); }
+  @keyframes cardIn { from { transform:scale(.3) rotate(-8deg); opacity:0; } }
+  #insts { display:flex; gap:1.5vw; }
+  .inst { font:inherit; font-weight:800; font-size:min(4vh,2.8vw); border:.5vh solid #fff; border-radius:99px; background:#ffffffcc; color:var(--ink); padding:.2em .9em; }
+  .inst.on { background:#facc15; border-color:#fff; }
+  #done .panel { background:linear-gradient(#fff,#fdf2f8); border-radius:5vh; padding:3vh 5vw; border:.8vh solid #fff; box-shadow:0 1.5vh 0 #f9a8d4, 0 3vh 5vh #0005;
+    display:flex; flex-direction:column; align-items:center; gap:2vh; animation:cardIn .5s cubic-bezier(.2,1.6,.4,1) both; }
+  #done h2 { margin:0; color:var(--pink); font-size:min(9vh,6.5vw); }
+  #done .stars { font-size:min(13vh,9vw); line-height:1; letter-spacing:1vw; }
+  #done .team { display:flex; align-items:flex-end; height:22vh; } #done .team img { height:16vh; animation:beat .45s ease-in-out infinite; } #done .team img.main { height:22vh; }
+  #loading { background:radial-gradient(circle at 50% 40%,#fff7fb,#f9a8d4); }
+  #bar { width:min(60vw,500px); height:3.4vh; border-radius:99px; background:#fff; overflow:hidden; border:3px solid #fff; }
+  #bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#f472b6,#facc15,#2dd4bf); transition:width .2s; }
+  #toast { position:fixed; left:50%; bottom:50vh; transform:translateX(-50%); background:#6b21a8dd; color:#fff; font-weight:800; padding:.4em 1.2em; border-radius:99px; z-index:60; font-size:min(4vh,3vw); opacity:0; transition:opacity .3s; pointer-events:none; }
+  #rotate { display:none; background:linear-gradient(#fbcfe8,#e9d5ff); z-index:90; } #rotate p { font-size:7vw; color:var(--ink); font-weight:800; margin:0; } #rotate .ph { font-size:22vw; }
+  @media (orientation:portrait) { #rotate { display:flex; } }
+</style>
+</head>
+<body>
+<div id="room">
+  <div class="bunting" id="bunting"></div>
+  <div class="win"><div class="cloud" style="top:12%"></div><div class="cloud" style="top:40%;animation-delay:-12s;animation-duration:34s"></div></div>
+  <span class="floatnote" style="left:4vw;top:16vh;color:#f472b6">♪</span><span class="floatnote" style="right:6vw;top:22vh;color:#a78bfa;animation-delay:-2s">♫</span>
+  <span class="floatnote" style="left:30vw;top:38vh;color:#60a5fa;animation-delay:-4s">♪</span><span class="floatnote" style="right:30vw;top:8vh;color:#facc15;animation-delay:-1s">★</span>
+</div>
+<div id="stage">
+  <div class="dancer idle" id="enci"><img alt=""></div>
+  <div class="dancer idle" id="catL"><img alt=""></div>
+  <div class="dancer idle" id="catR"><img alt=""></div>
+  <div class="dancer idle" id="catR2"><img alt=""></div>
+</div>
+<div id="kb"><div id="keys"></div></div>
+<div class="topbar" id="top"><button class="ib hold" id="homeBtn"><img data-src="img/btn_home.png" alt=""></button><div id="title"></div><button class="ib" id="instBtn"><img data-src="img/btn_music.png" alt=""></button></div>
+<div id="prog"><i></i><b></b></div>
+<div id="quizBan" class="hidden"></div>
+<canvas id="fx"></canvas>
+
+<div class="screen" id="loading"><div id="bar"><i></i></div></div>
+<div class="screen hidden" id="menu">
+  <img class="logo" data-src="img/logo.png" alt="Piano Ajaib Enci">
+  <div class="team"><img data-src="img/cat1.png" alt=""><img data-src="img/cat3.png" alt=""><img class="main" data-src="img/enci_wave.png" alt=""><img data-src="img/cat5.png" alt=""><img data-src="img/cat7.png" alt=""></div>
+  <button class="btn" id="startBtn">MAIN ▶</button>
+</div>
+<div class="screen hidden" id="songs">
+  <h2>Pilih Lagu 🎵</h2>
+  <div id="songList"></div>
+  <div id="insts"></div>
+</div>
+<div class="screen dim hidden" id="done">
+  <div class="panel">
+    <h2>HORE! Lagunya selesai! 🎉</h2>
+    <div class="stars">⭐⭐⭐</div>
+    <div class="team"><img data-src="img/cat0.png" alt=""><img class="main" data-src="img/enci_jump.png" alt=""><img data-src="img/cat2.png" alt=""></div>
+    <div style="display:flex;gap:2vw"><button class="btn purple small" id="againBtn">🔁 Lagi</button><button class="btn small" id="pickBtn">🎵 Pilih Lagu</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+<div class="screen" id="rotate"><div class="ph">📱</div><p>Miringkan HP-nya ya! 🔄</p></div>
+
+<script>
+// ================== data ==================
+const A = p => (window.SPR && window.SPR[p]) || p;
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.random() * a.length | 0];
+const KEY_COL = ['#ef4444', '#fb923c', '#facc15', '#22c55e', '#22d3ee', '#3b82f6', '#a855f7', '#ec4899'];
+const KEY_NAME = ['merah', 'oranye', 'kuning', 'hijau', 'biru muda', 'biru', 'ungu', 'pink'];
+const DOREMI = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si', 'Do'];
+const WHITE = [60, 62, 64, 65, 67, 69, 71, 72], BLACK = [61, 63, 66, 68, 70], BLACK_AT = [1, 2, 4, 5, 6];
+// lagu-lagu nada (lagu anak tradisional / bebas hak cipta): [nada midi, ketuk]
+const N = s => s.trim().split(/\s+/).map(t => { const [n, d] = t.split(':'); const m = n.match(/^([A-G])(#?)(\d)$/); return [12 * (+m[3] + 1) + { C:0, D:2, E:4, F:5, G:7, A:9, B:11 }[m[1]] + (m[2] ? 1 : 0), +(d || 1)]; });
+const SONGS = [
+  { id:'mp3', name:'Lagu Pilihan', say:'Lagu pilihan!', em:'🎤', card:0, mp3:'songs/lagu1.mp3', beats:'songs/lagu1.json' },
+  { id:'twinkle', name:'Kerlip Bintang', say:'Kerlip Bintang!', em:'⭐', card:1,
+    notes:N('C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2') },
+  { id:'mary', name:'Domba Kecil', say:'Domba Kecil!', em:'🐑', card:2,
+    notes:N('E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:3') },
+  { id:'bday', name:'Selamat Ulang Tahun', say:'Selamat Ulang Tahun!', em:'🎂', card:3,
+    notes:N('G4:.75 G4:.25 A4 G4 C5 B4:2 G4:.75 G4:.25 A4 G4 D5 C5:2 G4:.75 G4:.25 G5 E5 C5 B4 A4:2 F5:.75 F5:.25 E5 C5 D5 C5:2') },
+  { id:'farm', name:'Kebun Pak Tani', say:'Kebun Pak Tani!', em:'🐮', card:4,
+    notes:N('G4 G4 G4 D4 E4 E4 D4:2 B4 B4 A4 A4 G4:3 D4 G4 G4 G4 D4 E4 E4 D4:2 B4 B4 A4 A4 G4:3') },
+  { id:'row', name:'Dayung Perahu', say:'Dayung Perahu!', em:'🚣', card:5,
+    notes:N('C4:1.5 C4:1.5 C4 D4:.5 E4:1.5 E4 D4:.5 E4 F4:.5 G4:3 C5:.5 C5:.5 C5:.5 G4:.5 G4:.5 G4:.5 E4:.5 E4:.5 E4:.5 C4:.5 C4:.5 C4:.5 G4 F4:.5 E4 D4:.5 C4:3') },
+  { id:'free', name:'Main Bebas', say:'Mode bebas! Ketuk tuts mana saja!', em:'🎹', card:1, free:true },
+];
+const INSTS = [['piano', '🎹 Piano', 'Piano!'], ['lonceng', '🔔 Lonceng', 'Lonceng!'], ['kucing', '🐱 Kucing', 'Meong!'], ['gambang', '🪘 Gambang', 'Gambang!']];
+const store = { get(k, d) { try { const v = localStorage.getItem('piano-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem('piano-' + k, JSON.stringify(v)); } catch (e) {} } };
+
+// ================== suara ==================
+let AC = null, master, voiceBus;
+function initAudio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    master = AC.createDynamicsCompressor(); master.threshold.value = -10; master.connect(AC.destination);
+    voiceBus = AC.createGain(); voiceBus.gain.value = 1.6; voiceBus.connect(AC.destination);
+    const d = AC.createDelay(1), fb = AC.createGain(), wet = AC.createGain(); d.delayTime.value = .18; fb.gain.value = .22; wet.gain.value = .14;
+    window.REV = AC.createGain(); REV.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(master); }
+  if (AC.state === 'suspended') AC.resume();
+}
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function tone(f, t, dur, type, vol, f2, vib) {
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  if (vib) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = 6; lg.gain.value = vib; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + dur); }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+  o.connect(g); g.connect(master); g.connect(REV); o.start(t); o.stop(t + dur + .02);
+}
+function playNote(m, len = .5) {
+  if (!AC) return; const t = AC.currentTime + .005, f = mtof(m), inst = G.inst, L = Math.max(.35, len);
+  if (inst === 'piano') { tone(f, t, L + .8, 'triangle', .28); tone(f * 2, t, L * .6 + .3, 'sine', .08); tone(f * 3, t, .3, 'sine', .04); }
+  else if (inst === 'lonceng') { tone(f * 2, t, 1.6, 'sine', .2); tone(f * 5.4, t, .5, 'sine', .05); tone(f * 2.76 * 2, t, .7, 'sine', .04); }
+  else if (inst === 'kucing') { tone(f * 1.5, t, L + .3, 'triangle', .2, f * 1.9, 12); tone(f * 3, t, .15, 'sine', .05); }
+  else { tone(f * 2, t, .6, 'sine', .3); tone(f * 8, t, .1, 'sine', .07); }
+}
+function sfx(kind) {
+  if (!AC) return; const t = AC.currentTime + .01;
+  if (kind === 'yay') [72, 76, 79, 84, 88].forEach((m, i) => tone(mtof(m), t + i * .08, .5, 'triangle', .14));
+  if (kind === 'tap') tone(mtof(84 + (Math.random() * 5 | 0) * 2), t, .25, 'sine', .08);
+  if (kind === 'wrong') { tone(mtof(64), t, .3, 'triangle', .12); tone(mtof(60), t + .15, .35, 'triangle', .1); }
+}
+// suara Enci (rekaman di dalam game)
+let VOX = window.VOX || null;
+if (!VOX) fetch('voice/index.json').then(r => r.json()).then(j => { VOX = {}; for (const k in j) VOX[k] = 'voice/' + j[k]; }).catch(() => {});
+const norm = t => t.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const VBUF = {}; let vcur = null, lastSay = 0;
+const getBuf = (src, cache) => cache[src] || (cache[src] = (src.startsWith('data:') ? Promise.resolve(Uint8Array.from(atob(src.split(',')[1]), c => c.charCodeAt(0)).buffer) : fetch(src).then(r => r.arrayBuffer())).then(b => AC.decodeAudioData(b)).catch(() => null));
+function say(text, important = true) {
+  if (!AC || !VOX) return; const now = performance.now(); if (!important && now - lastSay < 1800) return; lastSay = now;
+  const src = VOX[norm(text)]; if (!src) return;
+  if (vcur) try { vcur.stop(); } catch (e) {} vcur = null;
+  getBuf(src, VBUF).then(b => { if (!b) return; const s = AC.createBufferSource(); s.buffer = b; s.connect(voiceBus); s.start(); vcur = s; });
+}
+
+// ================== lagu MP3: jalan sepotong setiap ketukan ==================
+const MP = { buf:null, beats:[], end:0, src:null, gain:null, playing:false, pos:0, t0:0, off0:0, stopAt:0 };
+function mpPos() { return MP.playing ? MP.off0 + (AC.currentTime - MP.t0) : MP.pos; }
+function beatIndex(t) { const b = MP.beats; let lo = 0, hi = b.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (b[m] <= t) lo = m; else hi = m - 1; } return lo; }
+function mpTap() {
+  const now = AC.currentTime, pos = mpPos();
+  if (pos >= MP.end - .05) return finishSong();
+  const bi = beatIndex(pos), target = MP.beats[Math.min(MP.beats.length - 1, bi + 2)] || pos + 1;   // jalan 2 ketukan ke depan
+  const stopPos = Math.min(MP.end, Math.max(target, pos + .35)), stopAt = now + (stopPos - pos);
+  if (!MP.playing) {
+    const g = AC.createGain(), s = AC.createBufferSource(); s.buffer = MP.buf; s.connect(g); g.connect(master);
+    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + .03);
+    s.start(now, pos); MP.src = s; MP.gain = g; MP.t0 = now; MP.off0 = pos; MP.playing = true;
+  } else { MP.gain.gain.cancelScheduledValues(now); MP.gain.gain.setValueAtTime(MP.gain.gain.value, now); MP.gain.gain.linearRampToValueAtTime(1, now + .02); }
+  MP.stopAt = stopAt;
+  MP.gain.gain.setValueAtTime(1, stopAt); MP.gain.gain.linearRampToValueAtTime(0, stopAt + .14);
+}
+function mpTick() {
+  if (!MP.playing) return;
+  if (AC.currentTime > MP.stopAt + .15) { MP.pos = MP.off0 + (MP.stopAt + .14 - MP.t0); try { MP.src.stop(); } catch (e) {} MP.playing = false; }
+  const p = mpPos(); if (p >= MP.end) { MP.pos = MP.end; try { MP.src.stop(); } catch (e) {} MP.playing = false; finishSong(); }
+}
+function mpStop() { if (MP.playing) { try { MP.src.stop(); } catch (e) {} } MP.playing = false; }
+
+// ================== keadaan & tampilan ==================
+const G = { song:null, idx:0, inst:store.get('inst', 'piano'), quiz:null, quizT:25, taps:0, lastBeat:-1, done:false, idleT:0 };
+function buildKeys() {
+  const box = $('keys'); box.innerHTML = '';
+  for (let i = 0; i < 8; i++) {
+    const k = document.createElement('button'); k.className = 'key'; k.dataset.i = i;
+    k.innerHTML = `<img class="n" src="${A(`img/key${i}.png`)}" alt=""><img class="p" src="${A(`img/keyp${i}.png`)}" alt=""><span class="lbl">${DOREMI[i]}</span>`;
+    box.appendChild(k);
+  }
+  BLACK_AT.forEach((pos, j) => {
+    const b = document.createElement('button'); b.className = 'bkey'; b.dataset.b = j; b.style.left = `calc(${pos * 100 / 8}% - 3.75% + ${pos * .15}%)`;
+    b.innerHTML = `<img class="n" src="${A(`img/bk${j}.png`)}" alt=""><img class="p" src="${A(`img/bkp${j}.png`)}" alt="">`;
+    box.appendChild(b);
+  });
+}
+const DANCE = { enci:['enci_dance', 'enci_clap', 'enci_jump', 'enci_sing'], catL:['cat0', 'cat1'], catR:['cat2', 'cat3'], catR2:['cat6', 'cat7'] };
+const dancers = Object.keys(DANCE).map(id => ({ id, el:$(id), img:$(id).querySelector('img'), i:0 }));
+function setIdle() { dancers.forEach(d => { d.img.src = A(`img/${d.id === 'enci' ? 'enci_wave' : DANCE[d.id][0]}.png`); d.el.className = 'dancer idle'; }); }
+function danceBeat() { dancers.forEach((d, k) => { d.i = (d.i + 1) % DANCE[d.id].length; d.img.src = A(`img/${DANCE[d.id][d.i]}.png`); d.el.className = 'dancer'; void d.el.offsetWidth; d.el.className = 'dancer beat'; }); }
+
+// ---- partikel (kanvas) ----
+const cv = $('fx'), cx = cv.getContext('2d'); let parts = [];
+function resize() { cv.width = innerWidth * Math.min(2, devicePixelRatio || 1); cv.height = innerHeight * Math.min(2, devicePixelRatio || 1); }
+addEventListener('resize', resize); resize();
+const SPK = new Image(); SPK.src = A('img/fx_sparkle.png');
+function burst(x, y, col, n = 8) {
+  const s = cv.width / innerWidth;
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 1.8, v = 300 + Math.random() * 500;
+    parts.push({ k:Math.random() < .6 ? pick(['♪', '♫', '♬', '♩']) : pick(['★', '♥', '✦']), x:x * s, y:y * s, vx:Math.cos(a) * v * s, vy:Math.sin(a) * v * s, life:1.2, max:1.2, sz:(28 + Math.random() * 30) * s, col:Math.random() < .5 ? col : pick(KEY_COL), r:(Math.random() - .5) * .6 }); }
+}
+function confetti(n = 120) {
+  const s = cv.width / innerWidth;
+  for (let i = 0; i < n; i++) parts.push({ k:'rect', x:Math.random() * cv.width, y:-Math.random() * cv.height * .4, vx:(Math.random() - .5) * 200 * s, vy:(200 + Math.random() * 300) * s, life:3.5, max:3.5, sz:(10 + Math.random() * 10) * s, col:pick(KEY_COL), r:Math.random() * 6, vr:(Math.random() - .5) * 10 });
+}
+function drawParts(dt) {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => (p.life -= dt) > 0);
+  for (const p of parts) {
+    p.x += p.vx * dt; p.y += p.vy * dt; if (p.k !== 'rect') { p.vy += 900 * dt * (cv.width / innerWidth) * .4; p.vx *= .98; } else p.r += p.vr * dt;
+    const a = Math.min(1, p.life / p.max * 2.5); cx.globalAlpha = a; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r);
+    if (p.k === 'rect') { cx.fillStyle = p.col; cx.fillRect(-p.sz / 2, -p.sz / 4, p.sz, p.sz / 2); }
+    else { cx.font = `800 ${p.sz}px "Baloo 2", sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = p.sz * .16; cx.strokeStyle = '#fff'; cx.strokeText(p.k, 0, 0); cx.fillStyle = p.col; cx.fillText(p.k, 0, 0); }
+    cx.restore();
+  }
+  cx.globalAlpha = 1;
+}
+
+// ================== main ==================
+function keyCenter(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .25]; }
+function press(el, isBlack) {
+  el.classList.add('down'); setTimeout(() => el.classList.remove('down'), 160);
+  const i = isBlack ? BLACK_AT[+el.dataset.b] : +el.dataset.i, [x, y] = keyCenter(el);
+  burst(x, y, isBlack ? '#a855f7' : KEY_COL[i], 7); if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
+  G.idleT = 0; G.taps++;
+  // kuis warna
+  if (G.quiz) { if (!isBlack && +el.dataset.i === G.quiz) quizRight(el); else if (!isBlack) quizWrong(+el.dataset.i); return; }
+  const S = G.song;
+  if (S.free) { playNote(isBlack ? BLACK[+el.dataset.b] : WHITE[i], .6); if (!isBlack && Math.random() < .35) say(Math.random() < .5 ? `${DOREMI[i]}${i === 7 ? ' tinggi' : ''}!` : `${KEY_NAME[i][0].toUpperCase() + KEY_NAME[i].slice(1)}!`, false); danceBeat(); return; }
+  if (S.mp3) { if (!MP.buf) return; mpTap(); return; }
+  // lagu nada: ketuk mana saja = nada berikutnya
+  if (G.done || G.idx >= S.notes.length) return;
+  const [m, d] = S.notes[G.idx]; playNote(m, d * .45);
+  const real = WHITE.indexOf(m) >= 0 ? WHITE.indexOf(m) : WHITE.indexOf(m - 12) >= 0 ? WHITE.indexOf(m - 12) : -1;   // tuts yang sebenarnya menyala
+  if (real >= 0) { const k = $('keys').children[real]; k.classList.remove('glow'); void k.offsetWidth; k.classList.add('glow'); }
+  G.idx++; danceBeat(); updateProg();
+  if (G.idx >= S.notes.length) setTimeout(finishSong, 600);
+}
+function updateProg() {
+  const S = G.song; let k = 0;
+  if (S.mp3) k = MP.end ? mpPos() / MP.end : 0; else if (!S.free) k = G.idx / S.notes.length;
+  $('prog').querySelector('i').style.width = (k * 100) + '%'; $('prog').querySelector('b').style.left = (k * 100) + '%';
+}
+$('keys').addEventListener('pointerdown', e => {
+  e.preventDefault(); initAudio(); const b = e.target.closest('.bkey'), k = e.target.closest('.key');
+  if (b) press(b, true); else if (k) press(k, false);
+});
+$('stage').style.pointerEvents = 'none';
+
+// ---- kuis warna (sesekali di Main Bebas & lagu nada) ----
+function startQuiz() {
+  const i = Math.random() * 8 | 0; G.quiz = i;
+  $('quizBan').innerHTML = `<i style="background:${KEY_COL[i]}"></i>Ketuk tuts warna ${KEY_NAME[i].toUpperCase()}!`; $('quizBan').classList.remove('hidden');
+  say(`Ketuk tuts warna ${KEY_NAME[i]}!`); G.quizHint = setTimeout(() => { if (G.quiz === i) $('keys').children[i].classList.add('hint'); }, 6000);
+}
+function quizRight(el) {
+  const i = G.quiz; G.quiz = null; clearTimeout(G.quizHint); $('quizBan').classList.add('hidden'); [...$('keys').children].forEach(c => c.classList.remove('hint'));
+  sfx('yay'); confetti(70); const [x, y] = keyCenter(el); burst(x, y, KEY_COL[i], 20); say(`Pintar! Itu warna ${KEY_NAME[i]}!`); danceBeat(); G.quizT = 35 + Math.random() * 25;
+}
+function quizWrong(i) { sfx('wrong'); say(`Itu warna ${KEY_NAME[i]}. Coba lagi ya!`); if (G.quiz !== null) $('keys').children[G.quiz].classList.add('hint'); }
+
+// ================== layar ==================
+function show(id) { for (const s of ['loading', 'menu', 'songs', 'done']) $(s).classList.toggle('hidden', s !== id); }
+function showSongs() {
+  mpStop(); G.song = null; show('songs'); say('Pilih lagu!');
+  $('songList').innerHTML = SONGS.filter(s => !s.mp3 || MP.buf || s.mp3).map((s, i) => `<button class="card" data-i="${i}" style="animation-delay:${i * .06}s"><img class="bg" src="${A(`img/card${s.card}.png`)}" alt=""><span class="em">${s.em}</span><b>${s.name}</b></button>`).join('');
+  $('insts').innerHTML = INSTS.map(([k, l]) => `<button class="inst${G.inst === k ? ' on' : ''}" data-k="${k}">${l}</button>`).join('');
+}
+$('songList').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return; initAudio(); startSong(SONGS[+c.dataset.i]); });
+$('insts').addEventListener('click', e => { const b = e.target.closest('.inst'); if (!b) return; initAudio(); G.inst = b.dataset.k; store.set('inst', G.inst); showSongs(); playNote(67, .5); say(INSTS.find(x => x[0] === G.inst)[2]); });
+async function startSong(S) {
+  G.song = S; G.idx = 0; G.taps = 0; G.done = false; G.quiz = null; G.quizT = 20 + Math.random() * 15; $('quizBan').classList.add('hidden');
+  show(''); $('title').textContent = `${S.em} ${S.name}`; $('prog').classList.toggle('hidden', !!S.free);
+  $('prog').querySelector('b').style.backgroundImage = `url(${A('img/enci_wave.png')})`;
+  say(S.say); setIdle(); updateProg();
+  if (S.mp3 && !MP.buf) {
+    $('title').textContent = '⏳ Memuat lagu…';
+    try {
+      const meta = window.SONGMETA || await fetch(S.beats).then(r => r.json());
+      MP.beats = meta.beats; MP.end = meta.end; MP.pos = meta.start || 0;
+      MP.buf = await getBuf(A(S.mp3), {});
+    } catch (e) { toast('Lagu belum bisa dimuat'); }
+    $('title').textContent = `${S.em} ${S.name}`;
+  }
+  if (S.mp3) { MP.pos = Math.max(0, (MP.beats[0] || .9) - .05); MP.lastBeat = -1; }
+  setTimeout(() => say(S.mp3 ? 'Ketuk terus, lagunya jalan!' : 'Ketuk tutsnya ya!'), 1600);
+}
+function finishSong() {
+  if (G.done) return; G.done = true; mpStop(); sfx('yay'); confetti(160); say('Hore! Lagunya selesai!');
+  dancers.forEach(d => { d.img.src = A(`img/${d.id === 'enci' ? 'enci_jump' : DANCE[d.id][1]}.png`); });
+  setTimeout(() => { show('done'); say('Hebat! Kamu jago main piano!'); }, 1400);
+}
+$('againBtn').onclick = () => { initAudio(); if (G.song.mp3) { MP.pos = 0; } startSong(G.song); };
+$('pickBtn').onclick = () => { initAudio(); showSongs(); };
+$('startBtn').onclick = () => { initAudio(); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen({ navigationUI:'hide' }).catch(() => {}); screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} say('Ayo main piano!'); showSongs(); };
+$('instBtn').onclick = () => { initAudio(); const i = INSTS.findIndex(x => x[0] === G.inst); G.inst = INSTS[(i + 1) % INSTS.length][0]; store.set('inst', G.inst); toast(INSTS.find(x => x[0] === G.inst)[1]); say(INSTS.find(x => x[0] === G.inst)[2]); playNote(67, .5); };
+// tombol orang tua: tahan 3 detik untuk ke daftar lagu
+(function holdHome() { const el = $('homeBtn'); let t0 = 0, raf = 0;
+  el.addEventListener('pointerdown', e => { e.preventDefault(); t0 = performance.now(); const tick = () => { const k = (performance.now() - t0) / 3000; el.style.setProperty('--p', Math.min(1, k)); if (k >= 1) { t0 = 0; el.style.setProperty('--p', 0); showSongs(); } else raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); });
+  const cancel = () => { if (t0) toast('🔒 Tahan 3 detik ya (orang tua)'); t0 = 0; cancelAnimationFrame(raf); el.style.setProperty('--p', 0); };
+  el.addEventListener('pointerup', cancel); el.addEventListener('pointerleave', cancel); })();
+let toastT; function toast(m) { $('toast').textContent = m; $('toast').style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => $('toast').style.opacity = 0, 1600); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) mpStop(); });
+
+// ================== putaran ==================
+let last = performance.now();
+function frame(t) {
+  requestAnimationFrame(frame); const dt = Math.min(.05, (t - last) / 1000); last = t;
+  if (AC && G.song) {
+    if (G.song.mp3) { mpTick(); if (MP.playing) { const bi = beatIndex(mpPos()); if (bi !== MP.lastBeat) { MP.lastBeat = bi; danceBeat(); const k = $('keys').children[bi % 8]; k.classList.remove('glow'); void k.offsetWidth; k.classList.add('glow'); } } updateProg(); }
+    if (!G.done && !G.song.mp3 && $('songs').classList.contains('hidden')) {
+      G.quizT -= dt; if (G.quiz === null && G.quizT <= 0 && G.taps > 6) startQuiz();
+    }
+    if (!G.done && $('songs').classList.contains('hidden')) { G.idleT += dt; if (G.idleT > 8) { G.idleT = 0; say(pick(['Ayo terus ketuk!', 'Ketuk tutsnya ya!', 'Ayo menari bersama!']), false); [...$('keys').children].slice(0, 8).forEach((k, i) => setTimeout(() => { k.classList.remove('glow'); void k.offsetWidth; k.classList.add('glow'); }, i * 70)); } }
+  }
+  drawParts(dt);
+}
+requestAnimationFrame(frame);
+
+// ================== mulai ==================
+(function boot() {
+  $('bunting').innerHTML = Array.from({ length:14 }, (_, i) => `<i style="background:${KEY_COL[i % 8]};animation-delay:${-i * .2}s"></i>`).join('');
+  document.querySelectorAll('img[data-src]').forEach(im => im.src = A(im.dataset.src));
+  buildKeys(); setIdle();
+  const all = [...document.images]; let n = 0;
+  const done = () => { n++; $('bar').firstElementChild.style.width = (n / all.length * 100) + '%'; if (n === all.length) setTimeout(() => show('menu'), 300); };
+  all.forEach(im => im.complete ? done() : (im.onload = im.onerror = done));
+})();
+window.__piano = { G, MP, SONGS, startSong, finishSong };
+</script>
+</body>
+</html>
