@@ -4,17 +4,17 @@ import { srcOf } from './util.js';
 
 // Tim yang bisa dilempar. skill = jurus saat diketuk di udara
 export const HEROES = [
-  { id:'gadis',  name:'Super Enci',    r:32, density:.004,  col:'#ec4899', skill:'heart',   skillName:'Sinar Hati!',    letter:'E' },
-  { id:'ungu',   name:'Kucing Ungu',   r:28, density:.0035, col:'#a855f7', skill:'dive',    skillName:'Hover Menukik!', letter:'U' },
-  { id:'putih',  name:'Kucing Putih',  r:28, density:.003,  col:'#14b8a6', skill:'tornado', skillName:'Angin Puyuh!',   letter:'P' },
-  { id:'oranye', name:'Kucing Oranye', r:30, density:.0045, col:'#f97316', skill:'heavy',   skillName:'Pukulan Super!', letter:'O' },
-  { id:'pink',   name:'Kucing Pink',   r:28, density:.0035, col:'#db2777', skill:'split',   skillName:'Laso Benang!',   letter:'K' },
+  { id:'gadis',  name:'Super Enci',    r:32, density:.004,  col:'#ec4899', skill:'heart',   icon:'💗', skillName:'Sinar Hati!',    letter:'E' },
+  { id:'ungu',   name:'Kucing Ungu',   r:28, density:.0035, col:'#a855f7', skill:'dive',    icon:'💜', skillName:'Hover Menukik!', letter:'U' },
+  { id:'putih',  name:'Kucing Putih',  r:28, density:.003,  col:'#14b8a6', skill:'tornado', icon:'🌪️', skillName:'Angin Puyuh!',   letter:'P' },
+  { id:'oranye', name:'Kucing Oranye', r:30, density:.0045, col:'#f97316', skill:'heavy',   icon:'👊', skillName:'Pukulan Super!', letter:'O' },
+  { id:'pink',   name:'Kucing Pink',   r:28, density:.0035, col:'#db2777', skill:'split',   icon:'🧶', skillName:'Laso Benang!',   letter:'K' },
 ];
 // Teman bonus dari game Super Enci (didapat dari peti harta)
 export const FRIENDS = [
-  { id:'kura',    item:19, name:'Kura-kura',     r:34, density:.006, col:'#16a34a', skill:'bounce',  skillName:'Cangkang Memantul!' },
-  { id:'hamster', item:3,  name:'Hamster Petir', r:30, density:.004, col:'#f97316', skill:'confetti',skillName:'Bom Confetti!' },
-  { id:'laut',    item:11, name:'Bintang Laut',  r:30, density:.0035,col:'#facc15', skill:'stars',   skillName:'Hujan Bintang!' },
+  { id:'kura',    item:19, name:'Kura-kura',     r:34, density:.006, col:'#16a34a', skill:'bounce',  icon:'🐢', skillName:'Cangkang Memantul!' },
+  { id:'hamster', item:3,  name:'Hamster Petir', r:30, density:.004, col:'#f97316', skill:'confetti',icon:'🎉', skillName:'Bom Confetti!' },
+  { id:'laut',    item:11, name:'Bintang Laut',  r:30, density:.0035,col:'#facc15', skill:'stars',   icon:'⭐', skillName:'Hujan Bintang!' },
 ];
 export const HERO_POSES = ['idle','happy','jump','dizzy','win'];
 

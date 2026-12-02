@@ -69,7 +69,7 @@ function disposeObj(o) {
   o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => m.dispose()); });
 }
 function clearLevel() {
-  for (const e of ents.values()) { if (e.mesh) disposeObj(e.mesh); if (e.string) disposeObj(e.string); }
+  for (const e of ents.values()) { if (e.mesh) disposeObj(e.mesh); if (e.string) disposeObj(e.string); if (e.marker) scene.remove(e.marker); }
   ents.clear(); Composite.clear(engine.world, false); Composite.add(engine.world, ground); fx.clear();
 }
 function addEnt(e) { ents.set(e.id, e); return e; }
@@ -121,6 +121,8 @@ function launch(pull) {
   Composite.add(engine.world, body);
   P.body = body; P.angle0 = 0; P.alive = true; P.state = 'fly'; body.ent = P; P.id = 'proj' + (G.throws + 1); addEnt(P);
   G.throws++; G.state = 'fly'; G.cam.mode = 'follow'; G.rec = { frames:[], projId:P.id, ents:new Map() };
+  const sb = $('skillBtn'); sb.querySelector('img').src = imgSrc(heroImgIdle(P.hero)); sb.querySelector('b').textContent = D.icon; sb.classList.remove('hidden');
+  G.skillTold = (G.skillTold || 0) + 1; if (G.skillTold <= 4 || Math.random() < .3) setTimeout(() => { if (P.state === 'fly' && !P.skill) say('Ketuk sekarang untuk jurus!', true); }, 350);
   setSpriteTex(P.spr, heroTex(P.hero, 'jump'));
   SFX.launch(); vibrate(15); sling.release();
   fx.dust(SLING.x, 20, 6);
@@ -131,7 +133,10 @@ function launch(pull) {
 function useSkill() {
   const P = G.proj; if (!P || P.state !== 'fly' || P.skill || P.landed) return;
   P.skill = true; const b = P.body, v = b.velocity, x = b.position.x, y = b.position.y;
-  SFX.skill(); vibrate(20); fx.shock(x, y, P.D.col, 160); fx.pop(x, y + 90, 0, P.D.skillName, 'teal', 1.2); say(P.D.skillName, true);
+  $('skillBtn').classList.add('hidden');
+  SFX.skill(); vibrate(25); fx.shock(x, y, P.D.col, 320); fx.glow(x, y, P.D.col, 420, .5); fx.sparkle(x, y, 26, [P.D.col, '#ffffff', '#fde047']);
+  fx.pop(x, y + 110, 0, `${P.D.icon} ${P.D.skillName}`, 'big', 1.6); say(P.D.skillName, true); G.cam.shake = 5;
+  G.slow = .35; G.cam.focus = { x, y };
   hideHand();
   const sk = P.D.skill;
   if (sk === 'heart') { const l = Math.hypot(v.x, v.y) || 1; Body.setVelocity(b, { x:v.x / l * 30, y:v.y / l * 30 }); P.noGrav = .7; P.heart = true; fx.hearts(x, y, 14); }
@@ -192,7 +197,7 @@ function projHit(P, O, eo, rel) {
   if (P.heavy && rel > 6) { fx.shock(x, y, '#fb923c', 220); G.cam.shake = 6; SFX.boom(); }
   if (P.hero === 'hamster' && !P.skill && rel > 4) { P.skill = true; explode(x, y, 240, 15, 'confetti', P); endProj(P, true); return; }
   if (!P.landed && (O.label === 'ground' || O.label === 'plat' || (eo && eo.kind === 'block'))) {
-    P.landed = true; fx.dust(x, y - P.D.r, 12); SFX.thud(); P.dizzy = 1.4; setSpriteTex(P.spr, heroTex(P.hero, 'dizzy'));
+    P.landed = true; $('skillBtn').classList.add('hidden'); fx.dust(x, y - P.D.r, 12); SFX.thud(); P.dizzy = 1.4; setSpriteTex(P.spr, heroTex(P.hero, 'dizzy'));
     if (rel > 9 && G.slowCool <= 0 && eo) slowMo(x, y);
   }
 }
@@ -239,7 +244,7 @@ function explode(x, y, R, power, kind, src) {
 
 // ================== tikus ==================
 function killMouse(e, silent = false) {
-  if (!e.alive) return; e.alive = false;
+  if (!e.alive) return; e.alive = false; if (e.marker) e.marker.visible = false;
   if (e.balloon) popBalloon(e.balloon);
   Composite.remove(engine.world, e.body);
   setSpriteTex(e.spr, getTex(e.F.kalah[0]));
@@ -280,9 +285,22 @@ function mouseReact(dt) {
     e.spr.position.set(peek, -e.D.r - 2 + jump, 0);
     const bob = 1 + Math.sin(e.t * 4 + e.id) * .03 + (e.taunt > 0 ? Math.sin(e.t * 20) * .05 : 0);
     e.spr.scale.y = Math.abs(e.spr.scale.y) * 0 + e.D.h * bob;
+    // panah penanda kalau tinggal sedikit (terlihat walau tertutup benda)
+    const left = G.mice.filter(m => m.alive).length;
+    if ((left <= 1 || G.throws >= 4) && G.mode === 'play') {
+      if (!e.marker) { e.marker = new THREE.Sprite(new THREE.SpriteMaterial({ map:arrowTex(), depthTest:false, transparent:true })); e.marker.renderOrder = 20; e.marker.scale.set(70, 70, 1); scene.add(e.marker); e.mesh.userData.marker = e.marker; }
+      e.marker.visible = true; e.marker.position.set(e.body.position.x, e.body.position.y + e.D.h + 40 + Math.abs(Math.sin(e.t * 5)) * 30, 60);
+    }
   }
 }
 
+let ARROW = null;
+function arrowTex() {
+  if (ARROW) return ARROW; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.beginPath(); g.moveTo(14, 26); g.lineTo(114, 26); g.lineTo(64, 112); g.closePath(); g.lineJoin = 'round';
+  g.lineWidth = 16; g.strokeStyle = '#be185d'; g.stroke(); g.fillStyle = '#facc15'; g.fill();
+  ARROW = new THREE.CanvasTexture(c); ARROW.colorSpace = THREE.SRGBColorSpace; return ARROW;
+}
 // ================== hadiah & bintang ==================
 function addStars(n, x, y) {
   S.stars += n; saveS(); SFX.star(); fx.sparkle(x, y, 6 + n, ['#facc15', '#fff7ae']);
@@ -356,40 +374,40 @@ function updateCamera(dt) {
 
 // ================== putar ulang lemparan terbaik ==================
 function recordFrame() {
-  const R = G.rec; if (!R || R.frames.length > 300) return;
-  const f = [];
-  for (const e of ents.values()) if (e.alive && e.body && !e.body.isStatic && (e.kind !== 'mouse' || !e.bubble)) { f.push(e.id, e.body.position.x, e.body.position.y, e.body.angle - (e.angle0 || 0)); R.ents.set(e.id, e); }
+  const R = G.rec; if (!R || R.frames.length > 480) return;
+  const f = new Map();
+  for (const e of ents.values()) if (e.alive && e.body && !e.body.isStatic && (e.kind !== 'mouse' || !e.bubble)) { f.set(e.id, [e.body.position.x, e.body.position.y, e.body.angle - (e.angle0 || 0)]); R.ents.set(e.id, e); }
   R.frames.push(f);
 }
 let replay = null;
 function startReplay(done) {
   const B = G.best; if (!B || B.frames.length < 20) { done(); return; }
-  replay = { i:0, acc:0, done, prev:new Set() }; G.cam.mode = 'replay'; $('replayTag').classList.remove('hidden');
+  replay = { t:0, done, prev:new Set() }; G.cam.mode = 'replay'; $('replayTag').classList.remove('hidden');
   for (const e of ents.values()) if (e.mesh && e.kind !== 'plat' && e.kind !== 'pad') e.mesh.visible = false;
   for (const e of B.ents.values()) if (e.kind === 'mouse') { setSpriteTex(e.spr, getTex(e.F.idle[0])); if (e.bubble) e.bubble.mesh.visible = false; if (e.mesh.children[1]) e.mesh.children[1].visible = true; }
   say('Lihat! Hebat sekali!', true);
 }
 function replayTick(dt) {
-  const R = replay, B = G.best; R.acc += dt;
-  while (R.acc > 1 / 30 && R.i < B.frames.length) {
-    R.acc -= 1 / 30; const f = B.frames[R.i++], now = new Set();
-    for (let k = 0; k < f.length; k += 4) {
-      const e = B.ents.get(f[k]); if (!e || !e.mesh) continue; now.add(f[k]);
-      e.mesh.visible = true; e.mesh.position.set(f[k + 1], f[k + 2], 0); if (e.kind !== 'mouse') e.mesh.rotation.z = f[k + 3];
-      if (f[k] === B.projId) G.cam.target = { x:f[k + 1], y:f[k + 2] };
-    }
-    for (const id of R.prev) if (!now.has(id)) { const e = B.ents.get(id); if (!e) continue; e.mesh.visible = false;
-      if (e.kind === 'block') { fx.shatter({ x:e.mesh.position.x, y:e.mesh.position.y, w:e.w, h:e.h }, COLORS[e.color] || '#facc15', e.mat); SFX.breakIt(e.mat); }
-      if (e.kind === 'mouse') { fx.sparkle(e.mesh.position.x, e.mesh.position.y, 14); SFX.pop(); } }
-    R.prev = now;
+  const R = replay, B = G.best, N = B.frames.length;
+  R.t += dt * 60 * .85;                                   // diputar sedikit lebih lambat, tetap halus
+  const fi = Math.min(N - 1, Math.floor(R.t)), k = R.t - fi, A = B.frames[fi], C = B.frames[Math.min(N - 1, fi + 1)], now = new Set();
+  for (const [id, a] of A) {
+    const e = B.ents.get(id); if (!e || !e.mesh) continue; now.add(id);
+    const c = C.get(id) || a, x = a[0] + (c[0] - a[0]) * k, y = a[1] + (c[1] - a[1]) * k, r = a[2] + (c[2] - a[2]) * k;
+    e.mesh.visible = true; e.mesh.position.set(x, y, 0); if (e.kind !== 'mouse') e.mesh.rotation.z = r;
+    if (id === B.projId) G.cam.target = { x, y };
   }
-  if (R.i >= B.frames.length) endReplay();
+  for (const id of R.prev) if (!now.has(id)) { const e = B.ents.get(id); if (!e) continue; e.mesh.visible = false;
+    if (e.kind === 'block') { fx.shatter({ x:e.mesh.position.x, y:e.mesh.position.y, w:e.w, h:e.h }, COLORS[e.color] || '#facc15', e.mat); SFX.breakIt(e.mat); }
+    if (e.kind === 'mouse') { fx.sparkle(e.mesh.position.x, e.mesh.position.y, 14); SFX.pop(); } }
+  R.prev = now;
+  if (R.t >= N - 1) endReplay();
 }
 function endReplay() { if (!replay) return; const d = replay.done; replay = null; $('replayTag').classList.add('hidden'); G.cam.mode = 'overview'; d(); }
 
 // ================== alur lemparan ==================
 function endProj(P, instant = false) {
-  if (P.state === 'done') return; P.state = 'done'; P.alive = false;
+  if (P.state === 'done') return; P.state = 'done'; P.alive = false; $('skillBtn').classList.add('hidden');
   if (P.body) Composite.remove(engine.world, P.body);
   fx.dust(P.mesh.position.x, P.mesh.position.y, 8, '#ffffff'); P.mesh.visible = false; P.mesh.userData.shadow.visible = false;
   for (const s of G.subs) { if (s.alive) { s.alive = false; Composite.remove(engine.world, s.body); s.mesh.visible = false; } } G.subs = [];
@@ -567,7 +585,7 @@ function updateBossBar() { const b = G && G.bossEnt; if (b) $('hBoss').querySele
 function renderSel() {
   const box = $('sel'); if (!G) return;
   const list = [...HEROES.map(h => ({ id:h.id, img:`img/${h.id}_idle.png` })), ...FRIENDS.filter(f => (S.friends[f.id] || 0) > 0).map(f => ({ id:f.id, img:`img/item/item${f.item}.png`, n:S.friends[f.id] }))];
-  box.innerHTML = list.map(o => `<button class="sb${o.id === G.hero ? ' on' : ''}" data-id="${o.id}"><img src="${imgSrc(o.img)}" alt="">${o.n ? `<span class="n">${o.n}</span>` : ''}</button>`).join('');
+  box.innerHTML = list.map(o => `<button class="sb${o.id === G.hero ? ' on' : ''}" data-id="${o.id}"><img src="${imgSrc(o.img)}" alt=""><span class="ic">${heroDef(o.id).icon}</span>${o.n ? `<span class="n">${o.n}</span>` : ''}</button>`).join('');
   box.classList.toggle('lock', G.state !== 'ready');
 }
 $('sel').addEventListener('pointerdown', e => {
@@ -582,6 +600,7 @@ function showCombo(a, b) {
   box.classList.remove('hidden'); SFX.fanfare(); say('Kerja sama! Hebat sekali!', true); addStars(5, SLING.x + 400, 400);
   setTimeout(() => box.classList.add('hidden'), 1700);
 }
+const heroImgIdle = id => { const f = FRIENDS.find(x => x.id === id); return f ? `img/item/item${f.item}.png` : `img/${id}_jump.png`; };
 const heroImg = id => { const f = FRIENDS.find(x => x.id === id); return f ? `img/item/item${f.item}.png` : `img/${id}_win.png`; };
 
 // ================== tutorial tangan ==================
@@ -633,7 +652,7 @@ function aimTick() {
   G.proj.mesh.position.set(pos.x, pos.y, 0); sling.set(pos);
   const len = Math.hypot(p.x, p.y) / MAX_PULL, sq = 1 + len * .18; G.proj.spr.scale.x = Math.sign(G.proj.spr.scale.x) * Math.abs(G.proj.spr.scale.x); G.proj.mesh.scale.set(sq, 1 / sq, 1);
   G.proj.mesh.rotation.z = Math.atan2(-p.y, -p.x) * .25;
-  if (len > .12) fx.setDots(predict(pos, { x:-p.x * LAUNCH_K, y:-p.y * LAUNCH_K }, G.assist ? 70 : 24, 2, true), G.assist ? 1.3 : 1); else fx.setDots([]);
+  if (len > .12) fx.setDots(predict(pos, { x:-p.x * LAUNCH_K, y:-p.y * LAUNCH_K }, G.assist ? 40 : 18, 4, true), G.assist ? 1.15 : 1); else fx.setDots([]);
 }
 
 // ================== menu, jeda, orang tua ==================
@@ -645,7 +664,7 @@ function startGame(mode) {
   say(mode === 'free' ? 'Main bebas! Robohkan semua balok!' : 'Ayo Super Enci, robohkan benteng tikus!', true);
 }
 function showMenu() {
-  scene_ = 'menu'; showOnly('menu'); $('hud').classList.add('hidden'); hideHand(); closeQuiz(); stopSay();
+  scene_ = 'menu'; showOnly('menu'); $('hud').classList.add('hidden'); $('skillBtn').classList.add('hidden'); hideHand(); closeQuiz(); stopSay();
   $('mInfo').textContent = `🏆 ${S.trophy} · Ronde ${S.round} · ⭐ ${S.stars}`;
   $('mTeam').innerHTML = HEROES.map(h => `<img class="${h.id === 'gadis' ? 'main' : ''}" src="${imgSrc(`img/${h.id}_${h.id === 'gadis' ? 'happy' : 'idle'}.png`)}" alt="">`).join('');
   // dunia hidup di belakang menu
@@ -663,6 +682,7 @@ holdBtn($('fsBtn'), () => { if (isFS()) { fs.want = false; exitFSsafe(); } else 
 function exitFSsafe() { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
 $('pauseBtn').onclick = e => { e.stopPropagation(); if (scene_ !== 'play' || quizOpen()) return; SFX.click(); scene_ = 'pause'; showOnly('pause'); stopSay(); };
 $('pauseBtn').addEventListener('pointerdown', e => e.stopPropagation());
+$('skillBtn').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (scene_ === 'play' && G && G.state === 'fly') useSkill(); });
 $('resumeBtn').onclick = () => { SFX.click(); scene_ = 'play'; showOnly(''); };
 holdBtn($('homeBtn'), () => showMenu());
 holdBtn($('newRoundBtn'), () => { showOnly(''); scene_ = 'play'; nextRound(); });

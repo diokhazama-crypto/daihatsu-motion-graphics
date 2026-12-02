@@ -85,14 +85,15 @@ export function createFx(scene, camera, popLayer) {
   let quality = 1;
 
   // titik lintasan bidikan
-  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(5, 10, 8), new THREE.MeshBasicMaterial({ color:'#ffffff', transparent:true, opacity:.95, fog:false }), 80);
-  dots.count = 0; dots.frustumCulled = false; scene.add(dots);
+  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(11, 14, 10), new THREE.MeshBasicMaterial({ color:'#ffffff', fog:false, depthTest:false }), 80);
+  const dotsO = new THREE.InstancedMesh(new THREE.SphereGeometry(15, 14, 10), new THREE.MeshBasicMaterial({ color:'#be185d', fog:false, depthTest:false }), 80);
+  dots.count = dotsO.count = 0; dots.frustumCulled = dotsO.frustumCulled = false; dots.renderOrder = 11; dotsO.renderOrder = 10; scene.add(dotsO, dots);
   const mm = new THREE.Matrix4(), vv = new THREE.Vector3(), ss = new THREE.Vector3(), qq = new THREE.Quaternion();
 
   const fx = {
     setQuality(q) { quality = q; },
     update(dt) { for (const k in P) P[k].update(dt); shards.update(dt); },
-    clear() { for (const k in P) P[k].clear(); shards.clear(); dots.count = 0; },
+    clear() { for (const k in P) P[k].clear(); shards.clear(); dots.count = dotsO.count = 0; },
     dust(x, y, n = 10, color = '#e8dcc8') { n = Math.ceil(n * quality);
       for (let i = 0; i < n; i++) P.soft.add({ x:x + rand(-20, 20), y:y + rand(0, 10), z:rand(-30, 40), vx:rand(-160, 160), vy:rand(20, 140), vz:rand(-80, 80), g:-20, drag:2.5, life:rand(.6, 1.1), size:rand(26, 50), grow:1.2, color }); },
     sparkle(x, y, n = 12, colors = ['#fff7ae', '#ffffff', '#ffd1f0']) { n = Math.ceil(n * quality);
@@ -124,9 +125,9 @@ export function createFx(scene, camera, popLayer) {
     },
     // titik-titik arah lemparan
     setDots(pts, k = 1) {
-      dots.count = pts.length;
-      pts.forEach((p, i) => { const s = (1 - i / pts.length * .6) * k; mm.compose(vv.set(p.x, p.y, 40), qq, ss.set(s, s, s)); dots.setMatrixAt(i, mm); });
-      dots.instanceMatrix.needsUpdate = true;
+      dots.count = dotsO.count = pts.length;
+      pts.forEach((p, i) => { const s = (1 - i / pts.length * .45) * k; mm.compose(vv.set(p.x, p.y, 40), qq, ss.set(s, s, s)); dots.setMatrixAt(i, mm); dotsO.setMatrixAt(i, mm); });
+      dots.instanceMatrix.needsUpdate = true; dotsO.instanceMatrix.needsUpdate = true;
     },
     // tulisan memantul (DOM, huruf tajam)
     pop(x, y, z, text, cls = '', life = 1.1) {

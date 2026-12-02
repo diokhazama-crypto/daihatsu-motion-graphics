@@ -202,8 +202,8 @@ export function makeSpecial(spec, scene, world) {
 export function makePlat(spec, scene, world, T) {
   const body = Bodies.rectangle(spec.x, spec.y, spec.w, spec.h, { isStatic:true, friction:1, label:'plat' });
   const top = new THREE.MeshStandardMaterial({ color:T.ground, roughness:.95 }), side = new THREE.MeshStandardMaterial({ color:T.dirt, roughness:1 });
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(spec.w, spec.h, 260), [side, side, top, side, side, side]);
-  mesh.position.set(spec.x, spec.y, -40); mesh.receiveShadow = true; mesh.castShadow = true; scene.add(mesh); Composite.add(world, body);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(spec.w, spec.h, 260), [side, side, top, side, side, side]);  // depan di z=+35, tidak menutupi tikus
+  mesh.position.set(spec.x, spec.y, -95); mesh.receiveShadow = true; mesh.castShadow = true; scene.add(mesh); Composite.add(world, body);
   return { id:nextId++, kind:'plat', body, mesh, alive:true };
 }
 export function makePad(spec, scene, world) {

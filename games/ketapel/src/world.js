@@ -207,7 +207,7 @@ function addBushes(group, name) {
   const n = 26, dummy = new THREE.Object3D();
   const cols = { taman:['#5cb85c', '#7ccf6b'], pantai:['#5fbf7a', '#e8c776'], salju:['#ffffff', '#e8efff'], malam:['#2f6f5a', '#3e7f68'], permen:['#ff8cc6', '#c9a3ff'] }[name];
   const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(60, 1), new THREE.MeshStandardMaterial({ flatShading:true, roughness:.9 }), n);
-  for (let i = 0; i < n; i++) { dummy.position.set(rand(-1500, 5500), rand(-5, 15), rand(260, 420)); dummy.scale.set(rand(.8, 1.6), rand(.5, .9), rand(.6, 1)); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); m.setColorAt(i, new THREE.Color(pick(cols))); }
+  for (let i = 0; i < n; i++) { const bx = Math.random() < .5 ? rand(-1800, -250) : rand(2900, 6000); dummy.position.set(bx, rand(-5, 15), rand(260, 420)); dummy.scale.set(rand(.8, 1.6), rand(.5, .9), rand(.6, 1)); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); m.setColorAt(i, new THREE.Color(pick(cols))); }
   group.add(m);
   if (name === 'taman' || name === 'permen') {   // bunga di tanah
     const f = new THREE.InstancedMesh(new THREE.SphereGeometry(7, 6, 5), new THREE.MeshStandardMaterial({ roughness:.6 }), 160);

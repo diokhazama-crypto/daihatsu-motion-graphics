@@ -82,6 +82,14 @@
   .sb.on { border-color:var(--gold); background:#fef9c3; transform:scale(1.15) translateY(-1vh); }
   .sb .n { position:absolute; right:-.6vh; top:-.6vh; background:var(--pink); color:#fff; border-radius:99px; font-size:2.6vh; padding:0 .8vh; font-weight:800; }
   #sel.lock { opacity:.5; }
+  .sb .ic { position:absolute; left:-.8vh; bottom:-.8vh; font-size:4vh; line-height:1; filter:drop-shadow(0 .3vh 0 #0003); }
+  #skillBtn { right:max(3vw,env(safe-area-inset-right)); bottom:max(4vh,env(safe-area-inset-bottom)); pointer-events:auto; width:30vh; height:30vh; border-radius:50%;
+    border:1.2vh solid #fff; background:radial-gradient(circle at 35% 30%,#fff7ae,#facc15 55%,#f59e0b); box-shadow:0 0 0 1vh #facc1566, 0 1.5vh 3vh #0004;
+    padding:0; animation:skPulse .55s ease-in-out infinite alternate; overflow:visible; }
+  #skillBtn img { position:absolute; left:50%; top:46%; width:70%; height:70%; object-fit:contain; transform:translate(-50%,-50%); }
+  #skillBtn b { position:absolute; right:-1vh; top:-1vh; font-size:9vh; line-height:1; filter:drop-shadow(0 .5vh 0 #0003); }
+  #skillBtn span { position:absolute; left:50%; bottom:-2.5vh; transform:translateX(-50%); font-weight:800; font-size:6.5vh; color:#fff; -webkit-text-stroke:1vh #db2777; paint-order:stroke fill; }
+  @keyframes skPulse { from { transform:scale(1); } to { transform:scale(1.12) rotate(4deg); box-shadow:0 0 0 3vh #facc1544, 0 1.5vh 3vh #0004; } }
   .outl { color:#fff; font-weight:800; font-size:min(5vh,3.6vw); -webkit-text-stroke:.7vh #581c87; paint-order:stroke fill; }
 
   /* tulisan memantul */
@@ -186,6 +194,7 @@
   <div id="hChallenge" class="hidden"></div>
   <div id="hBoss" class="hidden"><i></i><span>BOS GUGU GAGA RAKSASA</span></div>
   <div id="sel"></div>
+  <button id="skillBtn" class="hidden"><img alt=""><b></b><span>KETUK!</span></button>
 </div>
 
 <div id="hand" class="hidden">👆</div>
