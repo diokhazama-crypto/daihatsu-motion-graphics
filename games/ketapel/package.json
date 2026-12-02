@@ -1,0 +1,6 @@
+{
+  "name": "ketapel-super-enci",
+  "private": true,
+  "description": "Game Ketapel Super Enci (2.5D). Jalankan: npm install && python3 build.py",
+  "devDependencies": { "three": "0.160.0", "matter-js": "0.19.0", "esbuild": "0.20.2" }
+}
