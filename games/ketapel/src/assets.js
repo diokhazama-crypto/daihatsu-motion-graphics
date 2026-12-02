@@ -4,11 +4,11 @@ import { srcOf } from './util.js';
 
 // Tim yang bisa dilempar. skill = jurus saat diketuk di udara
 export const HEROES = [
-  { id:'gadis',  name:'Super Enci',    r:32, density:.004,  col:'#ec4899', skill:'heart',   icon:'💗', skillName:'Sinar Hati!',    letter:'E' },
-  { id:'ungu',   name:'Kucing Ungu',   r:28, density:.0035, col:'#a855f7', skill:'dive',    icon:'💜', skillName:'Hover Menukik!', letter:'U' },
-  { id:'putih',  name:'Kucing Putih',  r:28, density:.003,  col:'#14b8a6', skill:'tornado', icon:'🌪️', skillName:'Angin Puyuh!',   letter:'P' },
-  { id:'oranye', name:'Kucing Oranye', r:30, density:.0045, col:'#f97316', skill:'heavy',   icon:'👊', skillName:'Pukulan Super!', letter:'O' },
-  { id:'pink',   name:'Kucing Pink',   r:28, density:.0035, col:'#db2777', skill:'split',   icon:'🧶', skillName:'Laso Benang!',   letter:'K' },
+  { id:'gadis',  name:'Super Enci',    r:40, density:.004,  col:'#ec4899', skill:'heart',   icon:'💗', skillName:'Sinar Hati!',    letter:'E' },
+  { id:'ungu',   name:'Kucing Ungu',   r:35, density:.0035, col:'#a855f7', skill:'dive',    icon:'💜', skillName:'Hover Menukik!', letter:'U' },
+  { id:'putih',  name:'Kucing Putih',  r:35, density:.003,  col:'#14b8a6', skill:'tornado', icon:'🌪️', skillName:'Angin Puyuh!',   letter:'P' },
+  { id:'oranye', name:'Kucing Oranye', r:37, density:.0045, col:'#f97316', skill:'heavy',   icon:'👊', skillName:'Pukulan Super!', letter:'O' },
+  { id:'pink',   name:'Kucing Pink',   r:35, density:.0035, col:'#db2777', skill:'split',   icon:'🧶', skillName:'Laso Benang!',   letter:'K' },
 ];
 // Teman bonus dari game Super Enci (didapat dari peti harta)
 export const FRIENDS = [
@@ -20,11 +20,11 @@ export const HERO_POSES = ['idle','happy','jump','dizzy','win'];
 
 // Musuh (tikus) — hp dalam satuan "kekuatan pukulan"
 export const MICE = {
-  prof:    { name:'Profesor Tikus', hp:14, r:27, h:76 },
-  roket:   { name:'Kapten Roket',   hp:12, r:27, h:78 },
-  ninja:   { name:'Ninja Bayang',   hp:11, r:26, h:74 },
-  robo:    { name:'Robo Tikus',     hp:34, r:30, h:82 },
-  listrik: { name:'Bos Listrik',    hp:40, r:32, h:96 },
+  prof:    { name:'Profesor Tikus', hp:14, r:33, h:100 },
+  roket:   { name:'Kapten Roket',   hp:12, r:33, h:102 },
+  ninja:   { name:'Ninja Bayang',   hp:11, r:32, h:98 },
+  robo:    { name:'Robo Tikus',     hp:34, r:36, h:106 },
+  listrik: { name:'Bos Listrik',    hp:40, r:38, h:120 },
   gugu:    { name:'Bos Gugu Gaga Raksasa', hp:220, r:88, h:250, boss:true },
 };
 export function mouseFrames(type) {

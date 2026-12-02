@@ -122,17 +122,36 @@ function playStep(S, i, t) {
   }
 }
 
-// ---------- suara Enci (suara bahasa Indonesia bawaan HP) ----------
-let VOICE = null, lastSay = 0;
-function pickVoice() { try { VOICE = speechSynthesis.getVoices().find(v => /^id([-_]|$)/i.test(v.lang)) || null; } catch (e) {} }
-if (typeof speechSynthesis !== 'undefined') { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-export const hasVoice = () => !!VOICE;
-export function say(text, important = false) {
-  if (!audio.voiceOn || !VOICE) return;
-  const t = performance.now(); if (!important && t - lastSay < 1600) return; lastSay = t;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text);
-        u.voice = VOICE; u.lang = VOICE.lang; u.pitch = 1.7; u.rate = 1.05; u.volume = 1; speechSynthesis.speak(u); } catch (e) {}
+// ---------- suara Enci ----------
+// 1) rekaman suara di dalam game (selalu bunyi, offline)   2) cadangan: suara bawaan HP
+const norm = t => t.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+let VOX = (typeof window !== 'undefined' && window.VOX) || null;
+if (!VOX) fetch('voice/index.json').then(r => r.json()).then(j => { VOX = {}; for (const k in j) VOX[k] = 'voice/' + j[k]; }).catch(() => {});
+const BUF = {}; let cur = null, voiceBus = null;
+function loadBuf(src) {
+  if (!BUF[src]) BUF[src] = (src.startsWith('data:') ? Promise.resolve(Uint8Array.from(atob(src.split(',')[1]), c => c.charCodeAt(0)).buffer) : fetch(src).then(r => r.arrayBuffer()))
+    .then(ab => audio.ctx.decodeAudioData(ab)).catch(() => null);
+  return BUF[src];
 }
-export const stopSay = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+let SYS = null, lastSay = 0;
+function pickVoice() { try { const vs = speechSynthesis.getVoices(); SYS = vs.find(v => /^id([-_]|$)/i.test(v.lang)) || vs.find(v => /^ms/i.test(v.lang)) || null; } catch (e) {} }
+if (typeof speechSynthesis !== 'undefined') { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+export const hasVoice = () => !!VOX || !!SYS;
+export function say(text, important = false) {
+  if (!audio.voiceOn || !text) return;
+  const t = performance.now(); if (!important && t - lastSay < 1500) return; lastSay = t;
+  const src = VOX && VOX[norm(text)];
+  if (!src && typeof window !== 'undefined') (window.__missVoice = window.__missVoice || []).push(text);
+  if (src && audio.ctx) {
+    stopSay(); const my = {}; cur = my;
+    if (!voiceBus) { voiceBus = audio.ctx.createGain(); voiceBus.gain.value = 1.6; voiceBus.connect(audio.ctx.destination); }
+    loadBuf(src).then(buf => { if (!buf || cur !== my) return; const s = audio.ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = 1.12; s.connect(voiceBus); s.start(); my.src = s; });
+    return;
+  }
+  if (!SYS) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = SYS; u.lang = SYS.lang; u.pitch = 1.7; u.rate = 1.05; speechSynthesis.speak(u); } catch (e) {}
+}
+export const stopSay = () => { if (cur && cur.src) { try { cur.src.stop(); } catch (e) {} } cur = null; try { speechSynthesis.cancel(); } catch (e) {} };
+export function preloadVoice() { if (VOX && audio.ctx) for (const k in VOX) loadBuf(VOX[k]); }
 export const NUM_WORD = ['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas','dua belas','tiga belas','empat belas','lima belas','enam belas','tujuh belas','delapan belas','sembilan belas','dua puluh'];
 export const numWord = n => NUM_WORD[n] || String(n);

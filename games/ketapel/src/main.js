@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import Matter from 'matter-js';
 import { $, rand, pick, clamp, damp, store, vibrate } from './util.js';
-import { initAudio, startMusic, setMusicSource, setTranspose, SFX, say, stopSay, numWord } from './audio.js';
+import { initAudio, startMusic, setMusicSource, setTranspose, SFX, say, stopSay, numWord, preloadVoice } from './audio.js';
 import { HEROES, FRIENDS, MICE, COSTUME, preloadAll, getTex, emojiTex, mouseIcon } from './assets.js';
 import { createWorld, THEMES, THEME_KEYS } from './world.js';
 import { createFx } from './fx.js';
@@ -12,7 +12,7 @@ import { showOnly, toast, holdBtn, curtain, FS_OK, fs, isFS, enterFS, COST, unlo
 
 const { Engine, Composite, Bodies, Body, Events } = Matter;
 const STEP = 1000 / 60, G_STEP = 0.2778;            // gravitasi Matter per langkah (px/langkah²)
-const SLING = { x:230, y:172 }, MAX_PULL = 175, LAUNCH_K = .132;
+const SLING = { x:230, y:180 }, MAX_PULL = 175, LAUNCH_K = .132;
 
 // ================== setup ==================
 const world = createWorld($('c'));
@@ -92,7 +92,7 @@ function buildLevel(L) {
 function heroDef(id) { return HEROES.find(h => h.id === id) || FRIENDS.find(f => f.id === id); }
 function heroTex(id, pose) { const f = FRIENDS.find(x => x.id === id); return getTex(f ? `img/item/item${f.item}.png` : `img/${id}_${pose}.png`); }
 function makeProjMesh(id) {
-  const D = heroDef(id), h = id === 'gadis' ? 112 : FRIENDS.some(f => f.id === id) ? 80 : 92;
+  const D = heroDef(id), h = id === 'gadis' ? 150 : FRIENDS.some(f => f.id === id) ? 105 : 125;
   const grp = new THREE.Group(), spr = spritePlane(heroTex(id, 'idle'), h); spr.position.y = -h * .5; grp.add(spr);
   const wear = COST.wear[id];
   if (wear && wear.hat && COSTUME[wear.hat]) { const hat = new THREE.Mesh(new THREE.PlaneGeometry(h * .36, h * .36), new THREE.MeshBasicMaterial({ map:emojiTex(COSTUME[wear.hat].e), transparent:true, alphaTest:.3, side:THREE.DoubleSide }));
@@ -257,8 +257,8 @@ function killMouse(e, silent = false) {
   fx.sparkle(p.x, p.y, 14); SFX.pop(); SFX.count(n);
   fx.pop(p.x, p.y + e.D.h + 20, 0, `${n}!`, 'big', 1.3);
   say(`${numWord(n)} tikus!`, true);
-  if (Math.random() < .3) setTimeout(() => fx.pop(p.x, p.y + e.D.h + 110, 0, 'Maaf, kami tidak nakal lagi!', 'small teal', 1.6), 500);
-  const al = store.get('enci-album', { items:[], enemies:[] }); if (!al.enemies.includes(e.type)) { al.enemies.push(e.type); store.set('enci-album', al); setTimeout(() => toast('📒 Stiker baru: ' + e.D.name + '!'), 900); }
+  if (Math.random() < .3) setTimeout(() => { fx.pop(p.x, p.y + e.D.h + 110, 0, 'Maaf, kami tidak nakal lagi!', 'small teal', 1.6); say('Maaf, kami tidak nakal lagi!'); }, 1300);
+  const al = store.get('enci-album', { items:[], enemies:[] }); if (!al.enemies.includes(e.type)) { al.enemies.push(e.type); store.set('enci-album', al); setTimeout(() => { toast('📒 Stiker baru: ' + e.D.name + '!'); say('Stiker baru!'); }, 2200); }
   if (e.boss) { $('hBoss').classList.add('hidden'); fx.confetti(p.x, p.y + 100, 150, 1.4); SFX.fanfare(); say('Hore! Bos Gugu Gaga Raksasa kalah!', true); slowMo(p.x, p.y); }
   G.misses = 0; G.assist = false;
   checkChallenge(e); renderMiceHud();
@@ -352,10 +352,10 @@ function challengeTick(dt) {
 // ================== efek lambat & kamera ==================
 function slowMo(x, y) { if (G.slowCool > 0) return; G.slow = .7; G.slowCool = 2.5; G.cam.focus = { x, y }; $('slowTag').style.opacity = 1; }
 function camFit() {
-  const L = G.L, x0 = SLING.x - 300, x1 = Math.max(L ? L.width : 1600, 1500);
+  const L = G.L, x0 = SLING.x - 170, x1 = Math.max(L ? L.width - 120 : 1500, 1350);
   const aspect = camera.aspect, tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const dW = (x1 - x0) * .5 / (tanV * aspect), dH = 380 / tanV;
-  return { x:(x0 + x1) / 2, y:270, d:Math.max(dW, dH, 900) };
+  const dW = (x1 - x0) * .5 / (tanV * aspect), dH = 300 / tanV;
+  return { x:(x0 + x1) / 2, y:240, d:Math.max(dW, dH, 760) };
 }
 function updateCamera(dt) {
   const C = G.cam, fit = camFit(); let tx = fit.x, ty = fit.y, td = fit.d;
@@ -424,7 +424,7 @@ function endProj(P, instant = false) {
     if (G.misses >= 3 && !G.assist) { G.assist = true; setTimeout(() => { say('Ayo, pasti bisa! Ikuti titik-titiknya ya!', true); toast('✨ Bantuan bidik aktif'); }, 900); }
   }
   // tikus menyerah setelah banyak lemparan
-  if (G.throws >= 14 && G.mode !== 'free') for (const m of G.mice) if (m.alive) { fx.pop(m.body.position.x, m.body.position.y + 120, 0, 'Kami menyerah!', 'small teal', 1.5); killMouse(m); }
+  if (G.throws >= 14 && G.mode !== 'free') for (const m of G.mice) if (m.alive) { fx.pop(m.body.position.x, m.body.position.y + 120, 0, 'Kami menyerah!', 'small teal', 1.5); say('Kami menyerah!', true); killMouse(m); }
   if (FRIENDS.some(f => f.id === P.hero)) { S.friends[P.hero] = Math.max(0, (S.friends[P.hero] || 0) - 1); saveS(); if (!S.friends[P.hero]) P.hero = 'gadis'; }
   setTimeout(() => {
     if (!G || G.ending || scene_ !== 'play') return;
@@ -574,7 +574,8 @@ $('chest').onclick = () => {
   if (c) txt = `${c.e} Kostum baru: ${c.name}!`;
   else if (r < .7) { const f = pick(FRIENDS); S.friends[f.id] = (S.friends[f.id] || 0) + 2; saveS(); txt = `🎉 Teman bonus: ${f.name} ×2!`; }
   else { const t = unlockTrail(); if (t) txt = `${t.e} Jejak terbang baru: ${t.name}!`; else { addStars(20, SLING.x, 300); txt = '⭐ +20 bintang!'; } }
-  $('reward').textContent = txt; $('reward').classList.remove('hidden'); say('Hore! ' + txt.replace(/^[^ ]+ /, ''), true);
+  $('reward').textContent = txt; $('reward').classList.remove('hidden');
+  say(c ? 'Hore! Dapat kostum baru!' : txt.includes('Teman') ? 'Hore! Dapat teman bonus!' : txt.includes('Jejak') ? 'Hore! Dapat jejak terbang baru!' : 'Hore! Dapat dua puluh bintang!', true);
   $('nextBtn').classList.remove('hidden');
 };
 $('nextBtn').onclick = () => { SFX.click(); $('end').classList.add('hidden'); nextRound(); };
@@ -738,5 +739,5 @@ function frame(t) {
 // ================== mulai ==================
 preloadAll(k => { $('bar').firstElementChild.style.width = (k * 100) + '%'; }).then(() => setTimeout(showMenu, 300));
 requestAnimationFrame(frame);
-document.addEventListener('pointerdown', () => { initAudio(); startMusic(); }, { once:false });
+document.addEventListener('pointerdown', () => { initAudio(); startMusic(); preloadVoice(); }, { once:false });
 window.__game = { ask, get G() { return G; }, S, ents, engine, startGame, showMenu, nextRound, killMouse, useSkill, launch, get scene() { return scene_; } };

@@ -32,8 +32,10 @@ spr = {p: webp(p) for p in wanted}
 html = open('index.html').read()
 font = base64.b64encode(open(os.path.join(ASSET, 'fonts', 'baloo2.woff2'), 'rb').read()).decode()
 html = html.replace('url("../pahlawan-bertahan/fonts/baloo2.woff2")', f'url("data:font/woff2;base64,{font}")')
+vidx = json.load(open('voice/index.json'))
+vox = {k: 'data:audio/mpeg;base64,' + base64.b64encode(open('voice/' + f, 'rb').read()).decode() for k, f in vidx.items()}
 html = html.replace('<script type="module" src="src/main.js"></script>',
-                    '<script>window.SPR=' + json.dumps(spr) + ';</script>\n<script>' + js + '</script>')
+                    '<script>window.SPR=' + json.dumps(spr) + ';window.VOX=' + json.dumps(vox) + ';</script>\n<script>' + js + '</script>')
 out = os.path.join(HERE, '..', 'ketapel-super-enci.html')
 open(out, 'w').write(html)
 print('ok', round(len(html) / 1e6, 2), 'MB ->', os.path.normpath(out))
