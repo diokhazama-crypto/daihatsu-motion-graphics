@@ -588,9 +588,12 @@ CAHAYA_PRESET = {
 CAHAYA = [None]
 _D.CAHAYA = CAHAYA                                  # gaya.scene_draw mengosongkannya tiap adegan
 
-def atur_cahaya(nama):
-    """aktifkan cahaya latar untuk tokoh di adegan ini: 'showroom' / 'siang' / 'sore' / 'malam' / 'dalam' / dict sendiri / None."""
-    CAHAYA[0] = CAHAYA_PRESET.get(nama) if isinstance(nama, str) else nama
+def atur_cahaya(nama, efek=False):
+    """cahaya latar untuk tokoh di adegan ini: 'showroom' / 'siang' / 'sore' / 'malam' / 'dalam' / dict sendiri / None.
+    BAWAAN (efek=False): hanya bayangan kontak + warna suasana tipis, TANPA cahaya tambahan (detail tetap jelas).
+    efek=True HANYA bila adegan memang kena cahaya (lampu sorot, matahari terbenam dsb): rim light, light-wrap, cahaya berarah."""
+    L = CAHAYA_PRESET.get(nama) if isinstance(nama, str) else nama
+    CAHAYA[0] = dict(L, efek=efek) if L else None
 
 def tokoh_terang(c, t, p, ao=True):
     """gambar tokoh menyatu dengan cahaya latar: bayangan kontak (AO), suasana warna, cahaya utama berarah,
@@ -604,6 +607,12 @@ def tokoh_terang(c, t, p, ao=True):
         c.save(); c.translate(x - dx * 14 * s, y + 4); c.scale(1, .2)
         g = cairo.RadialGradient(0, 0, 4, 0, 0, 150 * s); g.add_color_stop_rgba(0, 0, .02, .04, .34); g.add_color_stop_rgba(1, 0, .02, .04, 0)
         c.set_source(g); c.arc(0, 0, 150 * s, 0, 2 * math.pi); c.fill(); c.restore()
+    if not L.get('efek'):                                           # bawaan: tanpa cahaya tambahan, hanya warna suasana tipis
+        pat = _siluet(c, p, t)
+        c.push_group(); c.set_source(pat); c.paint()
+        k = [1 - (1 - v) * .5 for v in L['kali']]
+        c.set_operator(cairo.OPERATOR_MULTIPLY); c.set_source_rgb(*k); c.mask(pat)
+        c.pop_group_to_source(); c.paint(); return
     pat = _siluet(c, p, t)
     o = 9 * s                                                       # rim di belakang tokoh (sisi cahaya)
     c.save(); c.translate(dx * o, dy * o * .6); c.set_source_rgba(*L['rim'], L['rim_a'] * .8); c.mask(pat); c.restore()
@@ -787,13 +796,14 @@ def plate3d(c, nama, split=None, f=.85):
     c.save(); c.rectangle(-4000, -4000, 12000, split + 4000); c.clip(); lapisan(c, f, gambar); c.restore()
     c.save(); c.rectangle(-4000, split, 12000, 6000); c.clip(); gambar(c); c.restore()
 
-def showroom_3d(c, t):
-    """showroom Daihatsu 3D (Blender) + debu cahaya + sinar jendela 2D."""
-    atur_cahaya('showroom')
+def showroom_3d(c, t, efek=False):
+    """showroom Daihatsu 3D (Blender); sinar jendela & debu cahaya hanya bila efek=True."""
+    atur_cahaya('showroom', efek)
     if _D.MODE[0] == 'fg': return
     plate3d(c, 'showroom', 1370, .85)
-    sinar_jendela(c, t)
-    debu_cahaya(c, t, -300, 2400, 300, 1400, 60)
+    if efek:
+        sinar_jendela(c, t)
+        debu_cahaya(c, t, -300, 2400, 300, 1400, 60)
 
 def lapangan_3d(c, t, gawang=True):
     """lapangan bola 3D (Blender) + awan, burung, bayangan awan, helai rumput 2D yang bergerak."""

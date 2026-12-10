@@ -379,7 +379,7 @@ def render(fi):
     else:
         _adegan(surf, c, t)
     if hasattr(EP, 'efek_bawah'): EP.efek_bawah(c, t)
-    P.BLOOM = getattr(EP, 'BLOOM', .35 if getattr(EP, 'FILM', False) else 1.0)
+    P.BLOOM = getattr(EP, 'BLOOM', 0.0 if getattr(EP, 'FILM', False) else 1.0)   # standar baru: tanpa pendaran kecuali diminta
     P.post(surf, min(t, VDUR), 0.0)
     if getattr(EP, 'FILM', False): film(surf)
     c = cairo.Context(surf)

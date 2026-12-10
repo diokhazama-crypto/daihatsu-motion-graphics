@@ -14,6 +14,8 @@ Ini menggantikan membaca PANDUAN_VIDEO_V4 dan MASTER_PAK_RAHMAT di Drive: JANGAN
   Tokoh otomatis menyatu dengan cahaya latar 3D (atur_cahaya: showroom/siang/sore/malam/dalam). Lokasi seri: kampung_3d(c, t, sore)
   = toko sembako + rumah Bu Julit + jalan (tokoh di Y 1430). Episode baru: `jalankan.py N draf` (draf adegan otomatis) lalu dipoles.
 - Semua efek di aset_efek.py tetap dipakai (parallax, partikel, transisi, slow-motion, teks komik, tampak 3/4, dsb).
+- Cahaya SEPERLUNYA: jangan tambah cahaya/pendaran/rim light/sinar/debu cahaya kecuali adegan memang kena cahaya
+  (atur_cahaya(..., efek=True) / showroom_3d(c, t, efek=True) / BLOOM hanya untuk adegan itu). Detail gambar harus tetap jelas.
 - Tanpa getar: GOYANG_KEPALA = False, GOYANG_BADAN = False (aset_dasar.py), GETAR_KAMERA = False (gaya.py).
 
 ## Urutan kerja video baru
