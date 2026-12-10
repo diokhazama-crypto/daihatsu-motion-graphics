@@ -10,7 +10,8 @@ Ini menggantikan membaca PANDUAN_VIDEO_V4 dan MASTER_PAK_RAHMAT di Drive: JANGAN
 - Tokoh baru: buat lembar karakter dulu, kirim, tunggu oke. Adegan BARU dikerjakan setelah pengguna bilang "kerjakan".
 
 ## Dilarang
-- Getar / goyang kepala tokoh (pengguna tidak suka). GOYANG_KEPALA = False di aset_dasar; jangan pakai tilt yang berosilasi.
+- Getar / goyang kepala berulang-ulang (bikin pusing). GOYANG_KEPALA = False di aset_dasar; jangan pakai tilt yang berosilasi terus.
+  BOLEH: gerak kepala sekali-sekali karena menoleh, mengangguk sekali, atau kaget.
 - Unggah / backup apa pun ke Google Drive (video, MP3, words.json, CATATAN, kode). Hasil cukup dikirim ke pengguna (SendUserFile).
 - Membuka arsip episode lama, cerita lain, skill/tool video lain, web search. Pakai kode master saja.
 - Membuat banyak versi: langsung PRO PLUS satu kali.
