@@ -833,3 +833,26 @@ def stadion_3d(c, t):
             c.set_source(g); c.arc(px, py, 50, 0, 2 * math.pi); c.fill()
     for lx in (300, 1700):
         lampu_sorot(c, lx, -200, 1400, 520, .08)
+
+
+def kampung_3d(c, t, sore=False, daun=True):
+    """KAMPUNG PAK RAHMAT 3D (Blender): toko sembako (X 620..1720), rumah Bu Julit (X 1850..2710), rumah biru kiri,
+    jalan aspal di depan; tokoh berdiri di trotoar Y = 1430. Ditambah awan & burung 2D bergerak + daun gugur."""
+    atur_cahaya('sore' if sore else 'siang')
+    if _D.MODE[0] == 'fg': return
+    nama = 'kampung_sore' if sore and _os.path.exists(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'plate3d', 'kampung_sore.png')) else 'kampung'
+    plate3d(c, nama, 1400, .85)
+    def awan(c):
+        for k in range(6):
+            cx_ = (k * 700 + t * 18) % 5200 - 1600; cy_ = 60 + (k * 97 % 260)
+            for dx, dy, r in [(0, 0, 70), (75, -30, 85), (160, 0, 66), (80, 25, 70)]:
+                g = cairo.RadialGradient(cx_ + dx, cy_ + dy - r * .3, 5, cx_ + dx, cy_ + dy, r)
+                g.add_color_stop_rgba(0, 1, 1, 1, .9); g.add_color_stop_rgba(1, .86, .91, .97, .8)
+                ell(c, cx_ + dx, cy_ + dy, r, r * .8); c.set_source(g); c.fill()
+        for k in range(4):
+            bx = (t * 80 + k * 300) % 3600 - 800; by = 230 + 40 * k + 14 * math.sin(t * 2 + k); fl = math.sin(t * 12 + k) * 12
+            c.move_to(bx - 22, by - fl); c.curve_to(bx - 11, by - 9, bx - 4, by - 4, bx, by); c.curve_to(bx + 4, by - 4, bx + 11, by - 9, bx + 22, by - fl)
+            c.set_source_rgb(*hx('#2B2D33')); c.set_line_width(5); c.stroke()
+    lapisan(c, .12, awan)
+    if daun: daun_gugur(c, t, 8)
+

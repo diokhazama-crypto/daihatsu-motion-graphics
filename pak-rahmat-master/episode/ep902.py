@@ -21,6 +21,7 @@ lib.NATURAL = True                          # lutut menekuk saat melangkah, mulu
 CH['satpam'] = dict(skin=hx('#D9A77E'), shirt=hx('#EEF2F7'), pants=NAVY, hair='short', kind='man', collar=True, collar_col=hx('#FFFFFF'),
                     badge=hx('#E8B53A'), belt=hx('#151517'), long=True, cuff=hx('#E3E8EF'), foot='shoe', shoe_col=hx('#151517'))
 FREEZE = (12.42, 13.2)
+TEKS_PRO = True                              # teks per kata versi PRO (gaya.captions_pro)
 FILM = True                                  # warna sinematik (gaya.film)
 MOTION_BLUR = [(11.25, 12.42, 3)]            # motion blur saat bola melesat
 

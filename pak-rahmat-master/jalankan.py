@@ -8,11 +8,13 @@
                                                  suara (mix_pro.wav) + render segmen paralel + gabung
                                                  -> kerja/ep<N>/PakRahmat_GranMax_ep<N>_PROPLUS.mp4
                                                  --seg: render ulang segmen tertentu saja (revisi), sisanya dipakai ulang
+  python3 jalankan.py <N> draf                   episode/ep<N>.py otomatis dari words.json: 1 adegan per kalimat, latar kampung 3D,
+                                                 Pak Rahmat bicara, kamera bergantian, standar visual terbaru (tinggal dipoles)
   python3 jalankan.py <N> arsip                  kerja/ep<N>/arsip/: narasi MP3 + words.json + ep<N>.py ber-awalan arsip
 
 Adegan episode ada di episode/ep<N>.py (salin episode/TEMPLATE.py untuk episode baru; contoh lengkap episode/ep4.py).
 """
-import os, sys, json, shutil, subprocess, importlib
+import os, json, sys, shutil, subprocess, importlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PREFIX = "PakRahmat_GranMax_ep{n}__"
@@ -134,6 +136,50 @@ def render(n, segs=None, k=None):
     print(out, f"{os.path.getsize(out) / 1e6:.1f} MB")
 
 
+# ------------------------------------------------------------ draf adegan otomatis
+POSE = ["aF=(30, -60), aB=(-10, -14), expr='grin', brows='up'", "aF=(150, -150), aB=(-10, -14), expr='o', eyes='wide', brows='up'",
+        "aF=(95, -10), jari='tunjuk', expr='smile', look=(-4, 0)", "aF=(60, 40), aB=(-60, 40), expr='flat', brows='angry'",
+        "aF=(100, -15), thumb=True, expr='grin', eyes='happy'"]
+
+def draf(n):
+    words = json.load(open(os.path.join(kerja(n), "words.json")))
+    out = os.path.join(ROOT, "episode", f"ep{n}.py")
+    if os.path.exists(out): sys.exit(f"{out} sudah ada (hapus dulu bila ingin draf ulang)")
+    kal = []; cur = []
+    for i, w in enumerate(words):
+        cur.append(w)
+        jeda = words[i + 1][1] - w[2] if i + 1 < len(words) else 9
+        if w[0][-1] in ".?!" or jeda > .6 or (cur[-1][2] - cur[0][1] > 6 and w[0][-1] == ','):
+            kal.append(cur); cur = []
+    if cur: kal.append(cur)
+    adegan = []
+    for i, k in enumerate(kal):
+        t0 = 0.0 if i == 0 else round(k[0][1] - .1, 2)
+        adegan.append((t0, " ".join(w[0] for w in k)))
+    L = [f'"""EP {n} - DRAF OTOMATIS dari words.json (jalankan.py {n} draf). Poles: ganti tokoh, pose, properti, kamera."""',
+         "from aset_efek import *", "import gaya", "", f"N = {n}", "VDUR = gaya.durasi_suara()", "DUR = round(VDUR + 2.7, 2)",
+         'HOOK = ("HOOK?!", 2.2)', "PUNCH = (0.12,)", "BERSAMBUNG = VDUR - 1.0",
+         'CTA = dict(baris1="PERTANYAAN?", baris2="PILIH MANA?", pilihan=[("PILIHAN A", \'#2E6BD6\'), ("PILIHAN B", \'#D7141A\')])',
+         "SUASANA = []", "TRANSISI = 0.3", "TEKS_PRO = True", "FILM = True", "MOTION_BLUR = []",
+         "lib.LENTUR = True; lib.VOLUME = True; lib.NATURAL = True", "YS = 1430", "",
+         "RAHMAT_SPEAK = [(0.0, VDUR)]", "", "def akting(who, t, po):", "    po.setdefault('tq', .55)", "",
+         "def rahmat(t, **kw):", "    d = dict(who='rahmat', x=1170, y=YS, mouth=talk(t, RAHMAT_SPEAK)); d.update(kw); return d", ""]
+    for i, (t0, isi) in enumerate(adegan):
+        L += [f"def sc_{i + 1}(c, t, t0):", f'    """{isi}"""', "    kampung_3d(c, t)",
+              f"    tokoh_sinematik(c, t, [rahmat(t, {POSE[i % len(POSE)]})])", ""]
+    L.append("SCENES = [")
+    for i, (t0, isi) in enumerate(adegan):
+        t1 = "DUR + 1" if i == len(adegan) - 1 else str(adegan[i + 1][0])
+        z0, z1 = (1.05, 1.18) if i % 2 == 0 else (1.3, 1.22)
+        cx = 1170 + (-60 if i % 3 == 1 else 60 if i % 3 == 2 else 0)
+        L.append(f"    ({t0}, {t1}, sc_{i + 1}, kam([({t0}, {cx}, 1150, {z0}), ({t1 if i < len(adegan) - 1 else 'DUR'}, {cx}, 1140, {z1})])),")
+    L += ["]", "", "def vignette(t): return .3", "",
+          "def suara(S):", "    S.musik([(0.0, S.DUR, S.section(S.DUR + .5, 108, S.C, S.CB, S.FULL, .95))])",
+          "    S.put(S.thud(), 0.15, .5); S.put_amb(S.birds(min(30, S.DUR), 18), 0.0, .06)",
+          "    S.put(S.pop(), VDUR + .25, .4); S.put(S.chime(), VDUR + .3, .35)", ""]
+    open(out, "w").write("\n".join(L))
+    print(out, f"{len(adegan)} adegan")
+
 # ------------------------------------------------------------ arsip
 def arsip(n):
     d = kerja(n); a = os.path.join(d, "arsip"); os.makedirs(a, exist_ok=True)
@@ -155,6 +201,7 @@ if __name__ == "__main__":
         if "--n" in rest: k = int(rest[rest.index("--n") + 1])
         render(n, segs, k)
     elif cmd == "arsip": arsip(n)
+    elif cmd == "draf": draf(n)
     elif cmd == "_seg": _seg(n, int(rest[0]), int(rest[1]))
     elif cmd == "_suara": suara(n)
     else: sys.exit(__doc__)

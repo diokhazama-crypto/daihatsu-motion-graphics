@@ -44,3 +44,10 @@ Contoh lengkap: `pak-rahmat-master/episode/ep902.py`.
 - Jalankan render Blender di background dan JANGAN dua proses sekaligus; cek `pgrep -f plate3d_bangun` sebelum mulai.
 - Paparan cahaya: langit Nishita kekuatan ~0.11, matahari ~2.2; showroom area light ~1800.
 - Waktu render video dengan plate sama dengan video 2D biasa (~15 menit untuk 36 dtk).
+
+## Tambahan (upgrade lanjut)
+- Plate: `kampung` & `kampung_sore` (toko sembako X 620..1720, rumah Bu Julit X 1850..2710, rumah biru kiri, jalan aspal, tiang listrik).
+  Pakai `kampung_3d(c, t, sore=False)` di episode Pak Rahmat; Gran Max & tokoh tetap aset 2D di atasnya.
+- Plate lebih tajam: `TAJAM=1.5 <python> tes3d/plate3d_bangun.py <nama> 32` -> `<nama>_hd.png` (dipakai otomatis; ~40 menit/plate).
+- Cahaya tokoh: tiap fungsi latar 3D memanggil `atur_cahaya(...)`; street_people/tokoh_sinematik/orang_kilap otomatis memberi
+  bayangan kontak, warna suasana, cahaya berarah, pantulan lantai, rim light & light-wrap. Episode lama (tanpa latar 3D) tidak berubah.

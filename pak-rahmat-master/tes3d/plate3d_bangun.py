@@ -279,7 +279,7 @@ def kampung(waktu='siang'):
     HIJAU = mat('hijau_julit', L('#BFE3B4'), .75); GENTENG = mat('genteng', L('#B5532A'), .7); GENTENG2 = mat('genteng2', L('#8E3D1E'), .7)
     BIRU_RUMAH = mat('biru_rumah', L('#7EC8E3'), .75); KACA_GELAP = mat('kaca_gelap', L('#3C5468'), .08, metal=.3)
     GORDEN = mat('gorden', L('#F28AA8'), .8); BESI = mat('besi', L('#2B2B30'), .4, metal=.5); TOREN = mat('toren', L('#F07D2B'), .35)
-    TROTOAR = lantai_keramik(L('#C9C3B6'), L('#BDB6A8'), 1.2, .8); ASPAL = mat('aspal', L('#4E5157'), .9); BETON = mat('beton', L('#9A9DA3'), .8)
+    TROTOAR = lantai_keramik(L('#A9A294'), L('#9D9688'), 1.2, .8); ASPAL = mat('aspal', L('#4E5157'), .9); BETON = mat('beton', L('#9A9DA3'), .8)
     RUMPUT = rumput_garis((.04, .2, .04), (.06, .28, .05), .08); TANAH = mat('tanah', L('#B8A88C'), .9)
     DAUN = [mat(f'daun{i}', c, .8) for i, c in enumerate(((.03, .2, .04), (.05, .28, .06), (.08, .34, .08)))]
     LAMPU = mat('lampu_tl', (1, 1, 1), .2, emis=(1, .97, .9), kuat=6)
@@ -291,7 +291,7 @@ def kampung(waktu='siang'):
     for k in range(-30, 30): kotak((k * 2.4, -5.4, -.14), (1.3, .14, .02), PUTIH)  # marka putus-putus
     kotak((0, -10.35, -.12), (200, .7, .3), BETON)                                 # kanstin seberang
     kotak((0, -10.9, -.35), (200, .5, .5), mat('selokan', L('#3E4B45'), .3))       # selokan
-    kotak((0, -15, -.05), (200, 8.0, .1), lantai_keramik(L('#B7B0A2'), L('#ABA494'), 1.0, .85))   # trotoar seberang (latar depan)
+    kotak((0, -15, -.05), (200, 8.0, .1), lantai_keramik(L('#8F897D'), L('#857F73'), 1.0, .85))   # trotoar seberang (latar depan)
     for k in range(-9, 10):                                                         # pot & semak latar depan (pinggir saja)
         x = k * 2.6 + rnd.uniform(-.5, .5)
         if abs(x - 2.5) < 7: continue
@@ -300,7 +300,7 @@ def kampung(waktu='siang'):
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 40, 0)); g = bpy.context.object; g.scale = (300, 70, 1); g.data.materials.append(TANAH)
     # ---- TOKO SEMBAKO RAHMAT (X dunia 620..1720)
     xa, xb = X(620), X(1720); xm = (xa + xb) / 2; F = 2.2; DL = 7.0                 # fasad di kedalaman 2.2, dalam 7 m
-    kotak((xm, F + .2, 0.12), (xb - xa + .6, .9, .24), mat('teras', L('#D9D2C0'), .6))  # teras/undakan
+    kotak((xm, F + .2, 0.12), (xb - xa + .6, .9, .24), mat('teras', L('#BDB4A2'), .6))  # teras/undakan
     kotak((xm, F + DL / 2, 9.0), (xb - xa, DL, 3.2), KREM)                         # dinding atas
     for x in (xa + .3, xb - .3):                                                    # pilar + bata
         kotak((x, F + .1, 3.7), (.6, .6, 7.4), KREM2)
@@ -308,7 +308,7 @@ def kampung(waktu='siang'):
             for k in range(2):
                 kotak((x - .15 + k * .3 + (.15 if r % 2 else 0) * (1 if k == 0 else -1), F - .22, .1 + r * .21), (.27, .06, .18), BATA if (r + k) % 3 else BATA2)
     kotak((xm, F + DL, 3.7), (xb - xa, .2, 7.4), COKLAT)                           # dinding belakang interior
-    kotak((xm, F + DL / 2, .05), (xb - xa, DL, .1), mat('lantai_toko', L('#D8CBB0'), .5))
+    kotak((xm, F + DL / 2, .05), (xb - xa, DL, .1), mat('lantai_toko', L('#B8AB90'), .5))
     kotak((xa + .6, F + DL / 2, 3.7), (.2, DL, 7.4), COKLAT); kotak((xb - .6, F + DL / 2, 3.7), (.2, DL, 7.4), COKLAT)
     kotak((xm, F + DL / 2, 7.35), (xb - xa, DL, .1), mat('plafon', L('#EDE3CC'), .8))
     for k in range(10):                                                             # roster ventilasi

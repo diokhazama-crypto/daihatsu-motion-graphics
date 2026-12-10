@@ -84,7 +84,102 @@ def suasana(t):
 
 
 # ------------------------------------------------------------ teks & kartu
+# ------------------------------------------------------------ teks PRO (EP.TEKS_PRO = True)
+KATA_WARNA = {'DAIHATSU': ('#FF5A4E', '#D7141A'), 'GRAN': ('#FF5A4E', '#D7141A'), 'MAX': ('#FF5A4E', '#D7141A'),
+              'GOL': ('#7CFF7A', '#22B14C'), 'GOL!': ('#7CFF7A', '#22B14C'), 'SIUUU': ('#7CFF7A', '#22B14C'),
+              'RP': ('#7CFF7A', '#22B14C'), 'MURAH': ('#7CFF7A', '#22B14C'), 'LUNAS': ('#7CFF7A', '#22B14C'),
+              'BANGKRUT': ('#FF8A8A', '#C8102E'), 'UTANG': ('#FF8A8A', '#C8102E'), 'NYESEL': ('#FF8A8A', '#C8102E')}
+KATA_IKON = {'BOLA': 'bola', 'GOL': 'bola', 'GOL!': 'bola', 'STRIKER': 'bola', 'HARGA': 'koin', 'HARGANYA': 'koin', 'RP': 'koin',
+             'DP': 'koin', 'UANG': 'koin', 'DUIT': 'koin', 'MODAL': 'koin', 'UTANG': 'koin', 'SEMANGAT': 'api', 'TARGET': 'api',
+             'CINTA': 'hati', 'SAYANG': 'hati', 'SUKA': 'hati', 'MOBIL': 'bintang', 'DAIHATSU': 'bintang', 'MIMPI': 'bintang'}
+
+def _bersih(s): return ''.join(ch for ch in s.upper() if ch.isalnum() or ch == '!')
+
+def _kata_pro(c, s, size, atas, bawah, alpha):
+    """satu kata: bayangan lembut berlapis, garis hitam tebal membulat, isi gradasi atas-bawah, kilap tipis."""
+    c.select_font_face("Inter Black"); c.set_font_size(size)
+    e = c.text_extents(s); tx = -e.width / 2 - e.x_bearing; ty = -e.height / 2 - e.y_bearing
+    for r, a in ((size * .16, .10), (size * .10, .14), (size * .05, .2)):          # bayangan lembut (blur murah)
+        c.new_path(); c.move_to(tx + r * .3, ty + r * .9); c.text_path(s)
+        c.set_source_rgba(0, 0, 0, a * alpha); c.set_line_width(r * 2.2); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke()
+    c.new_path(); c.move_to(tx, ty); c.text_path(s)
+    c.set_source_rgba(*OUT, alpha); c.set_line_width(size * .22); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke_preserve()
+    g = cairo.LinearGradient(0, -e.height / 2, 0, e.height / 2)
+    g.add_color_stop_rgba(0, *atas, alpha); g.add_color_stop_rgba(1, *bawah, alpha)
+    c.set_source(g); c.fill_preserve()
+    c.save(); c.clip(); c.rectangle(tx - 10, -e.height / 2 - 4, e.width + 20, e.height * .3)   # kilap
+    c.set_source_rgba(1, 1, 1, .28 * alpha); c.fill(); c.restore(); c.new_path()
+    return e
+
+def _ikon(c, jenis, x, y, k, t):
+    if k <= .02: return
+    c.save(); c.translate(x, y); c.scale(k, k); c.rotate(.25 * math.sin(t * 6))
+    if jenis == 'bola': D.bola(c, 0, 0, 30, t * 4)
+    elif jenis == 'koin':
+        ell(c, 0, 0, 32, 32); fs(c, hx('#FFC21A'), 5); ell(c, 0, 0, 22, 22); c.set_source_rgba(1, 1, 1, .35); c.set_line_width(3); c.stroke()
+        text(c, "Rp", 0, 2, 24, hx('#8A5A00'))
+    elif jenis == 'api':
+        c.move_to(0, 34); c.curve_to(-34, 30, -30, -6, -6, -34); c.curve_to(-6, -12, 8, -10, 10, -26); c.curve_to(36, 0, 30, 30, 0, 34)
+        fs(c, hx('#FF7A1A'), 5); ell(c, 2, 16, 11, 14); fill(c, hx('#FFE14D'))
+    elif jenis == 'hati':
+        c.move_to(0, 30); c.curve_to(-46, 0, -26, -36, 0, -14); c.curve_to(26, -36, 46, 0, 0, 30); fs(c, hx('#FF4D6D'), 5)
+    else:
+        pts = [(math.cos(-math.pi / 2 + i * math.pi / 5) * (34 if i % 2 == 0 else 15), math.sin(-math.pi / 2 + i * math.pi / 5) * (34 if i % 2 == 0 else 15)) for i in range(10)]
+        poly(c, pts); fs(c, hx('#FFE14D'), 5)
+    c.restore()
+
+def captions_pro(c, t, base_y=1330, cx=490, maxw=840):
+    """teks per kata versi PRO: kata muncul satu-satu naik halus, kata aktif membesar memantul (kuning bergradasi),
+    kata yang belum diucapkan pudar, kata kunci berwarna khusus + ikon kecil di atasnya."""
+    VDUR = EP.VDUR
+    warna = dict(KATA_WARNA, **getattr(EP, 'KATA_WARNA', {})); ikon = dict(KATA_IKON, **getattr(EP, 'KATA_IKON', {}))
+    for ci, ch in enumerate(CHUNKS):
+        a = ch[0][1] - 0.05
+        b = CHUNKS[ci + 1][0][1] - 0.05 if ci + 1 < len(CHUNKS) else VDUR
+        b = min(b, ch[-1][2] + 0.6)
+        if not (a <= t < b): continue
+        keluar = clamp((b - t) / .12)
+        size = 100
+        c.select_font_face("Inter Black"); c.set_font_size(size)
+        strs = [w[0].upper() for w in ch]
+        sp = c.text_extents(" ").x_advance * 1.7
+        tot = sum(c.text_extents(s).x_advance for s in strs) + sp * (len(strs) - 1)
+        if tot > maxw:
+            size *= maxw / tot; c.set_font_size(size); sp = c.text_extents(" ").x_advance * 1.7
+            tot = sum(c.text_extents(s).x_advance for s in strs) + sp * (len(strs) - 1)
+        c.save(); c.translate(cx, base_y); c.rotate(-0.02)
+        x = -tot / 2
+        cur = [w for w in ch if w[1] - 0.03 <= t]
+        for w, s in zip(ch, strs):
+            c.set_font_size(size); adv = c.text_extents(s).x_advance
+            active = bool(cur) and w is cur[-1]
+            muncul = eout((t - (w[1] - .12)) / .18) if t >= a else 0            # naik halus saat kata diucapkan
+            sudah = t >= w[1] - .03
+            al = (1.0 if sudah else .72) * keluar * max(.0, min(1, .55 + muncul))
+            dy = 22 * (1 - eout((t - (w[1] - .1)) / .2)) if t < w[1] + .1 else 0
+            bump = (back(clamp((t - w[1]) / .22)) * .16 + 1 - .16) if active and t >= w[1] else 1.0
+            if active: bump *= 1.08
+            kunci = warna.get(_bersih(s))
+            if active: atas, bawah = hx('#FFF27A'), hx('#FFC21A')
+            elif kunci: atas, bawah = hx(kunci[0]), hx(kunci[1])
+            else: atas, bawah = (1, 1, 1), hx('#E4EAF2')
+            c.save(); c.translate(x + adv / 2, dy); c.scale(bump, bump)
+            e = _kata_pro(c, s, size, atas, bawah, al)
+            c.restore()
+            ik = ikon.get(_bersih(s))
+            if ik and sudah:
+                _ikon(c, ik, x + adv / 2 + e.width * .42, -size * .85, max(pop(t, w[1], .3), 0) * .85 * keluar, t)
+            x += adv + sp
+        c.restore()
+
+
+def back(x):                                        # ease dengan pantulan kecil (overshoot)
+    c1 = 1.70158; c3 = c1 + 1
+    return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2
+
+
 def captions_safe(c, t, base_y=1330, cx=490, maxw=840):
+    if getattr(EP, 'TEKS_PRO', False): return captions_pro(c, t, base_y, cx, maxw)
     VDUR = EP.VDUR
     for ci, ch in enumerate(CHUNKS):
         a = ch[0][1] - 0.05
