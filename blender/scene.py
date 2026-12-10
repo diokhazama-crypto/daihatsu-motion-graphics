@@ -146,8 +146,142 @@ def body_z(t):
 
 def smooth(a, b, u): u = max(0, min(1, u)); u = u*u*(3-2*u); return a + (b-a)*u
 
+# ---------- geometri mobil (diubah otomatis kalau pakai model .glb) ----------
+G = dict(FX=1.3, RX=-1.2, TY=0.83, WR=0.33, HOOD=0.915, EZ=0.0, GX0=0.55, GX1=0.85)
+
+# Pengaturan model mobil impor. Bisa ditimpa dengan file <nama_model>.json di sebelah .glb
+CAR_DEFAULT = {
+    "front": "-Y",                     # arah depan mobil di file model: +X, -X, +Y, -Y
+    "wheelbase_m": 2.685,              # jarak sumbu roda asli (Terios 2.685 m) -> skala otomatis
+    "tire_material": "wire_1",         # material ban (dipakai mencari posisi & ukuran roda)
+    "wheel_materials": ["wire_1", "Color_002", "BBK"],   # semua bagian yang ikut berputar
+    "paint_materials": ["body"],       # cat bodi -> diganti warna di bawah
+    "paint_color": [0.93, 0.89, 0.80],
+    "ghost_from_x": [0.55, 0.85],      # bagian depan (x lokal > ini) dibuat tembus pandang saat X-ray
+    "skip_objects": []
+}
+
+def _mats(o): return [m.name for m in o.data.materials if m]
+
+def import_car(path):
+    """Impor .glb/.gltf/.fbx/.obj, ratakan transform, skala & posisikan supaya roda depan di G['FX']."""
+    import json, os
+    from mathutils import Matrix
+    cfg = dict(CAR_DEFAULT)
+    side = os.path.splitext(path)[0] + ".json"
+    if os.path.exists(side): cfg.update(json.load(open(side, encoding="utf-8")))
+    before = set(bpy.data.objects)
+    ext = os.path.splitext(path)[1].lower()
+    if ext in (".glb", ".gltf"): bpy.ops.import_scene.gltf(filepath=path)
+    elif ext == ".fbx": bpy.ops.import_scene.fbx(filepath=path)
+    elif ext == ".obj": bpy.ops.wm.obj_import(filepath=path)
+    elif ext == ".blend":
+        with bpy.data.libraries.load(path) as (src, dst): dst.objects = src.objects
+        for o in dst.objects:
+            if o: bpy.context.collection.objects.link(o)
+    else: raise SystemExit(f"format mobil tidak didukung: {ext}")
+    new = [o for o in bpy.data.objects if o not in before]
+    meshes = [o for o in new if o.type == "MESH" and not any(k in o.name for k in cfg["skip_objects"])]
+    for o in meshes:
+        if o.data.users > 1: o.data = o.data.copy()
+        o.data.transform(o.matrix_world); o.parent = None; o.matrix_world = Matrix.Identity(4)
+    for o in new:
+        if o not in meshes: bpy.data.objects.remove(o)
+    rot = {"-Y": 90, "+Y": -90, "+X": 0, "-X": 180}[cfg["front"]]
+    for o in meshes: o.data.transform(Matrix.Rotation(math.radians(rot), 4, "Z"))
+    tires = [o for o in meshes if any(cfg["tire_material"] in m for m in _mats(o))]
+    if not tires: raise SystemExit("material ban tidak ditemukan; atur 'tire_material' di file .json")
+    def quads():
+        q = {}
+        for o in tires:
+            for v in o.data.vertices:
+                k = ("F" if v.co.x > 0 else "R", 1 if v.co.y > 0 else -1)
+                a = q.setdefault(k, [Vector((1e9,)*3), Vector((-1e9,)*3)])
+                a[0] = Vector(map(min, a[0], v.co)); a[1] = Vector(map(max, a[1], v.co))
+        return {k: ((a[0]+a[1])/2, (a[1].z-a[0].z)/2) for k, a in q.items()}
+    q = quads()
+    # titik tengah sumbu depan/belakang pakai batas tengah mobil
+    fx = sum(q[k][0].x for k in q if k[0] == "F")/2; rx = sum(q[k][0].x for k in q if k[0] == "R")/2
+    k = cfg["wheelbase_m"]/abs(fx - rx)
+    for o in meshes: o.data.transform(Matrix.Scale(k, 4))
+    q = quads()
+    fx = sum(q[k_][0].x for k_ in q if k_[0] == "F")/2; rx = sum(q[k_][0].x for k_ in q if k_[0] == "R")/2
+    ground = min(c.z - r for c, r in q.values())
+    T = Matrix.Translation((G["FX"] - fx, 0, -ground))
+    for o in meshes: o.data.transform(T)
+    q = quads()
+    G["RX"] = sum(q[k_][0].x for k_ in q if k_[0] == "R")/2
+    G["TY"] = sum(abs(c.y) for c, r in q.values())/4
+    G["WR"] = sum(c.z for c, r in q.values())/4
+    paint = [o for o in meshes if any(p in m for m in _mats(o) for p in cfg["paint_materials"])]
+    hood = [v.co.z for o in paint for v in o.data.vertices
+            if G["FX"] - 0.1 < v.co.x < G["FX"] + 0.4 and abs(v.co.y) < 0.3]
+    G["HOOD"] = max(hood) if hood else 0.915
+    G["EZ"] = max(0.0, G["HOOD"] - 0.915)
+    G["GX0"], G["GX1"] = cfg["ghost_from_x"]
+    print("[car] skala %.3f  roda depan x=%.2f belakang x=%.2f  lebar/2=%.3f  jari2=%.3f  kap=%.2f" %
+          (k, G["FX"], G["RX"], G["TY"], G["WR"], G["HOOD"]))
+    return dict(meshes=meshes, cfg=cfg)
+
+def ghostify(m, car):
+    """Sisipkan campuran 'tembus pandang' ke material: aktif bila car['xray']=1 dan bagian depan mobil."""
+    nt = m.node_tree
+    out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None) or \
+          next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"), None)
+    if out is None or not out.inputs["Surface"].links: return
+    src = out.inputs["Surface"].links[0].from_socket
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    gl = nt.nodes.new("ShaderNodeBsdfGlass")
+    gl.inputs["Color"].default_value = (0.85, 0.92, 1, 1); gl.inputs["Roughness"].default_value = 0.08
+    gl.inputs["IOR"].default_value = 1.05
+    m0 = nt.nodes.new("ShaderNodeMixShader"); m0.inputs[0].default_value = 0.35
+    nt.links.new(tr.outputs[0], m0.inputs[1]); nt.links.new(gl.outputs[0], m0.inputs[2])
+    tc = nt.nodes.new("ShaderNodeTexCoord"); tc.object = car
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    mr = nt.nodes.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"
+    mr.inputs["From Min"].default_value = G["GX0"]; mr.inputs["From Max"].default_value = G["GX1"]
+    nt.links.new(sep.outputs[0], mr.inputs["Value"])
+    val = nt.nodes.new("ShaderNodeValue"); val.name = "XRAYV"
+    fc = val.outputs[0].driver_add("default_value"); dr = fc.driver; dr.type = "AVERAGE"
+    var = dr.variables.new(); var.type = "SINGLE_PROP"
+    var.targets[0].id_type = "OBJECT"; var.targets[0].id = car; var.targets[0].data_path = '["xray"]'
+    mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"
+    nt.links.new(mr.outputs[0], mul.inputs[0]); nt.links.new(val.outputs[0], mul.inputs[1])
+    mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(mul.outputs[0], mx.inputs[0]); nt.links.new(src, mx.inputs[1]); nt.links.new(m0.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out.inputs["Surface"])
+
+def attach_car(imp, car, body, spin, M):
+    import bmesh
+    cfg = imp["cfg"]; bpy.context.view_layer.update()
+    mid = (G["FX"] + G["RX"])/2
+    def is_wheel(o): return any(w in m for m in _mats(o) for w in cfg["wheel_materials"])
+    body_mats = set()
+    for o in imp["meshes"]:
+        if not is_wheel(o):
+            o.parent = body; o.matrix_parent_inverse = body.matrix_world.inverted()
+            for m in o.data.materials:
+                if m: body_mats.add(m)
+            continue
+        for (ws, s), sp in spin.items():   # pecah per roda supaya bisa berputar sendiri
+            c = o.copy(); c.data = o.data.copy(); bpy.context.collection.objects.link(c)
+            bm = bmesh.new(); bm.from_mesh(c.data)
+            dead = [v for v in bm.verts if (("F" if v.co.x > mid else "R") != ws) or ((1 if v.co.y > 0 else -1) != s)]
+            bmesh.ops.delete(bm, geom=dead, context="VERTS"); bm.to_mesh(c.data); bm.free()
+            c.name = f"{o.name}_{ws}{s}"
+            c.parent = sp; c.matrix_parent_inverse = sp.matrix_world.inverted()
+        bpy.data.objects.remove(o)
+    for m in body_mats:
+        if any(p in m.name for p in cfg["paint_materials"]):
+            b = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if b:
+                b.inputs["Base Color"].default_value = (*cfg["paint_color"], 1)
+                b.inputs["Metallic"].default_value = 0.05; b.inputs["Roughness"].default_value = 0.3
+                b.inputs["Coat Weight"].default_value = 0.5
+        ghostify(m, car)
+
 # ---------- bangun adegan ----------
-def build():
+def build(car_path=None):
     clean()
     sc = bpy.context.scene
     M = dict(
@@ -231,83 +365,87 @@ def build():
     cyl("pole", (6, 6, 2.4), 0.07, 4.8, M["dark"]); sph("lampb", (6, 6, 4.9), 0.22, M["lamp"])
 
     # ---------- mobil ----------
-    car = empty("Car")
-    body = empty("Body", parent=car)          # semua yang ikut bodi (naik-turun)
-    wheelF = {s: empty(f"WF{s}", (1.3, 0.83*s, 0.33), car) for s in (-1, 1)}
-    wheelR = {s: empty(f"WR{s}", (-1.2, 0.83*s, 0.33), car) for s in (-1, 1)}
-    # cangkang
-    box("shell_front", (1.15, 0, 0.60), (1.9, 1.70, 0.58), M["paint"], body, bevel=0.14)
-    box("shell_rear", (-1.0, 0, 0.62), (2.3, 1.70, 0.62), M["paint_solid"], body, bevel=0.14)
-    box("cabin_glass", (-0.35, 0, 1.13), (1.7, 1.50, 0.50), M["glass"], body, bevel=0.14)
-    box("roof", (-0.4, 0, 1.40), (1.75, 1.54, 0.05), M["paint_solid"], body, bevel=0.02)
-    for sx in (0.5, -1.25):
-        for sy in (-1, 1):
-            box("pillar", (sx, 0.76*sy, 1.13), (0.07, 0.05, 0.5), M["paint_solid"], body)
-    for sy in (-1, 1):
-        box("mirror", (0.6, 0.95*sy, 1.05), (0.1, 0.22, 0.12), M["orange"], body, bevel=0.03)
-        box("hl", (2.05, 0.6*sy, 0.72), (0.1, 0.35, 0.12), M["lamp"], body, bevel=0.03)
-        box("tl", (-2.13, 0.65*sy, 0.72), (0.05, 0.3, 0.1), M["red"], body, bevel=0.02)
-    box("grille", (2.08, 0, 0.55), (0.06, 0.75, 0.2), M["dark"], body)
-    box("bumper_f", (2.1, 0, 0.42), (0.14, 1.64, 0.14), M["paint_solid"], body, bevel=0.05)
-    # mesin & ruang mesin
-    box("engine", (0.95, 0.0, 0.52), (0.7, 0.55, 0.38), M["dark"], body, bevel=0.03)
-    box("intake", (0.95, 0.0, 0.76), (0.6, 0.3, 0.1), M["steel"], body, bevel=0.02)
-    box("battery", (1.45, -0.42, 0.74), (0.3, 0.2, 0.2), M["dark"], body, bevel=0.015)
-    cyl("term", (1.45, -0.46, 0.86), 0.02, 0.04, M["red"], body)
-    box("rad", (1.88, 0, 0.55), (0.08, 0.85, 0.5), M["steel"], body)
-    for i in range(14):
-        box(f"fin{i}", (1.93, 0, 0.32 + i*0.036), (0.04, 0.86, 0.012), M["dark"], body)
-    box("xmember", (1.05, 0, 0.27), (0.1, 1.6, 0.07), M["brown"], body)
-    box("xmember2", (1.45, 0, 0.27), (0.08, 1.4, 0.06), M["brown"], body)
-    cyl("pipe", (1.35, 0.35, 0.7), 0.03, 0.9, M["steel"], body, rot=(math.radians(90), 0, math.radians(20)))
-    # ----- roda -----
-    def wheel(par, s):
-        cyl("tire", (0, 0, 0), 0.33, 0.24, M["rubber"], par, rot=(math.radians(90), 0, 0), verts=48)
-        cyl("rim", (0, 0.0, 0), 0.22, 0.26, M["alloy"], par, rot=(math.radians(90), 0, 0), verts=48)
-        cyl("hub", (0, 0.02*s, 0), 0.06, 0.28, M["dark"], par, rot=(math.radians(90), 0, 0), verts=24)
-        for k in range(10):
-            a = k*math.tau/10
-            sp = box("spoke", (0.12*math.cos(a), 0.135*s, 0.12*math.sin(a)), (0.045, 0.02, 0.16), M["alloy"], par,
-                     rot=(0, -a + math.radians(90), 0))
+    imported = import_car(car_path) if car_path else None
+    FX, RX, TY, WR, EZ = G["FX"], G["RX"], G["TY"], G["WR"], G["EZ"]
+    SX, SY = FX + 0.05, TY - 0.20                 # posisi strut (shock) depan
+    car = empty("Car"); car["xray"] = 0.0
+    body = empty("Body", parent=car)              # semua yang ikut bodi (naik-turun)
+    wheelF = {s: empty(f"WF{s}", (FX, TY*s, WR), car) for s in (-1, 1)}
+    wheelR = {s: empty(f"WR{s}", (RX, TY*s, WR), car) for s in (-1, 1)}
     spin = {}
     for d_, ws in ((wheelF, "F"), (wheelR, "R")):
         for s, par in d_.items():
-            sp_ = empty(f"spin{ws}{s}", parent=par); spin[(ws, s)] = sp_
+            spin[(ws, s)] = empty(f"spin{ws}{s}", parent=par)
+    if imported:
+        attach_car(imported, car, body, spin, M)
+    else:
+        box("shell_front", (1.15, 0, 0.60), (1.9, 1.70, 0.58), M["paint"], body, bevel=0.14)
+        box("shell_rear", (-1.0, 0, 0.62), (2.3, 1.70, 0.62), M["paint_solid"], body, bevel=0.14)
+        box("cabin_glass", (-0.35, 0, 1.13), (1.7, 1.50, 0.50), M["glass"], body, bevel=0.14)
+        box("roof", (-0.4, 0, 1.40), (1.75, 1.54, 0.05), M["paint_solid"], body, bevel=0.02)
+        for sx in (0.5, -1.25):
+            for sy in (-1, 1):
+                box("pillar", (sx, 0.76*sy, 1.13), (0.07, 0.05, 0.5), M["paint_solid"], body)
+        for sy in (-1, 1):
+            box("mirror", (0.6, 0.95*sy, 1.05), (0.1, 0.22, 0.12), M["orange"], body, bevel=0.03)
+            box("hl", (2.05, 0.6*sy, 0.72), (0.1, 0.35, 0.12), M["lamp"], body, bevel=0.03)
+            box("tl", (-2.13, 0.65*sy, 0.72), (0.05, 0.3, 0.1), M["red"], body, bevel=0.02)
+        box("grille", (2.08, 0, 0.55), (0.06, 0.75, 0.2), M["dark"], body)
+        box("bumper_f", (2.1, 0, 0.42), (0.14, 1.64, 0.14), M["paint_solid"], body, bevel=0.05)
+        def wheel(par, s):
+            cyl("tire", (0, 0, 0), 0.33, 0.24, M["rubber"], par, rot=(math.radians(90), 0, 0), verts=48)
+            cyl("rim", (0, 0.0, 0), 0.22, 0.26, M["alloy"], par, rot=(math.radians(90), 0, 0), verts=48)
+            cyl("hub", (0, 0.02*s, 0), 0.06, 0.28, M["dark"], par, rot=(math.radians(90), 0, 0), verts=24)
+            for k in range(10):
+                a = k*math.tau/10
+                box("spoke", (0.12*math.cos(a), 0.135*s, 0.12*math.sin(a)), (0.045, 0.02, 0.16), M["alloy"], par,
+                    rot=(0, -a + math.radians(90), 0))
+        for (ws, s), sp_ in spin.items():
             wheel(sp_, s)
+    # mesin & ruang mesin (EZ = naik-turun sesuai tinggi kap mobil)
+    box("engine", (0.95, 0.0, 0.52 + EZ), (0.7, 0.55, 0.38), M["dark"], body, bevel=0.03)
+    box("intake", (0.95, 0.0, 0.76 + EZ), (0.6, 0.3, 0.1), M["steel"], body, bevel=0.02)
+    box("battery", (1.45, -0.38, 0.74 + EZ), (0.3, 0.2, 0.2), M["dark"], body, bevel=0.015)
+    cyl("term", (1.45, -0.42, 0.86 + EZ), 0.02, 0.04, M["red"], body)
+    box("rad", (1.88, 0, 0.55 + EZ*0.5), (0.08, 0.85, 0.5), M["steel"], body)
+    for i in range(14):
+        box(f"fin{i}", (1.93, 0, 0.32 + EZ*0.5 + i*0.036), (0.04, 0.86, 0.012), M["dark"], body)
+    box("xmember", (1.05, 0, WR - 0.06), (0.1, 2*SY, 0.07), M["brown"], body)
+    box("xmember2", (1.45, 0, WR - 0.06), (0.08, 2*SY - 0.2, 0.06), M["brown"], body)
+    cyl("pipe", (1.35, 0.3, 0.7 + EZ), 0.03, 0.8, M["steel"], body, rot=(math.radians(90), 0, math.radians(20)))
     # ----- suspensi depan -----
+    def follow(o, k=1.0):      # objek ikut naik-turun roda (z0 + k*rise)
+        o["z0"] = o.location.z; o["k"] = k; return o
     sus = {}
     for s in (-1, 1):
         n = "L" if s < 0 else "R"
-        wf = wheelF[s]
-        top = empty(f"top{n}", (1.35, 0.7*s, 0.93), body)         # dudukan atas (ikut bodi)
-        bot = empty(f"bot{n}", (1.35, 0.7*s, 0.45), wf)           # dudukan bawah pegas (ikut roda)
-        bot.parent = car; bot.location = (1.35, 0.7*s, 0.45)
+        y = SY*s
+        top = empty(f"top{n}", (SX, y, WR + 0.60), body)
         spr_pts = [(0.075*math.cos(t_), 0.075*math.sin(t_), t_/(2*math.pi*7)) for t_ in
                    [i*(2*math.pi*7)/140 for i in range(141)]]
-        spr = curve(f"spring{n}", spr_pts, 0.011, M["spring"], car); spr.location = bot.location
-        tube = cyl(f"tube{n}", (1.35, 0.7*s, 0.62), 0.04, 0.34, M["dark"], car)
-        rod = cyl(f"rod{n}", (1.35, 0.7*s, 0.85), 0.014, 0.24, M["chrome"], body)
+        spr = curve(f"spring{n}", spr_pts, 0.011, M["spring"], car); spr.location = (SX, y, WR + 0.12)
+        fl = [follow(cyl(f"tube{n}", (SX, y, WR + 0.29), 0.04, 0.34, M["dark"], car)),
+              follow(cyl(f"seat{n}", (SX, y, WR + 0.12), 0.095, 0.015, M["dark"], car)),
+              follow(box(f"bracket{n}", (SX - 0.01, y + 0.06*s, WR + 0.22), (0.06, 0.04, 0.2), M["dark"], car))]
+        for z in (0.17, 0.27):
+            fl.append(follow(cyl(f"hex{n}{z}", (SX - 0.01, y + 0.085*s, WR + z), 0.022, 0.015, M["steel"], car,
+                                 rot=(math.radians(90), 0, 0), verts=6)))
+        cyl(f"rod{n}", (SX, y, WR + 0.52), 0.014, 0.24, M["chrome"], body)
         for i in range(7):   # soft boot bergelombang
-            cyl(f"boot{n}{i}", (1.35, 0.7*s, 0.99 - i*0.022), 0.034 if i % 2 else 0.04, 0.012, M["dark"], body, verts=24)
-        cyl(f"seat{n}", (1.35, 0.7*s, 0.45), 0.095, 0.015, M["dark"], car)
-        cyl(f"mnt{n}", (1.35, 0.7*s, 0.94), 0.07, 0.03, M["steel"], body)
-        # braket + baut hex pada tabung (tempat link)
-        br = box(f"bracket{n}", (1.34, 0.7*s + 0.06*s, 0.55), (0.06, 0.04, 0.2), M["dark"], car)
-        for z in (0.50, 0.60):
-            cyl(f"hex{n}{z}", (1.34, 0.7*s + 0.085*s, z), 0.022, 0.015, M["steel"], car, rot=(math.radians(90), 0, 0), verts=6)
-        # lengan bawah + naplo
-        arm = box(f"arm{n}", (1.3, 0.55*s, 0.30), (0.1, 0.45, 0.04), M["brown"], car)
-        knuckle = box(f"knk{n}", (1.35, 0.7*s, 0.36), (0.1, 0.07, 0.22), M["dark"], car)
-        # link: ujung bawah ke batang (tetap ikut bodi), ujung atas ke braket (ikut roda)
-        lt = empty(f"linktop{n}", (1.31, 0.72*s, 0.62), car)
-        lb = empty(f"linkbot{n}", (1.05, 0.58*s, 0.29), body)
+            cyl(f"boot{n}{i}", (SX, y, WR + 0.66 - i*0.022), 0.034 if i % 2 else 0.04, 0.012, M["dark"], body, verts=24)
+        cyl(f"mnt{n}", (SX, y, WR + 0.61), 0.07, 0.03, M["steel"], body)
+        fl.append(follow(box(f"arm{n}", (FX, (TY - 0.33)*s, WR - 0.03), (0.1, 0.45, 0.04), M["brown"], car), 0.6))
+        fl.append(follow(box(f"knk{n}", (SX, (TY - 0.12)*s, WR + 0.03), (0.1, 0.07, 0.22), M["dark"], car)))
+        lt = follow(empty(f"linktop{n}", (SX - 0.04, y + 0.02*s, WR + 0.29), car)); fl.append(lt)
+        lb = empty(f"linkbot{n}", (FX - 0.25, (SY - 0.12)*s, WR - 0.04), body)
         lk = stretch_cyl(f"link{n}", 0.011, M["bronze"]); lk.parent = lb
         c = lk.constraints.new("STRETCH_TO"); c.target = lt; c.rest_length = 1.0; c.volume = "NO_VOLUME"
-        b1 = sph(f"ball1{n}", (0, 0, 0), 0.026, M["bronze"], lb); b2 = sph(f"ball2{n}", (0, 0, 0), 0.026, M["bronze"], lt)
-        sus[s] = dict(top=top, bot=bot, spr=spr, tube=tube, lt=lt, br=br, arm=arm, knk=knuckle)
-        sus[s]["extra"] = [o for o in bpy.data.objects if o.name.startswith((f"hex{n}", f"seat{n}"))]
+        sph(f"ball1{n}", (0, 0, 0), 0.026, M["bronze"], lb); sph(f"ball2{n}", (0, 0, 0), 0.026, M["bronze"], lt)
+        sus[s] = dict(spr=spr, follow=fl)
     # batang stabilizer (bar)
-    bar = curve("bar", [(1.05, -0.62, 0.29), (1.05, -0.55, 0.28), (1.05, 0.55, 0.28), (1.05, 0.62, 0.29)], 0.017, M["dark"], body)
+    yb = SY - 0.12
+    curve("bar", [(FX - 0.25, -yb, WR - 0.04), (FX - 0.25, -yb + 0.07, WR - 0.05),
+                  (FX - 0.25, yb - 0.07, WR - 0.05), (FX - 0.25, yb, WR - 0.04)], 0.017, M["dark"], body)
     # ---- ball joint besar di (30,0,0) ----
     bj = empty("BJ", (0, 0, 0))   # dibangun di origin (boolean), lalu dipindah
     socket = box("socket", (0, 0, 0), (1.05, 1.05, 0.8), M["cup"], bj, bevel=0.04)
@@ -372,40 +510,38 @@ def animate(S):
     car, body, hand, bg = S["car"], S["body"], S["hand"], S["ballg"]
     xray = S["M"]["paint"].node_tree.nodes["XRAY"].outputs[0]
     n = int(DUR*FPS)
+    FX, RX, TY, WR = G["FX"], G["RX"], G["TY"], G["WR"]
+    SX, SY = FX + 0.05, TY - 0.20
     for fi in range(n + 1):
         t = fi/FPS; f = fi + 1
         d = car_d(t)
         car.location = (d, 0, 0); car.keyframe_insert("location", frame=f)
-        wfz = rise(1.3 + d); wrz = rise(-1.2 + d)
+        wfz = rise(FX + d); wrz = rise(RX + d)
         bz = body_z(t) + 0.4*wfz + 0.1*wrz
         body.location = (0, 0, bz); body.keyframe_insert("location", frame=f)
         body.rotation_euler = (0, -(wfz - wrz)*0.22, 0); body.keyframe_insert("rotation_euler", frame=f)
         for s, w in S["wheelF"].items():
-            w.location = (1.3, 0.83*s, 0.33 + wfz); w.keyframe_insert("location", frame=f)
+            w.location = (FX, TY*s, WR + wfz); w.keyframe_insert("location", frame=f)
         for s, w in S["wheelR"].items():
-            w.location = (-1.2, 0.83*s, 0.33 + wrz); w.keyframe_insert("location", frame=f)
+            w.location = (RX, TY*s, WR + wrz); w.keyframe_insert("location", frame=f)
         for sp in S["spin"].values():
-            sp.rotation_euler = (0, d/0.33, 0); sp.keyframe_insert("rotation_euler", frame=f)
+            sp.rotation_euler = (0, d/WR, 0); sp.keyframe_insert("rotation_euler", frame=f)
         for s, su in S["sus"].items():
-            L = (0.93 + bz) - (0.45 + wfz)          # pegas mengikuti jarak bodi-roda
-            su["spr"].location = (1.35, 0.7*s, 0.45 + wfz); su["spr"].keyframe_insert("location", frame=f)
+            L = (WR + 0.60 + bz) - (WR + 0.12 + wfz)       # pegas = jarak dudukan atas (bodi) - bawah (roda)
+            su["spr"].location = (SX, SY*s, WR + 0.12 + wfz); su["spr"].keyframe_insert("location", frame=f)
             su["spr"].scale = (1, 1, L); su["spr"].keyframe_insert("scale", frame=f)
-            for k_, base in (("tube", 0.62), ("br", 0.55), ("knk", 0.36), ("lt", 0.62)):
-                o = su[k_]; o.location = (o.location.x, o.location.y, base + wfz); o.keyframe_insert("location", frame=f)
-            for o in su["extra"]:
-                if o.name.startswith("hex"):
-                    z0 = o.get("z0", o.location.z); o["z0"] = z0
-                    o.location = (o.location.x, o.location.y, z0 + wfz); o.keyframe_insert("location", frame=f)
-            o = su["arm"]; o.location = (o.location.x, o.location.y, 0.30 + wfz*0.6); o.keyframe_insert("location", frame=f)
+            for o in su["follow"]:
+                o.location = (o.location.x, o.location.y, o["z0"] + o["k"]*wfz); o.keyframe_insert("location", frame=f)
+        car["xray"] = 1.0 - xray_at(t); car.keyframe_insert('["xray"]', frame=f)
         xray.default_value = xray_at(t); xray.keyframe_insert("default_value", frame=f)
         # tangan menekan kap mesin (26.6 - 30 dtk)
-        top = 0.915 + bz
+        top = G["HOOD"] + 0.02 + bz
         if 26.6 <= t < 30.0:
             if t < 27.0: hz = top + 0.6
             elif t < 27.9: hz = smooth(top + 0.6, top, (t-27.0)/0.9)
             elif t < 29.0: hz = top
             else: hz = smooth(top, top + 0.6, (t-29.0)/0.8)
-            hand.location = (1.4 + d, 0.1, hz)
+            hand.location = (FX + 0.1 + d, 0.1, hz)
         else:
             hand.location = HAND_PARK
         hand.keyframe_insert("location", frame=f)

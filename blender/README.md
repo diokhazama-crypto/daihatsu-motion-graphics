@@ -35,7 +35,18 @@ Windows: kalau `blender` tidak dikenal, pakai path lengkap, mis.
 `"C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" -b -P make_video.py`
 Mac: `/Applications/Blender.app/Contents/MacOS/Blender -b -P make_video.py`
 
-Opsi lain: `--frames 1-150` (render sebagian), `--out hasil.mp4`, `--save-blend scene.blend`, `--cpu`.
+Opsi lain: `--car mobil_lain.glb` (ganti model mobil), `--car kotak` (mobil sederhana tanpa model), `--frames 1-150` (render sebagian), `--out hasil.mp4`, `--save-blend scene.blend`, `--cpu`.
+
+## Model mobil
+Default memakai `models/terios.glb`, yaitu **"2024 Daihatsu Terios" oleh Raysh**
+(Sketchfab, lisensi **CC BY 4.0**). Lisensi ini mewajibkan atribusi, jadi tulis di deskripsi video:
+`Model mobil: "2024 Daihatsu Terios" by Raysh (Sketchfab), CC BY 4.0`.
+Detailnya ada di `models/ATTRIBUTION.txt`.
+
+Model ini otomatis diskalakan ke ukuran asli, roda dipisah supaya bisa berputar, dan bagian depannya
+dibuat tembus pandang. Model mobil lain (.glb/.fbx/.obj/.blend) bisa dipakai lewat `--car`.
+Kalau nama material ban/cat-nya berbeda, buat file `.json` dengan nama yang sama di sebelah modelnya
+(isinya lihat `CAR_DEFAULT` di `scene.py`).
 
 ## Mengubah isi
 | Mau ubah | File |

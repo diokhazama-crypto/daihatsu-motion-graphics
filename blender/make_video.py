@@ -29,6 +29,8 @@ def args():
     p.add_argument("--save-blend", default=None)
     p.add_argument("--no-render", action="store_true")
     p.add_argument("--stills", default=None, help="render PNG di detik tertentu, mis. 1,6,21")
+    p.add_argument("--car", default=os.path.join(HERE, "models", "terios.glb"),
+                   help="file mobil .glb/.gltf/.fbx/.obj/.blend, atau 'kotak' untuk mobil sederhana")
     p.add_argument("--cpu", action="store_true", help="paksa CPU (tanpa GPU)")
     return p.parse_args(a)
 
@@ -63,7 +65,11 @@ def shot_at(t):
                 d = S_.car_d(t)
                 return (3.3 + d, -3.6, 0.85), (1.6 + d, -0.6, 0.55), lens
             u = ease((t - t0)/(t1 - t0))
-            return lerp(c0, c1, u), lerp(g0, g1, u), lens
+            c, g = lerp(c0, c1, u), lerp(g0, g1, u)
+            if c[0] < 20:   # shot mobil: geser sesuai posisi strut/roda model yang dipakai
+                dy = 0.70 - (S_.G["TY"] - 0.20); dz = S_.G["WR"] - 0.33
+                c = (c[0], c[1] + dy, c[2] + dz); g = (g[0], g[1] + dy, g[2] + dz)
+            return c, g, lens
     return SHOTS[-1][3], SHOTS[-1][5], SHOTS[-1][6]
 
 def cameras(sc):
@@ -173,7 +179,10 @@ def video_scene(main, a):
 
 def main():
     a = args()
-    S = S_.build()
+    car = None if a.car.lower() in ("kotak", "none", "") or not os.path.exists(a.car) else a.car
+    if car is None and a.car.lower() not in ("kotak", "none", ""):
+        print(f"[make_video] model mobil tidak ada ({a.car}), pakai mobil kotak")
+    S = S_.build(car)
     S_.animate(S)
     main_sc = bpy.context.scene; main_sc.name = "Main"
     cameras(main_sc)
