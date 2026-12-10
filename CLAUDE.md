@@ -6,11 +6,17 @@ Ini menggantikan membaca PANDUAN_VIDEO_V4 dan MASTER_PAK_RAHMAT di Drive: JANGAN
 ## Bahasa
 - Selalu pakai bahasa Indonesia di semua pesan ke pengguna (termasuk pesan singkat saat bekerja). Jangan bahasa Inggris.
 
+## Standar visual terbaru (wajib untuk video berikutnya)
+- Tokoh tetap KARTUN 2D + LATAR 3D sungguhan dari Blender (skill `.claude/skills/latar-3d`, plate di pak-rahmat-master/plate3d,
+  skrip di pak-rahmat-master/tes3d). Tokoh 3D (figur chibi) DITOLAK pengguna, jangan dipakai.
+- Semua efek di aset_efek.py tetap dipakai (parallax, partikel, transisi, slow-motion, teks komik, tampak 3/4, dsb).
+- Tanpa getar: GOYANG_KEPALA = False, GOYANG_BADAN = False (aset_dasar.py), GETAR_KAMERA = False (gaya.py).
+
 ## Urutan kerja video baru
 - Tokoh baru: buat lembar karakter dulu, kirim, tunggu oke. Adegan BARU dikerjakan setelah pengguna bilang "kerjakan".
 
 ## Dilarang
-- Getar / goyang kepala berulang-ulang (bikin pusing). GOYANG_KEPALA = False di aset_dasar; jangan pakai tilt yang berosilasi terus.
+- Getar / goyang kepala berulang-ulang (bikin pusing): GOYANG_KEPALA/GOYANG_BADAN = False, GETAR_KAMERA = False; jangan tilt berosilasi.
   BOLEH: gerak kepala sekali-sekali karena menoleh, mengangguk sekali, atau kaget.
 - Unggah / backup apa pun ke Google Drive (video, MP3, words.json, CATATAN, kode). Hasil cukup dikirim ke pengguna (SendUserFile).
 - Membuka arsip episode lama, cerita lain, skill/tool video lain, web search. Pakai kode master saja.

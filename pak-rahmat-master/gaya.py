@@ -31,6 +31,7 @@ import aset_dio as D
 from aset_dasar import W, H, OUT, hx, clamp, ease, eout, pop, fs, fill, rrect, ell, poly, text
 
 FPS = 30
+GETAR_KAMERA = False                 # guncangan kamera saat PUNCH dimatikan (pengguna tidak suka getar)
 SERI = "PAK RAHMAT SERIES"
 EP = None
 CHUNKS = []
@@ -193,7 +194,7 @@ def camera(t, keys):
         if t >= p: z *= 1 + .07 * math.exp(-7 * (t - p))
     amp = 0
     for s in punch:
-        if 0 <= t - s < .3: amp = max(amp, 10 * (1 - (t - s) / .3))
+        if GETAR_KAMERA and 0 <= t - s < .3: amp = max(amp, 10 * (1 - (t - s) / .3))   # guncangan kamera: MATI (zoom hentak tetap)
     return cx, cy, z, amp
 
 

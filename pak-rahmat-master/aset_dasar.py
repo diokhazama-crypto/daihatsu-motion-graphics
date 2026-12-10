@@ -79,6 +79,7 @@ def poly(c, pts):
     for p in pts[1:]: c.line_to(*p)
     c.close_path()
 
+GOYANG_BADAN = False    # badan naik-turun terus: MATI (kepala jadi tenang)
 GOYANG_KEPALA = False   # goyang kepala halus otomatis: MATI (pengguna tidak suka getar kepala)
 def _gradx(x0, x1, col, a):
     g = cairo.LinearGradient(x0, 0, x1, 0); g.add_color_stop_rgba(0, *col, a); g.add_color_stop_rgba(1, *col, 0); return g
@@ -571,7 +572,7 @@ def person(c, x, y, who, po=None, s=1.0, t=0.0, flip=False):
         g = cairo.RadialGradient(0, 0, 5, 0, 0, 95)
         g.add_color_stop_rgba(0, 0, 0, .05, .35); g.add_color_stop_rgba(1, 0, 0, .05, 0)
         c.save(); c.scale(1, .18); c.set_source(g); c.arc(0, 0, 95, 0, 2 * math.pi); c.fill(); c.restore()
-    bob = po.get('bob', 1.0) * 3 * math.sin(t * 5 + x)
+    bob = po.get('bob', 1.0) * 3 * math.sin(t * 5 + x) if GOYANG_BADAN else 0.0   # naik-turun halus terus-menerus (bikin kepala terlihat getar)
     sit = po.get('sit', False)
     hip = -150 if sit else -120
     hip += bob * 0.3
