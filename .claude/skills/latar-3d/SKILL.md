@@ -5,7 +5,7 @@ description: Buat & pakai LATAR 3D sungguhan (Blender) untuk video animasi Pak R
 
 # Latar 3D (standar video sejak Aron ep902)
 
-**Gaya yang disetujui pengguna:** tokoh tetap KARTUN 2D (aset_*.py), latar 3D sungguhan dari Blender, plus semua efek di
+**Gaya yang disetujui pengguna:** tokoh KARTUN 2,5D (aset_*.py dengan `lib.VOLUME = True`), latar 3D sungguhan dari Blender, plus semua efek di
 `aset_efek.py`. Tokoh 3D (figur chibi) DITOLAK pengguna — jangan dipakai.
 **Jangan ada getar:** `GOYANG_KEPALA = False`, `GOYANG_BADAN = False` (aset_dasar.py), `GETAR_KAMERA = False` (gaya.py).
 Menoleh sekali / mengangguk sekali boleh; jangan tilt/goyang berulang.
@@ -21,6 +21,7 @@ Menoleh sekali / mengangguk sekali boleh; jangan tilt/goyang berulang.
 ```python
 from aset_efek import *          # sudah termasuk plate3d(), showroom_3d(), lapangan_3d(), stadion_3d()
 TRANSISI = 0.3
+lib.VOLUME = True; lib.LENTUR = True               # tokoh 2,5D + anggota badan lentur
 def akting(who, t, po): po.setdefault('tq', .55)   # tokoh tampak 3/4
 def sc_x(c, t, t0):
     showroom_3d(c, t)                               # atau lapangan_3d(c, t, gawang=True/False), stadion_3d(c, t)

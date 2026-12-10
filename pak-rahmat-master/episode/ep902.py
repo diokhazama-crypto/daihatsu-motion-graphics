@@ -16,6 +16,7 @@ CTA = None
 BERSAMBUNG = None
 TRANSISI = 0.3                              # crossfade halus antaradegan
 lib.LENTUR = True                           # lengan & kaki melengkung lentur (hanya video ini)
+lib.VOLUME = True                           # tokoh 2,5D (kilau lembut, tepi membulat, anggota badan bervolume)
 CH['satpam'] = dict(skin=hx('#D9A77E'), shirt=hx('#EEF2F7'), pants=NAVY, hair='short', kind='man', collar=True, collar_col=hx('#FFFFFF'),
                     badge=hx('#E8B53A'), belt=hx('#151517'), long=True, cuff=hx('#E3E8EF'), foot='shoe', shoe_col=hx('#151517'))
 FREEZE = (12.42, 13.2)

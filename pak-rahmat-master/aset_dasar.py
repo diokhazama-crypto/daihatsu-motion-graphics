@@ -57,6 +57,14 @@ def fs(c, fill, lw=6, alpha=1.0):
             g.add_color_stop_rgba(0, 1, .97, .9, .22); g.add_color_stop_rgba(.45, 1, 1, 1, 0)
             g.add_color_stop_rgba(.7, .1, .05, .2, 0); g.add_color_stop_rgba(1, .12, .04, .2, .26)
             c.set_source(g); c.fill_preserve()
+            if VOLUME and x1 - x0 > 14 and y1 - y0 > 14:                     # 2,5D: kilau lembut + tepi membulat gelap
+                cx_, cy_ = (x0 + x1) / 2, (y0 + y1) / 2; r_ = max(x1 - x0, y1 - y0) * .62
+                g2 = cairo.RadialGradient(x0 + (x1 - x0) * .34, y0 + (y1 - y0) * .26, 1, x0 + (x1 - x0) * .34, y0 + (y1 - y0) * .26, r_ * .7)
+                g2.add_color_stop_rgba(0, 1, 1, 1, .32); g2.add_color_stop_rgba(1, 1, 1, 1, 0)
+                c.set_source(g2); c.fill_preserve()
+                g3 = cairo.RadialGradient(cx_, cy_, r_ * .45, cx_, cy_, r_ * 1.02)
+                g3.add_color_stop_rgba(0, .05, .02, .1, 0); g3.add_color_stop_rgba(1, .05, .02, .1, .24)
+                c.set_source(g3); c.fill_preserve()
     c.set_source_rgb(*OUT); c.set_line_width(lw); c.stroke()
 
 def fill(c, col, a=1.0):
@@ -79,6 +87,7 @@ def poly(c, pts):
     for p in pts[1:]: c.line_to(*p)
     c.close_path()
 
+VOLUME = False          # True: tokoh 2,5D (kilau lembut, tepi membulat, anggota badan bervolume)
 GOYANG_BADAN = False    # badan naik-turun terus: MATI (kepala jadi tenang)
 GOYANG_KEPALA = False   # goyang kepala halus otomatis: MATI (pengguna tidak suka getar kepala)
 def _gradx(x0, x1, col, a):
@@ -103,6 +112,9 @@ def line(c, pts, w, col, outline=True):
         c.set_source_rgb(*OUT); c.set_line_width(w + 11); c.stroke()
     _jalur(c, pts)
     c.set_source_rgb(*col); c.set_line_width(w); c.stroke()
+    if VOLUME and w >= 14:                                                     # 2,5D: kilau memanjang (silinder) + sisi gelap
+        c.save(); c.translate(w * .16, w * .18); _jalur(c, pts); c.set_source_rgba(.05, .02, .1, .16); c.set_line_width(w * .42); c.stroke(); c.restore()
+        c.save(); c.translate(-w * .17, -w * .17); _jalur(c, pts); c.set_source_rgba(1, 1, 1, .3); c.set_line_width(w * .24); c.stroke(); c.restore()
 
 def text(c, s, x, y, size, col=(1, 1, 1), stroke=OUT, sw=0, font="Inter Black", align='c', alpha=1.0):
     c.select_font_face(font, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
