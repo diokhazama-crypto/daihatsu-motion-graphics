@@ -80,6 +80,9 @@ def poly(c, pts):
     c.close_path()
 
 GOYANG_KEPALA = False   # goyang kepala halus otomatis: MATI (pengguna tidak suka getar kepala)
+def _gradx(x0, x1, col, a):
+    g = cairo.LinearGradient(x0, 0, x1, 0); g.add_color_stop_rgba(0, *col, a); g.add_color_stop_rgba(1, *col, 0); return g
+
 LENTUR = False          # True: garis 3 titik (lengan/kaki) digambar melengkung halus (anggota badan lentur)
 
 def _jalur(c, pts):
@@ -231,7 +234,8 @@ def foot(c, x, y, P, ex):
             c.move_to(x - 2 + k * 6, y - 10); c.line_to(x + 4 + k * 6, y - 4); c.set_source_rgba(1, 1, 1, .6); c.set_line_width(2); c.stroke()
 
 def face(c, P, hy, po, t):
-    fx = 12
+    tq = po.get('tq', 0.0)                               # tampak 3/4: fitur wajah bergeser ke arah hadap
+    fx = 12 + 16 * tq
     skin = P['skin']
     mouth = po.get('mouth', 0); eyes = po.get('eyes', 'open'); brows = po.get('brows', 'normal')
     lx, ly = po.get('look', (3, 0))
@@ -260,6 +264,9 @@ def face(c, P, hy, po, t):
             ell(c, -58, hy - 30, 30, 27); fs(c, hx('#1E1612'), 6)
             c.move_to(-74, hy - 40); c.curve_to(-62, hy - 50, -48, hy - 48, -40, hy - 38); c.set_source_rgba(1, 1, 1, .25); c.set_line_width(3); c.stroke()
         ell(c, 0, hy, 66, 66); fs(c, skin, 6)
+        if tq:                                            # sisi wajah yang jauh lebih gelap (volume)
+            c.save(); c.arc(0, hy, 63, 0, 2 * math.pi); c.clip()
+            c.rectangle(-70, hy - 70, 80, 140); c.set_source(_gradx(-70, 10, (.35, .18, .1), .22 * tq)); c.fill(); c.restore()
     # hair on top
     if hair == 'peci':
         pl = po.get('peci_lift', 0) * (18 + 4 * math.sin(t * 30))
@@ -386,7 +393,7 @@ def face(c, P, hy, po, t):
         c.move_to(-64, hy - 18); c.curve_to(-64, hy - 95, 64, hy - 95, 64, hy - 18); c.close_path(); fs(c, hx('#2E6BD6'), 6)
         rrect(c, 30, hy - 30, 70, 16, 8); fs(c, hx('#2E6BD6'), 5)
     # eyes
-    for i, ex in enumerate((fx - 22, fx + 24)):
+    for i, ex in enumerate((fx - 22 + 7 * tq, fx + 24)):
         ey = hy - 4
         if eyes == 'closed':
             c.move_to(ex - 12, ey + 2); c.curve_to(ex - 5, ey + 9, ex + 5, ey + 9, ex + 12, ey + 2)
@@ -481,8 +488,10 @@ def face(c, P, hy, po, t):
         for ex4 in (fx - 22, fx + 24):
             ell(c, ex4, hy + 4, 15, 6); fill(c, hx('#9FD8FF'), .75 * po['kaca'])
             ell(c, ex4 + 5, hy - 2, 4, 4); fill(c, (1, 1, 1), .95 * po['kaca'])
+    c.save(); c.arc(0, hy, 62, 0, 2 * math.pi); c.clip()                 # pipi tetap di dalam kepala (penting untuk 3/4)
     ell(c, fx - 40, hy + 20, 12, 7); fill(c, hx('#FF8A8A'), .45)
-    ell(c, fx + 46, hy + 20, 12, 7); fill(c, hx('#FF8A8A'), .45)
+    ell(c, fx + 46 - 8 * tq, hy + 20, 12 - 3 * tq, 7); fill(c, hx('#FF8A8A'), .45)
+    c.restore()
     # nose
     c.move_to(fx + 4, hy + 6); c.curve_to(fx + 14, hy + 12, fx + 12, hy + 20, fx + 2, hy + 20)
     c.set_source_rgb(*OUT); c.set_line_width(4); c.stroke()
@@ -699,6 +708,9 @@ def person(c, x, y, who, po=None, s=1.0, t=0.0, flip=False):
                 c.move_to(sgn * 54, sh + 30); c.line_to(sgn * 56, hip + 10); c.set_source_rgb(*jc); c.set_line_width(5); c.stroke()
             ell(c, 30, sh + 40, 11, 13); fs(c, jc, 3)
             text(c, str(P.get('nomor', '')), -26, sh + 96, 40, jc, font="Inter Black")
+        if po.get('tq'):                                  # tampak 3/4: sisi badan yang jauh lebih gelap
+            c.save(); rrect(c, -56, sh - 8, 112, tl, 30); c.clip()
+            c.rectangle(-60, sh - 10, 70, tl + 4); c.set_source(_gradx(-60, 10, (0, 0, .05), .2 * po['tq'])); c.fill(); c.restore()
         if P.get('jacket'):
             poly(c, [(-26, sh - 6), (26, sh - 6), (0, sh + 70)]); fs(c, col, 4)
         if P.get('tie'):
