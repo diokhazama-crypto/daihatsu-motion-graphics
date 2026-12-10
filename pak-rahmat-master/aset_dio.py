@@ -32,6 +32,33 @@ CH['ira'] = dict(skin=hx('#E9B994'), shirt=hx('#1F2F6B'), pants=hx('#1E2433'), h
                  collar=True, collar_col=hx('#1A285C'), collar_pipe=hx('#F4F1EA'), buttons=True, placket=True, seams=True,
                  cuff=hx('#F4F1EA'), chest_text="DAIHATSU", lanyard=True, id_name="IRA",
                  foot='shoe', shoe_col=hx('#151517'), hd=True)
+# Aron - Sales Daihatsu yang hobi sepak bola, KIDAL (tendang & pegang bola dengan kiri). Dua kostum: jersey & seragam sales
+SKIN_ARON = hx('#C98E62')
+CH['aron'] = dict(skin=SKIN_ARON, shirt=hx('#F7F8FA'), pants=hx('#F2F3F5'), hair='aron', kind='man', jersey=hx('#2E6BD6'), nomor=7,
+                  cuff=hx('#2E6BD6'), celana_pendek=True, kaos_kaki=hx('#F4F5F7'), foot='bola')
+CH['aron_sales'] = dict(skin=SKIN_ARON, shirt=hx('#1F2F6B'), pants=hx('#D8CBB4'), hair='aron', kind='man',
+                        collar=True, collar_col=hx('#1A285C'), collar_pipe=hx('#F4F1EA'), buttons=True, placket=True, seams=True,
+                        pocket=True, pocket_flap=True, cuff=hx('#F4F1EA'), side_panel=True, chest_text="DAIHATSU", lanyard=True,
+                        id_name="ARON", foot='sneaker', chino=True, hd=True)
+
+def bola(c, x, y, r, rot=0.0):
+    """bola sepak putih-hitam."""
+    c.save(); c.translate(x, y); c.rotate(rot)
+    g = cairo.RadialGradient(-r * .35, -r * .35, r * .1, 0, 0, r * 1.05)
+    g.add_color_stop_rgb(0, 1, 1, 1); g.add_color_stop_rgb(1, *hx('#C9CED6'))
+    c.arc(0, 0, r, 0, 2 * math.pi); c.set_source(g); c.fill_preserve(); c.set_source_rgb(*OUT); c.set_line_width(max(3, r * .12)); c.stroke()
+    def penta(cx, cy, rr, a0):
+        for k in range(5):
+            a = a0 + k * 2 * math.pi / 5
+            (c.move_to if k == 0 else c.line_to)(cx + rr * math.cos(a), cy + rr * math.sin(a))
+        c.close_path(); fill(c, hx('#1B1B1F'))
+    c.save(); c.arc(0, 0, r, 0, 2 * math.pi); c.clip()
+    penta(0, 0, r * .32, -math.pi / 2)
+    for k in range(5):
+        a = -math.pi / 2 + k * 2 * math.pi / 5 + math.pi / 5
+        penta(r * .82 * math.cos(a), r * .82 * math.sin(a), r * .26, a)
+    c.restore(); c.restore()
+
 # Pak Hendra - SPV Daihatsu: kulit putih, rambut klimis, alis tebal menukik, kemeja putih lengan panjang, dasi merah
 CH['hendra'] = dict(skin=hx('#F8E6D4'), shirt=hx('#FAFAF7'), pants=hx('#1E1F24'), hair='slick', kind='man', thick=True, alis_menukik=True,
                     tie=hx('#D0142C'), collar=True, collar_col=hx('#FFFFFF'), placket=True, long=True, pocket=True,

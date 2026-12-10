@@ -183,6 +183,15 @@ def foot(c, x, y, P, ex):
             for k in range(8):
                 c.move_to(x - 24 + k * 7, y + 18); c.line_to(x - 22 + k * 7, y + 15); c.set_source_rgba(0, 0, 0, .3); c.set_line_width(1.5); c.stroke()
         return
+    if kind == 'bola':                                       # sepatu bola kuning stabilo
+        ell(c, x + 4, y, 30, 14); fs(c, hx('#D9F23A'), 5)
+        c.move_to(x - 16, y - 2); c.curve_to(x - 4, y - 8, x + 10, y - 8, x + 24, y - 2); c.set_source_rgb(*hx('#151517')); c.set_line_width(4); c.stroke()
+        for k in range(3):
+            c.move_to(x - 8 + k * 8, y - 12); c.line_to(x - 2 + k * 8, y - 4); c.set_source_rgb(*hx('#151517')); c.set_line_width(2.5); c.stroke()
+        c.rectangle(x - 26, y + 9, 60, 5); fill(c, hx('#F07D2B'))
+        for k in range(5):
+            c.rectangle(x - 20 + k * 12, y + 14, 6, 6); fill(c, hx('#151517'))
+        return
     if kind == 'sandal':
         ell(c, x + 2, y + 4, 28, 9); fs(c, P.get('sandal_col', hx('#3B6EA8')), 4)
         ell(c, x - 2, y - 3, 20, 10); fs(c, P['skin'], 3)
@@ -265,6 +274,13 @@ def face(c, P, hy, po, t):
         fs(c, hx('#1E1612'), 6)
         c.move_to(14, hy - 62); c.curve_to(18, hy - 76, 22, hy - 86, 26, hy - 92); c.set_source_rgba(1, 1, 1, .22); c.set_line_width(3); c.stroke()
         c.move_to(-40, hy - 72); c.curve_to(-14, hy - 90, 6, hy - 92, 18, hy - 88); c.set_source_rgba(1, 1, 1, .4); c.set_line_width(5); c.stroke()
+    elif hair == 'aron':
+        c.move_to(-66, hy + 2); c.curve_to(-80, hy - 74, -20, hy - 104, 30, hy - 94); c.curve_to(76, hy - 84, 78, hy - 30, 66, hy - 2)
+        c.line_to(54, hy - 30); c.line_to(40, hy - 18); c.line_to(30, hy - 42); c.line_to(12, hy - 26); c.line_to(4, hy - 48)
+        c.line_to(-14, hy - 30); c.line_to(-26, hy - 50); c.line_to(-44, hy - 30); c.line_to(-52, hy - 46); c.close_path(); fs(c, hx('#141214'), 6)
+        for k in range(4):
+            c.move_to(-50 + k * 26, hy - 84 + abs(k - 1.5) * 4); c.curve_to(-40 + k * 26, hy - 94, -30 + k * 26, hy - 90, -22 + k * 26, hy - 80)
+            c.set_source_rgba(1, 1, 1, .3); c.set_line_width(3); c.stroke()
     elif hair == 'caping':
         c.move_to(-66, hy); c.curve_to(-72, hy - 85, 66, hy - 92, 66, hy - 15); c.curve_to(30, hy - 45, -30, hy - 50, -66, hy)
         c.close_path(); fs(c, hx('#22191A'), 6)
@@ -534,9 +550,32 @@ def person(c, x, y, who, po=None, s=1.0, t=0.0, flip=False):
         top = -48 if ex else hip
         st = po.get('step', 0)
         lw_ = P.get('leg_w', 32); lx_ = 22 + (lw_ - 32) * .5
+        tend = po.get('tendang', 0.0); sisi = -1 if P.get('kanan') else 1         # tendangan: kaki KIRI (kidal) default
         for dx, ph in ((-lx_, 0), (lx_, math.pi)):
             fxo = st * 18 * math.sin(t * 9 + ph)
-            line(c, [(dx, top), (dx + fxo, -12)], 26 if ex else lw_, legc)
+            if tend > 0 and dx * sisi > 0:
+                kx, ky = dx + 34 * tend * sisi, (top - 12) / 2 - 26 * tend
+                fx_, fy_ = dx + 110 * tend * sisi, -12 - 90 * tend
+                pts = [(dx, top), (kx, ky), (fx_, fy_)]
+                fxo = fx_ - dx
+            else:
+                pts = [(dx, top), (dx + fxo, -12)]
+            if P.get('celana_pendek') and not ex:
+                line(c, pts, lw_, P['skin'])
+                (x0, y0), (x1, y1) = pts[0], pts[-1]
+                def at(u): return (lerp(x0, x1, u), lerp(y0, y1, u)) if len(pts) == 2 else \
+                    ((lerp(pts[0][0], pts[1][0], u * 2), lerp(pts[0][1], pts[1][1], u * 2)) if u < .5 else
+                     (lerp(pts[1][0], pts[2][0], u * 2 - 1), lerp(pts[1][1], pts[2][1], u * 2 - 1)))
+                line(c, [pts[0], at(.18)], lw_ + 16, legc)                           # celana pendek
+                line(c, [at(.76), pts[-1]], lw_ + 2, P.get('kaos_kaki', (1, 1, 1)))  # kaus kaki tinggi
+                sx_, sy_ = at(.78)
+                c.move_to(sx_ - 14, sy_); c.line_to(sx_ + 14, sy_); c.set_source_rgba(0, 0, 0, .25); c.set_line_width(3); c.stroke()
+                if tend > 0 and dx * sisi > 0:
+                    foot(c, fx_ + 9 * sisi, fy_ + 4, P, ex); continue
+            else:
+                line(c, pts, 26 if ex else lw_, legc)
+            if tend > 0 and dx * sisi > 0:
+                foot(c, fx_ + 9 * sisi, fy_ + 4, P, ex); continue
             if P.get('chino') and not ex:
                 c.move_to(dx + 4, top + 8); c.line_to(dx + fxo + 4, -26); c.set_source_rgba(1, 1, 1, .35); c.set_line_width(2); c.stroke()
                 if P.get('hd'):
@@ -616,6 +655,14 @@ def person(c, x, y, who, po=None, s=1.0, t=0.0, flip=False):
             c.save(); c.translate(bx_, by_); c.scale(rx_ * .88, ry_ * .86); c.arc(0, 0, 1, math.radians(100), math.radians(175)); c.restore()
             c.set_source_rgba(0, 0, 0, .2); c.set_line_width(10); c.stroke()
             c.move_to(-60, by_ + 40); c.curve_to(-20, by_ + 66, 30, by_ + 66, 70, by_ + 40); c.set_source_rgba(0, 0, 0, .15); c.set_line_width(4); c.stroke()
+        if P.get('jersey'):
+            jc = P['jersey']
+            poly(c, [(-24, sh - 8), (24, sh - 8), (0, sh + 30)]); fs(c, P['skin'], 3)
+            c.move_to(-26, sh - 8); c.line_to(0, sh + 32); c.line_to(26, sh - 8); c.set_source_rgb(*jc); c.set_line_width(8); c.stroke()
+            for sgn in (-1, 1):
+                c.move_to(sgn * 54, sh + 30); c.line_to(sgn * 56, hip + 10); c.set_source_rgb(*jc); c.set_line_width(5); c.stroke()
+            ell(c, 30, sh + 40, 11, 13); fs(c, jc, 3)
+            text(c, str(P.get('nomor', '')), -26, sh + 96, 40, jc, font="Inter Black")
         if P.get('jacket'):
             poly(c, [(-26, sh - 6), (26, sh - 6), (0, sh + 70)]); fs(c, col, 4)
         if P.get('tie'):

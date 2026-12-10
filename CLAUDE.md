@@ -6,6 +6,9 @@ Ini menggantikan membaca PANDUAN_VIDEO_V4 dan MASTER_PAK_RAHMAT di Drive: JANGAN
 ## Bahasa
 - Selalu pakai bahasa Indonesia di semua pesan ke pengguna (termasuk pesan singkat saat bekerja). Jangan bahasa Inggris.
 
+## Urutan kerja video baru
+- Tokoh baru: buat lembar karakter dulu, kirim, tunggu oke. Adegan BARU dikerjakan setelah pengguna bilang "kerjakan".
+
 ## Dilarang
 - Unggah / backup apa pun ke Google Drive (video, MP3, words.json, CATATAN, kode). Hasil cukup dikirim ke pengguna (SendUserFile).
 - Membuka arsip episode lama, cerita lain, skill/tool video lain, web search. Pakai kode master saja.
@@ -33,7 +36,8 @@ Sensor nama jika diminta: "tiiit" 1000 Hz + balok hitam.
 - Tokoh: Pak Rahmat (peci hitam, kumis, kaos hijau), Bu Rahmat (CH burahmat), anak, Bu Julit (daster ungu, rol rambut pink),
   teman julit (friend), Dio - Sales Daihatsu (CH['dio'], jangan diubah), Pak Bos (CH['pakbos']: tokoh orisinal, safari krem,
   badan gendut, safari=True; jangan dibuat mirip orang sungguhan), Ibu Ira (CH['ira']: sales Daihatsu hamil, seragam seperti Dio,
-  rambut cepol, tanpa jilbab), Pak Hendra SPV (CH['hendra']: kemeja putih, dasi merah, alis tebal menukik), pembeli b1-b4, Kepala Dapur MBG, koki, murid, guru.
+  rambut cepol, tanpa jilbab), Pak Hendra SPV (CH['hendra']: kemeja putih, dasi merah, alis tebal menukik), Aron (CH['aron'] jersey putih no. 7 /
+  CH['aron_sales'] seragam; KIDAL: tendang & pegang bola dengan kiri; idola pemain bernomor 7 -> pakai selebrasi/nomor, bukan wajah orang asli), pembeli b1-b4, Kepala Dapur MBG, koki, murid, guru.
 - Awalan nama file: `PakRahmat_GranMax_ep<N>_`.
 
 ## Ringkasan episode
