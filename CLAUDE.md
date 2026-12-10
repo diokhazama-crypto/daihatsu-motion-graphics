@@ -68,6 +68,9 @@ Sensor nama jika diminta: "tiiit" 1000 Hz + balok hitam.
   STANDAR BARU video berikutnya = versi ini. Semua efek & latar tersimpan di pak-rahmat-master/aset_efek.py
   (`from aset_efek import *`, set TRANSISI = 0.3); contoh pemakaian lengkap: episode/ep902.py.
   Level berikutnya (juga standar): lib.LENTUR = True (lengan/kaki melengkung), po squash / jari ('tunjuk'/'peace') / malu / kaca,
-  tokoh_sinematik (bayangan panjang + rim light), teks_komik ("DUG!"), figuran_jalan, loncat (squash & stretch), freeze frame + label nama. Permintaan adegan: latar & bangunan 2,5D detail (tidak flat,
+  tokoh_sinematik (bayangan panjang + rim light), teks_komik ("DUG!"), figuran_jalan, loncat (squash & stretch), freeze frame + label nama.
+  Spektakuler (juga standar): po 'tq' (tampak 3/4; di episode lewat akting() po.setdefault('tq', .55)), kembang_api, lens_flare,
+  cahaya_belakang, bayangan_berlapis (afterimage), swoosh, wipe_bola (transisi), cincin_waktu (bullet time), bintang_jejak, latar_depan_blur.
+  Tes latar 3D sungguhan (Blender bpy 4.2, venv python3.11): pak-rahmat-master/tes3d/lapangan_3d.py. Permintaan adegan: latar & bangunan 2,5D detail (tidak flat,
   bergradasi + cahaya), banyak partikel & efek, kamera parallax (lapisan latar bergerak beda kecepatan) dengan zoom in/out, gerak halus,
   kualitas lebih bagus dari PRO PLUS biasa. Aron main bola dengan seragam Daihatsu; idola no. 7 lewat selebrasi "SIUUU", bukan wajah asli.

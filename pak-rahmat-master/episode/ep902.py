@@ -18,7 +18,10 @@ TRANSISI = 0.3                              # crossfade halus antaradegan
 lib.LENTUR = True                           # lengan & kaki melengkung lentur (hanya video ini)
 CH['satpam'] = dict(skin=hx('#D9A77E'), shirt=hx('#EEF2F7'), pants=NAVY, hair='short', kind='man', collar=True, collar_col=hx('#FFFFFF'),
                     badge=hx('#E8B53A'), belt=hx('#151517'), long=True, cuff=hx('#E3E8EF'), foot='shoe', shoe_col=hx('#151517'))
-FREEZE = (12.42, 13.2)                       # freeze frame + label setelah gol
+FREEZE = (12.42, 13.2)
+
+def akting(who, t, po):
+    po.setdefault('tq', .55)                 # semua tokoh tampak 3/4 (bukan menghadap lurus ke depan)                       # freeze frame + label setelah gol
 
 def showroom_hidup(c, t):
     """showroom + dunia hidup: figuran lalu-lalang, satpam di dekat kaca."""
@@ -61,6 +64,7 @@ def bola_kaki(x, t, dir_=1):
 # ------------------------------------------------------------ adegan
 def sc_kenalan(c, t, t0):
     showroom_hidup(c, t)
+    if _D.MODE[0] != 'fg': lampu_sorot(c, AX, 140, YS - 20, 260, .2)
     hold = (lambda c, h: bola(c, h[0] + 6, h[1] - 10, 30, t * .5))
     orang_kilap(c, t, [aron(aF=(30, -60), aB=(-10, -14), hold=hold, expr='grin', eyes='open' if t < 3.2 else 'happy', brows='up', look=(4, 0))])
     _kartu(c, AX + 40, 860, show(t, 2.3, 3.2))
@@ -134,7 +138,9 @@ def sc_cetak_gol(c, t, t0):
                 P.puff(c, ax + 40 + ph * 60, YS - 4 - ph * 20, 10 + ph * 14, .35 * (1 - ph))
     elif t < GOL_T + .1:
         x, y, r = bola_tendang(t)
-        jejak_bola(c, [bola_tendang(t - k * .05)[:2] for k in range(7, 0, -1)], 30)
+        jj = [bola_tendang(t - k * .05)[:2] for k in range(7, 0, -1)]
+        jejak_bola(c, jj, 30); bintang_jejak(c, jj, t)
+        cincin_waktu(c, x, y, t, .8)
         api_bola(c, x, y, t, -1, .9)
         bola(c, x, y, 32, r)
     else:
@@ -143,6 +149,7 @@ def sc_cetak_gol(c, t, t0):
             a = j * .63
             spark(c, 120 + math.cos(a) * 200 * eout((t - GOL_T) / .6), 1150 + math.sin(a) * 140 * eout((t - GOL_T) / .6), 24, 1 - clamp((t - GOL_T) / .8))
     rumput_terbang(c, t, KICK, 860, YS - 10, arah=-1)
+    swoosh(c, 920, YS - 70, 150, math.pi * .15, math.pi * 1.05, (t - (KICK - .15)) / .3)
     if gol: confetti_(c, t, GOL_T, 80, 1.0)
     if 10.6 < t < KICK + .1:                                                     # bidikan posisi
         k = kpop(t, 10.65, .25)
@@ -159,7 +166,8 @@ def cam_gol(t):
     if t < GOL_T:                                                                # kamera ikut bola, zoom pelan (slow-mo)
         bx, by, _ = bola_tendang(t)
         u = ease((t - (KICK - .2)) / .4)
-        return (lerp(1060, bx + 120, u), lerp(1150, by + 40, u), lerp(1.05, 1.45, u))
+        pr = clamp((t - KICK) / (GOL_T - KICK))                                 # kamera menyapu (kesan mengitari bola)
+        return (lerp(1060, bx + 120, u) + 170 * math.sin(math.pi * pr), lerp(1150, by + 40, u), lerp(1.05, 1.45, u) + .12 * math.sin(math.pi * pr))
     u = ease((t - GOL_T) / .26)
     return (lerp(160, 860, u), lerp(1220, 1130, u), lerp(1.45, 1.12, u))
 
@@ -168,8 +176,10 @@ def sc_jam_kerja(c, t, t0):
     lapangan_bg(c, t, gawang_x=-1400)
     ax = lerp(300, 1900, ease((t - 13.2) / 6.6))
     bx, by, rot = bola_kaki(ax, t)
+    if _D.MODE[0] != 'bg': bayangan_berlapis(c, t, aron(x=ax, tq=.55, **giring_po(t)), 46, 3, .2)
     tokoh_sinematik(c, t, [aron(x=ax, **giring_po(t))], rim=(1, .9, .6))
     api_bola(c, bx, by, t, 1, .8)
+    bintang_jejak(c, [(bx - 40 - k * 26, by - 10 * math.sin(t * 8 + k)) for k in range(6, 0, -1)], t)
     bola(c, bx, by, 32, rot)
     for j in range(3):
         ph = (t * 2 + j / 3) % 1
@@ -231,6 +241,10 @@ def sc_salah(c, t, t0):
 def sc_mimpi(c, t, t0):
     """mimpi di stadion: Aron jersey no. 7, tendang kaki kiri, GOL, selebrasi SIUUU."""
     stadion_bg(c, t)
+    if _D.MODE[0] != 'fg':
+        for t0_, x_, y_, col in ((27.2, 500, 300, hx('#FF5A5F')), (27.55, 1500, 240, hx('#7FD0FF')), (28.42, 900, 260, hx('#FFE14D')),
+                                  (28.6, 300, 380, hx('#9BE36B')), (28.8, 1700, 360, hx('#F07AA8')), (29.0, 1100, 200, hx('#FFFFFF'))):
+            kembang_api(c, t, t0_, x_, y_, col)
     if t < 27.9:
         ax = lerp(1500, 1100, ease((t - 27.1) / .8))
         tokoh_sinematik(c, t, [{'who': 'aron', 'x': ax, 'y': YS, 'flip': True, **giring_po(t, flip=True)}], rim=(.7, .85, 1))
@@ -243,6 +257,7 @@ def sc_mimpi(c, t, t0):
         bola(c, lerp(1000, 200, u), YS - 30 - 300 * math.sin(math.pi * u), 32, -u * 12)
     else:
         lompat, sq = loncat(t, 28.4, .35, 55)
+        if _D.MODE[0] != 'fg': cahaya_belakang(c, 1100, 1100, 600, .7, (.85, .92, 1))
         tokoh_sinematik(c, t, [{'who': 'aron', 'x': 1100, 'y': YS + lompat, 'squash': sq, 'aF': (55, 30), 'aB': (-55, -30), 'expr': 'o', 'mouth': .85,
                               'eyes': 'squint', 'brows': 'angry'}], rim=(.7, .85, 1))
         k = kpop(t, 28.5, .25)
@@ -267,6 +282,9 @@ def sc_bangun(c, t, t0):
 def sc_semangat(c, t, t0):
     """semangat Aron: banyak SPK, bukan cuma banyak gol."""
     showroom_hidup(c, t)
+    if _D.MODE[0] != 'fg':
+        lampu_sorot(c, AX, 140, YS - 20, 260, .2)
+        if t > 34.3: cahaya_belakang(c, AX, 1120, 540, .55 * clamp((t - 34.3) / .4))
     n_spk = int(clamp((t - 32.6) / 1.2) * 12)
     def tumpuk(c, h):
         for k in range(min(n_spk, 8)):
@@ -321,13 +339,22 @@ def efek_bawah(c, t):
     E.focus_lines(c, t, 0.1, 0.9, cy=H * .45)
     E.focus_lines(c, t, 12.16, 13.0, cy=H * .5)
     E.focus_lines(c, t, 28.45, 29.2, cy=H * .45)
+    luar = 9.8 <= t < 20.0 or 24.55 <= t < 27.1
+    if not (27.1 <= t < 29.45):
+        latar_depan_blur(c, t, 'rumput' if luar else 'tanaman', -(CAM[0] - 1000) * .9)
     # lapisan depan (parallax > 1): bokeh lampu
     c.save(); c.translate(-(CAM[0] - 1000) * .6, 0)
     bokeh(c, t, 9, 3 if not (27.1 <= t < 29.45) else 8)
     c.restore()
 
 def efek_atas(c, t):
-    for t0_, kata, x_, y_, col, rot in ((KICK, "DUG!", 780, 1180, hx('#FFE14D'), -.12), (GOL_T, "SWISH!", 300, 930, hx('#7FFFB0'), .1),
+    if 27.1 <= t < 29.45:
+        lens_flare(c, 160, 170, .75); lens_flare(c, 960, 140, .5)
+    wipe_bola(c, t, 13.2 - .22); wipe_bola(c, t, 24.55 - .22)
+    if 26.95 <= t < 27.45:
+        c.save(); c.set_source_rgba(1, 1, 1, .5 * (1 - abs(t - 27.1) / .35)); c.paint(); c.restore()
+        cincin_waktu(c, W / 2, H / 2, t * 2, 1.0, 6)
+    for t0_, kata, x_, y_, col, rot in ((KICK, "DUG!", 250, 760, hx('#FFE14D'), -.12), (GOL_T, "SWISH!", 300, 930, hx('#7FFFB0'), .1),
                                         (13.35, "WUSS!", 330, 980, hx('#7FD0FF'), -.1), (22.0, "WUSS!", 780, 980, hx('#7FD0FF'), .1),
                                         (29.45, "JDUG!", 560, 640, hx('#FF8A8A'), -.08), (33.45, "TING!", 820, 820, hx('#FFE14D'), .1)):
         teks_komik(c, t, t0_, kata, x_, y_, col, 96, rot)

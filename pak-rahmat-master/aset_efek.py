@@ -598,3 +598,110 @@ def loncat(t, t0, dur=.45, h=60):
     if u < 1: return -h * math.sin(math.pi * u), -.08 * math.cos(math.pi * u) * (u < .5)
     v = (t - t0 - dur) / .18
     return 0, (.14 * (1 - v) if v < 1 else 0)
+
+
+# ------------------------------------------------------------ efek spektakuler
+def kembang_api(c, t, t0, x, y, col, n=42, r=380, dur=1.6):
+    """ledakan kembang api: percikan menyebar + jejak + jatuh pelan + kilau pusat."""
+    d = t - t0
+    if not (0 <= d < dur): return
+    rnd = random.Random(int(t0 * 100 + x))
+    k = eout(clamp(d / .7)); fade = 1 - clamp((d - dur * .55) / (dur * .45))
+    if d < .25:
+        g = cairo.RadialGradient(x, y, 2, x, y, 140); g.add_color_stop_rgba(0, 1, 1, .9, .9 * (1 - d / .25)); g.add_color_stop_rgba(1, *col, 0)
+        c.set_source(g); c.arc(x, y, 140, 0, 2 * math.pi); c.fill()
+    for i in range(n):
+        a = i * 2 * math.pi / n + rnd.uniform(-.06, .06); rr = r * rnd.uniform(.75, 1.05)
+        px = x + math.cos(a) * rr * k; py = y + math.sin(a) * rr * k + 120 * d * d
+        tx = x + math.cos(a) * rr * k * .75; ty = y + math.sin(a) * rr * k * .75 + 100 * d * d
+        c.move_to(tx, ty); c.line_to(px, py); c.set_source_rgba(*col, .55 * fade); c.set_line_width(4); c.stroke()
+        ell(c, px, py, 5, 5); fill(c, (1, 1, 1) if i % 3 == 0 else col, fade * (.6 + .4 * math.sin(t * 30 + i)))
+
+def lens_flare(c, lx, ly, a=1.0, cx=W / 2, cy=H / 2):
+    """kilau lensa dari sumber cahaya (koordinat layar) menyeberang ke arah tengah layar."""
+    if a <= .02: return
+    g = cairo.RadialGradient(lx, ly, 5, lx, ly, 260); g.add_color_stop_rgba(0, 1, 1, .92, .8 * a); g.add_color_stop_rgba(1, 1, 1, .92, 0)
+    c.set_source(g); c.arc(lx, ly, 260, 0, 2 * math.pi); c.fill()
+    c.move_to(lx - 420, ly); c.line_to(lx + 420, ly); c.set_source_rgba(1, 1, .95, .35 * a); c.set_line_width(5); c.stroke()
+    for f, r, col in ((.35, 46, (1, .7, .4)), (.6, 26, (.6, .8, 1)), (.85, 70, (.8, 1, .7)), (1.25, 34, (1, .6, .8)), (1.6, 90, (.7, .7, 1))):
+        px = lx + (cx - lx) * f; py = ly + (cy - ly) * f
+        g = cairo.RadialGradient(px, py, r * .2, px, py, r); g.add_color_stop_rgba(0, *col, .0); g.add_color_stop_rgba(.7, *col, .22 * a); g.add_color_stop_rgba(1, *col, 0)
+        c.set_source(g); c.arc(px, py, r, 0, 2 * math.pi); c.fill()
+
+def cahaya_belakang(c, x, y, r=520, a=.8, col=(1, .95, .7)):
+    """cahaya terang di belakang tokoh (siluet / pose kemenangan) + sinar memancar."""
+    if a <= .02: return
+    g = cairo.RadialGradient(x, y, 10, x, y, r); g.add_color_stop_rgba(0, *col, a); g.add_color_stop_rgba(.5, *col, a * .35); g.add_color_stop_rgba(1, *col, 0)
+    c.set_source(g); c.arc(x, y, r, 0, 2 * math.pi); c.fill()
+    for k in range(14):
+        a1 = k * math.pi / 7
+        poly(c, [(x, y), (x + r * 1.4 * math.cos(a1), y + r * 1.4 * math.sin(a1)), (x + r * 1.4 * math.cos(a1 + .1), y + r * 1.4 * math.sin(a1 + .1))])
+        fill(c, col, .12 * a)
+
+def bayangan_berlapis(c, t, p, dx, n=3, a=.22):
+    """afterimage: salinan transparan tokoh di belakang arah gerak (lari cepat)."""
+    for k in range(n, 0, -1):
+        q = dict(p); q['x'] = p['x'] - dx * k
+        c.push_group(); E.person(c, q['x'], q['y'], q['who'], q, s=q.get('s', 1.0), t=t - k * .05, flip=q.get('flip', False))
+        c.pop_group_to_source(); c.paint_with_alpha(a * (1 - (k - 1) / n))
+
+def swoosh(c, x, y, r, a0, a1, prog, col=(1, 1, 1), w=16):
+    """garis gerak melengkung (tendangan / ayunan)."""
+    if prog <= 0 or prog >= 1.4: return
+    al = 1 - clamp((prog - .7) / .7)
+    e = a0 + (a1 - a0) * min(1, prog)
+    for k in range(3):
+        c.new_path(); c.arc(x, y, r - k * 22, min(a0, e), max(a0, e))
+        c.set_source_rgba(*col, al * (.8 - k * .22)); c.set_line_width(w - k * 4); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+
+def wipe_bola(c, t, t0, dur=.45, r=700):
+    """transisi: bola raksasa menggelinding menyapu layar (koordinat layar)."""
+    d = (t - t0) / dur
+    if not (0 <= d < 1): return
+    x = lerp(-r, W + r, ease(d))
+    c.save(); c.translate(x, H / 2)
+    c.save(); c.scale(1, 1)
+    g = cairo.RadialGradient(-r * .3, -r * .3, r * .1, 0, 0, r); g.add_color_stop_rgb(0, 1, 1, 1); g.add_color_stop_rgb(1, *hx('#C9CED6'))
+    c.arc(0, 0, r, 0, 2 * math.pi); c.set_source(g); c.fill_preserve(); c.set_source_rgb(*OUT); c.set_line_width(14); c.stroke()
+    c.rotate(d * 8)
+    for k in range(6):
+        a = k * 2 * math.pi / 5 if k else 0
+        rr = 0 if k == 0 else r * .62
+        c.save(); c.translate(rr * math.cos(a), rr * math.sin(a))
+        for j in range(5):
+            aa = -math.pi / 2 + j * 2 * math.pi / 5
+            (c.move_to if j == 0 else c.line_to)(r * .2 * math.cos(aa), r * .2 * math.sin(aa))
+        c.close_path(); fill(c, hx('#1B1B1F')); c.restore()
+    c.restore(); c.restore()
+
+def cincin_waktu(c, x, y, t, a=1.0, n=4):
+    """bullet time: cincin gelombang mengembang di sekitar objek."""
+    for k in range(n):
+        ph = (t * 1.6 + k / n) % 1
+        r = 60 + ph * 420
+        c.new_path(); c.arc(x, y, r, 0, 2 * math.pi); c.set_source_rgba(1, 1, 1, .45 * a * (1 - ph)); c.set_line_width(6); c.stroke()
+
+def bintang_jejak(c, pts, t):
+    for k, (x, y) in enumerate(pts):
+        if k % 2: continue
+        s_ = (k + 1) / len(pts)
+        c.save(); c.translate(x + 10 * math.sin(t * 9 + k), y + 10 * math.cos(t * 7 + k)); c.rotate(t * 4 + k)
+        for j in range(5):
+            a1 = -math.pi / 2 + j * 2 * math.pi / 5; a2 = a1 + math.pi / 5
+            (c.move_to if j == 0 else c.line_to)(16 * s_ * math.cos(a1), 16 * s_ * math.sin(a1)); c.line_to(7 * s_ * math.cos(a2), 7 * s_ * math.sin(a2))
+        c.close_path(); fill(c, hx('#FFE14D'), .9 * s_); c.restore()
+
+def latar_depan_blur(c, t, jenis='tanaman', geser=0.0):
+    """objek dekat kamera yang lewat & kabur (kedalaman ruang); koordinat layar, geser = offset parallax."""
+    def kabur(x, y, rx, ry, col, a):
+        g = cairo.RadialGradient(x, y, 5, x, y, max(rx, ry))
+        g.add_color_stop_rgba(0, *col, a); g.add_color_stop_rgba(.7, *col, a * .8); g.add_color_stop_rgba(1, *col, 0)
+        c.save(); c.translate(x, y); c.scale(rx / max(rx, ry), ry / max(rx, ry)); c.translate(-x, -y)
+        c.set_source(g); c.arc(x, y, max(rx, ry), 0, 2 * math.pi); c.fill(); c.restore()
+    if jenis == 'tanaman':
+        for k, (x, y, col) in enumerate(((-60, 1820, (.16, .45, .2)), (40, 1700, (.22, .55, .25)), (1140, 1780, (.16, .45, .2)), (1060, 1880, (.2, .5, .22)))):
+            kabur(x + geser, y + 20 * math.sin(t * .8 + k), 170, 120, col, .85)
+    else:
+        for k in range(7):
+            x = (k * 190 + geser) % 1500 - 200
+            kabur(x, 1890 + 14 * math.sin(t + k), 120, 70, (.2, .55, .18), .8)
