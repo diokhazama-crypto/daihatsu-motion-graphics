@@ -222,6 +222,9 @@ def face(c, P, hy, po, t):
         ell(c, -54, hy + 6, 15, 18); fs(c, skin, 5)
         if hair == 'rollers':
             ell(c, -62, hy - 28, 30, 30); fs(c, hx('#3A2418'), 6)
+        if hair == 'ira':                                    # cepol rendah di belakang
+            ell(c, -58, hy - 30, 30, 27); fs(c, hx('#1E1612'), 6)
+            c.move_to(-74, hy - 40); c.curve_to(-62, hy - 50, -48, hy - 48, -40, hy - 38); c.set_source_rgba(1, 1, 1, .25); c.set_line_width(3); c.stroke()
         ell(c, 0, hy, 66, 66); fs(c, skin, 6)
     # hair on top
     if hair == 'peci':
@@ -256,6 +259,12 @@ def face(c, P, hy, po, t):
         c.move_to(-30, hy - 80); c.curve_to(0, hy - 92, 30, hy - 86, 50, hy - 70); c.set_source_rgba(1, 1, 1, .5); c.set_line_width(5); c.stroke()
         if P.get('peci'):
             poly(c, [(-62, hy - 34), (62, hy - 34), (56, hy - 92), (-56, hy - 92)]); fs(c, hx('#1B1B1F'), 6)
+    elif hair == 'ira':
+        c.move_to(-66, hy + 12); c.curve_to(-82, hy - 72, -22, hy - 102, 28, hy - 92); c.curve_to(72, hy - 82, 78, hy - 30, 66, hy + 8)
+        c.curve_to(60, hy - 30, 42, hy - 58, 14, hy - 62); c.curve_to(-18, hy - 60, -50, hy - 42, -66, hy + 12); c.close_path()
+        fs(c, hx('#1E1612'), 6)
+        c.move_to(14, hy - 62); c.curve_to(18, hy - 76, 22, hy - 86, 26, hy - 92); c.set_source_rgba(1, 1, 1, .22); c.set_line_width(3); c.stroke()
+        c.move_to(-40, hy - 72); c.curve_to(-14, hy - 90, 6, hy - 92, 18, hy - 88); c.set_source_rgba(1, 1, 1, .4); c.set_line_width(5); c.stroke()
     elif hair == 'caping':
         c.move_to(-66, hy); c.curve_to(-72, hy - 85, 66, hy - 92, 66, hy - 15); c.curve_to(30, hy - 45, -30, hy - 50, -66, hy)
         c.close_path(); fs(c, hx('#22191A'), 6)
@@ -593,6 +602,17 @@ def person(c, x, y, who, po=None, s=1.0, t=0.0, flip=False):
             c.move_to(-50, sh + 4); c.curve_to(-46, sh + 30, -48, sh + 60, -44, sh + 80); c.set_source_rgba(1, 1, 1, .12); c.set_line_width(5); c.stroke()
         else:
             rrect(c, -56, sh - 8, 112, tl, 30); fs(c, P.get('jacket', col), 6)
+        if P.get('hamil') and not sit:                      # perut hamil membulat, menonjol melebihi badan
+            bx_, by_, rx_, ry_ = 6, hip - 30, 84, 74
+            c.save(); c.translate(bx_, by_); c.scale(rx_, ry_); c.arc(0, 0, 1, 0, 2 * math.pi); c.restore()
+            c.set_source_rgb(*col); c.fill()
+            c.save(); c.translate(bx_, by_); c.scale(rx_, ry_); c.arc(0, 0, 1, math.radians(-40), math.radians(220)); c.restore()
+            c.set_source_rgb(*OUT); c.set_line_width(6); c.stroke()
+            c.save(); c.translate(bx_, by_); c.scale(rx_ * .8, ry_ * .78); c.arc(0, 0, 1, math.radians(-75), math.radians(-15)); c.restore()
+            c.set_source_rgba(1, 1, 1, .28); c.set_line_width(9); c.stroke()
+            c.save(); c.translate(bx_, by_); c.scale(rx_ * .88, ry_ * .86); c.arc(0, 0, 1, math.radians(100), math.radians(175)); c.restore()
+            c.set_source_rgba(0, 0, 0, .2); c.set_line_width(10); c.stroke()
+            c.move_to(-60, by_ + 40); c.curve_to(-20, by_ + 66, 30, by_ + 66, 70, by_ + 40); c.set_source_rgba(0, 0, 0, .15); c.set_line_width(4); c.stroke()
         if P.get('jacket'):
             poly(c, [(-26, sh - 6), (26, sh - 6), (0, sh + 70)]); fs(c, col, 4)
         if P.get('tie'):

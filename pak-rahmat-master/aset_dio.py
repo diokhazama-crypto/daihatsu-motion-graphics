@@ -27,6 +27,11 @@ CH['dio'] = dict(skin=DIO_SKIN, shirt=hx('#1F2F6B'), pants=hx('#D8CBB4'), hair='
                  collar=True, collar_col=hx('#1A285C'), collar_pipe=hx('#F4F1EA'), buttons=True, placket=True, seams=True,
                  pocket=True, pocket_flap=True, cuff=hx('#F4F1EA'), side_panel=True, chest_text="DAIHATSU", lanyard=True,
                  id_name="DIO", foot='sneaker', chino=True, belt=None, hd=True)
+# Ibu Ira - Sales Daihatsu (hamil): seragam sama dengan Dio, rambut disisir ke belakang + cepol, bibir merah, sepatu hitam
+CH['ira'] = dict(skin=hx('#E9B994'), shirt=hx('#1F2F6B'), pants=hx('#1E2433'), hair='ira', kind='man', lips=True, hamil=True,
+                 collar=True, collar_col=hx('#1A285C'), collar_pipe=hx('#F4F1EA'), buttons=True, placket=True, seams=True,
+                 cuff=hx('#F4F1EA'), chest_text="DAIHATSU", lanyard=True, id_name="IRA",
+                 foot='shoe', shoe_col=hx('#151517'), hd=True)
 
 def set_pucat(k):
     """k 0..1: kulit Dio memucat (0 = normal)."""
