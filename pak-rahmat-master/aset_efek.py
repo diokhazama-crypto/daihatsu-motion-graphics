@@ -705,3 +705,65 @@ def latar_depan_blur(c, t, jenis='tanaman', geser=0.0):
         for k in range(7):
             x = (k * 190 + geser) % 1500 - 200
             kabur(x, 1890 + 14 * math.sin(t + k), 120, 70, (.2, .55, .18), .8)
+
+
+# ------------------------------------------------------------ LATAR 3D SUNGGUHAN (plate Blender, lihat tes3d/plate3d_bangun.py)
+import os as _os
+_PLATE = {}
+PLATE_X0, PLATE_Y0 = -750, -150                     # sama dengan tes3d/util3d.py
+
+def plate3d(c, nama, split=None, f=.85):
+    """gambar latar 3D (PNG) sejajar dunia 2D; bagian atas garis split bergerak parallax f (lebih jauh)."""
+    if nama not in _PLATE:
+        _PLATE[nama] = cairo.ImageSurface.create_from_png(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'plate3d', nama + '.png'))
+    img = _PLATE[nama]
+    def gambar(c):
+        c.set_source_surface(img, PLATE_X0, PLATE_Y0); c.get_source().set_filter(cairo.FILTER_GOOD); c.paint()
+    if split is None:
+        gambar(c); return
+    c.save(); c.rectangle(-4000, -4000, 12000, split + 4000); c.clip(); lapisan(c, f, gambar); c.restore()
+    c.save(); c.rectangle(-4000, split, 12000, 6000); c.clip(); gambar(c); c.restore()
+
+def showroom_3d(c, t):
+    """showroom Daihatsu 3D (Blender) + debu cahaya + sinar jendela 2D."""
+    if _D.MODE[0] == 'fg': return
+    plate3d(c, 'showroom', 1370, .85)
+    sinar_jendela(c, t)
+    debu_cahaya(c, t, -300, 2400, 300, 1400, 60)
+
+def lapangan_3d(c, t, gawang=True):
+    """lapangan bola 3D (Blender) + awan, burung, bayangan awan, helai rumput 2D yang bergerak."""
+    if _D.MODE[0] == 'fg': return
+    plate3d(c, 'lapangan_gawang' if gawang else 'lapangan', 1330, .8)
+    def awan(c):
+        for k in range(6):
+            cx_ = (k * 700 + t * 22) % 5200 - 1600; cy_ = 120 + (k * 97 % 330)
+            for dx, dy, r in [(0, 0, 70), (75, -30, 85), (160, 0, 66), (80, 25, 70)]:
+                g = cairo.RadialGradient(cx_ + dx, cy_ + dy - r * .3, 5, cx_ + dx, cy_ + dy, r)
+                g.add_color_stop_rgba(0, 1, 1, 1, .95); g.add_color_stop_rgba(1, .86, .91, .97, .9)
+                ell(c, cx_ + dx, cy_ + dy, r, r * .8); c.set_source(g); c.fill()
+        for k in range(5):
+            bx = (t * 90 + k * 260) % 3600 - 800; by = 260 + 40 * k + 14 * math.sin(t * 2 + k); fl = math.sin(t * 12 + k) * 14
+            c.move_to(bx - 24, by - fl); c.curve_to(bx - 12, by - 10, bx - 4, by - 4, bx, by); c.curve_to(bx + 4, by - 4, bx + 12, by - 10, bx + 24, by - fl)
+            c.set_source_rgb(*hx('#2B2D33')); c.set_line_width(5); c.stroke()
+    lapisan(c, .15, awan)
+    for k in range(3):                                                         # bayangan awan berjalan
+        cx_ = (t * 60 + k * 1500) % 4800 - 1400
+        c.save(); c.translate(cx_, 1700 + k * 200); c.scale(1, .25); g = cairo.RadialGradient(0, 0, 50, 0, 0, 520)
+        g.add_color_stop_rgba(0, 0, .1, 0, .16); g.add_color_stop_rgba(1, 0, .1, 0, 0); c.set_source(g); c.arc(0, 0, 520, 0, 2 * math.pi); c.fill(); c.restore()
+
+def stadion_3d(c, t):
+    """stadion malam 3D (Blender) + bintang, kilatan kamera penonton, sorot lampu 2D."""
+    if _D.MODE[0] == 'fg': return
+    plate3d(c, 'stadion', 1305, .8)
+    rnd = random.Random(2)
+    for i in range(70):
+        ell(c, rnd.uniform(-700, 2700), rnd.uniform(-100, 600), 2.5, 2.5); fill(c, (1, 1, .9), .3 + .4 * math.sin(t * 3 + i))
+    rnd = random.Random(9)
+    for i in range(160):                                                       # kilatan kamera penonton
+        px = rnd.uniform(-600, 2600); py = rnd.uniform(1080, 1290)
+        if (t * 7 + i * .37) % 5 < .3:
+            g = cairo.RadialGradient(px, py, 2, px, py, 50); g.add_color_stop_rgba(0, 1, 1, 1, .9); g.add_color_stop_rgba(1, 1, 1, 1, 0)
+            c.set_source(g); c.arc(px, py, 50, 0, 2 * math.pi); c.fill()
+    for lx in (300, 1700):
+        lampu_sorot(c, lx, -200, 1400, 520, .08)

@@ -25,7 +25,7 @@ def akting(who, t, po):
 
 def showroom_hidup(c, t):
     """showroom + dunia hidup: figuran lalu-lalang, satpam di dekat kaca."""
-    showroom_px(c, t)
+    showroom_3d(c, t)                        # LATAR 3D SUNGGUHAN (Blender)
     if _D.MODE[0] == 'fg': return
     figuran_jalan(c, t, 'b2', -300, 2500, 1350, .74, 0, 9.0)
     figuran_jalan(c, t, 'b1', 2500, -300, 1352, .72, 4.0, 11.0)
@@ -115,7 +115,7 @@ def sc_cetak_gol(c, t, t0):
     """lapangan samping dealer: Aron cari posisi, tendang kaki KIRI (slow-motion), GOL! lalu FREEZE FRAME."""
     tl = t                                                                       # waktu latar (awan/burung tetap jalan)
     t = min(t, FREEZE[0])
-    lapangan_bg(c, tl)
+    lapangan_3d(c, tl, True)
     gol = t >= GOL_T
     if t < KICK - .15:
         ax = lerp(1300, 960, ease((t - 9.8) / 1.2))
@@ -173,7 +173,7 @@ def cam_gol(t):
 
 def sc_jam_kerja(c, t, t0):
     """jam kerja dipakai main bola: menggiring melintasi lapangan; TARGET PENJUALAN atau LIGA CHAMPIONS."""
-    lapangan_bg(c, t, gawang_x=-1400)
+    lapangan_3d(c, t, False)
     ax = lerp(300, 1900, ease((t - 13.2) / 6.6))
     bx, by, rot = bola_kaki(ax, t)
     if _D.MODE[0] != 'bg': bayangan_berlapis(c, t, aron(x=ax, tq=.55, **giring_po(t)), 46, 3, .2)
@@ -221,7 +221,7 @@ def sc_harga(c, t, t0):
 
 def sc_salah(c, t, t0):
     """salah masuk perusahaan: papan arah REAL MADRID vs DAIHATSU, Aron bingung."""
-    lapangan_bg(c, t, gawang_x=-1400)
+    lapangan_3d(c, t, False)
     for bx_, lbl, col, ang in ((1260, "REAL MADRID", hx('#F2C230'), -.08), (1260, "DAIHATSU", MERAH, .08)):
         pass
     c.rectangle(1190, 880, 22, 560); fill(c, hx("#7A5536"))
@@ -240,7 +240,7 @@ def sc_salah(c, t, t0):
 
 def sc_mimpi(c, t, t0):
     """mimpi di stadion: Aron jersey no. 7, tendang kaki kiri, GOL, selebrasi SIUUU."""
-    stadion_bg(c, t)
+    stadion_3d(c, t)
     if _D.MODE[0] != 'fg':
         for t0_, x_, y_, col in ((27.2, 500, 300, hx('#FF5A5F')), (27.55, 1500, 240, hx('#7FD0FF')), (28.42, 900, 260, hx('#FFE14D')),
                                   (28.6, 300, 380, hx('#9BE36B')), (28.8, 1700, 360, hx('#F07AA8')), (29.0, 1100, 200, hx('#FFFFFF'))):
