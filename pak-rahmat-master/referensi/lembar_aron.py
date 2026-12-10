@@ -9,13 +9,13 @@ from aset_dasar import hx, text, rrect, fs
 W, H = 3100, 960
 s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(s)
 g = cairo.LinearGradient(0, 0, 0, H); g.add_color_stop_rgb(0, *hx('#EAF6EC')); g.add_color_stop_rgb(1, *hx('#BFE0C4')); c.set_source(g); c.paint()
-POSE = [("SANTAI", 'aron', dict(aF=(12, 18), aB=(-10, -14), expr='smile', eyes='open'), None),
-        ("GIRING BOLA (KIRI)", 'aron', dict(aF=(30, 30), aB=(-30, 30), expr='grin', eyes='open', brows='up', step=1, look=(4, 4)), 'giring'),
-        ("TENDANG KAKI KIRI", 'aron', dict(aF=(60, 40), aB=(-120, -20), expr='o', mouth=.4, eyes='wide', brows='angry', tendang=1.0, look=(6, 2)), 'tendang'),
-        ("SELEBRASI GOL", 'aron', dict(aF=(155, -30), aB=(-155, 30), expr='grin', eyes='happy', brows='up'), None),
-        ("SELEBRASI ALA IDOLA", 'aron', dict(aF=(55, 30), aB=(-55, -30), expr='o', mouth=.8, eyes='squint', brows='angry'), 'siuu'),
-        ("SERAGAM SALES", 'aron_sales', dict(aF=(30, -60), aB=(-10, -14), expr='grin', eyes='open', brows='up',
-                                              hold=lambda c, h: D.bola(c, h[0] + 6, h[1] - 10, 30)), None)]
+POSE = [("SANTAI", 'aron_sales', dict(aF=(12, 18), aB=(-10, -14), expr='smile', eyes='open'), None),
+        ("GIRING BOLA (KIRI)", 'aron_sales', dict(aF=(30, 30), aB=(-30, 30), expr='grin', eyes='open', brows='up', step=1, look=(4, 4)), 'giring'),
+        ("TENDANG KAKI KIRI", 'aron_sales', dict(aF=(60, 40), aB=(-120, -20), expr='o', mouth=.4, eyes='wide', brows='angry', tendang=1.0, look=(6, 2)), 'tendang'),
+        ("SELEBRASI ALA IDOLA", 'aron_sales', dict(aF=(55, 30), aB=(-55, -30), expr='o', mouth=.8, eyes='squint', brows='angry'), 'siuu'),
+        ("PEGANG BOLA (KIRI)", 'aron_sales', dict(aF=(30, -60), aB=(-10, -14), expr='grin', eyes='open', brows='up',
+                                                   hold=lambda c, h: D.bola(c, h[0] + 6, h[1] - 10, 30)), None),
+        ("MIMPI: JERSEY NO. 7", 'aron', dict(aF=(155, -30), aB=(-155, 30), expr='grin', eyes='happy', brows='up'), None)]
 for i, (lbl, who, po, prop) in enumerate(POSE):
     x = 220 + i * 490
     lib.person(c, x, 840 - (70 if prop == 'siuu' else 0), who, po, s=1.45, t=1.0 + i * .7)
@@ -34,5 +34,5 @@ for i, (lbl, who, po, prop) in enumerate(POSE):
 c.save(); c.translate(W - 170, 120); c.rotate(.08)
 rrect(c, -140, -48, 280, 96, 20); fs(c, hx('#D7141A'), 7); text(c, "KIDAL!", 0, 0, 56, (1, 1, 1), font="Inter Black")
 c.restore()
-text(c, "ARON - SALES DAIHATSU (CALON PEMAIN BOLA)", W / 2, 50, 44, hx('#1E5A2A'), font="Inter Black")
+text(c, "ARON - SALES DAIHATSU (KIDAL, HOBI BOLA)", W / 2, 50, 44, hx('#1E5A2A'), font="Inter Black")
 s.write_to_png('Aron_lembar_karakter.png'); print('ok')

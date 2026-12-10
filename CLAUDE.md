@@ -36,8 +36,8 @@ Sensor nama jika diminta: "tiiit" 1000 Hz + balok hitam.
 - Tokoh: Pak Rahmat (peci hitam, kumis, kaos hijau), Bu Rahmat (CH burahmat), anak, Bu Julit (daster ungu, rol rambut pink),
   teman julit (friend), Dio - Sales Daihatsu (CH['dio'], jangan diubah), Pak Bos (CH['pakbos']: tokoh orisinal, safari krem,
   badan gendut, safari=True; jangan dibuat mirip orang sungguhan), Ibu Ira (CH['ira']: sales Daihatsu hamil, seragam seperti Dio,
-  rambut cepol, tanpa jilbab), Pak Hendra SPV (CH['hendra']: kemeja putih, dasi merah, alis tebal menukik), Aron (CH['aron'] jersey putih no. 7 /
-  CH['aron_sales'] seragam; KIDAL: tendang & pegang bola dengan kiri; idola pemain bernomor 7 -> pakai selebrasi/nomor, bukan wajah orang asli), pembeli b1-b4, Kepala Dapur MBG, koki, murid, guru.
+  rambut cepol, tanpa jilbab), Pak Hendra SPV (CH['hendra']: kemeja putih, dasi merah, alis tebal menukik), Aron (CH['aron_sales'] seragam Daihatsu + sneaker putih-hitam
+  [beda dari Dio], kulit lebih putih; CH['aron'] jersey no. 7 hanya untuk mimpi; KIDAL: tendang & pegang bola dengan kiri; idola pemain bernomor 7 -> pakai selebrasi/nomor, bukan wajah orang asli), pembeli b1-b4, Kepala Dapur MBG, koki, murid, guru.
 - Awalan nama file: `PakRahmat_GranMax_ep<N>_`.
 
 ## Ringkasan episode
@@ -58,3 +58,6 @@ Sensor nama jika diminta: "tiiit" 1000 Hz + balok hitam.
 - ep901 Ibu Ira sales hamil (34 dtk, lucu-lucuan grup sales, tidak diunggah): dimarahi Pak Hendra SPV, bayi di perut ikut kerja,
   kata pertama "mau DP berapa, Pak?", bos dapat pencerahan. WATERMARK = None, CTA = None. Properti: showroom_bg, kursi, bayi, kartu_nama.
   Nomor 9xx dipakai untuk video lepas supaya tidak bentrok dengan episode seri.
+- ep902 Aron sales hobi bola (35,6 dtk, belum dibuat; tunggu "kerjakan"). Permintaan adegan: latar & bangunan 2,5D detail (tidak flat,
+  bergradasi + cahaya), banyak partikel & efek, kamera parallax (lapisan latar bergerak beda kecepatan) dengan zoom in/out, gerak halus,
+  kualitas lebih bagus dari PRO PLUS biasa. Aron main bola dengan seragam Daihatsu; idola no. 7 lewat selebrasi "SIUUU", bukan wajah asli.

@@ -183,6 +183,15 @@ def foot(c, x, y, P, ex):
             for k in range(8):
                 c.move_to(x - 24 + k * 7, y + 18); c.line_to(x - 22 + k * 7, y + 15); c.set_source_rgba(0, 0, 0, .3); c.set_line_width(1.5); c.stroke()
         return
+    if kind == 'sneaker_ph':                                 # sneaker putih-hitam (Aron), beda dari sepatu navy Dio
+        ell(c, x + 4, y + 2, 31, 15); fs(c, hx('#FAFAFA'), 5)
+        c.move_to(x - 22, y - 4); c.curve_to(x - 8, y - 12, x + 10, y - 12, x + 22, y); c.set_source_rgb(*hx('#151517')); c.set_line_width(6); c.stroke()
+        c.move_to(x - 8, y + 4); c.curve_to(x + 2, y - 4, x + 14, y - 4, x + 26, y + 4); c.set_source_rgb(*hx('#151517')); c.set_line_width(4); c.stroke()
+        rrect(c, x - 28, y + 8, 66, 10, 4); fs(c, hx('#151517'), 2)
+        rrect(c, x - 28, y - 9, 6, 12, 2); fill(c, hx('#151517'))
+        for k in range(3):
+            c.move_to(x - 6 + k * 8, y - 12); c.line_to(x + 2 + k * 8, y - 6); c.set_source_rgb(*hx('#9AA1A9')); c.set_line_width(2.5); c.stroke()
+        return
     if kind == 'bola':                                       # sepatu bola kuning stabilo
         ell(c, x + 4, y, 30, 14); fs(c, hx('#D9F23A'), 5)
         c.move_to(x - 16, y - 2); c.curve_to(x - 4, y - 8, x + 10, y - 8, x + 24, y - 2); c.set_source_rgb(*hx('#151517')); c.set_line_width(4); c.stroke()

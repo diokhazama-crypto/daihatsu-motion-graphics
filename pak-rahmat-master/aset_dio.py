@@ -33,13 +33,13 @@ CH['ira'] = dict(skin=hx('#E9B994'), shirt=hx('#1F2F6B'), pants=hx('#1E2433'), h
                  cuff=hx('#F4F1EA'), chest_text="DAIHATSU", lanyard=True, id_name="IRA",
                  foot='shoe', shoe_col=hx('#151517'), hd=True)
 # Aron - Sales Daihatsu yang hobi sepak bola, KIDAL (tendang & pegang bola dengan kiri). Dua kostum: jersey & seragam sales
-SKIN_ARON = hx('#C98E62')
+SKIN_ARON = hx('#EDC7A6')      # lebih putih (permintaan pengguna)
 CH['aron'] = dict(skin=SKIN_ARON, shirt=hx('#F7F8FA'), pants=hx('#F2F3F5'), hair='aron', kind='man', jersey=hx('#2E6BD6'), nomor=7,
                   cuff=hx('#2E6BD6'), celana_pendek=True, kaos_kaki=hx('#F4F5F7'), foot='bola')
 CH['aron_sales'] = dict(skin=SKIN_ARON, shirt=hx('#1F2F6B'), pants=hx('#D8CBB4'), hair='aron', kind='man',
                         collar=True, collar_col=hx('#1A285C'), collar_pipe=hx('#F4F1EA'), buttons=True, placket=True, seams=True,
                         pocket=True, pocket_flap=True, cuff=hx('#F4F1EA'), side_panel=True, chest_text="DAIHATSU", lanyard=True,
-                        id_name="ARON", foot='sneaker', chino=True, hd=True)
+                        id_name="ARON", foot='sneaker_ph', chino=True, hd=True)
 
 def bola(c, x, y, r, rot=0.0):
     """bola sepak putih-hitam."""
