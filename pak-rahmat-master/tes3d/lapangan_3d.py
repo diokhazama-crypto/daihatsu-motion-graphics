@@ -40,11 +40,11 @@ def teks(isi, loc, size, m, rot=(math.pi / 2, 0, 0), extrude=.05):
     o.data.materials.append(m); return o
 
 # ---------- material (gaya kartun: warna cerah, sedikit kilap)
-M_RUMPUT1 = mat('rumput1', (.16, .55, .16), .9); M_RUMPUT2 = mat('rumput2', (.22, .66, .2), .9)
+M_RUMPUT1 = mat('rumput1', (.035, .22, .04), .9); M_RUMPUT2 = mat('rumput2', (.06, .32, .06), .9)
 M_PUTIH = mat('putih', (.95, .95, .95), .35); M_MERAH = mat('merah', (.85, .05, .06), .4)
 M_DINDING = mat('dinding', (.93, .93, .95), .5); M_KACA = mat('kaca', (.35, .62, .85), .05, metal=.3)
-M_PAGAR = mat('pagar', (.93, .86, .72), .8); M_TIANG = mat('tiang', (.45, .3, .2), .8)
-M_DAUN = mat('daun', (.18, .5, .2), .9); M_BATANG = mat('batang', (.4, .27, .16), .9)
+M_PAGAR = mat('pagar', (.7, .55, .38), .8); M_TIANG = mat('tiang', (.45, .3, .2), .8)
+M_DAUN = mat('daun', (.04, .2, .05), .9); M_BATANG = mat('batang', (.4, .27, .16), .9)
 M_HITAM = mat('hitam', (.05, .05, .06), .5); M_JARING = mat('jaring', (1, 1, 1), .5)
 M_ATAP = mat('atap', (.75, .78, .82), .6)
 
@@ -92,24 +92,28 @@ BOLA = bola_((-4.0, 8.0, 1.3), .22, M_PUTIH)
 
 # ---------- langit, matahari, kamera
 w = bpy.data.worlds.new('langit'); sc.world = w; w.use_nodes = True
-bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (.45, .7, 1.0, 1); bg.inputs['Strength'].default_value = 1.0
+bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (.18, .42, .95, 1); bg.inputs['Strength'].default_value = .8
 bpy.ops.object.light_add(type='SUN', location=(10, -10, 20)); sun = bpy.context.object
-sun.data.energy = 4.0; sun.rotation_euler = (math.radians(50), math.radians(15), math.radians(35)); sun.data.angle = math.radians(3)
+sun.data.energy = 3.2; sun.rotation_euler = (math.radians(50), math.radians(15), math.radians(35)); sun.data.angle = math.radians(3)
 
 bpy.ops.object.camera_add(); cam = bpy.context.object; sc.camera = cam
 cam.data.lens = 28
-tgt = bpy.data.objects.new('target', None); sc.collection.objects.link(tgt); tgt.location = (-4.0, 9.0, 1.0)
+tgt = bpy.data.objects.new('target', None); sc.collection.objects.link(tgt); tgt.location = (-2.0, 13.0, 2.0)
 con = cam.constraints.new('TRACK_TO'); con.target = tgt; con.track_axis = 'TRACK_NEGATIVE_Z'; con.up_axis = 'UP_Y'
 
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SPL; sc.cycles.use_denoising = True
 sc.render.resolution_x = RW; sc.render.resolution_y = RH; sc.render.film_transparent = False
-sc.view_settings.view_transform = 'Standard'
+sc.view_settings.view_transform = 'AgX'
+try:
+    sc.view_settings.look = 'AgX - Punchy'
+except Exception:
+    pass
 
 for f in range(NFR):
     u = f / max(1, NFR - 1)
-    ang = math.radians(-70 + 50 * u)                                    # kamera mengitari bola (orbit)
-    R_ = 9.0
-    cam.location = (tgt.location.x + R_ * math.cos(ang), tgt.location.y + R_ * math.sin(ang), 2.2 + .6 * math.sin(u * math.pi))
+    ang = math.radians(-125 + 70 * u)                                   # kamera mengitari (orbit) dari arah lapangan
+    R_ = 14.0
+    cam.location = (tgt.location.x + R_ * math.cos(ang), tgt.location.y + R_ * math.sin(ang), 1.6 + .8 * math.sin(u * math.pi))
     BOLA.location = (-4.0 - 4.5 * u, 8.0 + 3.8 * u, 1.3 + 1.4 * math.sin(u * math.pi))
     BOLA.rotation_euler = (u * 12, u * 7, 0)
     sc.render.filepath = os.path.join(out, f'f{f:04d}.png')
