@@ -18,7 +18,7 @@ lib.GOYANG_KEPALA = False; lib.GOYANG_BADAN = False
 # ------------------------------------------------------------ jalan kampung 3D (menggantikan E.street 2D)
 def _jalan3d(c, t, st):
     tod = st.get('tod', 'day'); malam = tod == 'night'
-    kampung_3d(c, t, sore=(malam or tod == 'sore'), daun=not malam)
+    kampung_3d(c, t, sore=(malam or tod == 'sore'), daun=not malam, toko=st.get('toko', 'normal'))
     fg = _D4.MODE[0] == 'fg'
     if malam:
         atur_cahaya('malam')

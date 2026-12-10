@@ -574,16 +574,16 @@ def tokoh_sinematik(c, t, people, rim=(1, .9, .6), bayang=True):
 # ------------------------------------------------------------ tokoh menyatu dengan cahaya latar 3D
 # dari = arah datang cahaya utama (layar: x kanan +, y bawah +); kali = warna multiply (suasana), kunci = warna cahaya utama
 CAHAYA_PRESET = {
-    'showroom': dict(kali=(1.0, .985, .96), kunci=(1, .96, .86), dari=(-1, -.7), kuat=.16, pantul=(.78, .84, .92), pantul_a=.13,
-                     rim=(1, .97, .9), rim_a=.55, bayang=.16, miring=.3, pipih=.14),
-    'siang':    dict(kali=(1.0, .98, .92), kunci=(1, .9, .62), dari=(1, -.8), kuat=.20, pantul=(.55, .8, .4), pantul_a=.12,
-                     rim=(1, .9, .6), rim_a=.85, bayang=.26, miring=.85, pipih=.28),
+    'showroom': dict(kali=(1.0, .985, .96), kunci=(1, .96, .86), dari=(-1, -.7), kuat=.09, pantul=(.78, .84, .92), pantul_a=.13,
+                     rim=(1, .97, .9), rim_a=.22, bayang=.16, miring=.3, pipih=.14),
+    'siang':    dict(kali=(1.0, .98, .92), kunci=(1, .9, .62), dari=(1, -.8), kuat=.11, pantul=(.55, .8, .4), pantul_a=.12,
+                     rim=(1, .9, .6), rim_a=.3, bayang=.26, miring=.85, pipih=.28),
     'sore':     dict(kali=(1.0, .9, .78), kunci=(1, .7, .4), dari=(1, -.4), kuat=.24, pantul=(.8, .6, .4), pantul_a=.12,
-                     rim=(1, .75, .4), rim_a=.95, bayang=.3, miring=1.4, pipih=.22),
+                     rim=(1, .75, .4), rim_a=.4, bayang=.3, miring=1.4, pipih=.22),
     'malam':    dict(kali=(.8, .86, 1.0), kunci=(.75, .86, 1), dari=(0, -1), kuat=.20, pantul=(.35, .55, .4), pantul_a=.10,
-                     rim=(.72, .86, 1), rim_a=.95, bayang=.3, miring=0.0, pipih=.22),
+                     rim=(.72, .86, 1), rim_a=.5, bayang=.3, miring=0.0, pipih=.22),
     'dalam':    dict(kali=(1.0, .97, .92), kunci=(1, .93, .8), dari=(-1, -.9), kuat=.14, pantul=(.85, .75, .6), pantul_a=.10,
-                     rim=(1, .92, .8), rim_a=.4, bayang=.16, miring=.25, pipih=.14),
+                     rim=(1, .92, .8), rim_a=.18, bayang=.16, miring=.25, pipih=.14),
 }
 CAHAYA = [None]
 _D.CAHAYA = CAHAYA                                  # gaya.scene_draw mengosongkannya tiap adegan
@@ -835,7 +835,49 @@ def stadion_3d(c, t):
         lampu_sorot(c, lx, -200, 1400, 520, .08)
 
 
-def kampung_3d(c, t, sore=False, daun=True):
+def detail_toko(c, t, mode='normal'):
+    """detail 2D asli toko (aset_kampung) ditempel sejajar kedalaman latar 3D: kemasan berlabel di rak, timbangan, toples,
+    kalkulator, rak telur, karung BERAS, blek kerupuk, papan HARGA HARI INI, plang JL. MAWAR."""
+    from aset_kampung import SHELF_ITEMS, product, timbangan, toples, rak_telur, blek_kerupuk, chalkboard, PRODUCT_COLS
+    def lapis(sk, tx, ty, fn):
+        def g(c):
+            c.save(); c.translate(tx, ty); c.scale(sk, sk); fn(c); c.restore()
+        lapisan(c, .85, g)
+    def rak(c):                                                      # rak belakang (kedalaman 8,7 m)
+        for (sx, yb, kind, col, w, h, r) in SHELF_ITEMS:
+            if mode == 'kosong' and r > .12: continue
+            product(c, sx, yb, kind, col, w, h)
+        for k in range(3):
+            xx = 1290 + k * 28
+            for j in range(5):
+                rrect(c, xx, 760 + j * 30, 22, 27, 3); fs(c, hx(PRODUCT_COLS[(k * 5 + j) % 9]), 2)
+    lapis(.696, 283, 382, rak)
+    def meja(c):                                                     # meja kasir (kedalaman 3,2 m)
+        if mode != 'kosong':
+            for i in range(8):
+                product(c, 885 + i * 70, 1320, ['kotak', 'kaleng', 'mie', 'gula'][i % 4], PRODUCT_COLS[i % 9], 44, 70)
+        timbangan(c, 930, 1140, .9, .35 + .05 * math.sin(t * 2))
+        for i, col in enumerate(['#E5473B', '#2E86DE', '#F2C230']): toples(c, 1110 + i * 72, 1140, col)
+        rrect(c, 1340, 1110, 60, 30, 4); fs(c, hx('#3A3A44'), 3)
+        for k in range(6):
+            c.rectangle(1346 + (k % 3) * 18, 1116 + (k // 3) * 11, 12, 7); fill(c, (1, 1, 1), .7)
+        rak_telur(c, 1400, 1130, 0)
+    lapis(.862, 112, 159, meja)
+    def lantai(c):                                                   # karung beras & blek kerupuk di lantai toko
+        blek_kerupuk(c, 770, 1340)
+        if mode not in ('kosong', 'habis'):
+            for (sx, sy) in [(760, 1300), (860, 1306), (810, 1232)]: E.sack(c, sx - 20 + 40, sy, 110, 72)
+    lapis(.9, 100, 164, lantai)
+    def plang(c):                                                    # plang jalan + tempelan di tiang listrik
+        x = 526
+        rrect(c, x - 70, 740, 110, 34, 6); fs(c, hx('#2E7D32'), 4); text(c, "JL. MAWAR", x - 15, 757, 18, (1, 1, 1))
+        for k in range(3):
+            c.rectangle(x - 12, 1000 + k * 60, 24, 40); fill(c, hx(['#F2C230', '#FFFFFF', '#F07AA8'][k]), .9)
+        rrect(c, x + 14, 860, 40, 56, 4); fs(c, (1, 1, 1), 3); rrect(c, x + 20, 868, 28, 14, 2); fs(c, hx('#2B2B2B'), 2)   # meteran listrik
+    lapisan(c, .85, plang)
+    chalkboard(c, 400, 1440, ["Beras 5kg ... 75rb", "Minyak 1L ... 18rb", "Gula 1kg ... 17rb", "Telur 1kg ... 28rb", "Gas 3kg ... 22rb"])
+
+def kampung_3d(c, t, sore=False, daun=True, toko='normal'):
     """KAMPUNG PAK RAHMAT 3D (Blender): toko sembako (X 620..1720), rumah Bu Julit (X 1850..2710), rumah biru kiri,
     jalan aspal di depan; tokoh berdiri di trotoar Y = 1430. Ditambah awan & burung 2D bergerak + daun gugur."""
     atur_cahaya('sore' if sore else 'siang')
@@ -854,5 +896,6 @@ def kampung_3d(c, t, sore=False, daun=True):
             c.move_to(bx - 22, by - fl); c.curve_to(bx - 11, by - 9, bx - 4, by - 4, bx, by); c.curve_to(bx + 4, by - 4, bx + 11, by - 9, bx + 22, by - fl)
             c.set_source_rgb(*hx('#2B2D33')); c.set_line_width(5); c.stroke()
     lapisan(c, .12, awan)
+    if toko: detail_toko(c, t, toko)
     if daun: daun_gugur(c, t, 8)
 

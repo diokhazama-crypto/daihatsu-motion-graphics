@@ -118,11 +118,14 @@ def tod_at(t):
     if t >= 51.15: return 'cliff'
     return 'morning'
 
+BLOOM = 1.0             # pengali pendaran cahaya (gaya.py menurunkannya untuk episode FILM)
+
 def post(surf, t, whip):
     tod = tod_at(t)
     a = np.ndarray((H, W, 4), np.uint8, surf.get_data())
     rgb = a[:, :, :3].astype(np.float32)
     thr, stren = (165, .55) if tod in ('night', 'cliff') else (205, .3)
+    stren *= BLOOM
     sm = np.asarray(Image.fromarray(a[:, :, :3]).resize((W // 4, H // 4), Image.BILINEAR)).astype(np.float32)
     lum = sm.mean(axis=2, keepdims=True)
     bright = np.clip((lum - thr) / 50, 0, 1) * sm

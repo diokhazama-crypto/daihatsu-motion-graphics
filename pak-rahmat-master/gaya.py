@@ -351,8 +351,8 @@ def film(surf):
     lum = x[:, :, 0] * .114 + x[:, :, 1] * .587 + x[:, :, 2] * .299
     sh = np.clip(1 - lum * 2, 0, 1)[..., None]; hl = np.clip(lum * 2 - 1, 0, 1)[..., None]
     x = x + sh * np.array([.035, .018, -.02], np.float32) + hl * np.array([-.03, .0, .03], np.float32)
-    x = x + .09 * (x - .5) * (1 - np.abs(2 * x - 1))       # kurva-S
-    x = .025 + x * .975
+    x = x + .12 * (x - .5) * (1 - np.abs(2 * x - 1))       # kurva-S (kontras, detail tetap)
+    x = x - .05 * np.clip(x - .8, 0, 1) / .2                 # redam area sangat terang agar tidak putih menyilaukan
     np.copyto(a[:, :, :3], (np.clip(x, 0, 1) * 255 + .5).astype(np.uint8))
     surf.mark_dirty()
 
@@ -379,6 +379,7 @@ def render(fi):
     else:
         _adegan(surf, c, t)
     if hasattr(EP, 'efek_bawah'): EP.efek_bawah(c, t)
+    P.BLOOM = getattr(EP, 'BLOOM', .35 if getattr(EP, 'FILM', False) else 1.0)
     P.post(surf, min(t, VDUR), 0.0)
     if getattr(EP, 'FILM', False): film(surf)
     c = cairo.Context(surf)
