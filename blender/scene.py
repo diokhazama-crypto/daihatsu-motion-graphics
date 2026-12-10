@@ -48,6 +48,10 @@ def ghost_mat(name, col):
     nt.links.new(fac.outputs[0], mix.inputs[0])
     nt.links.new(mix0.outputs[0], mix.inputs[1]); nt.links.new(pb.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs[0])
+    try: m.surface_render_method = "BLENDED"      # EEVEE 4.2+
+    except Exception:
+        try: m.blend_method = "BLEND"
+        except Exception: pass
     return m
 
 def link(o, parent=None, m=None):
@@ -132,6 +136,11 @@ def body_z(t):
         u = (t-27.9)/1.1; z += -0.05*math.sin(min(1, u*1.3)*math.pi/2)
     elif t >= 29.0:
         z += -0.05*math.exp(-(t-29.0)*6.0)
+    # demo shock rusak: ditekan lagi, lalu mantul berkali-kali
+    if 32.6 <= t < 33.3:
+        z += -0.05*math.sin(min(1, (t-32.6)/0.7)*math.pi/2)
+    elif t >= 33.3:
+        z += bounce(t, 33.3, -0.05, freq=1.7, decay=0.8)
     # kalau shock bagus: balik cepat tanpa mantul
     return z
 
@@ -167,8 +176,8 @@ def build():
     try: w.use_nodes = True
     except Exception: pass
     bg = w.node_tree.nodes["Background"]
-    bg.inputs[0].default_value = (0.95, 0.80, 0.62, 1); bg.inputs[1].default_value = 0.9
-    sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 4.5; sun.color = (1, 0.78, 0.55); sun.angle = 0.08
+    bg.inputs[0].default_value = (0.95, 0.80, 0.62, 1); bg.inputs[1].default_value = 0.45
+    sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 3.0; sun.color = (1, 0.78, 0.55); sun.angle = 0.08
     so = bpy.data.objects.new("sun", sun); bpy.context.collection.objects.link(so)
     so.rotation_euler = (math.radians(58), math.radians(8), math.radians(-35))
     for nm, loc, en, col in (("fillA", (7, -5, 4), 600, (1, 0.9, 0.8)), ("fillB", (0, 5, 5), 350, (0.9, 0.95, 1))):
@@ -300,7 +309,7 @@ def build():
     # batang stabilizer (bar)
     bar = curve("bar", [(1.05, -0.62, 0.29), (1.05, -0.55, 0.28), (1.05, 0.55, 0.28), (1.05, 0.62, 0.29)], 0.017, M["dark"], body)
     # ---- ball joint besar di (30,0,0) ----
-    bj = empty("BJ", (30, 0, 0))
+    bj = empty("BJ", (0, 0, 0))   # dibangun di origin (boolean), lalu dipindah
     socket = box("socket", (0, 0, 0), (1.05, 1.05, 0.8), M["cup"], bj, bevel=0.04)
     sc_ = sph("cav", (0, 0, 0.06), 0.40, M["inner"])
     bool_diff(socket, sc_)
@@ -311,26 +320,22 @@ def build():
     cut2 = box("cut2", (0, -0.6, 0), (3, 1.2, 3), M["cup"]); bool_diff(sh, cut2)
     cut3 = box("cut3", (0, 0, 0.6), (3, 3, 1), M["cup"]); bool_diff(sh, cut3)
     ballg = empty("ballg", (0, 0, 0.06), bj)
-    sph("ball", (0, 0, 0), 0.33, M["chrome"], ballg)
+    ball = sph("ball", (0, 0, 0), 0.33, M["chrome"], ballg)
     cyl("neck", (0, 0, 0.45), 0.07, 0.35, M["stud"], ballg)
     cyl("stud", (0, 0, 1.05), 0.14, 0.9, M["stud"], ballg)
     for i in range(14):
         cyl(f"thr{i}", (0, 0, 0.67 + i*0.055), 0.155, 0.02, M["stud"], ballg)
     cyl("nut", (0, 0, 0.56), 0.27, 0.16, M["stud"], ballg, verts=6)
     cyl("washer", (0, 0, 0.47), 0.31, 0.03, M["steel"], ballg)
-    # boot (karet pleated) dari kerucut + cincin
-    for i in range(6):
-        r_ = 0.30 + i*0.035
-        cyl(f"pleat{i}", (0, 0, 0.30 - i*0.0 + 0.0), 0.001, 0.001, M["rubber"], ballg) if False else None
-    cone = bpy.data.objects.new("x", None)  # placeholder (tidak dipakai)
-    bpy.data.objects.remove(cone)
+    for i in range(5):  # boot karet bergelombang
+        cyl(f"pleat{i}", (0, 0, 0.30 + i*0.03), 0.30 - i*0.025 + (0.02 if i % 2 else 0), 0.03, M["rubber"], ballg, verts=40)
     # lengan pegangan socket
     box("arm_bj", (0.9, 0, -0.05), (1.2, 0.4, 0.25), M["cup"], bj, bevel=0.02)
     box("arm_bj2", (0, 0, -0.55), (1.6, 1.0, 0.2), M["dark"], bj)
-    # pegas besar di belakang ball joint
-    pts = [(0.45*math.cos(t_), 1.6 + 0.0, 0) for t_ in [0]]
+    bj.location = (30, 0, 1.0)
     # ---- tangan ----
     hand = empty("Hand")
+    hand.rotation_euler = (0, math.radians(25), math.radians(200))
     box("palm", (0, 0, 0), (0.16, 0.16, 0.035), M["skin"], hand, bevel=0.015)
     for k in range(4):
         box(f"f{k}", (0.14, -0.06 + k*0.04, 0.0), (0.12, 0.034, 0.028), M["skin"], hand, bevel=0.012)
@@ -338,81 +343,83 @@ def build():
     cyl("arm", (-0.45, 0, 0.0), 0.055, 0.7, M["skin"], hand, rot=(0, math.radians(90), 0), verts=20)
     cyl("slv", (-0.95, 0, 0.0), 0.075, 0.6, M["sleeve"], hand, rot=(0, math.radians(90), 0), verts=20)
     return dict(M=M, car=car, body=body, wheelF=wheelF, wheelR=wheelR, spin=spin, sus=sus,
-                bj=bj, ballg=ballg, hand=hand)
+                bj=bj, ballg=ballg, ball=ball, hand=hand)
 
 # ---------- animasi ----------
-def key(o, path, f, v, idx=-1):
-    setattr(o, path, v) if idx < 0 else None
-    o.keyframe_insert(path, frame=f, index=idx)
+HAND_PARK = (0, 0, 50)
+
+def xray_at(t):
+    """0 = bodi tembus pandang (X-ray), 1 = cat putih biasa."""
+    return 1.0 if 25.0 <= t < 35.0 else 0.0
+
+def ball_state(t):
+    """(offset x, offset z, skala bola) ball joint: rapat -> aus/celah -> naik-turun."""
+    worn = smooth(0, 1, (t-20.0)/0.9)
+    scale = 1.08 - 0.12*worn
+    x = z = 0.0
+    if 20.0 <= t < 22.5:
+        x = 0.035*worn*math.sin((t-20.0)*14)          # goyang di celah
+    elif t >= 22.5:
+        z = 0.05*math.sin((t-22.5)*6.5)
+        x = 0.03*math.sin((t-22.5)*13)
+    return x, z, scale
+
+HIDE_NEAR_WHEEL = [(12.5, 17.5), (35.0, 45.0)]   # roda depan dekat kamera dicopot saat close-up link
 
 def animate(S):
-    sc = bpy.context.scene
-    car, body = S["car"], S["body"]
-    n = int(DUR*FPS) + 1
+    try: bpy.context.preferences.edit.keyframe_new_interpolation_type = "LINEAR"
+    except Exception: pass
+    car, body, hand, bg = S["car"], S["body"], S["hand"], S["ballg"]
     xray = S["M"]["paint"].node_tree.nodes["XRAY"].outputs[0]
-    mt = S["M"]["paint"].node_tree
-    def xr(t):
-        # 1 = cat putih (tutup), 0 = tembus pandang
-        if 25.0 <= t < 27.4: return 1.0
-        if 27.4 <= t < 35.0: return 1.0
-        return 0.0
-    for fi in range(n):
+    n = int(DUR*FPS)
+    for fi in range(n + 1):
         t = fi/FPS; f = fi + 1
         d = car_d(t)
         car.location = (d, 0, 0); car.keyframe_insert("location", frame=f)
         wfz = rise(1.3 + d); wrz = rise(-1.2 + d)
-        bz = body_z(t) + 0.5*wfz*0.8 + 0.5*wrz*0.2
+        bz = body_z(t) + 0.4*wfz + 0.1*wrz
         body.location = (0, 0, bz); body.keyframe_insert("location", frame=f)
-        pitch = -(wfz - wrz)*0.22
-        body.rotation_euler = (0, pitch, 0); body.keyframe_insert("rotation_euler", frame=f)
+        body.rotation_euler = (0, -(wfz - wrz)*0.22, 0); body.keyframe_insert("rotation_euler", frame=f)
         for s, w in S["wheelF"].items():
             w.location = (1.3, 0.83*s, 0.33 + wfz); w.keyframe_insert("location", frame=f)
         for s, w in S["wheelR"].items():
             w.location = (-1.2, 0.83*s, 0.33 + wrz); w.keyframe_insert("location", frame=f)
-        ang = d/0.33
-        for k, sp in S["spin"].items():
-            sp.rotation_euler = (0, -ang, 0); sp.keyframe_insert("rotation_euler", frame=f)
+        for sp in S["spin"].values():
+            sp.rotation_euler = (0, d/0.33, 0); sp.keyframe_insert("rotation_euler", frame=f)
         for s, su in S["sus"].items():
-            # pegas: panjang = jarak dudukan atas (ikut bodi) - bawah (ikut roda)
-            L = (0.93 + bz) - (0.45 + wfz)
+            L = (0.93 + bz) - (0.45 + wfz)          # pegas mengikuti jarak bodi-roda
             su["spr"].location = (1.35, 0.7*s, 0.45 + wfz); su["spr"].keyframe_insert("location", frame=f)
-            su["spr"].scale = (1, 1, L/1.0 * 1.0 * (0.48/0.48) / 1.0)
-            su["spr"].keyframe_insert("scale", frame=f)
-            for key_ in ("tube", "br", "knk"):
-                o = su[key_]; base = {"tube": 0.62, "br": 0.55, "knk": 0.36}[key_]
-                o.location = (o.location.x, o.location.y, base + wfz); o.keyframe_insert("location", frame=f)
-            for key_ in ("lt",):
-                o = su[key_]; o.location = (o.location.x, o.location.y, 0.62 + wfz); o.keyframe_insert("location", frame=f)
+            su["spr"].scale = (1, 1, L); su["spr"].keyframe_insert("scale", frame=f)
+            for k_, base in (("tube", 0.62), ("br", 0.55), ("knk", 0.36), ("lt", 0.62)):
+                o = su[k_]; o.location = (o.location.x, o.location.y, base + wfz); o.keyframe_insert("location", frame=f)
+            for o in su["extra"]:
+                if o.name.startswith("hex"):
+                    z0 = o.get("z0", o.location.z); o["z0"] = z0
+                    o.location = (o.location.x, o.location.y, z0 + wfz); o.keyframe_insert("location", frame=f)
             o = su["arm"]; o.location = (o.location.x, o.location.y, 0.30 + wfz*0.6); o.keyframe_insert("location", frame=f)
-        # tembus pandang / opak
-        xray.default_value = xr(t); xray.keyframe_insert("default_value", frame=f)
-        # tangan menekan kap
-        hand = S["hand"]
-        hx, hy = 1.35 + d, 0.30
-        if t < 27.0: hz = 1.6
-        elif t < 27.9: hz = smooth(1.6, 0.96 + bz, (t-27.0)/0.9)
-        elif t < 29.0: hz = 0.96 + bz
-        elif t < 29.8: hz = smooth(0.96 + bz, 1.5, (t-29.0)/0.8)
-        else: hz = 1.6
-        hand.location = (hx, hy, hz); hand.keyframe_insert("location", frame=f)
-        hand.rotation_euler = (0, math.radians(8), math.radians(-90 + 20)); hand.keyframe_insert("rotation_euler", frame=f)
-        # ball joint: celah makin besar lalu bola naik-turun
-        bg = S["ballg"]
-        if t < 20: u = 0
-        else: u = 1
-        gap = 0.0
-        if 17.5 <= t < 20: gap = 0.01*math.sin((t-17.5)*8)
-        elif 20 <= t < 22.5: gap = 0.05*min(1, (t-20)/0.8)
-        elif t >= 22.5: gap = 0.05
-        osc = 0.06*math.sin((t-22.5)*7) if 22.5 <= t < 25 else 0.0
-        bg.location = (0.06*gap/0.05*(1 if t >= 22.0 else 0) + gap, 0, 0.06 + osc + (0.04 if t >= 20 else 0)*0)
-        if 22.5 <= t < 25: bg.location = (gap*math.cos((t-22.5)*7), 0, 0.06 + osc)
-        bg.keyframe_insert("location", frame=f)
-        if 12.5 <= t < 20 or t >= 33:
-            bg.rotation_euler = (0, 0.12*math.sin(t*3), 0)
-        else: bg.rotation_euler = (0, 0, 0)
-        bg.keyframe_insert("rotation_euler", frame=f)
-    for ob in bpy.data.objects:
-        if ob.animation_data and ob.animation_data.action:
-            for fc in ob.animation_data.action.fcurves if hasattr(ob.animation_data.action, "fcurves") else []:
-                for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
+        xray.default_value = xray_at(t); xray.keyframe_insert("default_value", frame=f)
+        # tangan menekan kap mesin (26.6 - 30 dtk)
+        top = 0.915 + bz
+        if 26.6 <= t < 30.0:
+            if t < 27.0: hz = top + 0.6
+            elif t < 27.9: hz = smooth(top + 0.6, top, (t-27.0)/0.9)
+            elif t < 29.0: hz = top
+            else: hz = smooth(top, top + 0.6, (t-29.0)/0.8)
+            hand.location = (1.4 + d, 0.1, hz)
+        else:
+            hand.location = HAND_PARK
+        hand.keyframe_insert("location", frame=f)
+        x, z, sc_ = ball_state(t)
+        bg.location = (x, 0, 0.06 + z); bg.keyframe_insert("location", frame=f)
+        bg.rotation_euler = (0, 0.10*math.sin(t*2.5) if 17.5 <= t < 20 else 0, 0); bg.keyframe_insert("rotation_euler", frame=f)
+        S["ball"].scale = (sc_, sc_, sc_); S["ball"].keyframe_insert("scale", frame=f)
+    # sembunyikan roda depan kiri (sisi kamera) di shot close-up link
+    near = [o for o in S["spin"][("F", -1)].children_recursive]
+    prev = None
+    for fi in range(n + 1):
+        t = fi/FPS; hide = any(a <= t < b for a, b in HIDE_NEAR_WHEEL)
+        if hide != prev:
+            for o in near:
+                o.hide_render = hide; o.keyframe_insert("hide_render", frame=fi + 1)
+                o.hide_viewport = hide; o.keyframe_insert("hide_viewport", frame=fi + 1)
+            prev = hide

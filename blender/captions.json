@@ -1,0 +1,28 @@
+{
+  "_cara_edit": "[kata] = kotak kuning, {kata} = abu-abu (belum diucapkan), \\n = baris baru. Posisi x,y dalam piksel 1080x1920. Setelah edit: python3 make_overlays.py",
+  "badge": ["cek", "kolong"],
+  "tag": "ILUSTRASI",
+  "segments": [
+    {"t": [0, 2.5],   "cap": "Lewat polisi [tidur,]", "top": ["Kolong bunyi gluduk,", "[belum tentu] shock"]},
+    {"t": [2.5, 5],   "cap": "Shock-nya rusak?", "labels": [["shock", 711, 969]]},
+    {"t": [5, 7.5],   "cap": "Yuk, bareng-bareng\nkita [bedah!]", "big": ["yuk bareng-bareng", "kita [bedah]"], "no_tag": true},
+    {"t": [7.5, 10],  "cap": "peredam [mantulnya.]", "labels": [["shock = peredam mantul", 714, 969]]},
+    {"t": [10, 12.5], "cap": "sejuta setengah ke [atas.]", "labels": [["sepasang · Rp1,5 jt ke atas", 504, 729]]},
+    {"t": [12.5, 15], "cap": "batang [kecil,] {link stabilizer,}"},
+    {"t": [15, 17.5], "cap": "yang [nyambung] {ke}\n{batang penahan}", "labels": [["link stabilizer", 756, 390]]},
+    {"t": [17.5, 20], "cap": "Ujungnya kayak\n[sendi] {bahu kita:}"},
+    {"t": [20, 22.5], "cap": "[Lama-lama] {aus, ada celah.}", "labels": [["bola", 560, 860], ["mangkok", 270, 975]]},
+    {"t": [22.5, 25], "cap": "Tiap roda [naik-turun,]", "labels": [["bola", 560, 860], ["mangkok", 270, 975]]},
+    {"t": [25, 26.6], "cap": "Mau tahu shock-nya [sehat?]"},
+    {"t": [26.6, 28.9], "cap": "[Tekan] {kap depan kuat-kuat,}"},
+    {"t": [28.9, 30], "cap": "lalu [lepas.]"},
+    {"t": [30, 32.5], "cap": "Sekali mantul lalu diam?\nShock-nya [masih] {bagus.}", "labels": [["shock masih bagus", 708, 390]]},
+    {"t": [32.5, 35], "cap": "Mantul berkali-kali?\n[Baru] {shock-nya perlu diperiksa.}", "labels": [["kalau shock rusak", 702, 390]]},
+    {"t": [35, 37.5], "cap": "Shock sehat tapi\nmasih [gluduk?]"},
+    {"t": [37.5, 40], "cap": "[Enam] {dari sepuluh}\n{bunyi begini}", "panel": {"title": "6 dari 10", "dots": [6, 10], "sub": "bunyi kaki-kaki: dari link"}},
+    {"t": [40, 42.5], "cap": "[Ganti] {link cuma ratusan ribu}", "panel": {"title": "6 dari 10", "dots": [6, 10], "sub": "bunyi kaki-kaki: dari link"}},
+    {"t": [42.5, 45], "cap": "per sisi, [jauh] {di bawah harga shock}", "labels": [["ratusan ribu / sisi", 765, 1188]]},
+    {"t": [45, 47.5], "cap": "Gluduk di kolong belum [tentu]", "panel": {"text": ["Gluduk di kolong? Tes tekan", "dulu, baru curiga shock."]}},
+    {"t": [47.5, 50], "cap": "sebelum beli [shock] {baru.}"}
+  ]
+}
