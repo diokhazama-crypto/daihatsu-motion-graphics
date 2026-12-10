@@ -32,6 +32,10 @@ CH['ira'] = dict(skin=hx('#E9B994'), shirt=hx('#1F2F6B'), pants=hx('#1E2433'), h
                  collar=True, collar_col=hx('#1A285C'), collar_pipe=hx('#F4F1EA'), buttons=True, placket=True, seams=True,
                  cuff=hx('#F4F1EA'), chest_text="DAIHATSU", lanyard=True, id_name="IRA",
                  foot='shoe', shoe_col=hx('#151517'), hd=True)
+# Pak Hendra - SPV Daihatsu: kulit putih, rambut klimis, alis tebal menukik, kemeja putih lengan panjang, dasi merah
+CH['hendra'] = dict(skin=hx('#F8E6D4'), shirt=hx('#FAFAF7'), pants=hx('#1E1F24'), hair='slick', kind='man', thick=True, alis_menukik=True,
+                    tie=hx('#D0142C'), collar=True, collar_col=hx('#FFFFFF'), placket=True, long=True, pocket=True,
+                    cuff=hx('#EDEDEA'), foot='shoe', shoe_col=hx('#151517'))
 
 def set_pucat(k):
     """k 0..1: kulit Dio memucat (0 = normal)."""

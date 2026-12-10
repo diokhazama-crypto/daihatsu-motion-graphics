@@ -388,6 +388,9 @@ def face(c, P, hy, po, t):
         if P.get('eye_style') == 'almond' and brows == 'normal':
             c.set_line_width(6)
             c.move_to(ex - 15, by + 4); c.curve_to(ex - 5, by - 2, ex + 6, by - 2, ex + 15, by + 1)
+        elif P.get('alis_menukik') and brows in ('normal', 'up'):   # alis tebal menukik (Pak Hendra)
+            d = 9 if i == 0 else -9
+            c.move_to(ex - 14, by - d - 2); c.curve_to(ex - 5, by - d - 6, ex + 4, by + d - 4, ex + 14, by + d + 3)
         elif brows == 'angry':
             d = 8 if i == 0 else -8
             c.move_to(ex - 12, by - d); c.line_to(ex + 12, by + d)
