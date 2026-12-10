@@ -60,6 +60,9 @@ Sensor nama jika diminta: "tiiit" 1000 Hz + balok hitam.
   Nomor 9xx dipakai untuk video lepas supaya tidak bentrok dengan episode seri.
 - ep902 Aron sales hobi bola (36,5 dtk, SUDAH dibuat): showroom -> lapangan samping dealer (gol kaki kiri) -> nanya harga ->
   papan arah REAL MADRID/DAIHATSU -> mimpi stadion jersey 7 SIUUU -> skor SPK vs GOL. Teknik baru di ep902.py: kam()/lapisan() parallax,
-  lapangan_bg, gedung_dealer 2,5D, gawang 2,5D, stadion_bg, partikel (debu_cahaya, bokeh, rumput_terbang, confetti_, jejak_bola). Permintaan adegan: latar & bangunan 2,5D detail (tidak flat,
+  lapangan_bg, gedung_dealer 2,5D, gawang 2,5D, stadion_bg, partikel (debu_cahaya, bokeh, rumput_terbang, confetti_, jejak_bola).
+  Upgrade "mirip 3D": pilar, lampu_gantung, AO, tekstur_lantai, sinar_jendela, orang_kilap (pantulan lantai), kabut, burung, mobil_lewat,
+  bayangan awan, daun_gugur, api_bola, slow-motion gol + bilah sinematik, stiker HAHA, TRANSISI crossfade (gaya.py), suara lebih kaya.
+  STANDAR BARU video berikutnya = versi ini. Permintaan adegan: latar & bangunan 2,5D detail (tidak flat,
   bergradasi + cahaya), banyak partikel & efek, kamera parallax (lapisan latar bergerak beda kecepatan) dengan zoom in/out, gerak halus,
   kualitas lebih bagus dari PRO PLUS biasa. Aron main bola dengan seragam Daihatsu; idola no. 7 lewat selebrasi "SIUUU", bukan wajah asli.

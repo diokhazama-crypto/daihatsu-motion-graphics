@@ -28,7 +28,7 @@ import aset_pro as P
 import aset_mbg as G
 import aset_dasar as lib
 import aset_dio as D
-from aset_dasar import W, H, OUT, hx, clamp, eout, pop, fs, fill, rrect, ell, poly, text
+from aset_dasar import W, H, OUT, hx, clamp, ease, eout, pop, fs, fill, rrect, ell, poly, text
 
 FPS = 30
 SERI = "PAK RAHMAT SERIES"
@@ -202,9 +202,9 @@ def apply_cam(c, t, cam):
     c.translate(W / 2 + amp * math.sin(t * 97), H / 2 + amp * math.cos(t * 73)); c.scale(z, z); c.translate(-cx, -cy)
 
 
-def scene_draw(surf, c, t):
+def scene_draw(surf, c, t, sc=None):
     """Gambar adegan; saat close-up (zoom > 1,3) latar diblur, tokoh & efek tetap tajam."""
-    t0, t1, fn, keys = next(s for s in EP.SCENES if s[0] <= t < s[1])
+    t0, t1, fn, keys = sc or next(s for s in EP.SCENES if s[0] <= t < s[1])
     if keys == 'split':
         fn(c, t, t0); return
     cam = camera(t, keys)
@@ -240,7 +240,15 @@ def render(fi):
     if hasattr(EP, 'sebelum_frame'): EP.sebelum_frame(t)
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     c = cairo.Context(surf)
-    scene_draw(surf, c, t)
+    tr = getattr(EP, 'TRANSISI', 0)                      # crossfade halus antaradegan (opsional)
+    idx = next(i for i, s_ in enumerate(EP.SCENES) if s_[0] <= t < s_[1])
+    if tr and idx > 0 and t - EP.SCENES[idx][0] < tr:
+        s2 = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c2 = cairo.Context(s2)
+        scene_draw(s2, c2, t, EP.SCENES[idx - 1]); s2.flush()
+        scene_draw(surf, c, t)
+        c.set_source_surface(s2, 0, 0); c.paint_with_alpha(1 - ease((t - EP.SCENES[idx][0]) / tr))
+    else:
+        scene_draw(surf, c, t)
     if hasattr(EP, 'efek_bawah'): EP.efek_bawah(c, t)
     P.post(surf, min(t, VDUR), 0.0)
     c = cairo.Context(surf)

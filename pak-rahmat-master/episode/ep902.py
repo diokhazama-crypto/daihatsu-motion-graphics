@@ -14,6 +14,7 @@ DUR = 36.5
 WATERMARK = None
 CTA = None
 BERSAMBUNG = None
+TRANSISI = 0.3                              # crossfade halus antaradegan
 HOOK = ("SALES ATAU STRIKER?!", 2.2)
 PUNCH = (0.12, 12.2)
 SUASANA = [(13.2, 20.0, 'day'), (27.1, 29.45, 'night'), (31.1, 99, 'warm')]
@@ -84,6 +85,23 @@ def confetti_(c, t, t0, n=120, dur=3.0):
         c.save(); c.translate(x, y); c.rotate(sp * d + i); c.scale(1, abs(math.cos(sp * d * .7 + i)) + .15)
         c.rectangle(-9, -5, 18, 10); fill(c, cols[i % 6], clamp((dur - d) / .5)); c.restore()
 
+def daun_gugur(c, t, n=14):
+    rnd = random.Random(8)
+    for i in range(n):
+        x0 = rnd.uniform(-100, W + 100); sp = rnd.uniform(60, 130); ph = rnd.uniform(0, 10)
+        y = (rnd.uniform(0, H) + t * sp) % (H + 200) - 100; x = x0 + 60 * math.sin(t * 1.3 + ph)
+        c.save(); c.translate(x, y); c.rotate(t * 2 + ph); c.scale(1, .55 + .45 * math.sin(t * 3 + ph))
+        c.move_to(0, -16); c.curve_to(12, -6, 12, 6, 0, 16); c.curve_to(-12, 6, -12, -6, 0, -16); c.close_path()
+        fill(c, hx(['#F2C230', '#E67E22', '#8BC34A'][i % 3]), .85); c.restore()
+
+def api_bola(c, x, y, t, arah=-1, a=1.0):
+    """stiker api di belakang bola (bola panas!)."""
+    for k, (col, sc) in enumerate(((hx('#FF4D1A'), 1.0), (hx('#FFB020'), .7), (hx('#FFF2A0'), .42))):
+        c.save(); c.translate(x - arah * 26, y); c.scale(sc, sc)
+        fl = 8 * math.sin(t * 30 + k)
+        c.move_to(0, -34); c.curve_to(-arah * 60, -40 + fl, -arah * 110, -10, -arah * 140, 0); c.curve_to(-arah * 110, 10, -arah * 60, 40 - fl, 0, 34)
+        c.close_path(); fill(c, col, .9 * a); c.restore()
+
 def jejak_bola(c, pts, r):
     for k, (x, y) in enumerate(pts):
         a = (k + 1) / len(pts)
@@ -96,13 +114,63 @@ def garis_laju(c, t, x, y, arah=-1, n=5):
 
 
 # ------------------------------------------------------------ latar 2,5D
+def pilar(c, x, ytop, ybot, w=96):
+    """pilar silinder 3D (gradasi terang-gelap) + bayangan di lantai."""
+    c.save(); c.translate(x + 60, ybot + 8); c.scale(1, .16); g = cairo.RadialGradient(0, 0, 10, 0, 0, 160)
+    g.add_color_stop_rgba(0, 0, 0, .05, .35); g.add_color_stop_rgba(1, 0, 0, .05, 0); c.set_source(g); c.arc(0, 0, 160, 0, 2 * math.pi); c.fill(); c.restore()
+    c.rectangle(x - w / 2, ytop, w, ybot - ytop)
+    c.set_source(grad(c, x - w / 2, 0, x + w / 2, 0, [(0, hx('#9AA3AE')), (.32, hx('#FFFFFF')), (.55, hx('#E3E7EC')), (1, hx('#8E97A3'))])); c.fill_preserve()
+    c.set_source_rgb(*OUT); c.set_line_width(5); c.stroke()
+    for yy, hh in ((ytop, 34), (ybot - 34, 34)):
+        rrect(c, x - w / 2 - 14, yy, w + 28, hh, 6)
+        c.set_source(grad(c, x - w / 2, 0, x + w / 2, 0, [(0, hx('#B8C0CA')), (.35, (1, 1, 1)), (1, hx('#9AA3AE'))])); c.fill_preserve(); c.stroke()
+
+def lampu_gantung(c, x, y, t):
+    c.move_to(x, 280); c.line_to(x, y - 40); c.set_source_rgb(*hx('#3A3F48')); c.set_line_width(4); c.stroke()
+    g = cairo.RadialGradient(x, y + 20, 10, x, y + 40, 260); g.add_color_stop_rgba(0, 1, .95, .75, .45); g.add_color_stop_rgba(1, 1, .95, .75, 0)
+    c.set_source(g); c.arc(x, y + 40, 260, 0, 2 * math.pi); c.fill()
+    c.move_to(x - 70, y + 10); c.curve_to(x - 60, y - 50, x + 60, y - 50, x + 70, y + 10); c.close_path()
+    c.set_source(grad(c, x - 70, 0, x + 70, 0, [(0, hx('#1F2F6B')), (.4, hx('#4E66B8')), (1, hx('#16224F'))])); c.fill_preserve()
+    c.set_source_rgb(*OUT); c.set_line_width(5); c.stroke()
+    ell(c, x, y + 12, 26, 10); fill(c, hx('#FFF6CC'))
+
+def tekstur_lantai(c):
+    rnd = random.Random(11)
+    for i in range(260):
+        x = rnd.uniform(-300, 2500); y = rnd.uniform(1350, 2300); r = rnd.uniform(1.5, 4)
+        ell(c, x, y, r * 2, r); fill(c, (1, 1, 1) if i % 2 else (0, 0, 0), .05)
+
+def sinar_jendela(c, t):
+    """sinar matahari dari kaca depan menembus ruangan (god rays) + debu."""
+    for k in range(4):
+        x0 = 1760 + k * 220
+        poly(c, [(x0, 420), (x0 + 120, 420), (x0 - 520, 1900), (x0 - 760, 1900)])
+        c.set_source(grad(c, 0, 420, 0, 1900, [(0, (1, .97, .82), .16 + .04 * math.sin(t * .8 + k)), (1, (1, .97, .82), 0)])); c.fill()
+
 def showroom_px(c, t):
-    """showroom (dari ep901) + parallax: dinding bergerak lebih lambat dari lantai."""
+    """showroom (dari ep901) + parallax berlapis + kesan 3D (pilar, lampu gantung, AO, tekstur, sinar jendela)."""
     if _D.MODE[0] == 'fg': return
     c.save(); c.rectangle(-3000, -3000, 9000, 4335); c.clip()
     lapisan(c, .82, lambda c: showroom_bg(c, t)); c.restore()
     c.save(); c.rectangle(-3000, 1335, 9000, 3000); c.clip(); showroom_bg(c, t); c.restore()
-    debu_cahaya(c, t, -300, 2400, 300, 1400, 50)
+    c.rectangle(-3000, 1250, 9000, 90); c.set_source(grad(c, 0, 1250, 0, 1340, [(0, (0, 0, .05), 0), (1, (0, 0, .05), .22)])); c.fill()   # AO dinding-lantai
+    c.rectangle(-3000, 1340, 9000, 120); c.set_source(grad(c, 0, 1340, 0, 1460, [(0, (0, 0, .05), .18), (1, (0, 0, .05), 0)])); c.fill()
+    tekstur_lantai(c)
+    sinar_jendela(c, t)
+    lapisan(c, .92, lambda c: (lampu_gantung(c, 760, 430, t), lampu_gantung(c, 1300, 450, t)))
+    lapisan(c, .96, lambda c: (pilar(c, 470, 290, 1340), pilar(c, 1700, 290, 1340)))
+    debu_cahaya(c, t, -300, 2400, 300, 1400, 60)
+
+def orang_kilap(c, t, people):
+    """tokoh + pantulan samar di lantai mengilap (kesan 3D)."""
+    street_people(c, t, people)
+    for p in people:
+        c.save(); c.rectangle(p['x'] - 300, p['y'], 600, 500); c.clip()
+        c.push_group()
+        c.translate(0, 2 * p['y'] + 6); c.scale(1, -1)
+        E.person(c, p['x'], p['y'], p['who'], p, s=p.get('s', 1.0), t=t, flip=p.get('flip', False))
+        c.pop_group_to_source()
+        c.paint_with_alpha(.14); c.restore()
 
 def gedung_dealer(c, x, y, t):
     """gedung dealer Daihatsu 2,5D (muka depan + samping gelap + atap)."""
@@ -153,13 +221,38 @@ def lapangan_bg(c, t, gawang_x=-260):
         for k in range(-30, 80):
             c.rectangle(k * 140, 1170, 14, 140); fill(c, hx('#8A6E52'))
         c.move_to(-4000, 1180); c.line_to(8000, 1180); c.set_source_rgb(*OUT); c.set_line_width(4); c.stroke()
-    lapisan(c, .1, langit); lapisan(c, .35, pohon_jauh); lapisan(c, .6, gedung); lapisan(c, .85, pagar)
+    def kabut(c):
+        c.rectangle(-4000, 700, 12000, 520); c.set_source(grad(c, 0, 700, 0, 1220, [(0, (1, 1, 1), 0), (1, (.95, .97, 1), .35)])); c.fill()
+    def burung(c):
+        for k in range(5):
+            bx = (t * 90 + k * 260) % 3600 - 800; by = 260 + 40 * k + 14 * math.sin(t * 2 + k)
+            fl = math.sin(t * 12 + k) * 14
+            c.move_to(bx - 24, by - fl); c.curve_to(bx - 12, by - 10, bx - 4, by - 4, bx, by); c.curve_to(bx + 4, by - 4, bx + 12, by - 10, bx + 24, by - fl)
+            c.set_source_rgb(*hx('#2B2D33')); c.set_line_width(5); c.stroke()
+    def mobil_lewat(c):
+        mx = (t * 420) % 5200 - 1600
+        c.save(); c.translate(mx, 1300); c.scale(.36, .36); lib.gran_max(c, 0, 0, t, t * 8, True, 0, cargo=True); c.restore()
+        for k in range(4):
+            ph = (t * 2.5 + k / 4) % 1
+            ell(c, mx - 20 - ph * 120, 1280 - ph * 30, 10 + ph * 22, 10 + ph * 22); fill(c, (.85, .85, .85), .45 * (1 - ph))
+    lapisan(c, .1, langit); lapisan(c, .12, burung); lapisan(c, .35, pohon_jauh); lapisan(c, .4, kabut); lapisan(c, .6, gedung)
+    lapisan(c, .8, mobil_lewat); lapisan(c, .85, pagar)
     # rumput bergaris perspektif
     c.rectangle(-4000, 1300, 12000, 3000); c.set_source(grad(c, 0, 1300, 0, 2400, [(0, hx('#6CC35A')), (1, hx('#2F8A3B'))])); c.fill()
     for k in range(-20, 40):
         if k % 2: continue
         x0 = k * 220
         poly(c, [(x0, 1300), (x0 + 220, 1300), (x0 + 220 + (x0 + 220 - 1000) * 1.2, 2600), (x0 + (x0 - 1000) * 1.2, 2600)]); fill(c, (1, 1, 1), .07)
+    rnd = random.Random(21)                                                     # tekstur helai rumput
+    for i in range(420):
+        x = rnd.uniform(-600, 2800); y = rnd.uniform(1310, 2350); h_ = 8 + (y - 1300) * .02
+        c.move_to(x, y); c.line_to(x + rnd.uniform(-4, 4), y - h_); c.set_source_rgba(*((.2, .45, .15) if i % 3 else (.75, .95, .6)), .35); c.set_line_width(2.5); c.stroke()
+    for k in range(3):                                                          # bayangan awan berjalan di rumput
+        cx_ = (t * 60 + k * 1500) % 4800 - 1400
+        c.save(); c.translate(cx_, 1700 + k * 200); c.scale(1, .25); g = cairo.RadialGradient(0, 0, 50, 0, 0, 520)
+        g.add_color_stop_rgba(0, 0, .1, 0, .16); g.add_color_stop_rgba(1, 0, .1, 0, 0); c.set_source(g); c.arc(0, 0, 520, 0, 2 * math.pi); c.fill(); c.restore()
+    g = cairo.LinearGradient(2300, 200, 600, 1700); g.add_color_stop_rgba(0, 1, .95, .75, .22); g.add_color_stop_rgba(1, 1, .95, .75, 0)
+    c.set_source(g); c.rectangle(-4000, -4000, 12000, 8000); c.fill()                       # cahaya matahari hangat
     c.move_to(-4000, 1700); c.line_to(8000, 1700); c.set_source_rgba(1, 1, 1, .75); c.set_line_width(10); c.stroke()
     c.save(); c.translate(1000, 1700); c.scale(1, .22); c.arc(0, 0, 420, 0, 2 * math.pi); c.restore(); c.set_source_rgba(1, 1, 1, .75); c.set_line_width(10); c.stroke()
     gawang(c, gawang_x, 1420, t)
@@ -234,7 +327,7 @@ def bola_kaki(x, t, dir_=1):
 def sc_kenalan(c, t, t0):
     showroom_px(c, t)
     hold = (lambda c, h: bola(c, h[0] + 6, h[1] - 10, 30, t * .5))
-    street_people(c, t, [aron(aF=(30, -60), aB=(-10, -14), hold=hold, expr='grin', eyes='open' if t < 3.2 else 'happy', brows='up', look=(4, 0))])
+    orang_kilap(c, t, [aron(aF=(30, -60), aB=(-10, -14), hold=hold, expr='grin', eyes='open' if t < 3.2 else 'happy', brows='up', look=(4, 0))])
     _kartu(c, AX + 40, 860, show(t, 2.3, 3.2))
     k = pop(t, 3.3, .35) * (1 - ease((t - 6.9) / .3))
     if k > .03:                                                                  # gelembung cita-cita: jersey no. 7 di stadion
@@ -266,59 +359,69 @@ def sc_sales_lain(c, t, t0):
               {'who': 'b1', 'x': 880, 'y': YS, 'flip': True, 'aF': (40, 10), 'expr': 'smile', 'look': (-6, 0)},
               {'who': 'ira', 'x': 1300, 'y': YS, 'aF': (100, -15), 'aB': (-28, 84), 'expr': 'grin', 'eyes': 'open', 'mouth': m, 'look': (6, 0)},
               {'who': 'b4', 'x': 1540, 'y': YS, 'flip': True, 'aF': (40, 10), 'expr': 'smile', 'look': (-6, 0)}]
-    street_people(c, t, people)
+    orang_kilap(c, t, people)
     card(c, 760, 760, show(t, 7.3, 9.7), "CARI PELANGGAN", hx('#2E86DE'), 44, fg=(1, 1, 1), rot=-.05)
     for j, ta in enumerate((7.6, 8.2, 8.8, 9.3)):
         coin_pop(c, 780 + j * 200, 1000, t, ta)
 
 GOL_T = 12.16
+KICK = 11.3                                   # tendangan; bola terbang SLOW-MOTION sampai GOL_T
 def bola_tendang(t):
-    """lintasan bola dari kaki kiri Aron ke gawang (kiri)."""
-    u = clamp((t - 11.85) / (GOL_T - 11.85 + .15))
-    x = lerp(870, 40, eout(u)); y = lerp(YS - 30, 1180, u) - 260 * math.sin(math.pi * u)
-    return x, y, -u * 14
+    """lintasan bola slow-motion dari kaki kiri Aron ke gawang."""
+    u = ease((t - (KICK + .05)) / (GOL_T - KICK - .05))
+    x = lerp(860, 40, u); y = lerp(YS - 30, 1180, u) - 280 * math.sin(math.pi * u)
+    return x, y, -u * 9
 
 def sc_cetak_gol(c, t, t0):
-    """lapangan samping dealer: Aron cari posisi, tendang kaki KIRI, GOL!"""
+    """lapangan samping dealer: Aron cari posisi, tendang kaki KIRI (slow-motion), GOL!"""
     lapangan_bg(c, t)
     gol = t >= GOL_T
-    if t < 11.6:
-        ax = lerp(1300, 960, ease((t - 9.8) / 1.4))
-        po = giring_po(t, flip=True, step=1 if t < 11.2 else 0)
-        bx, by, rot = ax - 95, YS - 26, -t * 9
+    if t < KICK - .15:
+        ax = lerp(1300, 960, ease((t - 9.8) / 1.2))
+        po = giring_po(t, flip=True, step=1 if t < 11.0 else 0)
     else:
         ax = 960
-        k = clamp((t - 11.6) / .3) * (1 - clamp((t - 12.6) / .4))
+        k = clamp((t - (KICK - .15)) / .2) * (1 - clamp((t - 12.0) / .3))
         po = dict(aF=(60, 40), aB=(-120, -20), expr='o', mouth=.4, eyes='wide', brows='angry', tendang=k, look=(-6, 2), flip=True)
         if gol: po.update(expr='grin', eyes='happy', brows='up', mouth=.5, aF=(155, -30), aB=(-155, 30), tendang=0)
-    street_people(c, t, [aron(x=ax, **po)])
-    if t < 11.85:
-        bola(c, ax - 95 if t >= 11.6 else bx, YS - 26, 32, rot if t < 11.6 else 0)
-        if t < 11.6:
+    lomp = -36 * math.sin(clamp((t - GOL_T - .05) / .35) * math.pi) if gol else 0
+    street_people(c, t, [aron(x=ax, y=YS + lomp, **po)])
+    if t < KICK:
+        bx = ax - 95
+        bola(c, bx, YS - 26, 32, -t * 9 if t < 11.0 else 0)
+        if t < 11.0:
             for j in range(3):
                 ph = (t * 2 + j / 3) % 1
                 P.puff(c, ax + 40 + ph * 60, YS - 4 - ph * 20, 10 + ph * 14, .35 * (1 - ph))
-    elif t < GOL_T + .2:
+    elif t < GOL_T + .1:
         x, y, r = bola_tendang(t)
-        jejak_bola(c, [bola_tendang(t - k * .03)[:2] for k in range(6, 0, -1)], 30)
+        jejak_bola(c, [bola_tendang(t - k * .05)[:2] for k in range(7, 0, -1)], 30)
+        api_bola(c, x, y, t, -1, .9)
         bola(c, x, y, 32, r)
     else:
         bola(c, 120 + 6 * math.sin(t * 20), 1190, 30, 0)
-    rumput_terbang(c, t, 11.85, 860, YS - 10, arah=-1)
-    if gol:
-        confetti_(c, t, GOL_T, 70, 1.0)
-    if 10.9 < t < 11.85:                                                         # bidikan posisi
-        k = kpop(t, 10.95, .25)
+        for j in range(10):
+            a = j * .63
+            spark(c, 120 + math.cos(a) * 200 * eout((t - GOL_T) / .6), 1150 + math.sin(a) * 140 * eout((t - GOL_T) / .6), 24, 1 - clamp((t - GOL_T) / .8))
+    rumput_terbang(c, t, KICK, 860, YS - 10, arah=-1)
+    if gol: confetti_(c, t, GOL_T, 80, 1.0)
+    if 10.6 < t < KICK + .1:                                                     # bidikan posisi
+        k = kpop(t, 10.65, .25)
         c.save(); c.translate(60, 1180); c.scale(k, k)
         for r in (70, 46):
             c.arc(0, 0, r, 0, 2 * math.pi); c.set_source_rgb(*MERAH); c.set_line_width(6); c.stroke()
         c.move_to(-90, 0); c.line_to(90, 0); c.move_to(0, -90); c.line_to(0, 90); c.stroke()
         c.restore()
-    card(c, 1180, 780, show(t, 10.5, 11.8), "CARI POSISI...", hx('#FFE14D'), 46, rot=.05)
+    card(c, 1180, 780, show(t, 10.2, 11.1), "CARI POSISI...", hx('#FFE14D'), 46, rot=.05)
 
 def cam_gol(t):
-    if t < 11.6: return (1060, 1150, 1.05)
-    return (lerp(1060, 520, ease((t - 11.7) / .6)), 1180, lerp(1.05, 1.25, ease((t - 11.7) / .6)))
+    if t < KICK - .2: return (1060, 1150, 1.05)
+    if t < GOL_T:                                                                # kamera ikut bola, zoom pelan (slow-mo)
+        bx, by, _ = bola_tendang(t)
+        u = ease((t - (KICK - .2)) / .4)
+        return (lerp(1060, bx + 120, u), lerp(1150, by + 40, u), lerp(1.05, 1.45, u))
+    u = ease((t - GOL_T) / .7)
+    return (lerp(160, 620, u), lerp(1220, 1160, u), lerp(1.45, 1.0, u))
 
 def sc_jam_kerja(c, t, t0):
     """jam kerja dipakai main bola: menggiring melintasi lapangan; TARGET PENJUALAN atau LIGA CHAMPIONS."""
@@ -326,6 +429,7 @@ def sc_jam_kerja(c, t, t0):
     ax = lerp(300, 1900, ease((t - 13.2) / 6.6))
     bx, by, rot = bola_kaki(ax, t)
     street_people(c, t, [aron(x=ax, **giring_po(t))])
+    api_bola(c, bx, by, t, 1, .8)
     bola(c, bx, by, 32, rot)
     for j in range(3):
         ph = (t * 2 + j / 3) % 1
@@ -349,7 +453,7 @@ def sc_harga(c, t, t0):
     apo = aron(x=ax, **(giring_po(t, flip=math.sin(a) < 0) if giring else dict(aF=(30, -60), aB=(-10, -14), expr='grin', look=(-4, 0), flip=True,
                                                                                hold=lambda c, h: bola(c, h[0] + 6, h[1] - 10, 30))))
     order = [cust, apo] if depan else [apo, cust]
-    street_people(c, t, order)
+    orang_kilap(c, t, order)
     if giring:
         dir_ = -1 if math.sin(a) < 0 else 1
         bx, by, rot = bola_kaki(ax, t, dir_)
@@ -412,7 +516,7 @@ def sc_mimpi(c, t, t0):
 def sc_bangun(c, t, t0):
     """...malah masuk Daihatsu: kembali ke showroom berseragam."""
     showroom_px(c, t)
-    street_people(c, t, [aron(aF=(150, -150), aB=(-10, -14), expr='flat', eyes='half', brows='up', look=(0, 3), tilt=6,
+    orang_kilap(c, t, [aron(aF=(150, -150), aB=(-10, -14), expr='flat', eyes='half', brows='up', look=(0, 3), tilt=6,
                               hold=None)])
     bola(c, AX + 95, YS - 26, 30, 0)
     k = 1 - clamp((t - 29.45) / .5)
@@ -428,7 +532,7 @@ def sc_semangat(c, t, t0):
         for k in range(min(n_spk, 8)):
             rrect(c, h[0] - 40 + 2 * math.sin(k), h[1] - 30 - k * 10, 86, 60, 4); fs(c, (1, 1, 1), 3)
             text(c, "SPK", h[0] + 2, h[1] - 2 - k * 10, 16, NAVY, font="Inter Black")
-    street_people(c, t, [aron(aF=(100, -15) if t < 34.3 else (30, -60), aB=(-10, -14), thumb=t < 34.3, expr='grin', eyes='happy', brows='up',
+    orang_kilap(c, t, [aron(aF=(100, -15) if t < 34.3 else (30, -60), aB=(-10, -14), thumb=t < 34.3, expr='grin', eyes='happy', brows='up',
                               look=(4, -2), hold=tumpuk if t >= 34.3 else None)])
     bola(c, AX + 95, YS - 26, 30, 0)
     if t > 32.5:                                                                 # kertas SPK beterbangan masuk
@@ -481,6 +585,21 @@ def efek_bawah(c, t):
     c.restore()
 
 def efek_atas(c, t):
+    if KICK - .1 <= t < GOL_T + .15:                                             # SLOW-MOTION: bilah sinematik + label
+        k = clamp((t - (KICK - .1)) / .2) * (1 - clamp((t - GOL_T) / .15))
+        c.rectangle(0, 0, W, 150 * k); fill(c, (0, 0, 0)); c.rectangle(0, H - 150 * k, W, 150 * k); fill(c, (0, 0, 0))
+        text(c, "SLOW MOTION", W - 200, 75 * k + 10, 34, (1, 1, 1), font="Inter Black", alpha=k * (.6 + .4 * math.sin(t * 8)))
+    if 13.2 <= t < 20.0 or 9.8 <= t < 11.0: daun_gugur(c, t)
+    if 22.7 <= t < 24.5:                                                         # stiker tawa
+        k = kpop(t, 22.75, .25)
+        c.save(); c.translate(860, 520); c.scale(k, k); c.rotate(.15 * math.sin(t * 6))
+        ell(c, 0, 0, 70, 70); c.set_source(grad(c, 0, -70, 0, 70, [(0, hx('#FFE98A')), (1, hx('#F2B705'))])); c.fill_preserve()
+        c.set_source_rgb(*OUT); c.set_line_width(6); c.stroke()
+        for sgn in (-1, 1):
+            c.move_to(sgn * 34 - 14, -14); c.curve_to(sgn * 34 - 6, -26, sgn * 34 + 6, -26, sgn * 34 + 14, -14); c.set_source_rgb(*OUT); c.set_line_width(6); c.stroke()
+        c.move_to(-36, 12); c.curve_to(-20, 52, 20, 52, 36, 12); c.close_path(); fs(c, hx('#B23A48'), 5)
+        text(c, "HAHA", 0, 104, 36, (1, 1, 1), OUT, 6, font="Inter Black")
+        c.restore()
     if 12.16 <= t < 13.2:                                                        # GOL!
         k = kpop(t, 12.2, .3)
         c.save(); c.translate(W / 2, 560); c.scale(k, k); c.rotate(-.06)
@@ -561,4 +680,13 @@ def suara(S):
     S.put(S.pop(), 31.5, .35)
     for k in range(10): S.put(S.flip(), 32.5 + k * .1, .2)
     S.put(S.kaching(), 33.5, .3); S.put(S.chime(), 34.3, .35); S.put(S.sparkle(), 34.35, .35); S.put(S.confetti_pop(), 34.3, .3)
+    for k in range(10): S.put(S.click()[:int(.07 * S.SR)], 9.9 + k * .13, .1)  # langkah cari posisi
+    S.put(S.heartbeat(.9), 11.3, .3); S.put(S.whoosh(.8), 11.32, .25)          # slow-motion
+    for k in range(14): S.put(S.click()[:int(.07 * S.SR)], 13.3 + k * .45, .08) # langkah menggiring
+    S.put_amb(S.birds(9.8, 6), 9.8, .06); S.put_amb(S.birds(11.3, 8), 13.2, .06); S.put_amb(S.birds(2.6, 2), 24.55, .05)
+    S.put_amb(S.lowpass(S.rng.standard_normal(int(7 * S.SR)), 600) * .3, 0.0, .05)       # gumam showroom
+    S.put_amb(S.lowpass(S.rng.standard_normal(int(4.6 * S.SR)), 600) * .3, 20.0, .05)
+    S.put_amb(S.lowpass(S.rng.standard_normal(int(5.4 * S.SR)), 600) * .3, 31.1, .05)
+    S.put_amb(sorak(S, 2.4) * .5, 27.1, .25)
+    S.put(S.boing(), 22.75, .18)
     S.diam(27.1, 27.4)
