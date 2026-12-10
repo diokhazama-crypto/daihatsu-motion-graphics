@@ -49,3 +49,8 @@ Sensor nama jika diminta: "tiiit" 1000 Hz + balok hitam.
   Baru di ep6.py: kios_bg (deretan kios/pasar), kabin (tampak depan kaca), speaker, not_musik, joget_po/nyetir_po (per ketukan), kotak.
   Jika pengguna memberi audio final berisi lagu: hapus suara() di episode -> audio dipakai apa adanya; CTA = None untuk penutup sendiri.
 - Ep 7: (isi setelah dibuat)
+
+## Video lepas (bukan seri Pak Rahmat)
+- ep901 Ibu Ira sales hamil (34 dtk, lucu-lucuan grup sales, tidak diunggah): dimarahi Pak Hendra SPV, bayi di perut ikut kerja,
+  kata pertama "mau DP berapa, Pak?", bos dapat pencerahan. WATERMARK = None, CTA = None. Properti: showroom_bg, kursi, bayi, kartu_nama.
+  Nomor 9xx dipakai untuk video lepas supaya tidak bentrok dengan episode seri.

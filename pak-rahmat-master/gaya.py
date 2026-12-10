@@ -177,6 +177,7 @@ def cta(c, t):
 
 
 def watermark(c, t):
+    if getattr(EP, 'WATERMARK', 1) is None: return       # video lepas (bukan seri): tanpa watermark
     c.save(); c.translate(40, 215)
     rrect(c, 0, -26, 410, 52, 26); fill(c, (0, 0, 0), .32)
     ell(c, 30, 0, 16, 16); fill(c, hx('#D8312B'), .95)
