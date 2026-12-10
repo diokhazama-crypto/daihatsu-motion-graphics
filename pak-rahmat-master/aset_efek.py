@@ -248,12 +248,12 @@ def hati_(c, x, y, k):
     c.move_to(0, 30); c.curve_to(-60, -10, -40, -60, 0, -30); c.curve_to(40, -60, 60, -10, 0, 30); c.close_path(); fs(c, hx('#E5473B'), 5)
     c.restore()
 
-def street_people(c, t, people, front=None):
-    """gambar tokoh di showroom (ikut depth of field gaya.py)."""
+def street_people(c, t, people, front=None, bayang=True):
+    """gambar tokoh (ikut depth of field gaya.py); bila atur_cahaya() aktif, tokoh menyatu dengan cahaya latar."""
     if D_MODE()[0] == 'bg':
         raise StopBG
     for p in list(people) + list(front or []):
-        E.person(c, p['x'], p['y'], p['who'], p, s=p.get('s', 1.0), t=t, flip=p.get('flip', False))
+        tokoh_terang(c, t, p, ao=bayang)
 
 def D_MODE(): return _D.MODE
 
@@ -557,15 +557,74 @@ def rim_cahaya(c, t, p, col=(1, .9, .6), a=.9, dx=6, dy=-4):
     c.save(); c.set_source_rgba(*col, a); c.mask(pat); c.restore()
 
 def tokoh_sinematik(c, t, people, rim=(1, .9, .6), bayang=True):
-    """bayangan panjang + rim light + tokoh (untuk adegan luar / stadion)."""
+    """bayangan panjang + rim light + tokoh (untuk adegan luar / stadion). Bila CAHAYA latar aktif, arah & warna ikut latar."""
+    L = CAHAYA[0]
     if _D.MODE[0] != 'fg':
         for p in people:
-            if bayang: bayangan_panjang(c, t, p)
+            if bayang:
+                if L: bayangan_panjang(c, t, p, L['bayang'], L['miring'], L['pipih'])
+                else: bayangan_panjang(c, t, p)
     if _D.MODE[0] == 'bg':
         raise StopBG
-    for p in people:
-        if rim: rim_cahaya(c, t, p, rim)
-    street_people(c, t, people)
+    if not L:
+        for p in people:
+            if rim: rim_cahaya(c, t, p, rim)
+    street_people(c, t, people, bayang=False)
+
+# ------------------------------------------------------------ tokoh menyatu dengan cahaya latar 3D
+# dari = arah datang cahaya utama (layar: x kanan +, y bawah +); kali = warna multiply (suasana), kunci = warna cahaya utama
+CAHAYA_PRESET = {
+    'showroom': dict(kali=(1.0, .985, .96), kunci=(1, .96, .86), dari=(-1, -.7), kuat=.16, pantul=(.78, .84, .92), pantul_a=.13,
+                     rim=(1, .97, .9), rim_a=.55, bayang=.16, miring=.3, pipih=.14),
+    'siang':    dict(kali=(1.0, .98, .92), kunci=(1, .9, .62), dari=(1, -.8), kuat=.20, pantul=(.55, .8, .4), pantul_a=.12,
+                     rim=(1, .9, .6), rim_a=.85, bayang=.26, miring=.85, pipih=.28),
+    'sore':     dict(kali=(1.0, .9, .78), kunci=(1, .7, .4), dari=(1, -.4), kuat=.24, pantul=(.8, .6, .4), pantul_a=.12,
+                     rim=(1, .75, .4), rim_a=.95, bayang=.3, miring=1.4, pipih=.22),
+    'malam':    dict(kali=(.8, .86, 1.0), kunci=(.75, .86, 1), dari=(0, -1), kuat=.20, pantul=(.35, .55, .4), pantul_a=.10,
+                     rim=(.72, .86, 1), rim_a=.95, bayang=.3, miring=0.0, pipih=.22),
+    'dalam':    dict(kali=(1.0, .97, .92), kunci=(1, .93, .8), dari=(-1, -.9), kuat=.14, pantul=(.85, .75, .6), pantul_a=.10,
+                     rim=(1, .92, .8), rim_a=.4, bayang=.16, miring=.25, pipih=.14),
+}
+CAHAYA = [None]
+_D.CAHAYA = CAHAYA                                  # gaya.scene_draw mengosongkannya tiap adegan
+
+def atur_cahaya(nama):
+    """aktifkan cahaya latar untuk tokoh di adegan ini: 'showroom' / 'siang' / 'sore' / 'malam' / 'dalam' / dict sendiri / None."""
+    CAHAYA[0] = CAHAYA_PRESET.get(nama) if isinstance(nama, str) else nama
+
+def tokoh_terang(c, t, p, ao=True):
+    """gambar tokoh menyatu dengan cahaya latar: bayangan kontak (AO), suasana warna, cahaya utama berarah,
+    pantulan lantai dari bawah, rim light & light-wrap di sisi yang terkena cahaya."""
+    L = CAHAYA[0]
+    if not L:
+        E.person(c, p['x'], p['y'], p['who'], p, s=p.get('s', 1.0), t=t, flip=p.get('flip', False)); return
+    s = p.get('s', 1.0); x, y = p['x'], p['y']
+    dx, dy = L['dari']; n = math.hypot(dx, dy) or 1; dx, dy = dx / n, dy / n
+    if ao:                                                          # bayangan kontak di kaki
+        c.save(); c.translate(x - dx * 14 * s, y + 4); c.scale(1, .2)
+        g = cairo.RadialGradient(0, 0, 4, 0, 0, 150 * s); g.add_color_stop_rgba(0, 0, .02, .04, .34); g.add_color_stop_rgba(1, 0, .02, .04, 0)
+        c.set_source(g); c.arc(0, 0, 150 * s, 0, 2 * math.pi); c.fill(); c.restore()
+    pat = _siluet(c, p, t)
+    o = 9 * s                                                       # rim di belakang tokoh (sisi cahaya)
+    c.save(); c.translate(dx * o, dy * o * .6); c.set_source_rgba(*L['rim'], L['rim_a'] * .8); c.mask(pat); c.restore()
+    cy = y - 300 * s
+    c.push_group()                                                  # tokoh + penyesuaian cahaya (dibatasi siluet lewat mask)
+    c.set_source(pat); c.paint()
+    c.set_operator(cairo.OPERATOR_MULTIPLY); c.set_source_rgb(*L['kali']); c.mask(pat)
+    g = cairo.LinearGradient(x - dx * 200 * s, cy - dy * 200 * s, x + dx * 60 * s, cy + dy * 60 * s)   # sisi bayangan
+    g.add_color_stop_rgba(0, .8, .82, .9, 1); g.add_color_stop_rgba(1, 1, 1, 1, 1); c.set_source(g); c.mask(pat)
+    c.set_operator(cairo.OPERATOR_SCREEN)
+    g = cairo.LinearGradient(x + dx * 190 * s, cy + dy * 260 * s, x - dx * 150 * s, cy - dy * 200 * s)  # cahaya utama
+    g.add_color_stop_rgba(0, *L['kunci'], L['kuat'] * 1.6); g.add_color_stop_rgba(.55, *L['kunci'], L['kuat'] * .35); g.add_color_stop_rgba(1, *L['kunci'], 0)
+    c.set_source(g); c.mask(pat)
+    g = cairo.LinearGradient(0, y, 0, y - 230 * s)                   # pantulan lantai
+    g.add_color_stop_rgba(0, *L['pantul'], L['pantul_a']); g.add_color_stop_rgba(1, *L['pantul'], 0)
+    c.set_source(g); c.mask(pat)
+    c.pop_group_to_source(); c.paint()
+    c.push_group()                                                  # light-wrap: pita tipis di tepi yang menghadap cahaya
+    c.set_source_rgba(*L['rim'], 1); c.mask(pat)
+    c.set_operator(cairo.OPERATOR_DEST_OUT); c.translate(-dx * 7 * s, -dy * 5 * s); c.set_source_rgba(0, 0, 0, 1); c.mask(pat)
+    c.pop_group_to_source(); c.paint_with_alpha(L['rim_a'] * .7)
 
 def teks_komik(c, t, t0, kata, x, y, col=(1, .88, .2), size=110, rot=-.12, dur=.7):
     """teks efek suara ala komik ("DUG!", "WUSS!") yang meledak lalu hilang."""
@@ -714,11 +773,15 @@ PLATE_X0, PLATE_Y0 = -750, -150                     # sama dengan tes3d/util3d.p
 
 def plate3d(c, nama, split=None, f=.85):
     """gambar latar 3D (PNG) sejajar dunia 2D; bagian atas garis split bergerak parallax f (lebih jauh)."""
-    if nama not in _PLATE:
-        _PLATE[nama] = cairo.ImageSurface.create_from_png(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'plate3d', nama + '.png'))
-    img = _PLATE[nama]
+    if nama not in _PLATE:                     # pakai versi tajam (<nama>_hd.png, 1,5x) bila ada
+        d = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'plate3d')
+        hd = _os.path.join(d, nama + '_hd.png')
+        img = cairo.ImageSurface.create_from_png(hd if _os.path.exists(hd) else _os.path.join(d, nama + '.png'))
+        _PLATE[nama] = (img, img.get_width() / 3500.0)
+    img, sk = _PLATE[nama]
     def gambar(c):
-        c.set_source_surface(img, PLATE_X0, PLATE_Y0); c.get_source().set_filter(cairo.FILTER_GOOD); c.paint()
+        c.save(); c.translate(PLATE_X0, PLATE_Y0); c.scale(1 / sk, 1 / sk)
+        c.set_source_surface(img, 0, 0); c.get_source().set_filter(cairo.FILTER_GOOD); c.paint(); c.restore()
     if split is None:
         gambar(c); return
     c.save(); c.rectangle(-4000, -4000, 12000, split + 4000); c.clip(); lapisan(c, f, gambar); c.restore()
@@ -726,6 +789,7 @@ def plate3d(c, nama, split=None, f=.85):
 
 def showroom_3d(c, t):
     """showroom Daihatsu 3D (Blender) + debu cahaya + sinar jendela 2D."""
+    atur_cahaya('showroom')
     if _D.MODE[0] == 'fg': return
     plate3d(c, 'showroom', 1370, .85)
     sinar_jendela(c, t)
@@ -733,6 +797,7 @@ def showroom_3d(c, t):
 
 def lapangan_3d(c, t, gawang=True):
     """lapangan bola 3D (Blender) + awan, burung, bayangan awan, helai rumput 2D yang bergerak."""
+    atur_cahaya('siang')
     if _D.MODE[0] == 'fg': return
     plate3d(c, 'lapangan_gawang' if gawang else 'lapangan', 1330, .8)
     def awan(c):
@@ -754,6 +819,7 @@ def lapangan_3d(c, t, gawang=True):
 
 def stadion_3d(c, t):
     """stadion malam 3D (Blender) + bintang, kilatan kamera penonton, sorot lampu 2D."""
+    atur_cahaya('malam')
     if _D.MODE[0] == 'fg': return
     plate3d(c, 'stadion', 1305, .8)
     rnd = random.Random(2)

@@ -17,9 +17,12 @@ BERSAMBUNG = None
 TRANSISI = 0.3                              # crossfade halus antaradegan
 lib.LENTUR = True                           # lengan & kaki melengkung lentur (hanya video ini)
 lib.VOLUME = True                           # tokoh 2,5D (kilau lembut, tepi membulat, anggota badan bervolume)
+lib.NATURAL = True                          # lutut menekuk saat melangkah, mulut a-i-u-e-o, kedip alami
 CH['satpam'] = dict(skin=hx('#D9A77E'), shirt=hx('#EEF2F7'), pants=NAVY, hair='short', kind='man', collar=True, collar_col=hx('#FFFFFF'),
                     badge=hx('#E8B53A'), belt=hx('#151517'), long=True, cuff=hx('#E3E8EF'), foot='shoe', shoe_col=hx('#151517'))
 FREEZE = (12.42, 13.2)
+FILM = True                                  # warna sinematik (gaya.film)
+MOTION_BLUR = [(11.25, 12.42, 3)]            # motion blur saat bola melesat
 
 def akting(who, t, po):
     po.setdefault('tq', .55)                 # semua tokoh tampak 3/4 (bukan menghadap lurus ke depan)                       # freeze frame + label setelah gol

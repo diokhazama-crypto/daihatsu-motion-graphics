@@ -59,6 +59,7 @@ def muat_kata(path="words.json"):
         if len(cur) >= 3 or w[0][-1] in ",.?!" or len(" ".join(x[0] for x in cur)) > 15:
             CHUNKS.append(cur); cur = []
     if cur: CHUNKS.append(cur)
+    lib.KATA = words                                    # untuk bentuk mulut a-i-u-e-o (lib.NATURAL)
 
 
 def pasang(ep):
@@ -206,6 +207,7 @@ def apply_cam(c, t, cam):
 def scene_draw(surf, c, t, sc=None):
     """Gambar adegan; saat close-up (zoom > 1,3) latar diblur, tokoh & efek tetap tajam."""
     t0, t1, fn, keys = sc or next(s for s in EP.SCENES if s[0] <= t < s[1])
+    if hasattr(D, 'CAHAYA'): D.CAHAYA[0] = None          # cahaya latar diatur ulang oleh latar 3D adegan (aset_efek.atur_cahaya)
     if keys == 'split':
         fn(c, t, t0); return
     cam = camera(t, keys)
@@ -234,13 +236,8 @@ def scene_draw(surf, c, t, sc=None):
 
 
 # ------------------------------------------------------------ satu frame
-def render(fi):
-    t = fi / FPS
-    DUR, VDUR = EP.DUR, EP.VDUR
-    D.reset_tokoh()
-    if hasattr(EP, 'sebelum_frame'): EP.sebelum_frame(t)
-    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
-    c = cairo.Context(surf)
+def _adegan(surf, c, t):
+    """gambar adegan pada waktu t (+ crossfade TRANSISI dari adegan sebelumnya)."""
     tr = getattr(EP, 'TRANSISI', 0)                      # crossfade halus antaradegan (opsional)
     idx = next(i for i, s_ in enumerate(EP.SCENES) if s_[0] <= t < s_[1])
     if tr and idx > 0 and t - EP.SCENES[idx][0] < tr:
@@ -250,8 +247,45 @@ def render(fi):
         c.set_source_surface(s2, 0, 0); c.paint_with_alpha(1 - ease((t - EP.SCENES[idx][0]) / tr))
     else:
         scene_draw(surf, c, t)
+
+
+def film(surf):
+    """warna sinematik (EP.FILM = True): bayangan kebiruan-teal, terang hangat, kontras kurva-S lembut, hitam sedikit diangkat."""
+    a = np.ndarray((H, W, 4), np.uint8, surf.get_data())
+    x = a[:, :, :3].astype(np.float32) / 255.0             # urutan BGR
+    lum = x[:, :, 0] * .114 + x[:, :, 1] * .587 + x[:, :, 2] * .299
+    sh = np.clip(1 - lum * 2, 0, 1)[..., None]; hl = np.clip(lum * 2 - 1, 0, 1)[..., None]
+    x = x + sh * np.array([.035, .018, -.02], np.float32) + hl * np.array([-.03, .0, .03], np.float32)
+    x = x + .09 * (x - .5) * (1 - np.abs(2 * x - 1))       # kurva-S
+    x = .025 + x * .975
+    np.copyto(a[:, :, :3], (np.clip(x, 0, 1) * 255 + .5).astype(np.uint8))
+    surf.mark_dirty()
+
+
+def render(fi):
+    t = fi / FPS
+    DUR, VDUR = EP.DUR, EP.VDUR
+    D.reset_tokoh()
+    if hasattr(EP, 'sebelum_frame'): EP.sebelum_frame(t)
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    c = cairo.Context(surf)
+    mb = next((k for k in getattr(EP, 'MOTION_BLUR', []) if k[0] <= t < k[1]), None)   # (t0, t1[, n]) gerak cepat
+    if mb:
+        n = mb[2] if len(mb) > 2 else 4
+        acc = None
+        for j in range(n):
+            ts = t - .5 / FPS + (j + .5) / (n * FPS)
+            sj = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); cj = cairo.Context(sj)
+            _adegan(sj, cj, max(ts, 0)); sj.flush()
+            a_ = np.ndarray((H, W, 4), np.uint8, sj.get_data()).astype(np.float32)
+            acc = a_ if acc is None else acc + a_
+        np.copyto(np.ndarray((H, W, 4), np.uint8, surf.get_data()), (acc / n + .5).astype(np.uint8)); surf.mark_dirty()
+        c = cairo.Context(surf)
+    else:
+        _adegan(surf, c, t)
     if hasattr(EP, 'efek_bawah'): EP.efek_bawah(c, t)
     P.post(surf, min(t, VDUR), 0.0)
+    if getattr(EP, 'FILM', False): film(surf)
     c = cairo.Context(surf)
     if hasattr(EP, 'efek_atas'): EP.efek_atas(c, t)
     hook(c, t)

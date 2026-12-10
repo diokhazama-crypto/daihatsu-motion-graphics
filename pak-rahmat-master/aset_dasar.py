@@ -36,6 +36,26 @@ def env(t):
     i = int(t * FPS)
     return float(ENV[min(i, len(ENV) - 1)])
 
+KATA = []               # [[kata, mulai, selesai], ...] diisi gaya.pasang dari words.json (untuk bentuk mulut)
+_BENTUK = {'a': (1.0, 1.15), 'i': (1.3, .5), 'u': (.55, .8), 'e': (1.15, .72), 'o': (.75, 1.05), 'm': (.9, .12)}
+
+def bentuk_mulut(t):
+    """(lebar, tinggi) mulut menurut huruf yang sedang diucapkan (vokal a-i-u-e-o; m/b/p = bibir rapat); None bila diam."""
+    for w, a, b in KATA:
+        if a <= t < b:
+            hs = [ch for ch in w.lower() if ch.isalpha()]
+            if not hs: return None
+            u = (t - a) / max(b - a, 1e-3) * len(hs); i = min(int(u), len(hs) - 1); f = u - int(u)
+            def bt(k):
+                for j in range(k, len(hs)):
+                    ch = hs[j]
+                    if ch in 'aiueo': return _BENTUK[ch]
+                    if ch in 'mbp' and j == k: return _BENTUK['m']
+                return _BENTUK['a']
+            b0 = bt(i); b1 = bt(min(i + 1, len(hs) - 1)); k = ease(clamp((f - .5) * 2))
+            return (lerp(b0[0], b1[0], k), lerp(b0[1], b1[1], k))
+    return None
+
 JULIT_TALK = [(0.6, 7.2), (19.1, 22.4), (49.0, 53.95), (54.1, 56.9)]
 def julit_mouth(t):
     for a, b in JULIT_TALK:
@@ -93,6 +113,7 @@ GOYANG_KEPALA = False   # goyang kepala halus otomatis: MATI (pengguna tidak suk
 def _gradx(x0, x1, col, a):
     g = cairo.LinearGradient(x0, 0, x1, 0); g.add_color_stop_rgba(0, *col, a); g.add_color_stop_rgba(1, *col, 0); return g
 
+NATURAL = False         # True: gerak natural (lutut menekuk saat melangkah, mulut membentuk vokal a-i-u-e-o dari words.json)
 LENTUR = False          # True: garis 3 titik (lengan/kaki) digambar melengkung halus (anggota badan lentur)
 
 def _jalur(c, pts):
@@ -251,6 +272,9 @@ def face(c, P, hy, po, t):
     fx = 12 + 16 * tq
     skin = P['skin']
     mouth = po.get('mouth', 0); eyes = po.get('eyes', 'open'); brows = po.get('brows', 'normal')
+    if NATURAL and eyes in ('open', 'wide') and not po.get('tanpa_kedip'):   # kedip alami tiap ~3,5 dtk (beda tiap tokoh)
+        ph = (t + (sum(map(ord, str(P.get('hair', '')))) % 17) * .23) % 3.6
+        if ph < .11: eyes = 'closed'
     lx, ly = po.get('look', (3, 0))
     expr = po.get('expr', 'smile')
     hair = P.get('hair')
@@ -513,6 +537,9 @@ def face(c, P, hy, po, t):
     if mouth > 0.06:
         hgt = 6 + mouth * 26
         vw = (0.72 + 0.4 * abs(math.sin(t * 6.3 + 1.3 * math.sin(t * 2.1)))) if SHADE else 1.0
+        bm = bentuk_mulut(t) if NATURAL and mouth < .8 else None              # bentuk vokal a-i-u-e-o
+        if bm:
+            vw = bm[0]; hgt = 6 + mouth * 26 * bm[1]
         ell(c, mx, my + hgt / 3, (15 + mouth * 4) * vw, hgt / 1.6 * (1.15 - .3 * (vw - .72))); fs(c, hx('#7A1F2B'), 4)
         if mouth > .35:
             c.rectangle(mx - 10 * vw, my + hgt / 3 - hgt / 1.6 + 2, 20 * vw, 5); fill(c, (1, 1, 1), .9)
@@ -616,6 +643,10 @@ def person(c, x, y, who, po=None, s=1.0, t=0.0, flip=False):
                 fx_, fy_ = dx + 110 * tend * sisi, -12 - 90 * tend
                 pts = [(dx, top), (kx, ky), (fx_, fy_)]
                 fxo = fx_ - dx
+            elif NATURAL and st:                                                       # lutut menekuk & kaki terangkat saat melangkah
+                ayun = max(0.0, math.cos(t * 9 + ph))
+                flift = 16 * st * ayun
+                pts = [(dx, top), (dx + fxo * .5 + (4 + 13 * ayun) * st, (top - 12) / 2), (dx + fxo, -12 - flift)]
             else:
                 pts = [(dx, top), (dx + fxo, -12)]
             if P.get('celana_pendek') and not ex:
@@ -647,7 +678,7 @@ def person(c, x, y, who, po=None, s=1.0, t=0.0, flip=False):
                 c.move_to(dx - 15 + fxo, -30); c.line_to(dx + 15 + fxo, -30); c.set_source_rgba(0, 0, 0, .28); c.set_line_width(3); c.stroke()
                 if dx > 0:
                     c.move_to(dx + 4, top + 4); c.line_to(dx + 14, top + 28); c.set_source_rgba(0, 0, 0, .3); c.set_line_width(2.5); c.stroke()
-            foot(c, dx + fxo + 9, -8, P, ex)
+            foot(c, dx + fxo + 9, -8 + (pts[-1][1] + 12 if len(pts) == 3 and not tend else 0), P, ex)
     if SHADE:
         br = 1 + 0.014 * math.sin(t * 2.6 + seed * 9)
         c.translate(0, hip); c.scale(1, br); c.translate(0, -hip)

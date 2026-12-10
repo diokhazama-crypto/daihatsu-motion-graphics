@@ -1,5 +1,5 @@
 """Bangun & render latar 3D (plate) yang sejajar dengan dunia 2D video.
-<venv-blender>/bin/python tes3d/plate3d_bangun.py <showroom|lapangan|lapangan_gawang|stadion> [sampel]
+<venv-blender>/bin/python tes3d/plate3d_bangun.py <showroom|lapangan|lapangan_gawang|stadion|kampung|kampung_sore> [sampel]
 Hasil: plate3d/<nama>.png (3500x2600, menutup dunia 2D X -750..2750, Y -150..2450). Tokoh/efek 2D digambar di atasnya."""
 import sys, os, math, random
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -220,8 +220,212 @@ def stadion():
     U.kamera(sc)
     U.render(sc, os.path.join(ROOT, 'plate3d', 'stadion.png'), SAMPEL)
 
+# ============================================================ KAMPUNG PAK RAHMAT (toko sembako + rumah Bu Julit + jalan)
+def L(h):
+    """warna hex sRGB -> linear (untuk material Blender)."""
+    h = h.lstrip('#'); return tuple((int(h[i:i + 2], 16) / 255.0) ** 2.2 for i in (0, 2, 4))
+
+def prisma(pts, y0, y1, m):
+    """penampang poligon (x, z) diekstrusi sepanjang kedalaman y0..y1 (atap pelana dsb)."""
+    n = len(pts)
+    v = [(x, y0, z) for x, z in pts] + [(x, y1, z) for x, z in pts]
+    f = [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    me = bpy.data.meshes.new('prisma'); me.from_pydata(v, [], f); me.update()
+    o = bpy.data.objects.new('prisma', me); bpy.context.collection.objects.link(o); o.data.materials.append(m); return o
+
+def genteng_3d(x0, x1, z0, apex_x, z1, y0, y1, m, m2):
+    """atap pelana menghadap kamera + garis-garis genteng."""
+    prisma([(x0, z0), (x1, z0), (apex_x, z1)], y0, y1, m)
+    for k in range(1, 9):                                                       # baris genteng (lekuk)
+        u = k / 9.0
+        for sisi in (-1, 1):
+            xa = x0 if sisi < 0 else x1
+            xs, zs = xa + (apex_x - xa) * u, z0 + (z1 - z0) * u
+            kotak(((xs + xa) / 2 if False else xs, y0 - .03, zs), (.08, .06, .08), m2)
+    for k in range(14):                                                         # lis depan
+        u = k / 13.0
+        kotak((x0 + (apex_x - x0) * u, y0 - .05, z0 + (z1 - z0) * u), (.95 * (apex_x - x0) / 13, .1, .16), m2)
+        kotak((x1 + (apex_x - x1) * u, y0 - .05, z0 + (z1 - z0) * u), (.95 * (x1 - apex_x) / 13, .1, .16), m2)
+
+def tiang_listrik_3d(x, y, M):
+    silinder((x, y, 6.2), .16, 12.4, M, v=12)
+    kotak((x, y, 11.6), (2.4, .14, .14), M)
+    for dx in (-1.0, 0, 1.0): silinder((x + dx, y, 11.78), .05, .22, mat('isolator', (.9, .9, .85), .3), v=8)
+    return [(x + dx, y, 11.85) for dx in (-1.0, 0, 1.0)]
+
+def kabel(a, b, m, kendur=.9, n=10):
+    for k in range(n):
+        u0, u1 = k / n, (k + 1) / n
+        p0 = [a[i] + (b[i] - a[i]) * u0 for i in range(3)]; p1 = [a[i] + (b[i] - a[i]) * u1 for i in range(3)]
+        p0[2] -= kendur * 4 * u0 * (1 - u0); p1[2] -= kendur * 4 * u1 * (1 - u1)
+        d = math.dist(p0, p1); mid = [(p0[i] + p1[i]) / 2 for i in range(3)]
+        ang_y = math.atan2(p1[2] - p0[2], p1[0] - p0[0])
+        silinder(tuple(mid), .025, d, m, rot=(0, math.pi / 2 - ang_y, math.atan2(p1[1] - p0[1], p1[0] - p0[0])), v=6)
+
+def pohon_3d(x, y, s, KAYU, DAUN, rnd):
+    silinder((x, y, 1.6 * s), .3 * s, 3.2 * s, KAYU, v=12)
+    for k in range(5):
+        bola((x + rnd.uniform(-1.1, 1.1) * s, y + rnd.uniform(-.6, .6) * s, (4.2 + rnd.uniform(-.4, 1.4)) * s), (1.5 + rnd.uniform(0, .6)) * s, DAUN[k % len(DAUN)], 14)
+
+def kampung(waktu='siang'):
+    sore = waktu == 'sore'
+    dunia_langit(.07 if sore else .08, 9 if sore else 40)
+    rnd = random.Random(7)
+    KREM = mat('krem', L('#F3E5C8'), .7); KREM2 = mat('krem2', L('#E9DABA'), .7); MERAH = mat('merah', L('#D8312B'), .45)
+    KUNING = mat('kuning', L('#FFE14D'), .4, emis=L('#FFE14D'), kuat=.25); PUTIH = mat('putih', (.92, .92, .92), .5)
+    BIRU = mat('biru_kanopi', L('#5C88B5'), .5); SENG = mat('seng', L('#B9C0C8'), .35, metal=.6); ABU = mat('abu', L('#8D8F93'), .5, metal=.3)
+    BATA = mat('bata', L('#C0703A'), .85); BATA2 = mat('bata2', L('#A85E2E'), .85); COKLAT = mat('interior', L('#7A4E2E'), .8)
+    KAYU = mat('kayu', L('#A8763E'), .6); KAYU2 = mat('kayu2', L('#8A5A30'), .7); KACA = mat('kaca', (.75, .9, .95), .05, transmisi=.85)
+    HIJAU = mat('hijau_julit', L('#BFE3B4'), .75); GENTENG = mat('genteng', L('#B5532A'), .7); GENTENG2 = mat('genteng2', L('#8E3D1E'), .7)
+    BIRU_RUMAH = mat('biru_rumah', L('#7EC8E3'), .75); KACA_GELAP = mat('kaca_gelap', L('#3C5468'), .08, metal=.3)
+    GORDEN = mat('gorden', L('#F28AA8'), .8); BESI = mat('besi', L('#2B2B30'), .4, metal=.5); TOREN = mat('toren', L('#F07D2B'), .35)
+    TROTOAR = lantai_keramik(L('#C9C3B6'), L('#BDB6A8'), 1.2, .8); ASPAL = mat('aspal', L('#4E5157'), .9); BETON = mat('beton', L('#9A9DA3'), .8)
+    RUMPUT = rumput_garis((.04, .2, .04), (.06, .28, .05), .08); TANAH = mat('tanah', L('#B8A88C'), .9)
+    DAUN = [mat(f'daun{i}', c, .8) for i, c in enumerate(((.03, .2, .04), (.05, .28, .06), (.08, .34, .08)))]
+    LAMPU = mat('lampu_tl', (1, 1, 1), .2, emis=(1, .97, .9), kuat=6)
+    PRODUK = [mat(f'produk{i}', L(h), .45) for i, h in enumerate(('#E5473B', '#2E86DE', '#F2C230', '#2EAD6B', '#F07D2B', '#FFFFFF', '#8E44AD', '#E84393', '#1E1E1E'))]
+    # ---- tanah: trotoar, kanstin, jalan aspal + marka, rumput depan
+    kotak((0, .7, -.05), (200, 3.0, .1), TROTOAR)                                  # trotoar y -0.8..2.2
+    kotak((0, -.95, -.12), (200, .35, .3), BETON)                                  # kanstin
+    kotak((0, -5.5, -.2), (200, 9.0, .1), ASPAL)
+    for k in range(-30, 30): kotak((k * 2.4, -5.4, -.14), (1.3, .14, .02), PUTIH)  # marka putus-putus
+    kotak((0, -10.35, -.12), (200, .7, .3), BETON)                                 # kanstin seberang
+    kotak((0, -10.9, -.35), (200, .5, .5), mat('selokan', L('#3E4B45'), .3))       # selokan
+    kotak((0, -15, -.05), (200, 8.0, .1), lantai_keramik(L('#B7B0A2'), L('#ABA494'), 1.0, .85))   # trotoar seberang (latar depan)
+    for k in range(-9, 10):                                                         # pot & semak latar depan (pinggir saja)
+        x = k * 2.6 + rnd.uniform(-.5, .5)
+        if abs(x - 2.5) < 7: continue
+        silinder((x, -12.2, .3), .35, .6, mat(f'pot{k}', L(rnd.choice(['#B5532A', '#2E4A66', '#E8E2D4'])), .7), v=16)
+        bola((x, -12.2, .85), .55, DAUN[k % 3], 12, (1, 1, .8))
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 40, 0)); g = bpy.context.object; g.scale = (300, 70, 1); g.data.materials.append(TANAH)
+    # ---- TOKO SEMBAKO RAHMAT (X dunia 620..1720)
+    xa, xb = X(620), X(1720); xm = (xa + xb) / 2; F = 2.2; DL = 7.0                 # fasad di kedalaman 2.2, dalam 7 m
+    kotak((xm, F + .2, 0.12), (xb - xa + .6, .9, .24), mat('teras', L('#D9D2C0'), .6))  # teras/undakan
+    kotak((xm, F + DL / 2, 9.0), (xb - xa, DL, 3.2), KREM)                         # dinding atas
+    for x in (xa + .3, xb - .3):                                                    # pilar + bata
+        kotak((x, F + .1, 3.7), (.6, .6, 7.4), KREM2)
+        for r in range(9):
+            for k in range(2):
+                kotak((x - .15 + k * .3 + (.15 if r % 2 else 0) * (1 if k == 0 else -1), F - .22, .1 + r * .21), (.27, .06, .18), BATA if (r + k) % 3 else BATA2)
+    kotak((xm, F + DL, 3.7), (xb - xa, .2, 7.4), COKLAT)                           # dinding belakang interior
+    kotak((xm, F + DL / 2, .05), (xb - xa, DL, .1), mat('lantai_toko', L('#D8CBB0'), .5))
+    kotak((xa + .6, F + DL / 2, 3.7), (.2, DL, 7.4), COKLAT); kotak((xb - .6, F + DL / 2, 3.7), (.2, DL, 7.4), COKLAT)
+    kotak((xm, F + DL / 2, 7.35), (xb - xa, DL, .1), mat('plafon', L('#EDE3CC'), .8))
+    for k in range(10):                                                             # roster ventilasi
+        x = xa + .55 + k * (xb - xa - 1.1) / 9
+        kotak((x, F - .02, 10.05), (.62, .1, .62), KREM2); kotak((x, F - .06, 10.05), (.36, .1, .36), COKLAT)
+    kotak((xm, F - .25, 8.7), (xb - xa - .6, .25, 1.7), MERAH)                     # papan nama
+    kotak((xm, F - .4, 8.7), (xb - xa - .9, .05, 1.45), mat('bingkai_papan', L('#E8605A'), .4))
+    teks('TOKO SEMBAKO RAHMAT', (xm, F - .47, 9.0), .78, KUNING, extrude=.05)
+    teks('Sedia: Beras - Minyak - Gula - Telur - Gas LPG', (xm, F - .47, 8.35), .3, PUTIH, extrude=.02)
+    for x in (xa + .55, xb - .55): bola((x, F - .45, 9.35), .09, ABU, 10)
+    # kanopi biru miring + talang + pipa
+    prisma([(xa - .5, 7.75), (xb + .5, 7.75), (xb + .5, 7.6), (xa - .5, 7.6)], F - .2, F, BIRU)
+    kanopi = prisma([(-.5, 0), (.5, 0), (.5, .12), (-.5, .12)], 0, 1, BIRU); kanopi.scale = (xb - xa + 1.0, 1.6, 1); kanopi.location = (xm, F - 1.6, 6.95)
+    kanopi.rotation_euler = (math.radians(-28), 0, 0)
+    for k in range(16):
+        x = xa - .4 + k * (xb - xa + .8) / 15
+        kotak((x, F - .8, 7.35), (.05, 1.5, .03), mat('lekuk', L('#4C78A5'), .5), rot=(math.radians(-28), 0, 0))
+    silinder((xm, F - 1.65, 6.9), .1, xb - xa + 1.2, ABU, rot=(0, math.pi / 2, 0), v=12)   # talang
+    silinder((xa - .5, F - 1.6, 3.45), .07, 6.9, ABU, v=10)
+    # rolling door tergulung
+    silinder((xm, F + .25, 7.0), .35, xb - xa - 1.2, SENG, rot=(0, math.pi / 2, 0), v=24)
+    # lampu TL
+    silinder((xm, F + 2.5, 7.2), .07, 3.0, LAMPU, rot=(0, math.pi / 2, 0), v=10)
+    lampu_area((xm, F + 2.5, 7.1), 3.0, 900, (1, .96, .85), rot=(0, 0, 0))
+    # rak 3 tingkat + produk
+    for z in (3.0, 4.1, 5.2):
+        kotak((xm - 1.3, F + DL - .5, z), (7.6, .9, .12), KAYU)
+        x = xm - 5.0
+        while x < xm + 2.4:
+            jenis = rnd.random(); m = PRODUK[rnd.randint(0, 8)]
+            if jenis < .4:
+                w, h = rnd.uniform(.3, .5), rnd.uniform(.4, .7); kotak((x + w / 2, F + DL - .55, z + .06 + h / 2), (w, .4, h), m); x += w + .05
+            elif jenis < .75:
+                h = rnd.uniform(.5, .8); silinder((x + .14, F + DL - .55, z + .06 + h / 2), .13, h, m, v=12)
+                silinder((x + .14, F + DL - .55, z + .06 + h + .05), .06, .1, PUTIH, v=8); x += .32
+            else:
+                w = rnd.uniform(.5, .8); bola((x + w / 2, F + DL - .55, z + .25), w / 2, m, 12, (1, .7, .55)); x += w + .05
+    for k in range(4):                                                              # kresek & renteng sachet
+        bola((xa + 1.4 + k * .4, F + 1.2, 6.5), .2, PRODUK[[0, 8, 5, 1][k]], 10, (1, .8, 1.3))
+    for k in range(3):
+        for j in range(5): kotak((xm + 2.4 + k * .3, F + 1.2, 6.6 - j * .3), (.22, .03, .27), PRODUK[(k * 5 + j) % 9])
+    # karung beras & galon di lantai
+    for k in range(3): bola((xa + 1.6 + k * .9, F + 3.0, .5), .5, mat(f'karung{k}', L('#EDE6D4'), .9), 12, (1, .8, 1.1))
+    for k in range(2): silinder((xb - 3.1 + k * .55, F + 2.5, .55), .25, 1.0, mat('galon', (.5, .75, .95), .05, transmisi=.7), v=16)
+    # kulkas
+    kotak((xb - 1.7, F + 3.2, 2.35), (1.5, 1.2, 4.7), PUTIH); kotak((xb - 1.7, F + 2.58, 2.6), (1.3, .05, 3.6), KACA)
+    for j in range(4):
+        for i in range(4): silinder((xb - 2.2 + i * .33, F + 2.9, 1.2 + j * .9), .11, .6, PRODUK[(i + j) % 9], v=10)
+    kotak((xb - 1.7, F + 2.6, 4.45), (1.5, .08, .4), MERAH)
+    # etalase kaca + meja kasir
+    kotak((xm - .3, F + 1.0, 1.4), (6.0, 1.2, 2.6), KACA)
+    kotak((xm - .3, F + 1.0, 2.8), (6.2, 1.4, .18), KAYU)
+    for k in range(12): kotak((xm - 3.0 + k * .5, F + 1.1, .9 + (k % 3) * .55), (.35, .5, .35), PRODUK[k % 9])
+    kotak((xm + 2.0, F + .9, 3.05), (.6, .35, .3), mat('kalkulator', L('#3A3A44'), .4))
+    kotak((xa + 1.8, F + .8, 3.2), (.8, .6, .6), mat('timbangan', L('#2E86DE'), .4))
+    # papan BUKA + rak telur di teras
+    kotak((xb + .1, F - .3, 5.9), (.8, .06, .36), mat('buka', L('#2EAD6B'), .4)); teks('BUKA', (xb + .1, F - .35, 5.9), .2, PUTIH, extrude=.01)
+    # ---- RUMAH BU JULIT (X dunia 1850..2710), hijau, atap genteng, pagar besi, toren oranye
+    ra, rb = X(1850), X(2710); rm = (ra + rb) / 2; FJ = 2.6; DJ = 8.0
+    kotak((rm, FJ + DJ / 2, 3.45), (rb - ra, DJ, 6.9), HIJAU)
+    genteng_3d(ra - .4, rb + .4, 6.9, X(2280), 9.2, FJ - .4, FJ + DJ + .4, GENTENG, GENTENG2)
+    kotak((rm, FJ - .1, .35), (rb - ra + .2, .3, .7), mat('plin', L('#9DBF94'), .7))
+    for wx in (ra + 1.6, rb - 1.6):                                                 # jendela + gorden pink
+        kotak((wx, FJ - .05, 3.6), (2.2, .2, 2.0), KAYU2); kotak((wx, FJ - .12, 3.6), (1.9, .1, 1.7), KACA_GELAP)
+        for sx in (-1, 1): kotak((wx + sx * .62, FJ - .2, 3.65), (.6, .06, 1.6), GORDEN)
+        kotak((wx, FJ - .25, 2.55), (2.4, .4, .12), KAYU2)
+        for k in range(3): bola((wx - .7 + k * .7, FJ - .5, 2.8), .32, DAUN[k % 3], 10)
+        for k in range(3): bola((wx - .7 + k * .7, FJ - .62, 3.05), .09, mat('bunga', L('#E5473B'), .5), 8)
+    kotak((rm, FJ - .05, 2.0), (1.5, .2, 4.0), KAYU2); kotak((rm, FJ - .12, 2.05), (1.2, .1, 3.7), mat('pintu', L('#A0522D'), .6))
+    bola((rm + .4, FJ - .22, 1.9), .07, mat('gagang', L('#F2C230'), .3, metal=.8), 8)
+    kotak((rm, FJ - .2, 4.4), (.7, .05, .3), PUTIH); teks('No. 12', (rm, FJ - .24, 4.4), .18, mat('nomor', L('#3A3A44'), .4), extrude=.01)
+    for k in range(int((rb - ra) / .22)):                                           # pagar besi
+        x = ra + .2 + k * .22
+        if abs(x - rm) < .9: continue
+        silinder((x, .9, 1.0), .03, 2.0, BESI, v=6)
+    for z in (.3, 1.2, 1.95): kotak((rm, .9, z), (rb - ra - .2, .05, .06), BESI)
+    for x in (ra + .1, rb - .1): kotak((x, .9, 1.1), (.25, .25, 2.2), mat('tiang_pagar', L('#E8E2D4'), .7))
+    # toren oranye + parabola di atap
+    silinder((X(2550), FJ + 4, 9.2), .1, 1.2, ABU, v=8); silinder((X(2550), FJ + 4, 10.4), .55, 1.3, TOREN, v=24)
+    for k in range(3): silinder((X(2550), FJ + 4, 9.95 + k * .3), .56, .04, mat('garis_toren', L('#C9621E'), .4), v=24)
+    bpy.ops.mesh.primitive_uv_sphere_add(location=(X(2000), FJ + 3, 8.6), radius=.6, segments=20, ring_count=10)
+    o = bpy.context.object; o.scale = (1, .35, 1); o.rotation_euler = (math.radians(25), 0, math.radians(-20)); o.data.materials.append(mat('parabola', L('#C9CED4'), .3, metal=.4))
+    # ---- RUMAH KIRI (biru muda) X dunia -560..580
+    la, lb = X(-560), X(580); lm = (la + lb) / 2; FL = 3.0
+    kotak((lm, FL + 4, 2.85), (lb - la, 8, 5.7), BIRU_RUMAH)
+    genteng_3d(la - .4, lb + .4, 5.7, X(30), 9.1, FL - .4, FL + 8.4, GENTENG, GENTENG2)
+    for wx in (la + 2.5, lb - 2.5):
+        kotak((wx, FL - .05, 3.2), (2.2, .2, 2.0), KAYU2); kotak((wx, FL - .12, 3.2), (1.9, .1, 1.7), KACA_GELAP)
+    kotak((lm, FL - .05, 1.8), (1.4, .2, 3.6), KAYU2)
+    # ---- rumah & pohon jauh, tiang listrik + kabel
+    for k in range(-6, 8):
+        x = k * 6.5 + rnd.uniform(-1, 1); y = 18 + rnd.uniform(0, 6); h = rnd.uniform(4, 7)
+        if -13 < x < 18 and y < 20: continue
+        kotak((x, y, h / 2), (5.5, 5, h), mat(f'rumah_jauh{k}', L(rnd.choice(['#F3E5C8', '#E8D9F0', '#FFE0B3', '#CDE8F6', '#F6D5D5'])), .8))
+        genteng_3d(x - 3, x + 3, h, x, h + 2.2, y - 2.7, y + 2.7, GENTENG, GENTENG2)
+    for k in range(-8, 10):
+        pohon_3d(k * 5.2 + rnd.uniform(-1.5, 1.5), 28 + rnd.uniform(0, 8), rnd.uniform(1.0, 1.5), KAYU2, DAUN, rnd)
+    pohon_3d(X(3000) + .5, 3.5, 1.2, KAYU2, DAUN, rnd); pohon_3d(X(-700), 4.0, 1.25, KAYU2, DAUN, rnd)
+    TIANG = mat('tiang', L('#9AA1A9'), .6); KB = mat('kabel', (.03, .03, .03), .5)
+    p1 = tiang_listrik_3d(X(540), -.6, TIANG); p2 = tiang_listrik_3d(X(2780), -.6, TIANG)
+    p0 = [(x - 22, y, z) for x, y, z in p1]; p3 = [(x + 22, y, z) for x, y, z in p2]
+    for a, b in zip(p0, p1): kabel(a, b, KB, 1.0)
+    for a, b in zip(p1, p2): kabel(a, b, KB, 1.1)
+    for a, b in zip(p2, p3): kabel(a, b, KB, 1.0)
+    kabel((X(540) + 1.0, -.6, 11.85), (xa + 1.0, F, 9.6), KB, .3)                # kabel ke toko
+    # ---- cahaya
+    if sore:
+        matahari(3.0, (math.radians(76), math.radians(-12), math.radians(-60)), 3).data.color = (1, .62, .35)
+    else:
+        matahari(1.6, (math.radians(46), math.radians(-16), math.radians(-38)))
+    U.kamera(sc)
+    U.render(sc, os.path.join(ROOT, 'plate3d', 'kampung_sore.png' if sore else 'kampung.png'), SAMPEL)
+
 if NAMA == 'showroom': showroom()
 elif NAMA == 'lapangan': lapangan(False)
 elif NAMA == 'lapangan_gawang': lapangan(True)
 elif NAMA == 'stadion': stadion()
+elif NAMA == 'kampung': kampung('siang')
+elif NAMA == 'kampung_sore': kampung('sore')
 print('selesai', NAMA)

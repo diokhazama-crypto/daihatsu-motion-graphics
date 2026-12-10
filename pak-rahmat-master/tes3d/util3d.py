@@ -78,10 +78,12 @@ def kamera(sc, lens_override=None):
 def render(sc, path, sampel=24):
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = sampel; sc.cycles.use_denoising = True
     sc.render.resolution_x = RW; sc.render.resolution_y = RH
-    sc.render.resolution_percentage = 25 if os.environ.get('PRATINJAU') else 100
+    tajam = float(os.environ.get('TAJAM', '1'))          # TAJAM=1.5 -> plate 1,5x lebih tajam (file <nama>_hd.png)
+    sc.render.resolution_percentage = 25 if os.environ.get('PRATINJAU') else int(round(100 * tajam))
     if os.environ.get('PRATINJAU'): sc.cycles.samples = 8
     sc.render.film_transparent = False
     sc.view_settings.view_transform = 'Standard'
+    if tajam > 1 and not os.environ.get('PRATINJAU'): path = path.replace('.png', '_hd.png')
     sc.render.filepath = path.replace('.png', '_pratinjau.png') if os.environ.get('PRATINJAU') else path
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.render.render(write_still=True)
