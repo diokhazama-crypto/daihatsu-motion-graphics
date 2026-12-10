@@ -79,6 +79,7 @@ def poly(c, pts):
     for p in pts[1:]: c.line_to(*p)
     c.close_path()
 
+GOYANG_KEPALA = False   # goyang kepala halus otomatis: MATI (pengguna tidak suka getar kepala)
 LENTUR = False          # True: garis 3 titik (lengan/kaki) digambar melengkung halus (anggota badan lentur)
 
 def _jalur(c, pts):
@@ -553,7 +554,7 @@ def person(c, x, y, who, po=None, s=1.0, t=0.0, flip=False):
     if SHADE:
         if ((t * 0.42 + seed) % 1) < 0.04 and po.get('eyes', 'open') in ('open', 'wide', 'squint', 'half'):
             po['eyes'] = 'closed'
-        po['tilt'] = po.get('tilt', 0) + 1.8 * math.sin(t * 1.7 + seed * 6)
+        if GOYANG_KEPALA: po['tilt'] = po.get('tilt', 0) + 1.8 * math.sin(t * 1.7 + seed * 6)
     c.save(); c.translate(x, y); c.scale(-s if flip else s, s)
     if po.get('squash'):                                 # squash (+) / stretch (-) saat melompat & mendarat
         sq = po['squash']; c.scale(1 + sq, 1 - sq)

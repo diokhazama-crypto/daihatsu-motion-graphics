@@ -222,8 +222,8 @@ def sc_salah(c, t, t0):
         c.set_source_rgb(*OUT); c.set_line_width(6); c.stroke()
         text(c, lbl, dx * 165, 0, 40, NAVY if k == 0 else (1, 1, 1), font="Inter Black")
         c.restore()
-    look = (6, -3) if math.sin(t * 2.2) > 0 else (-6, -3)
-    tokoh_sinematik(c, t, [aron(x=740, aF=(150, -150), aB=(-10, -14), expr='o', eyes='open', brows='up', look=look, kaca=clamp((t - 25.6) / .4), tilt=8 * math.sin(t * 2.2),
+    look = (6, -3) if t < 25.9 else (-6, -3)        # menoleh sekali (tanpa goyang kepala)
+    tokoh_sinematik(c, t, [aron(x=740, aF=(150, -150), aB=(-10, -14), expr='o', eyes='open', brows='up', look=look, kaca=clamp((t - 25.6) / .4),
                               hold=None)], rim=(1, .9, .6))
     bola(c, 835, YS - 26, 30, 0)
     tanya(c, 740, 860, t, 25.0)
