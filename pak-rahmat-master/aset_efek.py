@@ -536,3 +536,65 @@ def stadion_bg(c, t):
         poly(c, [(x0, 1260), (x0 + 220, 1260), (x0 + 220 + (x0 + 220 - 1000) * 1.2, 2600), (x0 + (x0 - 1000) * 1.2, 2600)]); fill(c, (1, 1, 1), .06)
     for lx in (300, 1700):
         lampu_sorot(c, lx, -200, 1400, 520, .1)
+
+
+# ------------------------------------------------------------ level berikutnya: cahaya sinematik, komik, dunia hidup
+def _siluet(c, p, t, dx=0, dy=0):
+    """kelompok gambar tokoh (untuk mask bayangan / cahaya pinggir)."""
+    c.push_group()
+    E.person(c, p['x'] + dx, p['y'] + dy, p['who'], p, s=p.get('s', 1.0), t=t, flip=p.get('flip', False))
+    return c.pop_group()
+
+def bayangan_panjang(c, t, p, a=.24, miring=.85, pipih=.28):
+    """bayangan tokoh memanjang di tanah (matahari dari kanan atas)."""
+    c.save(); c.translate(p['x'], p['y']); c.transform(cairo.Matrix(1, 0, miring, -pipih, 0, 0)); c.translate(-p['x'], -p['y'])
+    pat = _siluet(c, p, t); c.restore()
+    c.save(); c.set_source_rgba(0, .03, .05, a); c.mask(pat); c.restore()
+
+def rim_cahaya(c, t, p, col=(1, .9, .6), a=.9, dx=6, dy=-4):
+    """cahaya pinggir (rim light) di tepi badan tokoh; panggil SEBELUM tokoh digambar."""
+    pat = _siluet(c, p, t, dx, dy)
+    c.save(); c.set_source_rgba(*col, a); c.mask(pat); c.restore()
+
+def tokoh_sinematik(c, t, people, rim=(1, .9, .6), bayang=True):
+    """bayangan panjang + rim light + tokoh (untuk adegan luar / stadion)."""
+    if _D.MODE[0] != 'fg':
+        for p in people:
+            if bayang: bayangan_panjang(c, t, p)
+    if _D.MODE[0] == 'bg':
+        raise StopBG
+    for p in people:
+        if rim: rim_cahaya(c, t, p, rim)
+    street_people(c, t, people)
+
+def teks_komik(c, t, t0, kata, x, y, col=(1, .88, .2), size=110, rot=-.12, dur=.7):
+    """teks efek suara ala komik ("DUG!", "WUSS!") yang meledak lalu hilang."""
+    d = t - t0
+    if not (0 <= d < dur): return
+    k = max(pop(t, t0, .18), .02) * (1 - ease((d - dur + .2) / .2))
+    if k <= .02: return
+    c.save(); c.translate(x + 4 * math.sin(t * 60) * (d < .2), y); c.scale(k, k); c.rotate(rot)
+    for j in range(12):                                                        # ledakan di belakang
+        a1 = j * math.pi / 6
+        r1 = size * (1.1 if j % 2 else .75)
+        (c.move_to if j == 0 else c.line_to)(r1 * 1.6 * math.cos(a1), r1 * math.sin(a1))
+    c.close_path(); c.set_source(grad(c, 0, -size, 0, size, [(0, (1, 1, 1)), (1, hx('#FFE9F0'))])); c.fill_preserve()
+    c.set_source_rgb(*OUT); c.set_line_width(7); c.stroke()
+    text(c, kata, 6, 8, size, (0, 0, 0), alpha=.3)
+    text(c, kata, 0, 0, size, col, OUT, size * .14)
+    c.restore()
+
+def figuran_jalan(c, t, who, x0, x1, y, s, t0, dur, **po):
+    """figuran yang berjalan melintas (dunia terasa hidup); berulang setiap dur detik."""
+    u = ((t - t0) % dur) / dur
+    x = lerp(x0, x1, u)
+    po = dict(po); po.setdefault('expr', 'smile')
+    E.person(c, x, y, who, dict(po, step=1, look=(5 if x1 > x0 else -5, 0)), s=s, t=t, flip=x1 < x0)
+
+def loncat(t, t0, dur=.45, h=60):
+    """(dy, squash) untuk lompatan dengan stretch saat naik & squash saat mendarat."""
+    u = (t - t0) / dur
+    if u < 0: return 0, 0
+    if u < 1: return -h * math.sin(math.pi * u), -.08 * math.cos(math.pi * u) * (u < .5)
+    v = (t - t0 - dur) / .18
+    return 0, (.14 * (1 - v) if v < 1 else 0)

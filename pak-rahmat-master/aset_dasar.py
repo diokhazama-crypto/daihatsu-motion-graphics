@@ -79,14 +79,24 @@ def poly(c, pts):
     for p in pts[1:]: c.line_to(*p)
     c.close_path()
 
+LENTUR = False          # True: garis 3 titik (lengan/kaki) digambar melengkung halus (anggota badan lentur)
+
+def _jalur(c, pts):
+    if LENTUR and len(pts) == 3:
+        (x0, y0), (xm, ym), (x1, y1) = pts
+        qx, qy = 2 * xm - (x0 + x1) / 2, 2 * ym - (y0 + y1) / 2              # kontrol supaya kurva lewat siku
+        c.move_to(x0, y0)
+        c.curve_to(x0 + 2 / 3 * (qx - x0), y0 + 2 / 3 * (qy - y0), x1 + 2 / 3 * (qx - x1), y1 + 2 / 3 * (qy - y1), x1, y1)
+        return
+    c.move_to(*pts[0])
+    for p in pts[1:]: c.line_to(*p)
+
 def line(c, pts, w, col, outline=True):
     c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND)
     if outline:
-        c.move_to(*pts[0])
-        for p in pts[1:]: c.line_to(*p)
+        _jalur(c, pts)
         c.set_source_rgb(*OUT); c.set_line_width(w + 11); c.stroke()
-    c.move_to(*pts[0])
-    for p in pts[1:]: c.line_to(*p)
+    _jalur(c, pts)
     c.set_source_rgb(*col); c.set_line_width(w); c.stroke()
 
 def text(c, s, x, y, size, col=(1, 1, 1), stroke=OUT, sw=0, font="Inter Black", align='c', alpha=1.0):
@@ -119,7 +129,7 @@ CH = {
 CH['pakbos'] = dict(skin=hx('#D7A07A'), shirt=hx('#D8C9A2'), pants=hx('#B9A87F'), hair='slick', kind='man', safari=True, gendut=True, kepala=(1.24, 1.14), bahu=56, arm_w=40, leg_w=46,
                     collar=True, collar_col=hx('#CDBD93'), long=True, foot='shoe', shoe_col=hx('#3B2A1E'), cuff=hx('#CDBD93'))
 
-def arm(c, sx, sy, a1, a2, sleeve, skin, L=70, w=24, long=False, watch=None, gelang=False, cuff=None, hd=False):
+def arm(c, sx, sy, a1, a2, sleeve, skin, L=70, w=24, long=False, watch=None, gelang=False, cuff=None, hd=False, jari=None):
     r1 = math.radians(a1); r2 = math.radians(a1 + a2)
     ex, ey = sx + L * math.sin(r1), sy + L * math.cos(r1)
     hx_, hy_ = ex + L * math.sin(r2), ey + L * math.cos(r2)
@@ -142,6 +152,11 @@ def arm(c, sx, sy, a1, a2, sleeve, skin, L=70, w=24, long=False, watch=None, gel
         c.save(); c.translate(wx, wy); c.rotate(ang)
         for k in (-4, 4):
             rrect(c, k - 2.5, -15, 5, 30, 2.5); fs(c, hx('#F2C230'), 2)
+        c.restore()
+    if jari:                                              # jari: 'tunjuk' atau 'peace'
+        c.save(); c.translate(hx_, hy_); c.rotate(ang)
+        for k, da in ((0, 0.0),) if jari == 'tunjuk' else ((0, -.28), (1, .28)):
+            c.save(); c.rotate(da); rrect(c, 6, -6, 30, 12, 6); fs(c, skin, 4); c.restore()
         c.restore()
     ell(c, hx_, hy_, 17 * max(1, w / 24) ** .7, 17 * max(1, w / 24) ** .7); fs(c, skin, 5)
     if hd:
@@ -456,6 +471,15 @@ def face(c, P, hy, po, t):
                     c.move_to(ex3 - 12 + k * 7, by3 + 3 - k * .5); c.line_to(ex3 - 8 + k * 7, by3 - 2 - k * .5)
                     c.set_source_rgba(.3, .2, .15, .6); c.set_line_width(1.5); c.stroke()
     # blush
+    if po.get('malu'):                                    # pipi merah tersipu
+        for bx_ in (fx - 40, fx + 46):
+            ell(c, bx_, hy + 20, 20, 11); fill(c, hx('#FF5C6C'), .5 * po['malu'])
+            for k in range(3):
+                c.move_to(bx_ - 12 + k * 9, hy + 26); c.line_to(bx_ - 6 + k * 9, hy + 14); c.set_source_rgba(.85, .2, .3, .6 * po['malu']); c.set_line_width(2.5); c.stroke()
+    if po.get('kaca'):                                    # mata berkaca-kaca
+        for ex4 in (fx - 22, fx + 24):
+            ell(c, ex4, hy + 4, 15, 6); fill(c, hx('#9FD8FF'), .75 * po['kaca'])
+            ell(c, ex4 + 5, hy - 2, 4, 4); fill(c, (1, 1, 1), .95 * po['kaca'])
     ell(c, fx - 40, hy + 20, 12, 7); fill(c, hx('#FF8A8A'), .45)
     ell(c, fx + 46, hy + 20, 12, 7); fill(c, hx('#FF8A8A'), .45)
     # nose
@@ -531,6 +555,8 @@ def person(c, x, y, who, po=None, s=1.0, t=0.0, flip=False):
             po['eyes'] = 'closed'
         po['tilt'] = po.get('tilt', 0) + 1.8 * math.sin(t * 1.7 + seed * 6)
     c.save(); c.translate(x, y); c.scale(-s if flip else s, s)
+    if po.get('squash'):                                 # squash (+) / stretch (-) saat melompat & mendarat
+        sq = po['squash']; c.scale(1 + sq, 1 - sq)
     if SHADE and not po.get('sit') and not po.get('noshadow'):
         g = cairo.RadialGradient(0, 0, 5, 0, 0, 95)
         g.add_color_stop_rgba(0, 0, 0, .05, .35); g.add_color_stop_rgba(1, 0, 0, .05, 0)
@@ -774,7 +800,7 @@ def person(c, x, y, who, po=None, s=1.0, t=0.0, flip=False):
         kx, ky = P['kepala']; c.translate(0, hy + 50); c.scale(kx, ky); c.translate(0, -(hy + 50))
     face(c, P, hy, po, t)
     c.restore()
-    hand = arm(c, P.get('bahu', 40), sh + 12, aF[0], aF[1], sleeve, skin, w=P.get('arm_w', 24), long=P.get('long', False), watch=P.get('watch'), cuff=P.get('cuff'), hd=P.get('hd', False))
+    hand = arm(c, P.get('bahu', 40), sh + 12, aF[0], aF[1], sleeve, skin, w=P.get('arm_w', 24), long=P.get('long', False), watch=P.get('watch'), cuff=P.get('cuff'), hd=P.get('hd', False), jari=po.get('jari'))
     if po.get('thumb'):
         ell(c, hand[0] + 2, hand[1] - 20, 7, 13); fs(c, skin, 3)
     if po.get('hold'):

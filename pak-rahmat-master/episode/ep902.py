@@ -15,6 +15,18 @@ WATERMARK = None
 CTA = None
 BERSAMBUNG = None
 TRANSISI = 0.3                              # crossfade halus antaradegan
+lib.LENTUR = True                           # lengan & kaki melengkung lentur (hanya video ini)
+CH['satpam'] = dict(skin=hx('#D9A77E'), shirt=hx('#EEF2F7'), pants=NAVY, hair='short', kind='man', collar=True, collar_col=hx('#FFFFFF'),
+                    badge=hx('#E8B53A'), belt=hx('#151517'), long=True, cuff=hx('#E3E8EF'), foot='shoe', shoe_col=hx('#151517'))
+FREEZE = (12.42, 13.2)                       # freeze frame + label setelah gol
+
+def showroom_hidup(c, t):
+    """showroom + dunia hidup: figuran lalu-lalang, satpam di dekat kaca."""
+    showroom_px(c, t)
+    if _D.MODE[0] == 'fg': return
+    figuran_jalan(c, t, 'b2', -300, 2500, 1350, .74, 0, 9.0)
+    figuran_jalan(c, t, 'b1', 2500, -300, 1352, .72, 4.0, 11.0)
+    E.person(c, 1580, 1352, 'satpam', {'aF': (40, 10) if math.sin(t * .7) < .6 else (150, -150), 'aB': (-10, -14), 'expr': 'smile', 'look': (-4, 0)}, s=.74, t=t)
 HOOK = ("SALES ATAU STRIKER?!", 2.2)
 PUNCH = (0.12, 12.2)
 SUASANA = [(13.2, 20.0, 'day'), (27.1, 29.45, 'night'), (31.1, 99, 'warm')]
@@ -48,7 +60,7 @@ def bola_kaki(x, t, dir_=1):
 
 # ------------------------------------------------------------ adegan
 def sc_kenalan(c, t, t0):
-    showroom_px(c, t)
+    showroom_hidup(c, t)
     hold = (lambda c, h: bola(c, h[0] + 6, h[1] - 10, 30, t * .5))
     orang_kilap(c, t, [aron(aF=(30, -60), aB=(-10, -14), hold=hold, expr='grin', eyes='open' if t < 3.2 else 'happy', brows='up', look=(4, 0))])
     _kartu(c, AX + 40, 860, show(t, 2.3, 3.2))
@@ -76,7 +88,7 @@ def _kartu(c, x, y, k):
 
 def sc_sales_lain(c, t, t0):
     """sales lain sibuk mencari pelanggan (Dio dengan brosur, pelanggan berdatangan)."""
-    showroom_px(c, t)
+    showroom_hidup(c, t)
     m = .3 * abs(math.sin(t * 11))
     people = [{'who': 'dio', 'x': 640, 'y': YS, 'aF': (100, -15), 'aB': (-10, -14), 'hold': brosur, 'expr': 'grin', 'eyes': 'happy', 'mouth': m, 'look': (6, 0)},
               {'who': 'b1', 'x': 880, 'y': YS, 'flip': True, 'aF': (40, 10), 'expr': 'smile', 'look': (-6, 0)},
@@ -96,8 +108,10 @@ def bola_tendang(t):
     return x, y, -u * 9
 
 def sc_cetak_gol(c, t, t0):
-    """lapangan samping dealer: Aron cari posisi, tendang kaki KIRI (slow-motion), GOL!"""
-    lapangan_bg(c, t)
+    """lapangan samping dealer: Aron cari posisi, tendang kaki KIRI (slow-motion), GOL! lalu FREEZE FRAME."""
+    tl = t                                                                       # waktu latar (awan/burung tetap jalan)
+    t = min(t, FREEZE[0])
+    lapangan_bg(c, tl)
     gol = t >= GOL_T
     if t < KICK - .15:
         ax = lerp(1300, 960, ease((t - 9.8) / 1.2))
@@ -107,8 +121,10 @@ def sc_cetak_gol(c, t, t0):
         k = clamp((t - (KICK - .15)) / .2) * (1 - clamp((t - 12.0) / .3))
         po = dict(aF=(60, 40), aB=(-120, -20), expr='o', mouth=.4, eyes='wide', brows='angry', tendang=k, look=(-6, 2), flip=True)
         if gol: po.update(expr='grin', eyes='happy', brows='up', mouth=.5, aF=(155, -30), aB=(-155, 30), tendang=0)
-    lomp = -36 * math.sin(clamp((t - GOL_T - .05) / .35) * math.pi) if gol else 0
-    street_people(c, t, [aron(x=ax, y=YS + lomp, **po)])
+    if 10.6 <= t < KICK - .15:                                                   # tunjuk ke gawang
+        po.update(aF=(95, -10), jari='tunjuk', step=0, look=(-6, -2))
+    lomp, sq = loncat(t, GOL_T + .05, .4, 60) if gol else (0, 0)
+    tokoh_sinematik(c, t, [aron(x=ax, y=YS + lomp, squash=sq, **po)], rim=(1, .9, .6))
     if t < KICK:
         bx = ax - 95
         bola(c, bx, YS - 26, 32, -t * 9 if t < 11.0 else 0)
@@ -138,20 +154,21 @@ def sc_cetak_gol(c, t, t0):
     card(c, 1180, 780, show(t, 10.2, 11.1), "CARI POSISI...", hx('#FFE14D'), 46, rot=.05)
 
 def cam_gol(t):
+    t = min(t, FREEZE[0])
     if t < KICK - .2: return (1060, 1150, 1.05)
     if t < GOL_T:                                                                # kamera ikut bola, zoom pelan (slow-mo)
         bx, by, _ = bola_tendang(t)
         u = ease((t - (KICK - .2)) / .4)
         return (lerp(1060, bx + 120, u), lerp(1150, by + 40, u), lerp(1.05, 1.45, u))
-    u = ease((t - GOL_T) / .7)
-    return (lerp(160, 620, u), lerp(1220, 1160, u), lerp(1.45, 1.0, u))
+    u = ease((t - GOL_T) / .26)
+    return (lerp(160, 860, u), lerp(1220, 1130, u), lerp(1.45, 1.12, u))
 
 def sc_jam_kerja(c, t, t0):
     """jam kerja dipakai main bola: menggiring melintasi lapangan; TARGET PENJUALAN atau LIGA CHAMPIONS."""
     lapangan_bg(c, t, gawang_x=-1400)
     ax = lerp(300, 1900, ease((t - 13.2) / 6.6))
     bx, by, rot = bola_kaki(ax, t)
-    street_people(c, t, [aron(x=ax, **giring_po(t))])
+    tokoh_sinematik(c, t, [aron(x=ax, **giring_po(t))], rim=(1, .9, .6))
     api_bola(c, bx, by, t, 1, .8)
     bola(c, bx, by, 32, rot)
     for j in range(3):
@@ -166,7 +183,7 @@ def cam_jam(t):
 
 def sc_harga(c, t, t0):
     """pelanggan nanya harga, Aron malah menggiring bola mengelilinginya."""
-    showroom_px(c, t)
+    showroom_hidup(c, t)
     a = (t - 21.9) * 3.2
     giring = t > 21.9
     ax = 1000 + (330 * math.cos(a) if giring else 330)
@@ -206,8 +223,8 @@ def sc_salah(c, t, t0):
         text(c, lbl, dx * 165, 0, 40, NAVY if k == 0 else (1, 1, 1), font="Inter Black")
         c.restore()
     look = (6, -3) if math.sin(t * 2.2) > 0 else (-6, -3)
-    street_people(c, t, [aron(x=740, aF=(150, -150), aB=(-10, -14), expr='o', eyes='open', brows='up', look=look, tilt=8 * math.sin(t * 2.2),
-                              hold=None)])
+    tokoh_sinematik(c, t, [aron(x=740, aF=(150, -150), aB=(-10, -14), expr='o', eyes='open', brows='up', look=look, kaca=clamp((t - 25.6) / .4), tilt=8 * math.sin(t * 2.2),
+                              hold=None)], rim=(1, .9, .6))
     bola(c, 835, YS - 26, 30, 0)
     tanya(c, 740, 860, t, 25.0)
 
@@ -216,18 +233,18 @@ def sc_mimpi(c, t, t0):
     stadion_bg(c, t)
     if t < 27.9:
         ax = lerp(1500, 1100, ease((t - 27.1) / .8))
-        street_people(c, t, [{'who': 'aron', 'x': ax, 'y': YS, 'flip': True, **giring_po(t, flip=True)}])
+        tokoh_sinematik(c, t, [{'who': 'aron', 'x': ax, 'y': YS, 'flip': True, **giring_po(t, flip=True)}], rim=(.7, .85, 1))
         bola(c, ax - 95, YS - 26, 32, -t * 9)
     elif t < 28.4:
-        street_people(c, t, [{'who': 'aron', 'x': 1100, 'y': YS, 'flip': True, 'aF': (60, 40), 'aB': (-120, -20), 'expr': 'o', 'mouth': .4,
-                              'eyes': 'wide', 'brows': 'angry', 'tendang': clamp((t - 27.9) / .2), 'look': (-6, 2)}])
+        tokoh_sinematik(c, t, [{'who': 'aron', 'x': 1100, 'y': YS, 'flip': True, 'aF': (60, 40), 'aB': (-120, -20), 'expr': 'o', 'mouth': .4,
+                              'eyes': 'wide', 'brows': 'angry', 'tendang': clamp((t - 27.9) / .2), 'look': (-6, 2)}], rim=(.7, .85, 1))
         u = clamp((t - 28.0) / .4)
         jejak_bola(c, [(lerp(1000, 200, clamp(u - k * .05)), YS - 30 - 300 * math.sin(math.pi * clamp(u - k * .05))) for k in range(6, 0, -1)], 30)
         bola(c, lerp(1000, 200, u), YS - 30 - 300 * math.sin(math.pi * u), 32, -u * 12)
     else:
-        lompat = -40 * math.sin(clamp((t - 28.4) / .35) * math.pi)
-        street_people(c, t, [{'who': 'aron', 'x': 1100, 'y': YS + lompat, 'aF': (55, 30), 'aB': (-55, -30), 'expr': 'o', 'mouth': .85,
-                              'eyes': 'squint', 'brows': 'angry'}])
+        lompat, sq = loncat(t, 28.4, .35, 55)
+        tokoh_sinematik(c, t, [{'who': 'aron', 'x': 1100, 'y': YS + lompat, 'squash': sq, 'aF': (55, 30), 'aB': (-55, -30), 'expr': 'o', 'mouth': .85,
+                              'eyes': 'squint', 'brows': 'angry'}], rim=(.7, .85, 1))
         k = kpop(t, 28.5, .25)
         c.save(); c.translate(1340, 820); c.scale(k, k); c.rotate(.08)
         rrect(c, -170, -60, 340, 120, 34); c.set_source(grad(c, 0, -60, 0, 60, [(0, (1, 1, 1)), (1, hx('#E6EBF2'))])); c.fill_preserve()
@@ -238,8 +255,8 @@ def sc_mimpi(c, t, t0):
 
 def sc_bangun(c, t, t0):
     """...malah masuk Daihatsu: kembali ke showroom berseragam."""
-    showroom_px(c, t)
-    orang_kilap(c, t, [aron(aF=(150, -150), aB=(-10, -14), expr='flat', eyes='half', brows='up', look=(0, 3), tilt=6,
+    showroom_hidup(c, t)
+    orang_kilap(c, t, [aron(aF=(150, -150), aB=(-10, -14), expr='flat', eyes='half', brows='up', look=(0, 3), tilt=6, kaca=.8,
                               hold=None)])
     bola(c, AX + 95, YS - 26, 30, 0)
     k = 1 - clamp((t - 29.45) / .5)
@@ -249,13 +266,15 @@ def sc_bangun(c, t, t0):
 
 def sc_semangat(c, t, t0):
     """semangat Aron: banyak SPK, bukan cuma banyak gol."""
-    showroom_px(c, t)
+    showroom_hidup(c, t)
     n_spk = int(clamp((t - 32.6) / 1.2) * 12)
     def tumpuk(c, h):
         for k in range(min(n_spk, 8)):
             rrect(c, h[0] - 40 + 2 * math.sin(k), h[1] - 30 - k * 10, 86, 60, 4); fs(c, (1, 1, 1), 3)
             text(c, "SPK", h[0] + 2, h[1] - 2 - k * 10, 16, NAVY, font="Inter Black")
-    orang_kilap(c, t, [aron(aF=(100, -15) if t < 34.3 else (30, -60), aB=(-10, -14), thumb=t < 34.3, expr='grin', eyes='happy', brows='up',
+    peace = t < 32.4
+    orang_kilap(c, t, [aron(aF=(150, -30) if peace else ((100, -15) if t < 34.3 else (30, -60)), aB=(-10, -14), thumb=(not peace) and t < 34.3,
+                              jari='peace' if peace else None, expr='grin', eyes='happy', brows='up', malu=clamp((t - 34.4) / .4),
                               look=(4, -2), hold=tumpuk if t >= 34.3 else None)])
     bola(c, AX + 95, YS - 26, 30, 0)
     if t > 32.5:                                                                 # kertas SPK beterbangan masuk
@@ -308,6 +327,20 @@ def efek_bawah(c, t):
     c.restore()
 
 def efek_atas(c, t):
+    for t0_, kata, x_, y_, col, rot in ((KICK, "DUG!", 780, 1180, hx('#FFE14D'), -.12), (GOL_T, "SWISH!", 300, 930, hx('#7FFFB0'), .1),
+                                        (13.35, "WUSS!", 330, 980, hx('#7FD0FF'), -.1), (22.0, "WUSS!", 780, 980, hx('#7FD0FF'), .1),
+                                        (29.45, "JDUG!", 560, 640, hx('#FF8A8A'), -.08), (33.45, "TING!", 820, 820, hx('#FFE14D'), .1)):
+        teks_komik(c, t, t0_, kata, x_, y_, col, 96, rot)
+    if FREEZE[0] <= t < FREEZE[1]:                                               # FREEZE FRAME: bingkai komik + label nama
+        k = clamp((t - FREEZE[0]) / .12)
+        c.set_source_rgba(1, 1, 1, .9 * k); c.set_line_width(30); c.rectangle(15, 15, W - 30, H - 30); c.stroke()
+        c.set_source_rgba(0, 0, 0, .85 * k); c.set_line_width(8); c.rectangle(34, 34, W - 68, H - 68); c.stroke()
+        kk = max(pop(t, FREEZE[0] + .05, .25), .02)
+        c.save(); c.translate(560, 300); c.scale(kk, kk); c.rotate(-.05)
+        rrect(c, -320, -90, 640, 180, 24); c.set_source(grad(c, 0, -90, 0, 90, [(0, hx('#304A9C')), (1, hx('#16224F'))])); c.fill_preserve()
+        c.set_source_rgb(*OUT); c.set_line_width(8); c.stroke()
+        text(c, "ARON", 0, -28, 70, (1, 1, 1), font="Inter Black"); text(c, "SALES  •  SI KIDAL", 0, 44, 34, hx('#FFE14D'), font="Inter Black")
+        c.restore()
     if KICK - .1 <= t < GOL_T + .15:                                             # SLOW-MOTION: bilah sinematik + label
         k = clamp((t - (KICK - .1)) / .2) * (1 - clamp((t - GOL_T) / .15))
         c.rectangle(0, 0, W, 150 * k); fill(c, (0, 0, 0)); c.rectangle(0, H - 150 * k, W, 150 * k); fill(c, (0, 0, 0))
