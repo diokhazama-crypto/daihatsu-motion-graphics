@@ -63,6 +63,7 @@ Sensor nama jika diminta: "tiiit" 1000 Hz + balok hitam.
   lapangan_bg, gedung_dealer 2,5D, gawang 2,5D, stadion_bg, partikel (debu_cahaya, bokeh, rumput_terbang, confetti_, jejak_bola).
   Upgrade "mirip 3D": pilar, lampu_gantung, AO, tekstur_lantai, sinar_jendela, orang_kilap (pantulan lantai), kabut, burung, mobil_lewat,
   bayangan awan, daun_gugur, api_bola, slow-motion gol + bilah sinematik, stiker HAHA, TRANSISI crossfade (gaya.py), suara lebih kaya.
-  STANDAR BARU video berikutnya = versi ini. Permintaan adegan: latar & bangunan 2,5D detail (tidak flat,
+  STANDAR BARU video berikutnya = versi ini. Semua efek & latar tersimpan di pak-rahmat-master/aset_efek.py
+  (`from aset_efek import *`, set TRANSISI = 0.3); contoh pemakaian lengkap: episode/ep902.py. Permintaan adegan: latar & bangunan 2,5D detail (tidak flat,
   bergradasi + cahaya), banyak partikel & efek, kamera parallax (lapisan latar bergerak beda kecepatan) dengan zoom in/out, gerak halus,
   kualitas lebih bagus dari PRO PLUS biasa. Aron main bola dengan seragam Daihatsu; idola no. 7 lewat selebrasi "SIUUU", bukan wajah asli.
