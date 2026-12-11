@@ -12,6 +12,7 @@ N = 903
 VDUR = gaya.durasi_suara()
 DUR = round(VDUR + 2.8, 2)
 WATERMARK = None
+FOLLOW = False                      # tanpa tombol FOLLOW UNTUK EP berikut (video lepas)
 BERSAMBUNG = None
 TRANSISI = 0.3
 TEKS_PRO = True

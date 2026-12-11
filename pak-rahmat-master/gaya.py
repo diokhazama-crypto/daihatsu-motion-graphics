@@ -264,7 +264,7 @@ def cta(c, t):
         text(c, "Tulis jawabanmu di komentar!", 0, 0, 46, (1, 1, 1), OUT, 8)
         c.restore()
     k3 = pop(t, VDUR + 1.1, .35)
-    if k3 > .03:
+    if k3 > .03 and getattr(EP, 'FOLLOW', True):
         c.save(); c.translate(W / 2 - 30, 1120); c.scale(k3, k3); c.rotate(-.03)
         rrect(c, -350, -70, 700, 140, 70); fs(c, hx('#FFE14D'), 9)
         text(c, f"FOLLOW UNTUK EP {EP.N + 1}", -42, 0, 48, OUT)
