@@ -87,3 +87,8 @@ Sensor nama jika diminta: "tiiit" 1000 Hz + balok hitam.
   Tes latar 3D sungguhan (Blender bpy 4.2, venv python3.11): pak-rahmat-master/tes3d/lapangan_3d.py. Permintaan adegan: latar & bangunan 2,5D detail (tidak flat,
   bergradasi + cahaya), banyak partikel & efek, kamera parallax (lapisan latar bergerak beda kecepatan) dengan zoom in/out, gerak halus,
   kualitas lebih bagus dari PRO PLUS biasa. Aron main bola dengan seragam Daihatsu; idola no. 7 lewat selebrasi "SIUUU", bukan wajah asli.
+- ep903 Daihatsu Ayla "hemat bukan gengsi" (66 dtk, SUDAH dibuat): Mama Nadia (CH['mama']) vs Om Gengsi (CH['bos'], mobil hitam besar),
+  SPBU -> rumah (beban BBM/gaji) -> kerja/sekolah/Indomaret/taman -> showroom -> fitur -> tabungan -> KEBUTUHAN vs GENGSI -> jalan sore.
+  Ayla HALUS dari kode: aset_ayla2.ayla(c, x, y, s, tampak='samping'|'serong', arah, roda, sopir, warna) (jiplakan foto, dimensi asli).
+  Latar: tes3d/dunia_ayla.py (kota 3D, plate ay_rumah/spbu/sekolah/toko[Indomaret]/taman/jalan/jalan_sore, dunia x2). WATERMARK None.
+  render_otomatis.py N = render per adegan + lanjut otomatis + render-log.txt + gabung (untuk jalan sendiri di komputer pengguna).
