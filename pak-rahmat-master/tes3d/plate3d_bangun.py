@@ -107,7 +107,7 @@ def showroom():
     if DIO:       # Dio series: poster lightbox timbul (bingkai aluminium tebal, bayangan ke dinding)
         BINGKAI = mat('bingkai', (.78, .8, .84), .25, metal=.8)
         for xd, w, nm in ((970, 4.2, 'poster_promo_dio.png'), (1450, 4.0, 'poster_sales_dio.png')):
-            zc = (1430 - 655) / 100 + .5
+            zc = 6.95                       # di bawah pita merah DAIHATSU
             kotak((X(xd), DW - .3, zc), (w + .36, .4, 4.7 + .36), BINGKAI)
             bidang((X(xd), DW - .52, zc), w, 4.7, mat_gambar(nm, tex(nm), .55))
     else:
