@@ -7,6 +7,7 @@ Ini menggantikan membaca PANDUAN_VIDEO_V4 dan MASTER_PAK_RAHMAT di Drive: JANGAN
 - Selalu pakai bahasa Indonesia di semua pesan ke pengguna (termasuk pesan singkat saat bekerja). Jangan bahasa Inggris.
 
 ## Standar visual terbaru (wajib untuk video berikutnya)
+- NAMA PANGGILAN: "PRO PLUS 3D" (atau "gaya ep 4 baru") = seluruh standar di bagian ini; contoh lengkapnya episode/ep104.py.
 - Tokoh KARTUN 2,5D (lib.VOLUME = True: kilau lembut, tepi membulat, lengan/kaki bervolume) + LATAR 3D sungguhan dari Blender (skill `.claude/skills/latar-3d`, plate di pak-rahmat-master/plate3d,
   skrip di pak-rahmat-master/tes3d). Tokoh 3D (figur chibi) DITOLAK pengguna, jangan dipakai.
 - Upgrade terbaru (wajib): lib.NATURAL = True (lutut menekuk, mulut a-i-u-e-o dari words.json, kedip), TEKS_PRO = True (teks gradasi,
