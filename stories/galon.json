@@ -1,0 +1,786 @@
+{
+  "title": "Mobil boks kecil vs truk besar di gang sempit",
+  "voice": "id-ID-ArdiNeural",
+  "rate": "+12%",
+  "fps": 30,
+  "palette": [
+    "#ffd23f",
+    "#ff5a4e",
+    "#5cc8ff",
+    "#7be26a"
+  ],
+  "presets": {
+    "hero": {
+      "type": "char",
+      "body": "#2f5fa8",
+      "hat": "cap",
+      "hatColor": "#d83a2e"
+    },
+    "rival": {
+      "type": "char",
+      "body": "#5d6470",
+      "hat": "bald",
+      "hatColor": "#9aa1ab"
+    }
+  },
+  "lines": [
+    {
+      "text": "Dia beli *mobil boks kecil* buat usaha antar galon.",
+      "shots": [
+        {
+          "set": "street",
+          "punch": true,
+          "cam": {
+            "from": [
+              5,
+              3,
+              17
+            ],
+            "to": [
+              4,
+              2.7,
+              14.5
+            ],
+            "look": [
+              0.2,
+              1.3,
+              2
+            ],
+            "fov": 40
+          },
+          "actors": [
+            {
+              "type": "van",
+              "pos": [
+                -1,
+                0,
+                1.4
+              ]
+            },
+            {
+              "type": "char",
+              "body": "#2f5fa8",
+              "hat": "cap",
+              "hatColor": "#d83a2e",
+              "pos": [
+                2.2,
+                0,
+                3.6
+              ],
+              "rotY": -0.3,
+              "expr": "happy"
+            }
+          ],
+          "overlays": [
+            {
+              "type": "arrow",
+              "w": 2,
+              "x": 42,
+              "y": 34
+            }
+          ]
+        },
+        {
+          "w": 5,
+          "set": "street",
+          "cam": {
+            "from": [
+              -1.6,
+              1.7,
+              7.8
+            ],
+            "to": [
+              -2.0,
+              1.6,
+              6.6
+            ],
+            "look": [
+              -3.0,
+              1.0,
+              2.6
+            ],
+            "fov": 40
+          },
+          "actors": [
+            {
+              "type": "van",
+              "pos": [
+                -1,
+                0,
+                1.4
+              ]
+            },
+            {
+              "type": "gallon",
+              "pos": [
+                -3.6,
+                0,
+                2.6
+              ]
+            },
+            {
+              "type": "gallon",
+              "pos": [
+                -4.0,
+                0,
+                2.6
+              ]
+            },
+            {
+              "type": "gallon",
+              "pos": [
+                -3.8,
+                0,
+                2.95
+              ]
+            },
+            {
+              "type": "gallon",
+              "pos": [
+                -3.8,
+                0.5,
+                2.75
+              ]
+            },
+            {
+              "type": "char",
+              "body": "#2f5fa8",
+              "hat": "cap",
+              "hatColor": "#d83a2e",
+              "pos": [
+                -2.4,
+                0,
+                2.5
+              ],
+              "rotY": -0.6,
+              "expr": "happy",
+              "hold": "gallon"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Tetangganya ketawa. *\"Mobil mainan, ya?\"*",
+      "shots": [
+        {
+          "set": "street",
+          "punch": true,
+          "cam": {
+            "from": [
+              -0.4,
+              2.5,
+              12.5
+            ],
+            "to": [
+              -0.7,
+              2.3,
+              10.8
+            ],
+            "look": [
+              -0.6,
+              1.5,
+              1
+            ],
+            "fov": 40
+          },
+          "actors": [
+            {
+              "type": "truck",
+              "pos": [
+                1.5,
+                0,
+                -1.2
+              ]
+            },
+            {
+              "use": "rival",
+              "pos": [
+                -1.3,
+                0,
+                2.6
+              ],
+              "rotY": 0.25,
+              "expr": "laugh",
+              "laugh": true
+            }
+          ],
+          "overlays": [
+            {
+              "type": "ha",
+              "w": 1,
+              "x": 30,
+              "y": 33
+            }
+          ]
+        },
+        {
+          "w": 2,
+          "set": "street",
+          "cam": {
+            "from": [
+              -0.6,
+              1.95,
+              6.4
+            ],
+            "to": [
+              -0.8,
+              1.95,
+              5.7
+            ],
+            "look": [
+              -1.25,
+              1.6,
+              2.6
+            ],
+            "fov": 36
+          },
+          "actors": [
+            {
+              "type": "truck",
+              "pos": [
+                1.5,
+                0,
+                -1.2
+              ]
+            },
+            {
+              "use": "rival",
+              "pos": [
+                -1.3,
+                0,
+                2.6
+              ],
+              "rotY": 0.25,
+              "expr": "smug",
+              "hold": "cup"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Truknya muat *dua kali lipat* lebih banyak.",
+      "shots": [
+        {
+          "set": "street",
+          "punch": true,
+          "cam": {
+            "from": [
+              -6,
+              3.5,
+              15
+            ],
+            "to": [
+              2,
+              3.2,
+              14
+            ],
+            "look": [
+              0,
+              1.5,
+              0
+            ],
+            "fov": 45
+          },
+          "actors": [
+            {
+              "type": "truck",
+              "pos": [
+                -10,
+                0,
+                -1.3
+              ],
+              "to": [
+                6,
+                0,
+                -1.3
+              ],
+              "ease": "linear"
+            }
+          ],
+          "overlays": [
+            {
+              "type": "badge",
+              "w": 2,
+              "text": "2X MUATAN",
+              "x": 50,
+              "y": 24
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Tapi semua pelanggannya tinggal di *gang sempit.*",
+      "shots": [
+        {
+          "set": "alley",
+          "punch": true,
+          "sky": [
+            "#ffb36b",
+            "#ffe6c4"
+          ],
+          "cam": {
+            "from": [
+              0,
+              16,
+              14
+            ],
+            "to": [
+              0,
+              12,
+              8
+            ],
+            "look": [
+              0,
+              0,
+              -8
+            ],
+            "fov": 45
+          },
+          "actors": []
+        },
+        {
+          "w": 5,
+          "set": "alley",
+          "sky": [
+            "#ffb36b",
+            "#ffe6c4"
+          ],
+          "cam": {
+            "from": [
+              0,
+              1.7,
+              6
+            ],
+            "to": [
+              0,
+              1.7,
+              4
+            ],
+            "look": [
+              0,
+              1.4,
+              -10
+            ],
+            "fov": 50
+          },
+          "actors": [],
+          "overlays": [
+            {
+              "type": "badge",
+              "at": 0.15,
+              "text": "LEBAR 2,5 M",
+              "x": 50,
+              "y": 24,
+              "color": "#2f8be0"
+            },
+            {
+              "type": "arrow",
+              "at": 0.3,
+              "x": 30,
+              "y": 50,
+              "rot": 90
+            },
+            {
+              "type": "arrow",
+              "at": 0.3,
+              "x": 70,
+              "y": 50,
+              "rot": -90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Truk besar itu *mentok* di mulut gang.",
+      "shots": [
+        {
+          "set": "alley",
+          "punch": true,
+          "sky": [
+            "#ffb36b",
+            "#ffe6c4"
+          ],
+          "cam": {
+            "from": [
+              10,
+              5,
+              13.5
+            ],
+            "to": [
+              8.5,
+              4.5,
+              11.5
+            ],
+            "look": [
+              0,
+              1.5,
+              5
+            ],
+            "fov": 40,
+            "shake": 0.05
+          },
+          "actors": [
+            {
+              "type": "truck",
+              "pos": [
+                0,
+                0,
+                14
+              ],
+              "to": [
+                0,
+                0,
+                7.7
+              ],
+              "rotY": 1.5708,
+              "ease": "out"
+            }
+          ],
+          "overlays": [
+            {
+              "type": "bigtext",
+              "w": 3,
+              "text": "BRAK!",
+              "x": 50,
+              "y": 38,
+              "color": "#ff5a4e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Galonnya harus dipanggul, *bolak-balik,* jalan kaki.",
+      "shots": [
+        {
+          "set": "alley",
+          "sky": [
+            "#ffb36b",
+            "#ffe6c4"
+          ],
+          "cam": {
+            "from": [
+              0.8,
+              3.4,
+              2.5
+            ],
+            "to": [
+              0.8,
+              3.4,
+              -2.5
+            ],
+            "look": [
+              0,
+              1.3,
+              -4
+            ],
+            "lookTo": [
+              0,
+              1.3,
+              -9
+            ],
+            "fov": 42
+          },
+          "actors": [
+            {
+              "use": "rival",
+              "pos": [
+                0,
+                0,
+                -3
+              ],
+              "to": [
+                0,
+                0,
+                -8.5
+              ],
+              "rotY": 3.1416,
+              "walk": true,
+              "expr": "sad",
+              "hold": "gallon",
+              "ease": "linear"
+            }
+          ]
+        },
+        {
+          "w": 3,
+          "set": "alley",
+          "sky": [
+            "#ffb36b",
+            "#ffe6c4"
+          ],
+          "cam": {
+            "from": [
+              0.5,
+              2.3,
+              -12.5
+            ],
+            "to": [
+              0.5,
+              2.3,
+              -11.5
+            ],
+            "look": [
+              0,
+              1.4,
+              -5
+            ],
+            "fov": 40
+          },
+          "actors": [
+            {
+              "use": "rival",
+              "pos": [
+                0,
+                0,
+                -4.5
+              ],
+              "to": [
+                0,
+                0,
+                -7.5
+              ],
+              "rotY": 3.1416,
+              "walk": true,
+              "expr": "sad",
+              "hold": "gallon",
+              "ease": "linear"
+            }
+          ],
+          "overlays": [
+            {
+              "type": "q",
+              "at": 0.2,
+              "x": 62,
+              "y": 34
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Mobil boks kecil? *Masuk* sampai depan pintu.",
+      "shots": [
+        {
+          "set": "alley",
+          "punch": true,
+          "sky": [
+            "#ffb36b",
+            "#ffe6c4"
+          ],
+          "cam": {
+            "from": [
+              0,
+              6,
+              16
+            ],
+            "to": [
+              0,
+              5,
+              10
+            ],
+            "look": [
+              0,
+              1,
+              -2
+            ],
+            "fov": 45
+          },
+          "actors": [
+            {
+              "type": "van",
+              "pos": [
+                0,
+                0,
+                9
+              ],
+              "to": [
+                0,
+                0,
+                -4
+              ],
+              "rotY": 1.5708,
+              "ease": "inout"
+            }
+          ],
+          "overlays": [
+            {
+              "type": "arrow",
+              "w": 3,
+              "x": 50,
+              "y": 44,
+              "color": "#7be26a"
+            }
+          ]
+        },
+        {
+          "w": 4,
+          "set": "alley",
+          "sky": [
+            "#ffb36b",
+            "#ffe6c4"
+          ],
+          "cam": {
+            "from": [
+              0.4,
+              1.9,
+              -7.6
+            ],
+            "to": [
+              0.2,
+              1.8,
+              -8.2
+            ],
+            "look": [
+              -0.5,
+              1.4,
+              -11.5
+            ],
+            "fov": 40
+          },
+          "actors": [
+            {
+              "type": "van",
+              "pos": [
+                0,
+                0,
+                -5.5
+              ],
+              "rotY": 1.5708
+            },
+            {
+              "use": "hero",
+              "pos": [
+                -0.3,
+                0,
+                -11.2
+              ],
+              "rotY": 0.4,
+              "expr": "happy",
+              "hold": "gallon"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Sekarang, tetangganya... *jadi pelanggannya.*",
+      "shots": [
+        {
+          "set": "alley",
+          "punch": true,
+          "sky": [
+            "#ffb36b",
+            "#ffe6c4"
+          ],
+          "cam": {
+            "from": [
+              0.2,
+              1.9,
+              -6.6
+            ],
+            "to": [
+              0.1,
+              1.9,
+              -7.4
+            ],
+            "look": [
+              0,
+              1.5,
+              -12.5
+            ],
+            "fov": 40
+          },
+          "actors": [
+            {
+              "use": "hero",
+              "pos": [
+                -0.55,
+                0,
+                -11.8
+              ],
+              "rotY": 0.8,
+              "expr": "happy",
+              "hold": "gallon"
+            },
+            {
+              "use": "rival",
+              "pos": [
+                0.6,
+                0,
+                -12.7
+              ],
+              "rotY": -0.8,
+              "expr": "shock",
+              "expr2": "sad",
+              "exprAt": 0.55
+            }
+          ]
+        },
+        {
+          "w": 3,
+          "set": "alley",
+          "sky": [
+            "#ffb36b",
+            "#ffe6c4"
+          ],
+          "cam": {
+            "from": [
+              0.0,
+              2.0,
+              -9.2
+            ],
+            "to": [
+              0.1,
+              2.0,
+              -10.0
+            ],
+            "look": [
+              0.6,
+              1.8,
+              -12.7
+            ],
+            "fov": 34
+          },
+          "actors": [
+            {
+              "use": "hero",
+              "pos": [
+                -0.55,
+                0,
+                -11.8
+              ],
+              "rotY": 0.8,
+              "expr": "happy",
+              "hold": "gallon"
+            },
+            {
+              "use": "rival",
+              "pos": [
+                0.6,
+                0,
+                -12.7
+              ],
+              "rotY": -0.6,
+              "expr": "sad"
+            }
+          ],
+          "overlays": [
+            {
+              "type": "badge",
+              "at": 0.2,
+              "text": "PELANGGAN BARU",
+              "x": 50,
+              "y": 22,
+              "color": "#3cb34a"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

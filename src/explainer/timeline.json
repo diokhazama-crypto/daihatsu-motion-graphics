@@ -1,0 +1,1058 @@
+{
+ "fps": 30,
+ "durationInFrames": 635,
+ "audio": "explainer/audio.wav",
+ "shots": [
+  {
+   "set": "street",
+   "punch": true,
+   "cam": {
+    "from": [
+     5,
+     3,
+     17
+    ],
+    "to": [
+     4,
+     2.7,
+     14.5
+    ],
+    "look": [
+     0.2,
+     1.3,
+     2
+    ],
+    "fov": 40
+   },
+   "actors": [
+    {
+     "type": "van",
+     "pos": [
+      -1,
+      0,
+      1.4
+     ]
+    },
+    {
+     "type": "char",
+     "body": "#2f5fa8",
+     "hat": "cap",
+     "hatColor": "#d83a2e",
+     "pos": [
+      2.2,
+      0,
+      3.6
+     ],
+     "rotY": -0.3,
+     "expr": "happy"
+    }
+   ],
+   "overlays": [
+    {
+     "type": "arrow",
+     "x": 42,
+     "y": 34,
+     "at": 0.2878593605442177
+    }
+   ],
+   "from": 0,
+   "dur": 30
+  },
+  {
+   "set": "street",
+   "cam": {
+    "from": [
+     -1.6,
+     1.7,
+     7.8
+    ],
+    "to": [
+     -2.0,
+     1.6,
+     6.6
+    ],
+    "look": [
+     -3.0,
+     1.0,
+     2.6
+    ],
+    "fov": 40
+   },
+   "actors": [
+    {
+     "type": "van",
+     "pos": [
+      -1,
+      0,
+      1.4
+     ]
+    },
+    {
+     "type": "gallon",
+     "pos": [
+      -3.6,
+      0,
+      2.6
+     ]
+    },
+    {
+     "type": "gallon",
+     "pos": [
+      -4.0,
+      0,
+      2.6
+     ]
+    },
+    {
+     "type": "gallon",
+     "pos": [
+      -3.8,
+      0,
+      2.95
+     ]
+    },
+    {
+     "type": "gallon",
+     "pos": [
+      -3.8,
+      0.5,
+      2.75
+     ]
+    },
+    {
+     "type": "char",
+     "body": "#2f5fa8",
+     "hat": "cap",
+     "hatColor": "#d83a2e",
+     "pos": [
+      -2.4,
+      0,
+      2.5
+     ],
+     "rotY": -0.6,
+     "expr": "happy",
+     "hold": "gallon"
+    }
+   ],
+   "overlays": [],
+   "from": 30,
+   "dur": 43
+  },
+  {
+   "set": "street",
+   "punch": true,
+   "cam": {
+    "from": [
+     -0.4,
+     2.5,
+     12.5
+    ],
+    "to": [
+     -0.7,
+     2.3,
+     10.8
+    ],
+    "look": [
+     -0.6,
+     1.5,
+     1
+    ],
+    "fov": 40
+   },
+   "actors": [
+    {
+     "type": "truck",
+     "pos": [
+      1.5,
+      0,
+      -1.2
+     ]
+    },
+    {
+     "type": "char",
+     "body": "#5d6470",
+     "hat": "bald",
+     "hatColor": "#9aa1ab",
+     "pos": [
+      -1.3,
+      0,
+      2.6
+     ],
+     "rotY": 0.25,
+     "expr": "laugh",
+     "laugh": true
+    }
+   ],
+   "overlays": [
+    {
+     "type": "ha",
+     "x": 30,
+     "y": 33,
+     "at": 0.4434226190476189
+    }
+   ],
+   "from": 73,
+   "dur": 51
+  },
+  {
+   "set": "street",
+   "cam": {
+    "from": [
+     -0.6,
+     1.95,
+     6.4
+    ],
+    "to": [
+     -0.8,
+     1.95,
+     5.7
+    ],
+    "look": [
+     -1.25,
+     1.6,
+     2.6
+    ],
+    "fov": 36
+   },
+   "actors": [
+    {
+     "type": "truck",
+     "pos": [
+      1.5,
+      0,
+      -1.2
+     ]
+    },
+    {
+     "type": "char",
+     "body": "#5d6470",
+     "hat": "bald",
+     "hatColor": "#9aa1ab",
+     "pos": [
+      -1.3,
+      0,
+      2.6
+     ],
+     "rotY": 0.25,
+     "expr": "smug",
+     "hold": "cup"
+    }
+   ],
+   "overlays": [],
+   "from": 124,
+   "dur": 51
+  },
+  {
+   "set": "street",
+   "punch": true,
+   "cam": {
+    "from": [
+     -6,
+     3.5,
+     15
+    ],
+    "to": [
+     2,
+     3.2,
+     14
+    ],
+    "look": [
+     0,
+     1.5,
+     0
+    ],
+    "fov": 45
+   },
+   "actors": [
+    {
+     "type": "truck",
+     "pos": [
+      -10,
+      0,
+      -1.3
+     ],
+     "to": [
+      6,
+      0,
+      -1.3
+     ],
+     "ease": "linear"
+    }
+   ],
+   "overlays": [
+    {
+     "type": "badge",
+     "text": "2X MUATAN",
+     "x": 50,
+     "y": 24,
+     "at": 0.4786297687074832
+    }
+   ],
+   "from": 175,
+   "dur": 54
+  },
+  {
+   "set": "alley",
+   "punch": true,
+   "sky": [
+    "#ffb36b",
+    "#ffe6c4"
+   ],
+   "cam": {
+    "from": [
+     0,
+     16,
+     14
+    ],
+    "to": [
+     0,
+     12,
+     8
+    ],
+    "look": [
+     0,
+     0,
+     -8
+    ],
+    "fov": 45
+   },
+   "actors": [],
+   "overlays": [],
+   "from": 229,
+   "dur": 39
+  },
+  {
+   "set": "alley",
+   "sky": [
+    "#ffb36b",
+    "#ffe6c4"
+   ],
+   "cam": {
+    "from": [
+     0,
+     1.7,
+     6
+    ],
+    "to": [
+     0,
+     1.7,
+     4
+    ],
+    "look": [
+     0,
+     1.4,
+     -10
+    ],
+    "fov": 50
+   },
+   "actors": [],
+   "overlays": [
+    {
+     "type": "badge",
+     "at": 0.15,
+     "text": "LEBAR 2,5 M",
+     "x": 50,
+     "y": 24,
+     "color": "#2f8be0"
+    },
+    {
+     "type": "arrow",
+     "at": 0.3,
+     "x": 30,
+     "y": 50,
+     "rot": 90
+    },
+    {
+     "type": "arrow",
+     "at": 0.3,
+     "x": 70,
+     "y": 50,
+     "rot": -90
+    }
+   ],
+   "from": 268,
+   "dur": 24
+  },
+  {
+   "set": "alley",
+   "punch": true,
+   "sky": [
+    "#ffb36b",
+    "#ffe6c4"
+   ],
+   "cam": {
+    "from": [
+     10,
+     5,
+     13.5
+    ],
+    "to": [
+     8.5,
+     4.5,
+     11.5
+    ],
+    "look": [
+     0,
+     1.5,
+     5
+    ],
+    "fov": 40,
+    "shake": 0.05
+   },
+   "actors": [
+    {
+     "type": "truck",
+     "pos": [
+      0,
+      0,
+      14
+     ],
+     "to": [
+      0,
+      0,
+      7.7
+     ],
+     "rotY": 1.5708,
+     "ease": "out"
+    }
+   ],
+   "overlays": [
+    {
+     "type": "bigtext",
+     "text": "BRAK!",
+     "x": 50,
+     "y": 38,
+     "color": "#ff5a4e",
+     "at": 0.5676043083900222
+    }
+   ],
+   "from": 292,
+   "dur": 53
+  },
+  {
+   "set": "alley",
+   "sky": [
+    "#ffb36b",
+    "#ffe6c4"
+   ],
+   "cam": {
+    "from": [
+     0.8,
+     3.4,
+     2.5
+    ],
+    "to": [
+     0.8,
+     3.4,
+     -2.5
+    ],
+    "look": [
+     0,
+     1.3,
+     -4
+    ],
+    "lookTo": [
+     0,
+     1.3,
+     -9
+    ],
+    "fov": 42
+   },
+   "actors": [
+    {
+     "type": "char",
+     "body": "#5d6470",
+     "hat": "bald",
+     "hatColor": "#9aa1ab",
+     "pos": [
+      0,
+      0,
+      -3
+     ],
+     "to": [
+      0,
+      0,
+      -8.5
+     ],
+     "rotY": 3.1416,
+     "walk": true,
+     "expr": "sad",
+     "hold": "gallon",
+     "ease": "linear"
+    }
+   ],
+   "overlays": [],
+   "from": 345,
+   "dur": 40
+  },
+  {
+   "set": "alley",
+   "sky": [
+    "#ffb36b",
+    "#ffe6c4"
+   ],
+   "cam": {
+    "from": [
+     0.5,
+     2.3,
+     -12.5
+    ],
+    "to": [
+     0.5,
+     2.3,
+     -11.5
+    ],
+    "look": [
+     0,
+     1.4,
+     -5
+    ],
+    "fov": 40
+   },
+   "actors": [
+    {
+     "type": "char",
+     "body": "#5d6470",
+     "hat": "bald",
+     "hatColor": "#9aa1ab",
+     "pos": [
+      0,
+      0,
+      -4.5
+     ],
+     "to": [
+      0,
+      0,
+      -7.5
+     ],
+     "rotY": 3.1416,
+     "walk": true,
+     "expr": "sad",
+     "hold": "gallon",
+     "ease": "linear"
+    }
+   ],
+   "overlays": [
+    {
+     "type": "q",
+     "at": 0.2,
+     "x": 62,
+     "y": 34
+    }
+   ],
+   "from": 385,
+   "dur": 56
+  },
+  {
+   "set": "alley",
+   "punch": true,
+   "sky": [
+    "#ffb36b",
+    "#ffe6c4"
+   ],
+   "cam": {
+    "from": [
+     0,
+     6,
+     16
+    ],
+    "to": [
+     0,
+     5,
+     10
+    ],
+    "look": [
+     0,
+     1,
+     -2
+    ],
+    "fov": 45
+   },
+   "actors": [
+    {
+     "type": "van",
+     "pos": [
+      0,
+      0,
+      9
+     ],
+     "to": [
+      0,
+      0,
+      -4
+     ],
+     "rotY": 1.5708,
+     "ease": "inout"
+    }
+   ],
+   "overlays": [
+    {
+     "type": "arrow",
+     "x": 50,
+     "y": 44,
+     "color": "#7be26a",
+     "at": 1.635821378684808
+    }
+   ],
+   "from": 441,
+   "dur": 58
+  },
+  {
+   "set": "alley",
+   "sky": [
+    "#ffb36b",
+    "#ffe6c4"
+   ],
+   "cam": {
+    "from": [
+     0.4,
+     1.9,
+     -7.6
+    ],
+    "to": [
+     0.2,
+     1.8,
+     -8.2
+    ],
+    "look": [
+     -0.5,
+     1.4,
+     -11.5
+    ],
+    "fov": 40
+   },
+   "actors": [
+    {
+     "type": "van",
+     "pos": [
+      0,
+      0,
+      -5.5
+     ],
+     "rotY": 1.5708
+    },
+    {
+     "type": "char",
+     "body": "#2f5fa8",
+     "hat": "cap",
+     "hatColor": "#d83a2e",
+     "pos": [
+      -0.3,
+      0,
+      -11.2
+     ],
+     "rotY": 0.4,
+     "expr": "happy",
+     "hold": "gallon"
+    }
+   ],
+   "overlays": [],
+   "from": 499,
+   "dur": 38
+  },
+  {
+   "set": "alley",
+   "punch": true,
+   "sky": [
+    "#ffb36b",
+    "#ffe6c4"
+   ],
+   "cam": {
+    "from": [
+     0.2,
+     1.9,
+     -6.6
+    ],
+    "to": [
+     0.1,
+     1.9,
+     -7.4
+    ],
+    "look": [
+     0,
+     1.5,
+     -12.5
+    ],
+    "fov": 40
+   },
+   "actors": [
+    {
+     "type": "char",
+     "body": "#2f5fa8",
+     "hat": "cap",
+     "hatColor": "#d83a2e",
+     "pos": [
+      -0.55,
+      0,
+      -11.8
+     ],
+     "rotY": 0.8,
+     "expr": "happy",
+     "hold": "gallon"
+    },
+    {
+     "type": "char",
+     "body": "#5d6470",
+     "hat": "bald",
+     "hatColor": "#9aa1ab",
+     "pos": [
+      0.6,
+      0,
+      -12.7
+     ],
+     "rotY": -0.8,
+     "expr": "shock",
+     "expr2": "sad",
+     "exprAt": 0.55
+    }
+   ],
+   "overlays": [],
+   "from": 537,
+   "dur": 48
+  },
+  {
+   "set": "alley",
+   "sky": [
+    "#ffb36b",
+    "#ffe6c4"
+   ],
+   "cam": {
+    "from": [
+     0.0,
+     2.0,
+     -9.2
+    ],
+    "to": [
+     0.1,
+     2.0,
+     -10.0
+    ],
+    "look": [
+     0.6,
+     1.8,
+     -12.7
+    ],
+    "fov": 34
+   },
+   "actors": [
+    {
+     "type": "char",
+     "body": "#2f5fa8",
+     "hat": "cap",
+     "hatColor": "#d83a2e",
+     "pos": [
+      -0.55,
+      0,
+      -11.8
+     ],
+     "rotY": 0.8,
+     "expr": "happy",
+     "hold": "gallon"
+    },
+    {
+     "type": "char",
+     "body": "#5d6470",
+     "hat": "bald",
+     "hatColor": "#9aa1ab",
+     "pos": [
+      0.6,
+      0,
+      -12.7
+     ],
+     "rotY": -0.6,
+     "expr": "sad"
+    }
+   ],
+   "overlays": [
+    {
+     "type": "badge",
+     "at": 0.2,
+     "text": "PELANGGAN BARU",
+     "x": 50,
+     "y": 22,
+     "color": "#3cb34a"
+    }
+   ],
+   "from": 585,
+   "dur": 50
+  }
+ ],
+ "words": [
+  {
+   "text": "Dia",
+   "f": 0,
+   "d": 4
+  },
+  {
+   "text": "beli",
+   "f": 4,
+   "d": 5
+  },
+  {
+   "text": "mobil",
+   "color": "#ffd23f",
+   "f": 9,
+   "d": 7
+  },
+  {
+   "text": "boks",
+   "color": "#ffd23f",
+   "f": 16,
+   "d": 6
+  },
+  {
+   "text": "kecil",
+   "color": "#ffd23f",
+   "f": 22,
+   "d": 9
+  },
+  {
+   "text": "buat",
+   "f": 31,
+   "d": 5
+  },
+  {
+   "text": "usaha",
+   "f": 36,
+   "d": 10
+  },
+  {
+   "text": "antar",
+   "f": 46,
+   "d": 7
+  },
+  {
+   "text": "galon.",
+   "f": 53,
+   "d": 20
+  },
+  {
+   "text": "Tetangganya",
+   "f": 73,
+   "d": 13
+  },
+  {
+   "text": "ketawa.",
+   "f": 86,
+   "d": 36
+  },
+  {
+   "text": "\"Mobil",
+   "color": "#ff5a4e",
+   "f": 125,
+   "d": 10
+  },
+  {
+   "text": "mainan,",
+   "color": "#ff5a4e",
+   "f": 135,
+   "d": 23
+  },
+  {
+   "text": "ya?\"",
+   "color": "#ff5a4e",
+   "f": 158,
+   "d": 17
+  },
+  {
+   "text": "Truknya",
+   "f": 175,
+   "d": 8
+  },
+  {
+   "text": "muat",
+   "f": 183,
+   "d": 6
+  },
+  {
+   "text": "dua",
+   "color": "#5cc8ff",
+   "f": 189,
+   "d": 5
+  },
+  {
+   "text": "kali",
+   "color": "#5cc8ff",
+   "f": 194,
+   "d": 5
+  },
+  {
+   "text": "lipat",
+   "color": "#5cc8ff",
+   "f": 199,
+   "d": 8
+  },
+  {
+   "text": "lebih",
+   "f": 207,
+   "d": 6
+  },
+  {
+   "text": "banyak.",
+   "f": 213,
+   "d": 16
+  },
+  {
+   "text": "Tapi",
+   "f": 229,
+   "d": 6
+  },
+  {
+   "text": "semua",
+   "f": 235,
+   "d": 7
+  },
+  {
+   "text": "pelanggannya",
+   "f": 242,
+   "d": 14
+  },
+  {
+   "text": "tinggal",
+   "f": 256,
+   "d": 11
+  },
+  {
+   "text": "di",
+   "f": 267,
+   "d": 3
+  },
+  {
+   "text": "gang",
+   "color": "#7be26a",
+   "f": 270,
+   "d": 4
+  },
+  {
+   "text": "sempit.",
+   "color": "#7be26a",
+   "f": 274,
+   "d": 18
+  },
+  {
+   "text": "Truk",
+   "f": 292,
+   "d": 3
+  },
+  {
+   "text": "besar",
+   "f": 295,
+   "d": 7
+  },
+  {
+   "text": "itu",
+   "f": 302,
+   "d": 7
+  },
+  {
+   "text": "mentok",
+   "color": "#ffd23f",
+   "f": 309,
+   "d": 9
+  },
+  {
+   "text": "di",
+   "f": 318,
+   "d": 3
+  },
+  {
+   "text": "mulut",
+   "f": 321,
+   "d": 6
+  },
+  {
+   "text": "gang.",
+   "f": 327,
+   "d": 18
+  },
+  {
+   "text": "Galonnya",
+   "f": 345,
+   "d": 11
+  },
+  {
+   "text": "harus",
+   "f": 356,
+   "d": 6
+  },
+  {
+   "text": "dipanggul,",
+   "f": 362,
+   "d": 24
+  },
+  {
+   "text": "bolak-balik,",
+   "color": "#ff5a4e",
+   "f": 386,
+   "d": 25
+  },
+  {
+   "text": "jalan",
+   "f": 411,
+   "d": 11
+  },
+  {
+   "text": "kaki.",
+   "f": 422,
+   "d": 19
+  },
+  {
+   "text": "Mobil",
+   "f": 441,
+   "d": 8
+  },
+  {
+   "text": "boks",
+   "f": 449,
+   "d": 5
+  },
+  {
+   "text": "kecil?",
+   "f": 454,
+   "d": 36
+  },
+  {
+   "text": "Masuk",
+   "color": "#5cc8ff",
+   "f": 490,
+   "d": 11
+  },
+  {
+   "text": "sampai",
+   "f": 501,
+   "d": 8
+  },
+  {
+   "text": "depan",
+   "f": 509,
+   "d": 7
+  },
+  {
+   "text": "pintu.",
+   "f": 516,
+   "d": 21
+  },
+  {
+   "text": "Sekarang,",
+   "f": 537,
+   "d": 23
+  },
+  {
+   "text": "tetangganya...",
+   "f": 560,
+   "d": 18
+  },
+  {
+   "text": "jadi",
+   "color": "#7be26a",
+   "f": 578,
+   "d": 9
+  },
+  {
+   "text": "pelanggannya.",
+   "color": "#7be26a",
+   "f": 587,
+   "d": 36
+  }
+ ]
+}

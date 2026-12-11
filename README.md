@@ -9,6 +9,7 @@ Potongan, zoom, flash dan teks semuanya dikunci ke ketukan lagu.
 |----|-----|--------|
 | `GranMaxPromo` | v1-v2: jedag jedug TikTok, sinkron lagu MP3 | 60 detik |
 | `GranMaxIklan` | v3: iklan profesional, pakai lagu MP3 yang sama, potongan tiap bar | 60 detik |
+| `Explainer` | cerita kartun 3D bernarasi + caption per kata (dari `stories/*.json`) | sesuai narasi |
 
 Render versi 3:
 
@@ -51,3 +52,14 @@ Preview interaktif: `npm run studio`.
   di `build_timeline.py` dan `prep_music.py`.
 
 Lagu yang dipakai: 130 BPM, ketukan pertama di 0.105 dtk, "jedug" terkuat di awal tiap bar.
+
+## Cartoon explainer (kartun 3D + narasi)
+
+Gaya video cerita pendek: tokoh stick-figure kepala bulat, dunia low-poly cel-shaded, narasi TTS Indonesia,
+caption satu kata per waktu, badge angka, punchline. Panduan lengkap: `.claude/skills/cartoon-explainer/SKILL.md`.
+
+```bash
+pip install edge-tts numpy
+python3 scripts/explainer/build.py stories/galon.json   # TTS + timeline + audio
+npx remotion render Explainer out/explainer.mp4 --gl=angle --crf=20
+```
