@@ -17,7 +17,8 @@ Analisis gaya video referensi ada di `reference.md`: baca dulu kalau menulis cer
 | `src/explainer/Explainer.tsx` | komposisi: kamera + efek, langit, cahaya, post-processing, caption, overlay |
 | `src/explainer/characters.tsx` | `Character` (wajah, baju, topi, sepatu, pegangan) + `Gallon` |
 | `src/explainer/vehicles.tsx` | `Van`, `Truck`, `Wheel` (ban berputar sesuai jarak tempuh) |
-| `src/explainer/world.tsx` | `House`, `Tree`, `Bush`, `Pole`+`Wire`, `Lamp`, `Road`, `Cloud`, set `street/alley/field` |
+| `src/explainer/houses.tsx` | `House` (tiap seed beda: gaya atap, lantai, material, fasad, perabot), `Fence`, `Motorbike` |
+| `src/explainer/world.tsx` | `Tree`, `Bush`, `Pole`+`Wire`, `Lamp`, `Road`, `Cloud`, layout rumah, set `street/alley/field` |
 | `src/explainer/materials.ts` | tekstur prosedural (rumput, aspal, paving, plester, genteng, kayu, kain, ban, pelat) + material PBR |
 | `src/explainer/toon.tsx` | `P` (part ber-shading + outline kartun), `Flat` (decal/fitur wajah) |
 | `src/explainer/timeline.json` | HASIL GENERATE, jangan diedit tangan |
@@ -27,6 +28,8 @@ Analisis gaya video referensi ada di `reference.md`: baca dulu kalau menulis cer
 - **Detail tinggi**: karakter, latar dan mobil harus kaya detail (kancing, jahitan topi, kusen, teralis, genteng, kabel listrik, spion, gril, pelat...). Jangan bikin objek dari 1–2 kotak polos.
 - **Jangan warna flat**: selalu `std()`/`M.*` dari `materials.ts` (PBR + tekstur), bukan warna polos tanpa tekstur. Cat mobil `M.paint`, kaca `M.glass`, krom `M.chrome`.
 - **Efek kamera**: tiap shot bergerak; pakai `orbit`, `fovTo`, `roll`, `shake`, `trans` sesuai momen (lihat di bawah).
+- **Cahaya secukupnya**: tanpa bloom/kabut berlebihan, DOF mati secara default (hanya `cam.dof` di close-up, kecil). Detail harus tajam.
+- **Rumah tidak boleh copas**: pakai `seed` berbeda + lebar/jarak/halaman bervariasi (lihat `STREET_HOUSES`/`ALLEY_HOUSES`). Gaya: `gable|hip|flat|shed|shop`, 1–2 lantai; `yard` (m) mengaktifkan teras/pagar/motor; `sign` untuk papan warung.
 - **Ban harus menggelinding**: poros roda = sumbu z, putaran = jarak tempuh / jari-jari (sudah di `Wheel`). Jangan putar roda di sumbu lain (kelihatan "kayak koin").
 
 ## Alur kerja
@@ -90,7 +93,7 @@ Butuh: `npm install`, `pip install edge-tts numpy`, ffmpeg. Di sesi cloud, edge-
 **Aktor `char`**: `outfit` (`overall|shirt|jacket`), `body`, `shirt` (warna lengan/kaos dalam), `logo` (huruf di topi), `glasses`, `hat` (`cap|ranger|bald|hair|none`), `hatColor`, `expr` (`neutral|happy|smug|laugh|shock|sad|angry`),
 `expr2` + `exprAt` (ganti ekspresi di tengah shot, 0–1), `walk: true`, `laugh: true` (badan memantul), `hold` (`cup|gallon|paper`), `armUp` 0–1, `scale`.
 **Kendaraan**: `van` (depan = +x, 4,4 m, `color`, `label` tulisan samping, `labelColor`, `plate`), `truck` (depan = +x, 9,5 m, `cab`, `bed`, `label`). Roda menggelinding otomatis kalau ada `to`.
-**Lain**: `house` (`w,d,h,color,seed`: seed mengatur kanopi/AC/tandon/pot), `tree` (`s,seed,kind: round|pine`), `bush` (`flowers` warna), `gallon`, `sign`, `cloud`, `pole`, `lamp`.
+**Lain**: `house` (`w,d,seed,style,floors,yard,sign,color`), `tree` (`s,seed,kind: round|pine`), `bush` (`flowers` warna), `gallon`, `sign`, `cloud`, `pole`, `lamp`.
 Overlay waktu: `w` (kata ke-w kalimat) atau `at` (detik sejak shot mulai). `x`,`y` dalam % layar.
 
 ## Koordinat & kamera (penting, sering salah)
@@ -104,7 +107,8 @@ Overlay waktu: `w` (kata ke-w kalimat) atau `at` (detik sejak shot mulai). `x`,`
 
 ## Jebakan teknis (sudah ditangani, jangan dirusak)
 
-- Post-processing (`EffectComposer`) belum siap di frame pertama tiap shot, jadi hasilnya kosong. `ExtraAdvance` menahan screenshot (`delayRender`) lalu me-render ulang 3×.
+- Post-processing dibuat langsung dengan `postprocessing` + `n8ao` di `useMemo` (komponen `Effects`). Jangan pakai wrapper `@react-three/postprocessing`: dia butuh 2 update state React, sehingga frame pertama tiap shot kosong. Jangan pakai timer/rAF + `delayRender` juga, karena timer macet saat render paralel.
+- Environment map (PMREM) juga dibuat sinkron, kalau tidak frame pertama lebih gelap.
 - Komposer membuat kanvas jadi opak, jadi langit harus di 3D (`SkyDome`), bukan CSS.
 - Jangan tambah efek `ToneMapping`: renderer sudah ACES, dan jika ditambah warna jadi pudar dua kali.
 - Render 1080×1920 ±1–2 dtk/frame di CPU. Cek framing pakai still `--scale=0.4` dulu.

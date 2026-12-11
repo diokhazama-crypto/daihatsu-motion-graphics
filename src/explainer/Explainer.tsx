@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { EffectComposer, RenderPass, EffectPass, DepthOfFieldEffect, BloomEffect, VignetteEffect, HueSaturationEffect, BrightnessContrastEffect } from "postprocessing";
+import { EffectComposer, RenderPass, EffectPass, DepthOfFieldEffect, VignetteEffect, HueSaturationEffect, BrightnessContrastEffect } from "postprocessing";
 import { N8AOPostPass } from "n8ao";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import "@fontsource/montserrat/800.css";
@@ -108,19 +108,18 @@ const CamRig: React.FC<{ shot: Shot; t: number; frame: number }> = ({ shot, t, f
   return null;
 };
 
-/** Image-based lighting: gives paint, chrome and glass real reflections. */
+/** Image-based lighting (built synchronously so the first frame of a shot is lit the same as the rest). */
 const Env: React.FC = () => {
   const { gl, scene } = useThree();
-  useEffect(() => {
+  const env = React.useMemo(() => {
     const pm = new THREE.PMREMGenerator(gl);
-    const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = env;
-    scene.environmentIntensity = 0.55;
-    return () => {
-      env.dispose();
-      pm.dispose();
-    };
-  }, [gl, scene]);
+    const t = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    pm.dispose();
+    return t;
+  }, [gl]);
+  scene.environment = env;
+  scene.environmentIntensity = 0.35;
+  useEffect(() => () => env.dispose(), [env]);
   return null;
 };
 
@@ -215,26 +214,25 @@ const ActorView: React.FC<{ a: Actor; t: number; frame: number }> = ({ a, t, fra
  *  Chain: render -> ambient occlusion -> depth of field + bloom + grade + vignette. */
 const Effects: React.FC<{ shot: Shot; t: number; frame: number }> = ({ shot, t, frame }) => {
   const { gl, scene, camera, size } = useThree();
-  const dofOn = shot.cam.dof ?? true;
-  const bokeh = typeof dofOn === "number" ? dofOn : 1.6;
+  const dofOn = shot.cam.dof ?? false; // keep detail sharp: blur only when a shot asks for it
+  const bokeh = typeof dofOn === "number" ? dofOn : 1.0;
   const fx = React.useMemo(() => {
     const composer = new EffectComposer(gl, { frameBufferType: THREE.HalfFloatType, multisampling: 4 });
     composer.addPass(new RenderPass(scene, camera));
     const ao = new N8AOPostPass(scene, camera, size.width, size.height);
     ao.configuration.aoRadius = 1.2;
     ao.configuration.distanceFalloff = 1;
-    ao.configuration.intensity = 2.2;
-    ao.configuration.halfRes = true;
+    ao.configuration.intensity = 1.6;
+    ao.configuration.halfRes = false;
     ao.setQualityMode("Medium");
     composer.addPass(ao);
-    const dof = new DepthOfFieldEffect(camera, { focalLength: 0.06, bokehScale: bokeh, height: 960 });
+    const dof = new DepthOfFieldEffect(camera, { focalLength: 0.1, bokehScale: bokeh, height: 960 });
     dof.target = new THREE.Vector3();
     const effects = [
       ...(dofOn ? [dof] : []),
-      new BloomEffect({ intensity: 0.25, luminanceThreshold: 0.95, luminanceSmoothing: 0.2, mipmapBlur: true }),
-      new HueSaturationEffect({ saturation: 0.1 }),
-      new BrightnessContrastEffect({ brightness: 0.03, contrast: 0.06 }),
-      new VignetteEffect({ offset: 0.32, darkness: 0.42 }),
+      new HueSaturationEffect({ saturation: 0.08 }),
+      new BrightnessContrastEffect({ brightness: -0.02, contrast: 0.1 }),
+      new VignetteEffect({ offset: 0.4, darkness: 0.3 }),
     ];
     composer.addPass(new EffectPass(camera, ...effects));
     composer.setSize(size.width, size.height);
@@ -255,21 +253,21 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
   const sky = shot.sky ?? ["#4f9fe3", "#d6edf9"];
   const punch = shot.punch || shot.trans === "zoom" ? interpolate(f, [0, 8], [shot.trans === "zoom" ? 1.35 : 1.12, 1], { extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) }) : 1;
   // whip-pan in: slide + horizontal smear for the first frames
-  const whip = shot.trans === "whip" ? interpolate(f, [0, 6], [1, 0], { extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) }) : 0;
+  const whip = shot.trans === "whip" ? interpolate(f, [0, 4], [1, 0], { extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) }) : 0;
   const flash = shot.trans === "flash" ? interpolate(f, [0, 5], [1, 0], { extrapolateRight: "clamp" }) : 0;
   const fogCol = sky[1];
   return (
     <AbsoluteFill style={{ background: `radial-gradient(circle at 75% 12%, #fffbe8 0%, rgba(255,251,232,0) 22%), linear-gradient(${sky[0]}, ${sky[1]} 62%)` }}>
-      <AbsoluteFill style={{ transform: `scale(${punch}) translateX(${whip * -40}%)`, filter: whip > 0.02 ? `blur(${whip * 18}px)` : undefined }}>
-        <ThreeCanvas width={width} height={height} shadows="soft" camera={{ far: 1000, near: 0.1 }} gl={{ antialias: false, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}>
-          <fog attach="fog" args={[fogCol, 45, 190]} />
+      <AbsoluteFill style={{ transform: `scale(${punch}) translateX(${whip * -40}%)`, filter: whip > 0.02 ? `blur(${whip * 10}px)` : undefined }}>
+        <ThreeCanvas width={width} height={height} shadows="soft" camera={{ far: 1000, near: 0.1 }} gl={{ antialias: false, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.92 }}>
+          <fog attach="fog" args={[fogCol, 90, 260]} />
           <SkyDome top={sky[0]} bottom={sky[1]} />
           <Env />
           <CamRig shot={shot} t={t} frame={f} />
-          <hemisphereLight intensity={0.9} color="#dff0ff" groundColor="#7c8f5a" />
+          <hemisphereLight intensity={0.55} color="#dff0ff" groundColor="#7c8f5a" />
           <directionalLight
             position={[14, 22, 12]}
-            intensity={2.6}
+            intensity={2.4}
             color="#fff1d6"
             castShadow
             shadow-mapSize={[2048, 2048]}
@@ -280,9 +278,9 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
             shadow-camera-far={90}
             shadow-bias={-0.0004}
             shadow-normalBias={0.03}
-            shadow-radius={4}
+            shadow-radius={2}
           />
-          <directionalLight position={[-10, 8, 14]} intensity={0.5} color="#b8d4ff" />
+          <directionalLight position={[-10, 8, 14]} intensity={0.3} color="#b8d4ff" />
           <SetPiece set={shot.set} />
           {shot.actors.map((a, i) => (
             <ActorView key={i} a={a} t={t} frame={f} />
@@ -290,7 +288,7 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
           <Effects shot={shot} t={t} frame={f} />
         </ThreeCanvas>
       </AbsoluteFill>
-      <Img src={staticFile("grain.png")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.06, mixBlendMode: "overlay", transform: `translate(${(f * 37) % 50}px, ${(f * 53) % 50}px) scale(1.1)` }} />
+      <Img src={staticFile("grain.png")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.035, mixBlendMode: "overlay", transform: `translate(${(f * 37) % 50}px, ${(f * 53) % 50}px) scale(1.1)` }} />
       {(shot.overlays ?? []).map((o, i) => (
         <OverlayView key={i} o={o} local={f} />
       ))}

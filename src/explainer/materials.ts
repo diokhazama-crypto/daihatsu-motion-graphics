@@ -27,6 +27,21 @@ const canvasTex = (key: string, size: number, draw: (g: CanvasRenderingContext2D
     return t;
   });
 
+const canvasTexWH = (key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number, r: () => number) => void, repeat: [number, number] = [1, 1]) =>
+  memo("texwh:" + key + repeat.join("x"), () => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const g = c.getContext("2d")!;
+    draw(g, w, h, rng(key.length * 104729 + w + h));
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repeat[0], repeat[1]);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  });
+
 const speckle = (g: CanvasRenderingContext2D, s: number, r: () => number, n: number, colors: string[], min = 1, max = 3) => {
   for (let i = 0; i < n; i++) {
     g.fillStyle = colors[Math.floor(r() * colors.length)];
@@ -195,6 +210,145 @@ export const tex = {
         g.restore();
       }
     }, [6, 1]),
+
+  brick: (rep: [number, number] = [2, 1]) =>
+    canvasTex("brick", 256, (g, s, r) => {
+      g.fillStyle = "#d9d2c4";
+      g.fillRect(0, 0, s, s);
+      const rows = 8, cols = 4;
+      for (let y = 0; y < rows; y++)
+        for (let x = -1; x < cols; x++) {
+          const off = y % 2 ? s / cols / 2 : 0;
+          const v = r() * 40 - 20;
+          g.fillStyle = `rgb(${178 + v},${88 + v * 0.6},${62 + v * 0.4})`;
+          g.fillRect(x * (s / cols) + off + 3, y * (s / rows) + 3, s / cols - 6, s / rows - 6);
+        }
+      speckle(g, s, r, 1800, ["rgba(60,20,10,0.25)", "rgba(255,220,200,0.2)"], 1, 2);
+    }, rep),
+  stone: (rep: [number, number] = [2, 1]) =>
+    canvasTex("stone", 256, (g, s, r) => {
+      g.fillStyle = "#5d5a55";
+      g.fillRect(0, 0, s, s);
+      let y = 0;
+      while (y < s) {
+        const hh = 22 + r() * 26;
+        let x = -r() * 30;
+        while (x < s) {
+          const ww = 30 + r() * 50;
+          const v = r() * 50;
+          g.fillStyle = `rgb(${120 + v},${112 + v},${100 + v * 0.8})`;
+          g.beginPath();
+          g.roundRect(x + 2, y + 2, ww - 4, hh - 4, 6);
+          g.fill();
+          x += ww;
+        }
+        y += hh;
+      }
+      speckle(g, s, r, 2000, ["rgba(0,0,0,0.2)", "rgba(255,255,255,0.15)"], 1, 2);
+    }, rep),
+  tile: (color = "#eef0f0", rep: [number, number] = [4, 2]) =>
+    canvasTex("tile" + color, 128, (g, s, r) => {
+      g.fillStyle = "#b9bcbf";
+      g.fillRect(0, 0, s, s);
+      const n = 4;
+      for (let y = 0; y < n; y++)
+        for (let x = 0; x < n; x++) {
+          g.fillStyle = color;
+          g.fillRect(x * (s / n) + 1.5, y * (s / n) + 1.5, s / n - 3, s / n - 3);
+          g.fillStyle = "rgba(255,255,255,0.35)";
+          g.fillRect(x * (s / n) + 3, y * (s / n) + 3, s / n / 3, 2);
+        }
+      speckle(g, s, r, 120, ["rgba(0,0,0,0.06)"], 1, 3);
+    }, rep),
+  metalRoof: (color: string, rep: [number, number] = [6, 1]) =>
+    canvasTex("metal" + color, 128, (g, s, r) => {
+      const c = new THREE.Color(color);
+      for (let x = 0; x < s; x++) {
+        const k = 0.72 + 0.28 * Math.cos((x / s) * Math.PI * 2 * 4);
+        g.fillStyle = `rgb(${Math.round(c.r * 255 * k)},${Math.round(c.g * 255 * k)},${Math.round(c.b * 255 * k)})`;
+        g.fillRect(x, 0, 1, s);
+      }
+      for (let i = 0; i < 25; i++) {
+        g.fillStyle = `rgba(120,70,30,${0.05 + r() * 0.12})`;
+        g.fillRect(r() * s, r() * s, 2 + r() * 6, 8 + r() * 30);
+      }
+    }, rep),
+  concreteRoof: (rep: [number, number] = [4, 3]) =>
+    canvasTex("concRoof", 256, (g, s, r) => {
+      g.fillStyle = "#6f7378";
+      g.fillRect(0, 0, s, s);
+      const rows = 5;
+      for (let y = 0; y < rows; y++)
+        for (let x = 0; x < 5; x++) {
+          const v = r() * 20;
+          const gr = g.createLinearGradient(0, y * (s / rows), 0, (y + 1) * (s / rows));
+          gr.addColorStop(0, `rgb(${120 + v},${124 + v},${130 + v})`);
+          gr.addColorStop(1, `rgb(${80 + v},${84 + v},${90 + v})`);
+          g.fillStyle = gr;
+          g.fillRect(x * (s / 5) + (y % 2 ? s / 10 : 0), y * (s / rows), s / 5 - 2, s / rows - 3);
+        }
+      speckle(g, s, r, 800, ["rgba(40,60,30,0.3)", "rgba(255,255,255,0.15)"], 1, 3);
+    }, rep),
+  shutter: () =>
+    canvasTex("shutter", 128, (g, s) => {
+      for (let y = 0; y < s; y += 8) {
+        const gr = g.createLinearGradient(0, y, 0, y + 8);
+        gr.addColorStop(0, "#c9cdd2");
+        gr.addColorStop(0.5, "#9aa0a7");
+        gr.addColorStop(1, "#6d737a");
+        g.fillStyle = gr;
+        g.fillRect(0, y, s, 8);
+      }
+    }, [1, 3]),
+  roster: () =>
+    canvasTex("roster", 128, (g, s) => {
+      g.fillStyle = "#e9e5dc";
+      g.fillRect(0, 0, s, s);
+      g.fillStyle = "#2c2a28";
+      const n = 4;
+      for (let y = 0; y < n; y++)
+        for (let x = 0; x < n; x++) {
+          g.beginPath();
+          g.arc(x * (s / n) + s / n / 2, y * (s / n) + s / n / 2, s / n / 3, 0, 7);
+          g.fill();
+        }
+    }, [4, 1]),
+  stripes: (a: string, b: string) =>
+    canvasTex("stripes" + a + b, 128, (g, s) => {
+      for (let x = 0; x < s; x += 16) {
+        g.fillStyle = (x / 16) % 2 ? a : b;
+        g.fillRect(x, 0, 16, s);
+      }
+    }, [3, 1]),
+  sign: (text: string, bg: string, fg = "#ffffff") =>
+    canvasTexWH("sign" + text + bg, 1024, 256, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, bg);
+      gr.addColorStop(1, "#" + new THREE.Color(bg).multiplyScalar(0.7).getHexString());
+      g.fillStyle = gr;
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = fg;
+      g.lineWidth = 10;
+      g.strokeRect(14, 14, w - 28, h - 28);
+      g.fillStyle = fg;
+      let fs = 150;
+      g.font = `900 ${fs}px Montserrat, Arial`;
+      const tw = g.measureText(text).width;
+      fs = Math.min(fs, (fs * (w - 90)) / tw);
+      g.font = `900 ${fs}px Montserrat, Arial`;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(text, w / 2, h / 2 + 6);
+    }),
+  clothes: (seed: number) =>
+    canvasTex("clothes" + seed, 64, (g, s, r) => {
+      const c = ["#e8433a", "#2f8be0", "#f2c230", "#ffffff", "#3cb34a", "#9b59b6"][seed % 6];
+      g.fillStyle = c;
+      g.fillRect(0, 0, s, s);
+      g.fillStyle = "rgba(255,255,255,0.25)";
+      for (let i = 0; i < s; i += 8) g.fillRect(0, i, s, 3);
+      speckle(g, s, r, 60, ["rgba(0,0,0,0.1)"], 1, 2);
+    }),
   plate: (text: string) =>
     canvasTex("plate" + text, 256, (g, s) => {
       g.fillStyle = "#111";

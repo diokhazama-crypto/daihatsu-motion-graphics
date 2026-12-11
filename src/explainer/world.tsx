@@ -71,115 +71,14 @@ export const Cloud: React.FC<{ position: V3; s?: number }> = ({ position, s = 1 
     ].map(([x, y, z, r], i) => (
       <mesh key={i} position={[x, y, z]}>
         <sphereGeometry args={[r, 20, 14]} />
-        <meshStandardMaterial color="#ffffff" emissive="#dfe9ff" emissiveIntensity={0.55} roughness={1} />
+        <meshStandardMaterial color="#ffffff" emissive="#dfe9ff" emissiveIntensity={0.3} roughness={1} />
       </mesh>
     ))}
   </group>
 );
 
-// ------------------------------------------------------------------ house
-const Window: React.FC<{ position: V3; w?: number; h?: number; frame?: string }> = ({ position, w = 0.9, h = 0.8, frame = "#f4f1ea" }) => {
-  const fm = std(frame, { rough: 0.5 });
-  return (
-    <group position={position}>
-      <P geo={<boxGeometry args={[w + 0.14, h + 0.14, 0.06]} />} mat={fm} />
-      <P geo={<boxGeometry args={[w, h, 0.04]} />} mat={M.glass()} position={[0, 0, 0.02]} />
-      <P geo={<boxGeometry args={[0.04, h, 0.05]} />} mat={fm} position={[0, 0, 0.03]} />
-      {/* teralis (window bars) */}
-      {Array.from({ length: 5 }).map((_, i) => (
-        <P key={i} geo={<cylinderGeometry args={[0.012, 0.012, h, 6]} />} mat={std("#2b2d33", { metal: 0.6, rough: 0.4 })} position={[-w / 2 + ((i + 0.5) * w) / 5, 0, 0.08]} />
-      ))}
-      <P geo={<boxGeometry args={[w + 0.25, 0.06, 0.18]} />} mat={fm} position={[0, -h / 2 - 0.09, 0.07]} />
-    </group>
-  );
-};
-
-const Door: React.FC<{ position: V3; color?: string }> = ({ position }) => (
-  <group position={position}>
-    <P geo={<boxGeometry args={[1.05, 2.1, 0.06]} />} mat={std("#f4f1ea", { rough: 0.5 })} position={[0, 1.05, 0]} />
-    <P geo={<boxGeometry args={[0.9, 1.98, 0.06]} />} mat={std("#ffffff", { rough: 0.55, map: tex.wood() })} position={[0, 1.0, 0.02]} />
-    {[0.55, 1.45].map((y) => (
-      <P key={y} geo={<boxGeometry args={[0.7, 0.6, 0.02]} />} mat={std("#7a4a2a", { rough: 0.5, map: tex.wood() })} position={[0, y, 0.06]} />
-    ))}
-    <P geo={<sphereGeometry args={[0.035, 10, 8]} />} mat={M.chrome()} position={[0.34, 1.0, 0.08]} />
-    <P geo={<boxGeometry args={[1.3, 0.15, 0.5]} />} mat={std("#b8b3aa", { map: tex.paving([1, 1]) })} position={[0, 0.075, 0.25]} />
-  </group>
-);
-
-export const House: React.FC<{
-  position: V3;
-  w?: number;
-  d?: number;
-  h?: number;
-  color?: string;
-  rotY?: number;
-  seed?: number;
-}> = ({ position, w = 4, d = 4, h = 3, color = "#efe0c2", rotY = 0, seed = 1 }) => {
-  const hr = Math.min(1.6, d * 0.32);
-  const prism = useMemo(() => {
-    const sh = new THREE.Shape();
-    sh.moveTo(-d / 2, 0);
-    sh.lineTo(d / 2, 0);
-    sh.lineTo(0, hr);
-    sh.lineTo(-d / 2, 0);
-    const g = new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: false });
-    g.translate(0, 0, -w / 2);
-    g.rotateY(Math.PI / 2);
-    return g;
-  }, [w, d, hr]);
-  const a = Math.atan(hr / (d / 2));
-  const L = Math.sqrt((d / 2) ** 2 + hr ** 2) + 0.45;
-  const wall = std("#ffffff", { rough: 0.9, map: tex.plaster(color) });
-  const roof = std("#ffffff", { rough: 0.6, map: tex.roof([Math.round(w / 1.1), Math.round(L / 0.9)]) });
-  const trim = std(shade(color, 0.72), { rough: 0.8 });
-  const v = rnd(seed);
-  return (
-    <group position={position} rotation={[0, rotY, 0]}>
-      <P geo={<boxGeometry args={[w, h, d]} />} mat={wall} position={[0, h / 2, 0]} outline={0.004} />
-      <P geo={<boxGeometry args={[w + 0.04, 0.4, d + 0.04]} />} mat={trim} position={[0, 0.2, 0]} />
-      <mesh geometry={prism} material={wall} position={[0, h, 0]} castShadow receiveShadow />
-      {[-1, 1].map((s) => (
-        <P key={s} geo={<boxGeometry args={[w + 0.5, 0.09, L]} />} mat={roof} position={[0, h + hr / 2 + 0.06, (s * d) / 4 + s * 0.12]} rotation={[s * a, 0, 0]} outline={0.006} />
-      ))}
-      <P geo={<cylinderGeometry args={[0.1, 0.1, w + 0.5, 10]} />} mat={std("#8f3423", { rough: 0.6 })} position={[0, h + hr + 0.08, 0]} rotation={[0, 0, Math.PI / 2]} />
-      {/* gutter */}
-      <P geo={<boxGeometry args={[w + 0.5, 0.1, 0.12]} />} mat={std("#e8e8e8", { rough: 0.4 })} position={[0, h - 0.05, d / 2 + 0.45]} />
-      {/* facade */}
-      <Door position={[w > 4.2 ? -0.6 : 0, 0, d / 2 + 0.01]} />
-      {w > 3.2 && <Window position={[w / 2 - 0.85, 1.6, d / 2 + 0.03]} />}
-      {w > 4.2 && <Window position={[-w / 2 + 0.85 + 0.2, 1.6, d / 2 + 0.03]} w={0.7} />}
-      {/* canopy over door */}
-      {v > 0.4 && (
-        <group position={[w > 4.2 ? -0.6 : 0, 2.55, d / 2 + 0.28]} rotation={[0.3, 0, 0]}>
-          <P geo={<boxGeometry args={[1.4, 0.05, 0.55]} />} mat={std(["#2f8be0", "#3cb34a", "#e8433a"][seed % 3], { rough: 0.4, clearcoat: 0.5 })} outline={0.02} />
-        </group>
-      )}
-      {/* AC outdoor unit */}
-      {v > 0.55 && (
-        <group position={[w / 2 - 0.8, 2.55, d / 2 + 0.22]}>
-          <P geo={<boxGeometry args={[0.8, 0.5, 0.3]} />} mat={std("#f0f0ee", { rough: 0.4 })} outline={0.02} />
-          <Flat geo={<circleGeometry args={[0.17, 20]} />} color="#55585e" position={[0.15, 0, 0.152]} />
-        </group>
-      )}
-      {/* water tank on roof */}
-      {v < 0.35 && (
-        <group position={[w / 4, h + hr * 0.5, -d / 4]}>
-          <P geo={<cylinderGeometry args={[0.45, 0.45, 0.9, 20]} />} mat={std(seed % 2 ? "#e9a72b" : "#2f7fd1", { rough: 0.4, clearcoat: 0.6 })} position={[0, 0.9, 0]} outline={0.02} />
-          <P geo={<boxGeometry args={[0.9, 0.5, 0.9]} />} mat={std("#7d8087", { metal: 0.6 })} position={[0, 0.25, 0]} />
-        </group>
-      )}
-      {/* potted plant */}
-      {seed % 2 === 0 && (
-        <group position={[w > 4.2 ? 0.3 : 0.85, 0, d / 2 + 0.35]}>
-          <P geo={<cylinderGeometry args={[0.18, 0.13, 0.3, 14]} />} mat={std("#b5653b", { rough: 0.7 })} position={[0, 0.15, 0]} outline={0.04} />
-          <P geo={<icosahedronGeometry args={[0.28, 1]} />} mat={std("#3f9a3c", { map: tex.leaves(seed) })} position={[0, 0.48, 0]} outline={0.04} />
-        </group>
-      )}
-      {/* house number */}
-      <P geo={<boxGeometry args={[0.28, 0.18, 0.02]} />} mat={std("#1f4f8f", { rough: 0.4 })} position={[(w > 4.2 ? -0.6 : 0) + 0.7, 2.0, d / 2 + 0.02]} />
-    </group>
-  );
-};
+export { House, Fence, Motorbike } from "./houses";
+import { House, Motorbike } from "./houses";
 
 // ------------------------------------------------------------------ street furniture
 export const Pole: React.FC<{ position: V3; h?: number }> = ({ position, h = 7 }) => (
@@ -283,7 +182,38 @@ const Sky: React.FC = () => (
   </group>
 );
 
-const HOUSE_COLORS = ["#f3e3c3", "#d9e8d1", "#f2d3c4", "#e2dcef", "#fbeec1", "#cfe3ee"];
+// deterministic layouts: widths, gaps and setbacks vary so no two neighbours look copy-pasted
+type HS = { x: number; z: number; w: number; d: number; seed: number; yard: number; style?: "gable" | "hip" | "flat" | "shed" | "shop"; sign?: string };
+const STREET_HOUSES: HS[] = (() => {
+  const out: HS[] = [];
+  let x = -48;
+  let i = 0;
+  while (x < 50) {
+    const w = 5 + rnd(i * 3.1) * 3.5;
+    const d = 5 + rnd(i * 4.7) * 1.5;
+    const yard = 2.6 + rnd(i * 5.9) * 2.2;
+    const front = -5.6 - yard;
+    const shop = Math.abs(x + w / 2 - 9) < 4.5 && !out.some((h) => h.style === "shop");
+    out.push({ x: x + w / 2, z: front - d / 2, w, d, seed: 40 + i * 7, yard, style: shop ? "shop" : undefined, sign: shop ? "AGEN GAS & GALON" : undefined });
+    x += w + 0.6 + rnd(i * 6.3) * 2.6;
+    i++;
+  }
+  return out;
+})();
+const ALLEY_HOUSES: { side: 1 | -1; z: number; w: number; seed: number }[] = (() => {
+  const out: { side: 1 | -1; z: number; w: number; seed: number }[] = [];
+  for (const side of [-1, 1] as const) {
+    let z = 2.3;
+    let i = 0;
+    while (z > -36) {
+      const w = 3.6 + rnd(i * 2.7 + side * 11) * 1.9;
+      out.push({ side, z: z - w / 2, w, seed: 100 + i * 13 + (side + 1) * 50 });
+      z -= w + 0.05;
+      i++;
+    }
+  }
+  return out;
+})();
 
 export const SetPiece: React.FC<{ set: SetName }> = ({ set }) => {
   if (set === "none") return null;
@@ -308,11 +238,10 @@ export const SetPiece: React.FC<{ set: SetName }> = ({ set }) => {
 const StreetSet: React.FC = () => (
   <group>
     <Road z={0} width={6} />
-    {/* far side: houses, poles, trees */}
-    {Array.from({ length: 12 }).map((_, i) => {
-      const x = -44 + i * 8;
-      return <House key={i} position={[x, 0, -10.5]} w={6} d={5.5} h={3 + rnd(i) * 0.8} color={HOUSE_COLORS[i % 6]} seed={i + 2} />;
-    })}
+    {/* far side: a row of different houses with varied widths, gaps and yards */}
+    {STREET_HOUSES.map((h, i) => (
+      <House key={i} position={[h.x, 0, h.z]} w={h.w} d={h.d} seed={h.seed} yard={h.yard} style={h.style} sign={h.sign} />
+    ))}
     {Array.from({ length: 8 }).map((_, i) => (
       <Pole key={i} position={[-42 + i * 12, 0, -5.4]} />
     ))}
@@ -343,12 +272,9 @@ const StreetSet: React.FC = () => (
 
 const AlleySet: React.FC = () => (
   <group>
-    {/* narrow lane (2.5 m) along -z, houses both sides facing the lane */}
-    {Array.from({ length: 8 }).map((_, i) => (
-      <group key={i}>
-        <House position={[-3.3, 0, -i * 4.6]} w={4.4} d={4.1} h={3 + rnd(i) * 0.9} rotY={Math.PI / 2} color={HOUSE_COLORS[i % 6]} seed={i * 2 + 1} />
-        <House position={[3.3, 0, -i * 4.6]} w={4.4} d={4.1} h={3.1 + rnd(i + 20) * 0.9} rotY={-Math.PI / 2} color={HOUSE_COLORS[(i + 3) % 6]} seed={i * 2 + 2} />
-      </group>
+    {/* narrow lane (2.5 m) along -z; every house different, packed wall to wall */}
+    {ALLEY_HOUSES.map((h, i) => (
+      <House key={i} position={[h.side * 3.3, 0, h.z]} w={h.w} d={4.1} rotY={(h.side * -Math.PI) / 2} seed={h.seed} />
     ))}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, -14]} receiveShadow material={std("#ffffff", { rough: 0.9, map: tex.paving([2, 30]) })}>
       <planeGeometry args={[2.5, 36]} />
