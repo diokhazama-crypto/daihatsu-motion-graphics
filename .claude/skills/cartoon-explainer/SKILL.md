@@ -117,3 +117,10 @@ Overlay waktu: `w` (kata ke-w kalimat) atau `at` (detik sejak shot mulai). `x`,`
 
 Bentuk baru = komponen dari banyak part `P` (pakai `roundedBoxGeometry` untuk bodi membulat, material dari `materials.ts`), taruh di file yang sesuai, lalu daftarkan di `ActorView` (`Explainer.tsx`) dan tipe `Actor`. Set baru = komponen di `world.tsx` + cabang di `SetPiece`. Outline kartun: `outline={0.01–0.04}` pada part besar.
 Jangan meniru tokoh, logo atau merek asli: buat versi generik/orisinal.
+
+## Status & lanjut nanti (catatan sesi terakhir)
+
+- Versi terakhir: v3 (rumah bervariasi, cahaya tajam). Still sudah dicek, **video penuh v3 belum pernah selesai dirender**.
+- Render di server cloud (CPU saja) lambat: 720p ±19 frame/menit (±30 menit untuk 21 detik), 1080p ±45 menit. Render final di laptop ber-GPU.
+- Render 720p (sama dengan video referensi): `--scale=0.6666666666666666` (angka lain seperti `0.6667` membuat ukuran tidak bulat dan render gagal).
+- Ide lanjutan: mode preview cepat (AO mati, shadow map 1024), cerita baru (mis. Gran Max di tanjakan), cek ulang framing adegan van masuk gang & "BRAK!".
