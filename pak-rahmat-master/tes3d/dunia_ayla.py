@@ -50,11 +50,11 @@ KAMERA = {   # nama: (posisi, target, lensa mm [sensor tegak 36 mm])
 }
 
 def bangun(waktu='siang'):
-    sc = U.kosongkan()
+    _CACHE.clear(); sc = U.kosongkan()
     PB.sc = sc
     PB.dunia_langit(.07, 38)
     rnd = random.Random(11)
-    PUTIH = mat('putih', (.9, .9, .9), .5); ABU = mat('abu', L('#8D9096'), .6); ABU2 = mat('abu2', L('#5F636B'), .6)
+    PUTIH = mat('putih', (.78, .78, .78), .5); ABU = mat('abu', L('#8D9096'), .6); ABU2 = mat('abu2', L('#5F636B'), .6)
     HITAM = mat('hitam', L('#1E2024'), .5); BESI = mat('besi', L('#26282D'), .35, metal=.6)
     KACA = mat('kaca', L('#2F4252'), .06, metal=.3); KACA_T = mat('kaca_terang', L('#9DB8C8'), .05, metal=.2)
     KAYU = mat('kayu', L('#A8763E'), .55); KAYU2 = mat('kayu2', L('#7A5230'), .7)
@@ -64,8 +64,8 @@ def bangun(waktu='siang'):
     DAUN = [mat(f'daun{i}', c, .8) for i, c in enumerate(((.03, .2, .04), (.05, .28, .06), (.09, .35, .08)))]
     GENTENG = mat('genteng', L('#9C4A2C'), .7); GENTENG2 = mat('genteng2', L('#7A3820'), .7)
     MERAH = mat('merah', L('#D8262B'), .4); KUNING = mat('kuning', L('#F5C21B'), .45); HIJAU = mat('hijau', L('#2E9E5B'), .5)
-    PUTIH_T = mat('putih_terang', (1, 1, 1), .3, emis=(1, 1, 1), kuat=1.2); LAMPU = mat('lampu', (1, 1, 1), .2, emis=(1, .96, .88), kuat=4)
-    PASTEL = [mat(f'cat{i}', L(h), .75) for i, h in enumerate(('#F4EFE6', '#E8E3DA', '#DCE6EE', '#F2E2CF', '#E6E9E1', '#EFE4EA', '#D9D4CC'))]
+    PUTIH_T = mat('putih_terang', (1, 1, 1), .3, emis=(1, 1, 1), kuat=1.2); LAMPU = mat('lampu', (1, 1, 1), .2, emis=(1, .96, .88), kuat=1.2)
+    PASTEL = [mat(f'cat{i}', L(h), .75) for i, h in enumerate(('#EBDDC2', '#DCCFBF', '#C7DAE6', '#EDCDAE', '#D5E0C6', '#E6CEDA', '#CFC6B9'))]
 
     # ---------------- jalan
     kotak((0, 0, -.1), (400, 7.0, .2), ASPAL)
@@ -83,7 +83,7 @@ def bangun(waktu='siang'):
             silinder((xx, sg * 5.5, 3.5), .07, 7.0, BESI, v=10)
             kotak((xx, sg * 5.5 - sg * .7, 7.0), (.12, 1.5, .1), BESI)
             kotak((xx, sg * 5.5 - sg * 1.35, 6.92), (.5, .25, .1), LAMPU)
-            if rnd.random() < .7: PB.pohon_3d(xx + 4.5, sg * 5.3, rnd.uniform(.75, .95), KAYU2, DAUN, rnd)
+            if rnd.random() < .7 and not (sg > 0 and any(abs(xx + 4.5 - xc) < 8 for xc in (16, -23, -50, 51))): PB.pohon_3d(xx + 4.5, sg * 5.3, rnd.uniform(.75, .95), KAYU2, DAUN, rnd)
 
     # ---------------- rumah-rumah (fasad menghadap jalan)
     def rumah(x, sg, lebar=9.0, dalam=8.0, tingkat=2, cat=None, atap='datar', pagar=True, carport=True):
@@ -111,7 +111,7 @@ def bangun(waktu='siang'):
             for z in (.35, .65, .95, 1.25): kotak((x, y0, z), (lebar - .3, .04, .1), BESI)
             kotak((x, y0, .08), (lebar, .3, .16), cat)
         if carport:
-            for xs in (x - lebar / 2 + .2, x - .6): silinder((xs, y0 + sg * .4, 1.3), .06, 2.6, BESI, v=8)
+            for xs in (x - lebar / 2 + .2, x - .6): silinder((xs, y0 + sg * (3.2 if not pagar else .4), 1.3), .06, 2.6, BESI, v=8)
             kotak((x - lebar / 4, y0 + sg * 1.6, 2.65), (lebar / 2 + .4, 3.4, .1), mat('kanopi', L('#D9DEE3'), .3, metal=.2))
         for k in range(2):                                                         # tanaman pot
             silinder((x + lebar / 2 - .8 - k * .9, y0 + sg * .5, .3), .25, .6, mat('pot', L('#4A4A4A'), .5), v=14)
@@ -122,14 +122,14 @@ def bangun(waktu='siang'):
     for x in range(-115, 120, 11): rumah(x + 4, -1, lebar=rnd.uniform(8.5, 10), tingkat=rnd.choice([1, 2]), atap='datar', pagar=True)
 
     # ---------------- rumah Mama (x 10..22): modern putih-kayu, carport kanopi kaca, taman kecil
-    rumah(16, 1, lebar=12.5, dalam=9, tingkat=2, cat=mat('putih_rumah', L('#F6F4F0'), .6), atap='datar')
+    rumah(16, 1, lebar=12.5, dalam=9, tingkat=2, cat=mat('putih_rumah', L('#E8E1D6'), .6), atap='datar', pagar=False)
     kotak((19.5, 6.4 + 3.0 + .2, 4.6), (3.2, .1, 2.6), KAYU)                     # panel kayu lantai 2
     for k in range(6): bola((21 - k * .5, 6.9, .35), .28, DAUN[k % 3], 10)
 
     # ---------------- SPBU (x 40..64): apron, kanopi, 2 pulau pompa, papan harga
     kotak((52, 12, .04), (26, 13, .08), BETON)
-    kotak((52, 11.5, 5.6), (18, 9, .6), PUTIH); kotak((52, 11.5 - 4.52, 5.6), (18, .06, .6), MERAH); kotak((52, 11.5 + 4.52, 5.6), (18, .06, .6), MERAH)
-    kotak((52, 11.5, 5.28), (17.6, 8.6, .04), LAMPU)
+    kotak((52, 11.5, 5.6), (18, 9, .6), mat('kanopi_spbu', L('#E9ECEF'), .45)); kotak((52, 11.5 - 4.52, 5.6), (18, .06, .6), MERAH); kotak((52, 11.5 + 4.52, 5.6), (18, .06, .6), MERAH)
+    kotak((52, 11.5, 5.28), (17.6, 8.6, .04), mat('plafon', (.7, .7, .7), .5, emis=(1, .97, .9), kuat=.25))
     for xp in (46, 58):
         for yp in (9.0, 14.0):
             silinder((xp, yp, 2.65), .3, 5.3, PUTIH, v=16)
@@ -139,11 +139,11 @@ def bangun(waktu='siang'):
             kotak((xp + dx, 11.5, 1.2), (.9, .6, 1.9), PUTIH); kotak((xp + dx, 11.5, 2.12), (.94, .64, .2), MERAH)
             kotak((xp + dx, 11.5 - .31, 1.5), (.6, .02, .4), HITAM); kotak((xp + dx, 11.5 - .32, 1.52), (.4, .01, .18), mat('angka', (.2, 1, .4), .3, emis=(.2, 1, .4), kuat=2))
             silinder((xp + dx + .5, 11.2, 1.0), .03, .9, HITAM, v=6)
-    silinder((40.5, 6.8, 3.5), .2, 7, ABU2, v=10); kotak((40.5, 6.8, 6.6), (2.4, .3, 2.0), MERAH)
-    teks('SPBU', (40.5, 6.62, 6.8), .9, PUTIH_T)
-    kotak((40.5, 6.8, 4.6), (2.0, .25, 1.6), HITAM)
+    silinder((43.2, 7.4, 3.5), .2, 7, ABU2, v=10); kotak((43.2, 7.4, 6.6), (2.4, .3, 2.0), MERAH)
+    teks('SPBU', (43.2, 7.22, 6.8), .9, PUTIH_T)
+    kotak((43.2, 7.4, 4.6), (2.0, .25, 1.6), HITAM)
     for k, (nm, hrg) in enumerate((('BBM 1', '10.000'), ('BBM 2', '12.500'), ('BBM 3', '13.200'))):
-        teks(f'{nm}  {hrg}', (40.5, 6.64, 5.12 - k * .5), .26, mat('led', (1, .85, .2), .3, emis=(1, .8, .2), kuat=2.5))
+        teks(f'{nm}  {hrg}', (43.2, 7.24, 5.12 - k * .5), .26, mat('led', (1, .85, .2), .3, emis=(1, .8, .2), kuat=2.5))
     kotak((60, 17.5, 2), (6, 4, 4), PASTEL[0]); kotak((60, 15.48, 1.6), (4, .05, 1.8), KACA)    # toko kecil SPBU
     kotak((60, 15.45, 3.4), (5.6, .1, .6), MERAH); teks('KIOS', (60, 15.38, 3.4), .38, PUTIH_T)
 
@@ -195,7 +195,7 @@ def bangun(waktu='siang'):
         for p, q in zip(a, b): PB.kabel(p, q, KB, 1.0, 8)
     # cahaya
     if waktu == 'sore': PB.matahari(2.0, (math.radians(76), 0, math.radians(-55)), 3).data.color = (1, .65, .4)
-    else: PB.matahari(1.2, (math.radians(44), math.radians(-14), math.radians(-35)))
+    else: PB.matahari(1.0, (math.radians(44), math.radians(-14), math.radians(-35)))
     return sc
 
 # shot kamera BERGERAK: daftar kunci (detik, posisi, target, lensa); di antaranya dihaluskan (ease in-out)
@@ -268,6 +268,28 @@ def render(sc, nama):
     if pr: sc.cycles.samples = 8
     sc.render.filepath = os.path.join(OUT, f'ayla_{nama}' + ('_pratinjau' if pr else '') + '.png')
     bpy.ops.render.render(write_still=True)
+
+# plate SAMPING (kalibrasi sama dengan kampung Pak Rahmat: util3d.kamera; tokoh berdiri di bidang kedalaman 0 = Y 1430)
+SKALA = 2.0          # dunia diperbesar: tokoh 2,5D s=1 (tinggi +-468 px) = orang 1,62 m; 1 m nyata = 290 px di bidang tokoh
+SAMPING = {  # nama: (x pusat dunia nyata = X 1000, y bidang tokoh nyata)
+    'ay_rumah': (14.5, 7.4), 'ay_spbu': (49.0, 9.9), 'ay_sekolah': (-50.0, 5.0), 'ay_toko': (-23.5, 7.6),
+    'ay_taman': (85.0, 10.0), 'ay_jalan': (-86.0, 1.75), 'ay_jalan_sore': (-86.0, 1.75),
+}
+def plate_samping(nama, sampel):
+    sc = bangun('sore' if nama.endswith('_sore') else 'siang')
+    x0, y0 = SAMPING[nama]; k = SKALA
+    for o in list(sc.objects):
+        if o.type in ('LIGHT', 'CAMERA'): continue
+        besar = max(o.dimensions.x, o.dimensions.y) > 60
+        pusat = o.matrix_world @ (sum((Vector(b) for b in o.bound_box), Vector()) / 8)
+        if pusat.y < y0 - 1.0 and not besar: bpy.data.objects.remove(o, do_unlink=True); continue
+        o.location.x = (o.location.x - x0) * k; o.location.y = (o.location.y - y0) * k; o.location.z *= k
+        o.scale = (o.scale.x * k, o.scale.y * k, o.scale.z * k)
+    U.kamera(sc); U.render(sc, os.path.join(OUT, nama + '.png'), sampel)
+
+if __name__ == '__main__' and NAMA in SAMPING or NAMA == 'samping':
+    for n in (list(SAMPING) if NAMA == 'samping' else [NAMA]): plate_samping(n, SAMPEL); print('plate', n)
+    sys.exit(0)
 
 if __name__ == '__main__' and NAMA in GERAK:
     sc = bangun('sore' if os.environ.get('SORE') else 'siang')
