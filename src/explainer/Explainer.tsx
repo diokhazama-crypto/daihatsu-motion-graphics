@@ -2,10 +2,11 @@
 // Everything is driven by src/explainer/timeline.json (built by scripts/explainer/build.py).
 import React, { useEffect } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, Audio, Easing, Img, Sequence, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
-import { useThree } from "@react-three/fiber";
-import { EffectComposer, N8AO, Bloom, DepthOfField, Vignette, HueSaturation, BrightnessContrast, SMAA } from "@react-three/postprocessing";
+import { useFrame, useThree } from "@react-three/fiber";
+import { EffectComposer, RenderPass, EffectPass, DepthOfFieldEffect, BloomEffect, VignetteEffect, HueSaturationEffect, BrightnessContrastEffect } from "postprocessing";
+import { N8AOPostPass } from "n8ao";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import "@fontsource/montserrat/800.css";
 import "@fontsource/montserrat/900.css";
@@ -208,44 +209,43 @@ const ActorView: React.FC<{ a: Actor; t: number; frame: number }> = ({ a, t, fra
   return null;
 };
 
-/** Remotion advances R3F once per frame, before the post-processing passes exist on a fresh
- *  mount (first frame of every shot / stills). Advance again once our children are mounted. */
-const ExtraAdvance: React.FC<{ frame: number }> = ({ frame }) => {
-  const { advance } = useThree();
-  useEffect(() => {
-    // hold the screenshot until the composer has mounted its passes, then draw again
-    const h = delayRender("post-processing ready");
-    let n = 0;
-    let raf = 0;
-    const tick = () => {
-      advance(performance.now());
-      if (++n < 3) raf = requestAnimationFrame(tick);
-      else continueRender(h);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      continueRender(h);
-    };
-  }, [frame, advance]);
-  return null;
-};
-
+/** Post-processing built synchronously (useMemo), so it is ready on the very first frame
+ *  Remotion renders after a shot mounts. (The @react-three/postprocessing wrapper needs two React
+ *  state updates before it draws, which leaves the first frame of every shot blank.)
+ *  Chain: render -> ambient occlusion -> depth of field + bloom + grade + vignette. */
 const Effects: React.FC<{ shot: Shot; t: number; frame: number }> = ({ shot, t, frame }) => {
+  const { gl, scene, camera, size } = useThree();
+  const dofOn = shot.cam.dof ?? true;
+  const bokeh = typeof dofOn === "number" ? dofOn : 1.6;
+  const fx = React.useMemo(() => {
+    const composer = new EffectComposer(gl, { frameBufferType: THREE.HalfFloatType, multisampling: 4 });
+    composer.addPass(new RenderPass(scene, camera));
+    const ao = new N8AOPostPass(scene, camera, size.width, size.height);
+    ao.configuration.aoRadius = 1.2;
+    ao.configuration.distanceFalloff = 1;
+    ao.configuration.intensity = 2.2;
+    ao.configuration.halfRes = true;
+    ao.setQualityMode("Medium");
+    composer.addPass(ao);
+    const dof = new DepthOfFieldEffect(camera, { focalLength: 0.06, bokehScale: bokeh, height: 960 });
+    dof.target = new THREE.Vector3();
+    const effects = [
+      ...(dofOn ? [dof] : []),
+      new BloomEffect({ intensity: 0.25, luminanceThreshold: 0.95, luminanceSmoothing: 0.2, mipmapBlur: true }),
+      new HueSaturationEffect({ saturation: 0.1 }),
+      new BrightnessContrastEffect({ brightness: 0.03, contrast: 0.06 }),
+      new VignetteEffect({ offset: 0.32, darkness: 0.42 }),
+    ];
+    composer.addPass(new EffectPass(camera, ...effects));
+    composer.setSize(size.width, size.height);
+    return { composer, dof };
+  }, [gl, scene, camera, size.width, size.height, dofOn, bokeh]);
+  useEffect(() => () => fx.composer.dispose(), [fx]);
   const { l } = camPose(shot, t, frame);
-  const dof = shot.cam.dof ?? true;
-  const bokeh = typeof dof === "number" ? dof : 1.6;
-  return (
-    <EffectComposer multisampling={0} enableNormalPass={false}>
-      <N8AO aoRadius={1.2} intensity={2.2} distanceFalloff={1} quality="medium" halfRes />
-      <>{dof ? <DepthOfField target={new THREE.Vector3(...l)} focalLength={0.06} bokehScale={bokeh} height={960} /> : <></>}</>
-      <Bloom intensity={0.25} luminanceThreshold={0.95} luminanceSmoothing={0.2} mipmapBlur />
-      <HueSaturation saturation={0.1} />
-      <BrightnessContrast brightness={0.03} contrast={0.06} />
-      <Vignette offset={0.32} darkness={0.42} />
-      <SMAA />
-    </EffectComposer>
-  );
+  (fx.dof.target as THREE.Vector3).set(l[0], l[1], l[2]);
+  // priority 1 => R3F skips its own render; we draw through the composer instead
+  useFrame((_, delta) => fx.composer.render(delta), 1);
+  return null;
 };
 
 const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
@@ -288,7 +288,6 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
             <ActorView key={i} a={a} t={t} frame={f} />
           ))}
           <Effects shot={shot} t={t} frame={f} />
-          <ExtraAdvance frame={f} />
         </ThreeCanvas>
       </AbsoluteFill>
       <Img src={staticFile("grain.png")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.06, mixBlendMode: "overlay", transform: `translate(${(f * 37) % 50}px, ${(f * 53) % 50}px) scale(1.1)` }} />
