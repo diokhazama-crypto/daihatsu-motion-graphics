@@ -197,18 +197,18 @@ def sc_spbu(c, t, t0):
     """HOOK: Om Gengsi dengan mobil hitam besar di SPBU, gaya; layar pompa naik terus -> keringat, mikir dua kali."""
     latar(c, t, 'ay_spbu')
     kaget = t > 3.6
-    om = dict(who='bos', x=780, y=YS, s=MAMA_S * 1.02, flip=False, look=(5, 0) if not kaget else (-6, -4),
+    om = dict(who='bos', x=640, y=YS, s=MAMA_S * 1.02, flip=False, look=(5, 0) if not kaget else (-6, -4),
               aF=(60, -40) if not kaget else (150, -150), aB=(-10, -14) if not kaget else (40, -60),
               expr='grin' if not kaget else 'o', eyes='open' if not kaget else 'wide', brows='smug' if not kaget else 'up', tq=.55)
-    pemain(c, t, [AY(1420, warna='hitam', besar=1.28, az=84, el=5), om])
+    pemain(c, t, [AY(1130, warna='hitam', besar=1.28, az=84, el=5), om])
     if _D.MODE[0] == 'fg' or _D.MODE[0] == 'full':
         if kaget:
-            sweat(c, 860, 900, .9); sweat(c, 700, 940, .7)
-            tanya(c, 780, 760, t, 4.6)
-        layar_pompa(c, 560, 700, show(t, 3.25, 6.9), t, 3.3)
+            sweat(c, 720, 900, .9); sweat(c, 580, 940, .7)
+            tanya(c, 640, 760, t, 4.6)
+        layar_pompa(c, 760, 640, show(t, 3.25, 6.9), t, 3.3)
         if 4.9 < t < 6.9:
-            k = pop(t, 4.95, .3); bubble(c, 1040, 600, 300, 210, k, (860, 800))
-            if k > .1: text(c, "MIKIR 2x", 1040, 600, 52 * k, MERAH, font="Inter Black")
+            k = pop(t, 4.95, .3); bubble(c, 1000, 560, 300, 210, k, (720, 800))
+            if k > .1: text(c, "MIKIR 2x", 1000, 560, 52 * k, MERAH, font="Inter Black")
 
 def sc_rumah_atur(c, t, t0):
     """Mama Nadia di depan rumah: kondisi ekonomi -> harus pinter atur pengeluaran (kalkulator)."""
@@ -343,14 +343,14 @@ def sc_hemat(c, t, t0):
     """hemat pengeluaran: Mama memasukkan koin ke celengan; tabungan, pendidikan anak, kebutuhan keluarga."""
     latar(c, t, 'ay_rumah')
     yp, fp = dalam(.6)
-    pemain(c, t, [AY(840, yp, AY_S * fp, az=-28, el=5),
-                  mama(x=1180, aF=(90, -30), aB=(-10, -14), expr='grin', eyes='happy' if t > 46 else 'open', look=(-3, 2), tq=.5),
-                  dict(who='anak_sd', x=1400, y=YS, s=ANAK_S, flip=True, aF=(150, -150), aB=(-10, -14), expr='grin', eyes='happy', tq=.5)])
+    pemain(c, t, [AY(900, yp, AY_S * fp, az=-28, el=5),
+                  mama(x=1250, aF=(90, -30), aB=(-10, -14), expr='grin', eyes='happy' if t > 46 else 'open', look=(-3, 2), tq=.5),
+                  dict(who='anak_sd', x=1440, y=YS, s=ANAK_S, flip=True, aF=(150, -150), aB=(-10, -14), expr='grin', eyes='happy', tq=.5)])
     if _D.MODE[0] == 'bg': return
     k = show(t, 44.2, 50.9)
     if k > .03:
-        c.save(); c.translate(1180, 860); c.scale(k * .7, k * .9); ikon(c, 0, 0, 'celengan', t); c.restore()
-        coin_pop(c, 1180, 800, t, 45.2); coin_pop(c, 1180, 800, t, 46.6)
+        c.save(); c.translate(1250, 860); c.scale(k * .7, k * .9); ikon(c, 0, 0, 'celengan', t); c.restore()
+        coin_pop(c, 1250, 800, t, 45.2); coin_pop(c, 1250, 800, t, 46.6)
     kartu_ikon(c, 740, 560, show(t, 47.1, 50.9) * .6, 'celengan', "TABUNGAN", HIJAU, rot=-.06, t=t)
     kartu_ikon(c, 1050, 480, show(t, 48.6, 50.9) * .6, 'toga', "PENDIDIKAN ANAK", NAVY, rot=0, t=t)
     kartu_ikon(c, 1360, 560, show(t, 49.8, 50.9) * .6, 'keluarga', "KELUARGA", MERAH, rot=.06, t=t)
@@ -382,7 +382,7 @@ def sc_bahagia(c, t, t0):
         c.restore()
 
 SCENES = [
-    (0.0, 7.0, sc_spbu, kam([(0, 860, 1050, 1.55), (2.2, 900, 1080, 1.3), (3.2, 820, 1100, 1.05), (7.0, 820, 1110, 1.1)])),
+    (0.0, 7.0, sc_spbu, kam([(0, 760, 1150, 1.45), (2.2, 860, 1120, 1.25), (3.2, 880, 1060, 1.1), (7.0, 880, 1060, 1.15)])),
     (7.0, 12.1, sc_rumah_atur, kam([(7.0, 1060, 1180, 1.6), (9.6, 1080, 1190, 1.75), (12.1, 1080, 1200, 1.85)])),
     (12.1, 18.1, sc_beban, kam([(12.1, 1000, 1020, 1.3), (18.1, 1000, 1040, 1.38)])),
     (18.1, 20.0, sc_tekad, kam([(18.1, 1000, 1200, 1.85), (20.0, 1000, 1190, 1.95)])),
@@ -394,7 +394,7 @@ SCENES = [
     (29.4, 34.8, sc_fitur, kam([(29.4, 1000, 1000, .95), (34.8, 1000, 1080, 1.0)])),
     (34.8, 39.3, sc_lincah, kam([(34.8, 1000, 1150, 1.0), (39.3, 1050, 1100, 1.0)])),
     (39.3, 44.0, sc_besar, kam([(39.3, 900, 1130, 1.0), (41.0, 1100, 1120, 1.05), (44.0, 1300, 1110, 1.1)])),
-    (44.0, 51.1, sc_hemat, kam([(44.0, 1080, 1060, 1.25), (51.1, 1060, 1060, 1.3)])),
+    (44.0, 51.1, sc_hemat, kam([(44.0, 1140, 1060, 1.22), (51.1, 1120, 1060, 1.28)])),
     (51.1, 56.1, sc_pintar, kam([(51.1, 1000, 1200, 1.85), (53.4, 1000, 1060, 1.4), (56.1, 1000, 1060, 1.38)])),
     (56.1, DUR + 1, sc_bahagia, kam([(56.1, 700, 1150, 1.0), (59.4, 1000, 1120, 1.0), (DUR, 1000, 1110, 1.05)])),
 ]
