@@ -164,11 +164,23 @@ def bangun(waktu='siang'):
     silinder((-40, 10, 4.5), .05, 9, PUTIH, v=8); kotak((-39.3, 10, 8.55), (1.3, .02, .45), MERAH); kotak((-39.3, 10, 8.1), (1.3, .02, .45), PUTIH)
 
     # ---------------- toko serba ada (x -32..-14)
-    kotak((-23, 14.5, 2.2), (16, 9, 4.4), mat('toko', L('#F1F1EE'), .6))
-    kotak((-23, 9.96, 1.5), (13, .06, 2.6), KACA_T)
-    for k in range(6): kotak((-29 + k * 2.4, 9.92, 1.5), (.1, .08, 2.6), ABU2)
-    kotak((-23, 9.8, 3.6), (15.6, .3, 1.1), HIJAU); kotak((-23, 9.62, 3.08), (15.6, .08, .1), KUNING)
-    teks('TOKO SERBA ADA', (-23, 9.6, 3.62), .62, PUTIH_T)
+    # gaya minimarket Indomaret: fasad putih, pita biru-kuning-merah, papan nama, kaca berbingkai biru, poster promo
+    BIRU_I = mat('biru_i', L('#0B4EA2'), .45); KUNING_I = mat('kuning_i', L('#FFC915'), .45); MERAH_I = mat('merah_i', L('#E01B22'), .45)
+    kotak((-23, 14.5, 2.4), (16, 9, 4.8), mat('toko', L('#F4F4F2'), .6))
+    kotak((-23, 9.8, 4.25), (16.2, .34, .7), BIRU_I)
+    kotak((-23, 9.8, 3.72), (16.2, .34, .36), KUNING_I)
+    kotak((-23, 9.8, 3.36), (16.2, .34, .36), MERAH_I)
+    kotak((-23, 9.6, 3.95), (6.4, .08, 1.15), mat('papan_i', L('#FFFFFF'), .4))
+    teks('Indomaret', (-23, 9.54, 3.98), .78, BIRU_I)
+    kotak((-23, 9.96, 1.55), (14, .06, 2.7), KACA_T)
+    for k in range(8): kotak((-30 + k * 2.0, 9.9, 1.55), (.12, .1, 2.7), BIRU_I)
+    kotak((-23, 9.9, 2.92), (14.2, .12, .14), BIRU_I); kotak((-23, 9.9, .2), (14.2, .12, .4), BIRU_I)
+    kotak((-23, 9.88, 1.3), (1.9, .05, 2.4), mat('pintu_i', L('#BFD6E8'), .2))
+    for xs, c in ((-28.6, KUNING_I), (-26.6, MERAH_I), (-19.4, KUNING_I), (-17.4, MERAH_I)):
+        kotak((xs, 9.9, 1.9), (1.3, .04, 1.0), c)
+    teks('PROMO', (-28.6, 9.86, 1.95), .3, MERAH_I); teks('HEMAT', (-19.4, 9.86, 1.95), .3, MERAH_I)
+    kotak((-31.6, 9.0, 1.1), (.9, .8, 2.2), BIRU_I); kotak((-31.6, 8.58, 1.4), (.6, .04, .5), mat('layar_atm', L('#9FD0F0'), .2, emis=L('#9FD0F0'), kuat=.4))
+    teks('ATM', (-31.6, 8.56, 1.9), .22, PUTIH_T)
     kotak((-23, 8.0, .03), (16, 3.8, .06), PAVING)
     for k in range(4):                                                             # rak di balik kaca
         kotak((-28 + k * 3.2, 11.0, .9), (2.4, .5, 1.8), mat(f'rak{k}', L(rnd.choice(['#E5473B', '#2E86DE', '#F2C230', '#2EAD6B'])), .5))
