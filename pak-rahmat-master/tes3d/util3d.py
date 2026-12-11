@@ -55,8 +55,13 @@ def bola(loc, r, m, seg=24, skala=(1, 1, 1)):
     bpy.ops.mesh.primitive_uv_sphere_add(location=loc, radius=r, segments=seg, ring_count=seg // 2); o = bpy.context.object
     o.scale = skala; o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
 
+_FONT = {}
 def teks(isi, loc, size, m, rot=(math.pi / 2, 0, 0), extrude=.06):
     bpy.ops.object.text_add(location=loc, rotation=rot); o = bpy.context.object
+    try:
+        if 'tebal' not in _FONT: _FONT['tebal'] = bpy.data.fonts.load('/usr/share/fonts/opentype/inter/Inter-Black.otf', check_existing=True)
+        o.data.font = _FONT['tebal']
+    except Exception: pass
     o.data.body = isi; o.data.size = size; o.data.extrude = extrude; o.data.align_x = 'CENTER'; o.data.align_y = 'CENTER'
     o.data.materials.append(m); return o
 
