@@ -280,10 +280,7 @@ def sc_jalan2(c, t, t0):
 
 def sc_showroom(c, t, t0):
     """Itulah kenapa Daihatsu Ayla: Ayla merah di showroom (lampu sorot), Mama & Dio."""
-    showroom_3d(c, t, efek=True, nama='showroom_dio')
-    if _D.MODE[0] != 'fg':
-        lampu_sorot(c, 1230, 140, YS - 20, 560, .22)
-        cahaya_belakang(c, 1230, 1160, 640, .5 * clamp((t - 25.2) / .5))
+    showroom_3d(c, t, nama='showroom_dio')
     pemain(c, t, [AY(1240, YS - 40, 1.0, az=-58, el=7, z=0),
                   dict(who='mama', x=820, y=YS + 30, s=1.0, aF=(100, -15), aB=(-10, -14), expr='grin', eyes='open' if t < 27.2 else 'happy',
                        brows='up', look=(5, -2), tq=.55, z=1),
@@ -297,7 +294,6 @@ def sc_showroom(c, t, t0):
             c.set_source_rgb(*OUT); c.set_line_width(10); c.stroke()
             text(c, "DAIHATSU AYLA", 0, -12, 92, (1, 1, 1), font="Inter Black"); text(c, "LAYAK DIPERTIMBANGKAN", 0, 60, 34, hx('#FFE14D'), font="Inter Black")
             c.restore()
-        for j in range(5): spark(c, 1230 + 520 * math.cos(t * 1.2 + j * 1.3), 1000 + 200 * math.sin(t * 1.7 + j), 22, .7 * clamp((t - 25.4) / .4))
 
 def sc_fitur(c, t, t0):
     """mesin 1000 cc irit BBM + bodi kompak (ukuran asli 3,66 m)."""

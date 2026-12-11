@@ -109,7 +109,7 @@ def showroom():
         for xd, w, nm in ((970, 4.2, 'poster_promo_dio.png'), (1450, 4.0, 'poster_sales_dio.png')):
             zc = 6.95                       # di bawah pita merah DAIHATSU
             kotak((X(xd), DW - .3, zc), (w + .36, .4, 4.7 + .36), BINGKAI)
-            bidang((X(xd), DW - .52, zc), w, 4.7, mat_gambar(nm, tex(nm), .55))
+            bidang((X(xd), DW - .52, zc), w, 4.7, mat_gambar(nm, tex(nm), .18))
     else:
         bidang((X(970), DW - .12, (1430 - 655) / 100 + .5), 4.2, 4.7, mat_gambar('promo', tex('poster_promo.png'), .25))
         bidang((X(1450), DW - .12, (1430 - 655) / 100 + .5), 4.0, 4.7, mat_gambar('sales', tex('poster_sales.png'), .25))
