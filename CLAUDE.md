@@ -23,6 +23,7 @@ Ini menggantikan membaca PANDUAN_VIDEO_V4 dan MASTER_PAK_RAHMAT di Drive: JANGAN
 - = gaya & efek episode/ep903.py: tokoh kartun 2,5D (standar PRO PLUS 3D di atas) + kota 3D Blender kamera samping parallax
   (tes3d/dunia_ayla.py, dunia x2: tokoh s .72, Ayla s .816 di Y 1430; plate ay_rumah/spbu/sekolah/toko/taman/jalan/jalan_sore),
   mobil halus dari kode (aset_ayla2.ayla: tampak samping/serong, roda berputar, sopir terlihat di kaca), showroom_3d untuk dealer,
+  Terios halus: aset_terios.terios(c, x, y, s, arah, roda, sopir, warna); Gran Max PU halus: aset_granmax2.granmax(..., muatan='kardus'),
   kartu ikon pop-up, layar angka berputar, stempel centang/silang, teks_komik, garis_laju, confetti, CTA 2 pilihan, WATERMARK None.
 - Plate ay_*.png SUDAH di git (git add -f). Bila ada latar baru, render `dunia_ayla.py <nama> 24` (~10-15 mnt/plate) sebelum render video.
 - Kerangka episode baru: salin episode/ep903.py lalu ganti adegan/teks sesuai audio.
