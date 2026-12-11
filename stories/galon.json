@@ -12,15 +12,20 @@
   "presets": {
     "hero": {
       "type": "char",
+      "outfit": "overall",
       "body": "#2f5fa8",
+      "shirt": "#ece6da",
       "hat": "cap",
-      "hatColor": "#d83a2e"
+      "hatColor": "#d83a2e",
+      "logo": "G"
     },
     "rival": {
       "type": "char",
+      "outfit": "shirt",
       "body": "#5d6470",
       "hat": "bald",
-      "hatColor": "#9aa1ab"
+      "hatColor": "#9aa1ab",
+      "glasses": true
     }
   },
   "lines": [
@@ -46,7 +51,8 @@
               1.3,
               2
             ],
-            "fov": 40
+            "fov": 40,
+            "orbit": 14
           },
           "actors": [
             {
@@ -58,17 +64,14 @@
               ]
             },
             {
-              "type": "char",
-              "body": "#2f5fa8",
-              "hat": "cap",
-              "hatColor": "#d83a2e",
               "pos": [
                 2.2,
                 0,
                 3.6
               ],
               "rotY": -0.3,
-              "expr": "happy"
+              "expr": "happy",
+              "use": "hero"
             }
           ],
           "overlays": [
@@ -143,10 +146,6 @@
               ]
             },
             {
-              "type": "char",
-              "body": "#2f5fa8",
-              "hat": "cap",
-              "hatColor": "#d83a2e",
               "pos": [
                 -2.4,
                 0,
@@ -154,9 +153,11 @@
               ],
               "rotY": -0.6,
               "expr": "happy",
-              "hold": "gallon"
+              "hold": "gallon",
+              "use": "hero"
             }
-          ]
+          ],
+          "trans": "whip"
         }
       ]
     },
@@ -165,7 +166,6 @@
       "shots": [
         {
           "set": "street",
-          "punch": true,
           "cam": {
             "from": [
               -0.4,
@@ -182,7 +182,8 @@
               1.5,
               1
             ],
-            "fov": 40
+            "fov": 40,
+            "roll": -6
           },
           "actors": [
             {
@@ -212,7 +213,8 @@
               "x": 30,
               "y": 33
             }
-          ]
+          ],
+          "trans": "zoom"
         },
         {
           "w": 2,
@@ -233,7 +235,8 @@
               1.6,
               2.6
             ],
-            "fov": 36
+            "fov": 36,
+            "fovTo": 30
           },
           "actors": [
             {
@@ -281,7 +284,8 @@
               1.5,
               0
             ],
-            "fov": 45
+            "fov": 45,
+            "ease": "linear"
           },
           "actors": [
             {
@@ -301,13 +305,18 @@
           ],
           "overlays": [
             {
+              "type": "speed",
+              "at": 0
+            },
+            {
               "type": "badge",
               "w": 2,
               "text": "2X MUATAN",
               "x": 50,
               "y": 24
             }
-          ]
+          ],
+          "trans": "whip"
         }
       ]
     },
@@ -337,7 +346,8 @@
               0,
               -8
             ],
-            "fov": 45
+            "fov": 45,
+            "orbit": 20
           },
           "actors": []
         },
@@ -390,7 +400,8 @@
               "y": 50,
               "rot": -90
             }
-          ]
+          ],
+          "trans": "whip"
         }
       ]
     },
@@ -421,7 +432,8 @@
               5
             ],
             "fov": 40,
-            "shake": 0.05
+            "shake": 0.12,
+            "fovTo": 34
           },
           "actors": [
             {
@@ -441,6 +453,10 @@
             }
           ],
           "overlays": [
+            {
+              "type": "speed",
+              "w": 3
+            },
             {
               "type": "bigtext",
               "w": 3,
@@ -483,7 +499,8 @@
               1.3,
               -9
             ],
-            "fov": 42
+            "fov": 42,
+            "handheld": 0.05
           },
           "actors": [
             {
@@ -529,7 +546,8 @@
               1.4,
               -5
             ],
-            "fov": 40
+            "fov": 40,
+            "handheld": 0.05
           },
           "actors": [
             {
@@ -615,7 +633,8 @@
               "y": 44,
               "color": "#7be26a"
             }
-          ]
+          ],
+          "trans": "whip"
         },
         {
           "w": 4,
@@ -719,7 +738,8 @@
               "expr2": "sad",
               "exprAt": 0.55
             }
-          ]
+          ],
+          "trans": "flash"
         },
         {
           "w": 3,
@@ -744,7 +764,9 @@
               1.8,
               -12.7
             ],
-            "fov": 34
+            "fov": 34,
+            "fovTo": 28,
+            "dof": 3
           },
           "actors": [
             {
