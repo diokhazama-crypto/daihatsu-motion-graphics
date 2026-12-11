@@ -18,6 +18,27 @@ python3 scripts/build_iklan.py        # src/iklan.json (edit SHOTS/TEXTS/CTA di 
 npx remotion render GranMaxIklan out/granmax_iklan.mp4 --crf=18
 ```
 
+## DioStyle (template gabungan)
+
+Satu komponen untuk semua video DIO DAIHATSU: `src/dio/DioStyle.tsx`.
+Isi video ditulis sebagai data (`DioConfig`, lihat `src/dio/types.ts`), dan `mode` yang menentukan gayanya:
+
+- `mode: "jedag"`: gaya v1-v2. Zoom, whip, flash, kilau cahaya, teks Anton tebal + kotak kuning, CTA dengan tombol WA hijau.
+- `mode: "elegan"`: gaya v3. Dissolve, slide, lower-third, Montserrat + Playfair italic, grain, color grade.
+
+Panjang tiap adegan diisi dalam **ketukan lagu** (`beats`), jadi potongan selalu jatuh di ketukan.
+Latar adegan bisa berupa `motion` (animasi tanpa footage: `studio`, `red`, `night`), `clip` (video di `public/`), atau `image` (foto dengan Ken Burns).
+Gaya teks yang tersedia: `kicker`, `title`, `word`, `chip`, `lower`, `statement`. Transisi: `cut`, `flash`, `zoom`, `whip`, `dissolve`, `slide`, `black` (kalau dikosongkan, dipilih otomatis sesuai mode).
+
+Contoh tanpa footage ada di `src/dio/demo.ts`:
+
+```bash
+npx remotion render DioJedag  out/DioJedag_demo.mp4
+npx remotion render DioElegan out/DioElegan_demo.mp4
+```
+
+Untuk mobil lain, salin `demo.ts`, lalu ganti `brand`, `scenes`, `cta` dan (opsional) `music`, kemudian daftarkan di `src/Root.tsx`.
+
 ## Struktur
 
 ```
