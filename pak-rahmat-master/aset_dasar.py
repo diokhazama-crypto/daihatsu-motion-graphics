@@ -295,8 +295,25 @@ def face(c, P, hy, po, t):
             ell(c, fx + 2, hy + 75, 3, 3); fill(c, (1, 1, 1), .9)
     else:
         ell(c, -54, hy + 6, 15, 18); fs(c, skin, 5)
+        if P.get('anting'):                                  # anting emas kecil
+            ell(c, -56, hy + 30, 6, 6); fs(c, P['anting'], 2.5); ell(c, -57.5, hy + 28.5, 2, 2); fill(c, (1, 1, 1), .8)
         if hair == 'rollers':
             ell(c, -62, hy - 28, 30, 30); fs(c, hx('#3A2418'), 6)
+        if hair == 'panjang':                                # rambut panjang bergelombang: dua tirai di samping (belakang)
+            col = P.get('hair_col', hx('#2B1A12'))
+            for sg in (-1, 1):
+                c.move_to(sg * 60, hy - 34)
+                c.curve_to(sg * 100, hy - 6, sg * 104, hy + 34, sg * 92, hy + 62)          # gelombang 1
+                c.curve_to(sg * 84, hy + 82, sg * 108, hy + 104, sg * 100, hy + 134)       # gelombang 2
+                c.curve_to(sg * 96, hy + 158, sg * 78, hy + 172, sg * 64, hy + 160)        # ujung ikal
+                c.curve_to(sg * 74, hy + 154, sg * 76, hy + 142, sg * 66, hy + 140)
+                c.curve_to(sg * 54, hy + 156, sg * 40, hy + 152, sg * 38, hy + 134)
+                c.curve_to(sg * 52, hy + 104, sg * 42, hy + 76, sg * 50, hy + 50)
+                c.curve_to(sg * 54, hy + 30, sg * 46, hy + 14, sg * 36, hy + 6); c.close_path(); fs(c, col, 6)
+                c.move_to(sg * 80, hy + 4); c.curve_to(sg * 94, hy + 36, sg * 78, hy + 70, sg * 90, hy + 108)
+                c.set_source_rgba(1, .85, .7, .25); c.set_line_width(6); c.stroke()
+                c.move_to(sg * 62, hy + 60); c.curve_to(sg * 70, hy + 90, sg * 60, hy + 112, sg * 70, hy + 140)
+                c.set_source_rgba(0, 0, 0, .22); c.set_line_width(3); c.stroke()
         if hair == 'ira':                                    # cepol rendah di belakang
             ell(c, -58, hy - 30, 30, 27); fs(c, hx('#1E1612'), 6)
             c.move_to(-74, hy - 40); c.curve_to(-62, hy - 50, -48, hy - 48, -40, hy - 38); c.set_source_rgba(1, 1, 1, .25); c.set_line_width(3); c.stroke()
@@ -337,6 +354,20 @@ def face(c, P, hy, po, t):
         c.move_to(-30, hy - 80); c.curve_to(0, hy - 92, 30, hy - 86, 50, hy - 70); c.set_source_rgba(1, 1, 1, .5); c.set_line_width(5); c.stroke()
         if P.get('peci'):
             poly(c, [(-62, hy - 34), (62, hy - 34), (56, hy - 92), (-56, hy - 92)]); fs(c, hx('#1B1B1F'), 6)
+    elif hair == 'panjang':                                  # atas: poni menyamping dari belahan kanan, bervolume
+        col = P.get('hair_col', hx('#2B1A12'))
+        c.move_to(-70, hy + 34); c.curve_to(-92, hy - 70, -20, hy - 112, 32, hy - 100); c.curve_to(84, hy - 88, 86, hy - 20, 70, hy + 34)
+        c.curve_to(66, hy + 4, 60, hy - 34, 34, hy - 56)
+        c.curve_to(8, hy - 36, -28, hy - 30, -52, hy - 8); c.curve_to(-58, hy + 4, -62, hy + 20, -70, hy + 34); c.close_path()
+        fs(c, col, 6)
+        c.move_to(34, hy - 56); c.curve_to(14, hy - 74, -20, hy - 84, -46, hy - 62); c.set_source_rgba(0, 0, 0, .25); c.set_line_width(3); c.stroke()
+        c.move_to(-50, hy - 74); c.curve_to(-24, hy - 96, 12, hy - 100, 40, hy - 90); c.set_source_rgba(1, .85, .7, .4); c.set_line_width(6); c.stroke()
+        c.move_to(50, hy - 70); c.curve_to(62, hy - 50, 66, hy - 30, 66, hy - 4); c.set_source_rgba(1, .85, .7, .22); c.set_line_width(4); c.stroke()
+        if P.get('kacamata_kepala'):                         # kacamata hitam di atas kepala (gaya sosialita)
+            for ex_ in (-26, 30):
+                ell(c, ex_, hy - 84, 22, 13); fs(c, hx('#1A1A1E'), 4)
+                ell(c, ex_ - 6, hy - 88, 7, 4); fill(c, (1, 1, 1), .35)
+            c.move_to(-4, hy - 86); c.line_to(8, hy - 86); c.set_source_rgb(*OUT); c.set_line_width(4); c.stroke()
     elif hair == 'ira':
         c.move_to(-66, hy + 12); c.curve_to(-82, hy - 72, -22, hy - 102, 28, hy - 92); c.curve_to(72, hy - 82, 78, hy - 30, 66, hy + 8)
         c.curve_to(60, hy - 30, 42, hy - 58, 14, hy - 62); c.curve_to(-18, hy - 60, -50, hy - 42, -66, hy + 12); c.close_path()
@@ -460,6 +491,11 @@ def face(c, P, hy, po, t):
             pr = 5 if eyes == 'wide' else 7
             ell(c, ex + lx, ey + ly + 2, pr, pr); fill(c, OUT)
             ell(c, ex + lx + 2, ey + ly - 1, 2, 2); fill(c, (1, 1, 1))
+            if P.get('bulu_mata') and eyes in ('open', 'wide'):          # bulu mata lentik di sudut luar
+                sg = -1 if ex < fx else 1
+                for k in range(2):
+                    bx = ex + sg * (rx * .55 + k * 5); by = ey - ry * .8 + k * 5
+                    c.move_to(bx, by); c.line_to(bx + sg * 9, by - 8 + k * 2); c.set_source_rgb(*OUT); c.set_line_width(3.5); c.stroke()
             if eyes == 'half':
                 c.rectangle(ex - rx - 2, ey - ry - 2, 2 * rx + 4, ry + 2); fill(c, skin)
                 c.move_to(ex - rx, ey); c.line_to(ex + rx, ey); c.set_source_rgb(*OUT); c.set_line_width(4); c.stroke()
