@@ -11,6 +11,7 @@ NAMA = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].endswith('.py') else
 SAMPEL = int(sys.argv[2]) if len(sys.argv) > 2 else 32
 ROOT = os.path.dirname(HERE); TEX = os.path.join(ROOT, 'plate3d', 'tex')
 def tex(n): return os.path.join(TEX, n)
+DIO = NAMA == 'showroom_dio'
 
 sc = U.kosongkan()
 
@@ -103,8 +104,15 @@ def showroom():
         bola((X(1760) + k * 1.8, DW + 6, 2.6), 1.1, DAUN, 16)
         silinder((X(1760) + k * 1.8, DW + 6, .8), .12, 1.6, KAYU)
     # poster & papan & spanduk
-    bidang((X(970), DW - .12, (1430 - 655) / 100 + .5), 4.2, 4.7, mat_gambar('promo', tex('poster_promo.png'), .25))
-    bidang((X(1450), DW - .12, (1430 - 655) / 100 + .5), 4.0, 4.7, mat_gambar('sales', tex('poster_sales.png'), .25))
+    if DIO:       # Dio series: poster lightbox timbul (bingkai aluminium tebal, bayangan ke dinding)
+        BINGKAI = mat('bingkai', (.78, .8, .84), .25, metal=.8)
+        for xd, w, nm in ((970, 4.2, 'poster_promo_dio.png'), (1450, 4.0, 'poster_sales_dio.png')):
+            zc = (1430 - 655) / 100 + .5
+            kotak((X(xd), DW - .3, zc), (w + .36, .4, 4.7 + .36), BINGKAI)
+            bidang((X(xd), DW - .52, zc), w, 4.7, mat_gambar(nm, tex(nm), .55))
+    else:
+        bidang((X(970), DW - .12, (1430 - 655) / 100 + .5), 4.2, 4.7, mat_gambar('promo', tex('poster_promo.png'), .25))
+        bidang((X(1450), DW - .12, (1430 - 655) / 100 + .5), 4.0, 4.7, mat_gambar('sales', tex('poster_sales.png'), .25))
     bidang((X(10), DW - .12, (1430 - 615) / 100 + .5), 7.0, 4.3, mat_gambar('target', tex('papan_target.png'), .2))
     bidang((X(660), DW - 1.0, 8.0), 1.2, 4.2, mat_gambar('bunga', tex('spanduk_bunga.png'), .2))
     bidang((X(1690), DW - 1.0, 8.0), 1.2, 4.2, mat_gambar('service', tex('spanduk_service.png'), .2))
@@ -156,7 +164,7 @@ def showroom():
         for k in range(3):
             kotak((X(-560) - .75 + k * .75, 2.9, .7 + r * .95), (.6, .05, .8), mat(f'brosur{r}{k}', [(.85, .1, .1), (.18, .5, .85), (.95, .75, .2)][(r + k) % 3], .4))
     U.kamera(sc)
-    U.render(sc, os.path.join(ROOT, 'plate3d', 'showroom.png'), SAMPEL)
+    U.render(sc, os.path.join(ROOT, 'plate3d', 'showroom_dio.png' if DIO else 'showroom.png'), SAMPEL)
 
 # ============================================================ LAPANGAN
 def lapangan(gawang=True):
@@ -422,7 +430,7 @@ def kampung(waktu='siang'):
     U.kamera(sc)
     U.render(sc, os.path.join(ROOT, 'plate3d', 'kampung_sore.png' if sore else 'kampung.png'), SAMPEL)
 
-if NAMA == 'showroom': showroom()
+if NAMA in ('showroom', 'showroom_dio'): showroom()
 elif NAMA == 'lapangan': lapangan(False)
 elif NAMA == 'lapangan_gawang': lapangan(True)
 elif NAMA == 'stadion': stadion()

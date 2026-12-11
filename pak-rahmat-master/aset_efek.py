@@ -796,11 +796,11 @@ def plate3d(c, nama, split=None, f=.85):
     c.save(); c.rectangle(-4000, -4000, 12000, split + 4000); c.clip(); lapisan(c, f, gambar); c.restore()
     c.save(); c.rectangle(-4000, split, 12000, 6000); c.clip(); gambar(c); c.restore()
 
-def showroom_3d(c, t, efek=False):
+def showroom_3d(c, t, efek=False, nama='showroom'):
     """showroom Daihatsu 3D (Blender); sinar jendela & debu cahaya hanya bila efek=True."""
     atur_cahaya('showroom', efek)
     if _D.MODE[0] == 'fg': return
-    plate3d(c, 'showroom', 1370, .85)
+    plate3d(c, nama, 1370, .85)
     if efek:
         sinar_jendela(c, t)
         debu_cahaya(c, t, -300, 2400, 300, 1400, 60)

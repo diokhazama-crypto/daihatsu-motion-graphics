@@ -280,7 +280,7 @@ def sc_jalan2(c, t, t0):
 
 def sc_showroom(c, t, t0):
     """Itulah kenapa Daihatsu Ayla: Ayla merah di showroom (lampu sorot), Mama & Dio."""
-    showroom_3d(c, t, efek=True)
+    showroom_3d(c, t, efek=True, nama='showroom_dio')
     if _D.MODE[0] != 'fg':
         lampu_sorot(c, 1230, 140, YS - 20, 560, .22)
         cahaya_belakang(c, 1230, 1160, 640, .5 * clamp((t - 25.2) / .5))
@@ -301,7 +301,7 @@ def sc_showroom(c, t, t0):
 
 def sc_fitur(c, t, t0):
     """mesin 1000 cc irit BBM + bodi kompak (ukuran asli 3,66 m)."""
-    showroom_3d(c, t)
+    showroom_3d(c, t, nama='showroom_dio')
     pemain(c, t, [AY(1000, YS, 1.12, az=-90 if t > 33.3 else -70, el=5)])
     if _D.MODE[0] == 'bg': return
     kartu_ikon(c, 560, 560, show(t, 29.6, 33.3) * .85, 'mesin', "MESIN 1000 cc", NAVY, rot=-.06, t=t)
