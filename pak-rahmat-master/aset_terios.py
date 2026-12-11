@@ -7,7 +7,7 @@ import math
 import cairo
 import aset_dasar as lib
 from aset_dasar import hx, OUT
-from aset_ayla2 import _p, _isi, _garis, _lg, _rg, _ars, _sopir, KACA, HIT
+from aset_ayla2 import _p, _isi, _garis, _lg, _rg, _ars, _sopir, KACA, HIT, _tekan
 
 WARNA = dict(putih=('#FFFFFF', '#F1F3F6', '#C6CCD5', '#8A929E'), merah=('#FF6A5E', '#E3161F', '#B00C14', '#6E050B'),
              hitam=('#6A707A', '#30343B', '#191B1F', '#0A0B0D'), silver=('#F7F8FA', '#CDD2D9', '#959CA7', '#5E646E'),
@@ -124,7 +124,7 @@ def terios(c, x, y, s=1.0, arah=1, roda=0.0, sopir=None, t=0.0, warna='putih', b
         c.save(); c.scale(1, .12); r = 1100 * s
         c.arc(0, 0, r * .55, 0, 2 * math.pi); c.set_source(_rg(0, 0, r * .55, [(0, (0, 0, 0, .45)), (.7, (0, 0, 0, .25)), (1, (0, 0, 0, 0))])); c.fill()
         c.restore()
-    k = 245.0 / 357.0 * s; cermin = arah > 0                      # jiplakan: 357 px per meter
+    k = 245.0 / 347.0 * s; cermin = arah > 0                      # panjang asli 4,435 m
     c.scale(-k if cermin else k, k); c.translate(-786, -715)
-    _samping(c, t, warna, roda * (-1 if cermin else 1), sopir, cermin)
+    _tekan(c, lambda: _samping(c, t, warna, roda * (-1 if cermin else 1), sopir, cermin), 425, .85)   # tinggi asli 1,70 m (+rel)
     c.restore()

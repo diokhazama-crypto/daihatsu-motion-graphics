@@ -8,7 +8,7 @@ import math
 import cairo
 import aset_dasar as lib
 from aset_dasar import hx, OUT
-from aset_ayla2 import _p, _isi, _garis, _lg, _rg, _ars, _sopir, _teks, KACA, HIT
+from aset_ayla2 import _p, _isi, _garis, _lg, _rg, _ars, _sopir, _teks, KACA, HIT, _tekan
 
 WARNA = dict(putih=('#FFFFFF', '#F1F3F6', '#C6CCD5', '#8A929E'), silver=('#F7F8FA', '#CDD2D9', '#959CA7', '#5E646E'),
              hitam=('#6A707A', '#30343B', '#191B1F', '#0A0B0D'), merah=('#FF6A5E', '#E3161F', '#B00C14', '#6E050B'))
@@ -116,7 +116,7 @@ def granmax(c, x, y, s=1.0, arah=1, roda=0.0, sopir=None, t=0.0, warna='putih', 
         c.save(); c.scale(1, .12); r = 1050 * s
         c.arc(0, 0, r * .55, 0, 2 * math.pi); c.set_source(_rg(0, 0, r * .55, [(0, (0, 0, 0, .45)), (.7, (0, 0, 0, .25)), (1, (0, 0, 0, 0))])); c.fill()
         c.restore()
-    k = 245.0 / 352.0 * s; cermin = arah > 0
+    k = 245.0 / 342.0 * s; cermin = arah > 0
     c.scale(-k if cermin else k, k); c.translate(-725, -752)
-    _samping(c, t, warna, roda * (-1 if cermin else 1), sopir, cermin, muatan)
+    _tekan(c, lambda: _samping(c, t, warna, roda * (-1 if cermin else 1), sopir, cermin, muatan), 468, .80)   # tinggi asli 1,89 m
     c.restore()

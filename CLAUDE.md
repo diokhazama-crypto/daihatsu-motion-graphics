@@ -24,6 +24,11 @@ Ini menggantikan membaca PANDUAN_VIDEO_V4 dan MASTER_PAK_RAHMAT di Drive: JANGAN
   (tes3d/dunia_ayla.py, dunia x2: tokoh s .72, Ayla s .816 di Y 1430; plate ay_rumah/spbu/sekolah/toko/taman/jalan/jalan_sore),
   mobil halus dari kode (aset_ayla2.ayla: tampak samping/serong, roda berputar, sopir terlihat di kaca), showroom_3d untuk dealer,
   Terios halus: aset_terios.terios(c, x, y, s, arah, roda, sopir, warna); Gran Max PU halus: aset_granmax2.granmax(..., muatan='kardus'),
+  Sigra halus: aset_sigra.sigra(c, x, y, s, arah, roda, sopir, warna='marun').
+  UKURAN MOBIL = DIMENSI ASLI (s sama untuk semua, 245 px/m): Terios 4,435 > Gran Max PU 4,195 > Sigra 4,11 > Ayla 3,66 m
+  (tinggi: Gran Max 1,89, Terios 1,705, Sigra 1,60, Ayla 1,52). Pakai s yang SAMA untuk semua mobil di satu adegan (dunia x2: .816).
+  Jalan tanjakan hutan Kalimantan: plate kal_jalan (tes3d/jalan_kalimantan.py), aset_efek.kalimantan_3d(c, t);
+  kaki/roda di Y = kal_y(X) (miring 9 %), mobil diputar kal_miring(c, x, y).
   kartu ikon pop-up, layar angka berputar, stempel centang/silang, teks_komik, garis_laju, confetti, CTA 2 pilihan, WATERMARK None.
 - Plate ay_*.png SUDAH di git (git add -f). Bila ada latar baru, render `dunia_ayla.py <nama> 24` (~10-15 mnt/plate) sebelum render video.
 - Kerangka episode baru: salin episode/ep903.py lalu ganti adegan/teks sesuai audio.

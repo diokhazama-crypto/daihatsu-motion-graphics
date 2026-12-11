@@ -909,3 +909,18 @@ def kampung_3d(c, t, sore=False, daun=True, toko='normal'):
     if toko: detail_toko(c, t, toko)
     if daun: daun_gugur(c, t, 8)
 
+
+
+# ---------------- JALAN TANJAKAN GUNUNG KALIMANTAN (plate kal_jalan, tes3d/jalan_kalimantan.py, dunia x2)
+KAL_G = 0.09                                   # kemiringan jalan 9 % (naik ke kanan layar)
+def kal_y(X, lajur=0):
+    """Y kaki tokoh / roda mobil di jalan tanjakan pada X dunia (lajur 0 = dekat; lajur 1 = jauh, ~ -60 px & skala x.85)."""
+    return 1430 - KAL_G * (X - 1000) - 60 * lajur
+def kal_miring(c, x, y):
+    """putar konteks supaya mobil/tokoh ikut kemiringan jalan (panggil di dalam c.save()/c.restore())."""
+    c.translate(x, y); c.rotate(-math.atan(KAL_G)); c.translate(-x, -y)
+def kalimantan_3d(c, t, sore=False):
+    """latar jalan tanjakan hutan Kalimantan; kendaraan: y = kal_y(X), s mobil .816 (Ayla/Sigra/Gran Max/Terios skala sama)."""
+    atur_cahaya('sore' if sore else 'siang')
+    if _D.MODE[0] == 'fg': return
+    plate3d(c, 'kal_jalan_sore' if sore else 'kal_jalan')

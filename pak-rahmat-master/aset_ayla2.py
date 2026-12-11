@@ -285,3 +285,12 @@ def ayla(c, x, y, s=1.0, tampak='samping', arah=1, roda=0.0, sopir=None, t=0.0, 
         c.scale(-k if cermin else k, k); c.translate(-740, -770)
         _serong(c, s, t, warna, roda * (-1 if cermin else 1), sopir, cermin)
     c.restore()
+
+
+def _tekan(c, gambar, yb, f):
+    """gambar() dua kali: bagian bawah (y > yb) apa adanya, bagian atas dipendekkan f (roda tetap bulat).
+    Dipakai Terios/Gran Max supaya TINGGI sesuai dimensi asli (jiplakan foto terlalu tinggi)."""
+    if f >= .999: gambar(); return
+    c.save(); c.rectangle(-9999, yb - 1, 20000, 19999); c.clip(); gambar(); c.restore()
+    c.save(); c.translate(0, yb); c.scale(1, f); c.translate(0, -yb)
+    c.rectangle(-9999, -19999, 20000, 19999 + yb); c.clip(); gambar(); c.restore()
