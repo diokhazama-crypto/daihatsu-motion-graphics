@@ -19,6 +19,14 @@ Ini menggantikan membaca PANDUAN_VIDEO_V4 dan MASTER_PAK_RAHMAT di Drive: JANGAN
   (atur_cahaya(..., efek=True) / showroom_3d(c, t, efek=True) / BLOOM hanya untuk adegan itu). Detail gambar harus tetap jelas.
 - Tanpa getar: GOYANG_KEPALA = False, GOYANG_BADAN = False (aset_dasar.py), GETAR_KAMERA = False (gaya.py).
 
+## DIO SERIES (nama panggilan gaya, dipakai bila pengguna bilang "Dio series" / "gaya ep903")
+- = gaya & efek episode/ep903.py: tokoh kartun 2,5D (standar PRO PLUS 3D di atas) + kota 3D Blender kamera samping parallax
+  (tes3d/dunia_ayla.py, dunia x2: tokoh s .72, Ayla s .816 di Y 1430; plate ay_rumah/spbu/sekolah/toko/taman/jalan/jalan_sore),
+  mobil halus dari kode (aset_ayla2.ayla: tampak samping/serong, roda berputar, sopir terlihat di kaca), showroom_3d untuk dealer,
+  kartu ikon pop-up, layar angka berputar, stempel centang/silang, teks_komik, garis_laju, confetti, CTA 2 pilihan, WATERMARK None.
+- Plate ay_*.png tidak ada di git: bila belum ada, render dulu `dunia_ayla.py <nama> 24` (~10-15 mnt/plate) sebelum render video.
+- Kerangka episode baru: salin episode/ep903.py lalu ganti adegan/teks sesuai audio.
+
 ## Urutan kerja video baru
 - Tokoh baru: buat lembar karakter dulu, kirim, tunggu oke. Adegan BARU dikerjakan setelah pengguna bilang "kerjakan".
 
