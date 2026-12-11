@@ -271,7 +271,7 @@ def sc_jalan2(c, t, t0):
     """jalan-jalan bersama keluarga di taman: Mama + anak riang, Ayla terparkir."""
     latar(c, t, 'ay_taman')
     yp, fp = dalam(.5)
-    lo = loncat(t, 23.6, .45, 50)
+    lo = -loncat(t, 23.6, .45, 50)[0]
     pemain(c, t, [AY(420, yp, AY_S * fp, az=55, el=6), mama(x=1040, aF=(150, -60), aB=(-10, -14), expr='grin', eyes='happy', tq=.5),
                   dict(who='anak', x=1290, y=YS - lo, s=ANAK_S, aF=(160, -170), aB=(160, -170), expr='grin', eyes='happy', tq=.5, flip=True)])
     if _D.MODE[0] != 'bg':
@@ -351,17 +351,17 @@ def sc_hemat(c, t, t0):
     if k > .03:
         c.save(); c.translate(1250, 860); c.scale(k * .7, k * .9); ikon(c, 0, 0, 'celengan', t); c.restore()
         coin_pop(c, 1250, 800, t, 45.2); coin_pop(c, 1250, 800, t, 46.6)
-    kartu_ikon(c, 740, 560, show(t, 47.1, 50.9) * .6, 'celengan', "TABUNGAN", HIJAU, rot=-.06, t=t)
-    kartu_ikon(c, 1050, 480, show(t, 48.6, 50.9) * .6, 'toga', "PENDIDIKAN ANAK", NAVY, rot=0, t=t)
-    kartu_ikon(c, 1360, 560, show(t, 49.8, 50.9) * .6, 'keluarga', "KELUARGA", MERAH, rot=.06, t=t)
+    kartu_ikon(c, 880, 560, show(t, 47.1, 50.9) * .55, 'celengan', "TABUNGAN", HIJAU, rot=-.06, t=t)
+    kartu_ikon(c, 1140, 480, show(t, 48.6, 50.9) * .55, 'toga', "PENDIDIKAN ANAK", NAVY, rot=0, t=t)
+    kartu_ikon(c, 1400, 560, show(t, 49.8, 50.9) * .55, 'keluarga', "KELUARGA", MERAH, rot=.06, t=t)
 
 def sc_pintar(c, t, t0):
     """orang pintar: beli berdasarkan kebutuhan (centang), bukan gengsi (silang)."""
     latar(c, t, 'ay_rumah')
     pemain(c, t, [mama(x=1000, aF=(150, -160), aB=(-10, -14), jari='tunjuk', expr='grin', brows='smug', look=(3, -2), tq=.45)])
     if _D.MODE[0] == 'bg': return
-    stempel(c, 1000, 560, kpop(t, 53.6, .25) * (1 - ease((t - 56.2) / .3)), "KEBUTUHAN", HIJAU, True)
-    stempel(c, 1000, 740, kpop(t, 55.05, .25) * (1 - ease((t - 56.2) / .3)), "GENGSI", MERAH, False)
+    stempel(c, 1000, 560, .72 * kpop(t, 53.6, .25) * (1 - ease((t - 56.2) / .3)), "KEBUTUHAN", HIJAU, True)
+    stempel(c, 1000, 740, .72 * kpop(t, 55.05, .25) * (1 - ease((t - 56.2) / .3)), "GENGSI", MERAH, False)
 
 def sc_bahagia(c, t, t0):
     """keluarga bahagia: Ayla melaju sore hari, lalu tagline."""
