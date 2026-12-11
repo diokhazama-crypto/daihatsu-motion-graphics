@@ -253,11 +253,11 @@ def sc_sekolah(c, t, t0):
     latar(c, t, 'ay_sekolah')
     yr, fr = dalam(-3.25)
     xa = lerp(-300, 760, eout((t - 21.2) / .6))
-    u = clamp((t - 21.7) / .55); ya = lerp(yr - 20, YS, u); sa = ANAK_S * lerp(fr, 1.0, u)
-    anak = dict(who='anak_sd', x=lerp(1060, 1180, u), y=ya, s=sa, flip=u > .9, aF=(150, -150) if u > .6 else (60, 20), aB=(-10, -14),
+    u = clamp((t - 21.65) / .6); ya = yr + 12; sa = ANAK_S * fr
+    anak = dict(who='anak_sd', x=lerp(1060, 1360, u), y=ya, s=sa, z=2, flip=u > .9, aF=(150, -150) if u > .6 else (60, 20), aB=(-10, -14),
                 expr='grin', eyes='happy', step=1 if 0 < u < 1 else 0, tq=.5,
                 hold=lambda c, h: None)
-    pemain(c, t, [anak, AY(xa, yr, AY_S * fr, roda=roda(xa, AY_S * fr), sopir={'who': 'mama', 'expr': 'smile', 'tq': .6}, z=1)])
+    pemain(c, t, ([anak] if t > 21.6 else []) + [AY(xa, yr, AY_S * fr, roda=roda(xa, AY_S * fr), sopir={'who': 'mama', 'expr': 'smile', 'tq': .6}, z=1)])
 
 def sc_belanja(c, t, t0):
     """belanja: Mama keluar toko membawa tas belanja, Ayla terparkir."""
@@ -387,7 +387,7 @@ SCENES = [
     (12.1, 18.1, sc_beban, kam([(12.1, 1000, 1020, 1.3), (18.1, 1000, 1040, 1.38)])),
     (18.1, 20.0, sc_tekad, kam([(18.1, 1000, 1200, 1.85), (20.0, 1000, 1190, 1.95)])),
     (20.0, 21.2, sc_kerja, kam([(20.0, 900, 1150, 1.0), (21.2, 1000, 1150, 1.0)])),
-    (21.2, 22.4, sc_sekolah, kam([(21.2, 950, 1150, .95), (22.4, 1000, 1140, 1.0)])),
+    (21.2, 22.4, sc_sekolah, kam([(21.2, 1050, 1170, .95), (22.4, 1120, 1170, .98)])),
     (22.4, 23.3, sc_belanja, kam([(22.4, 950, 1130, 1.0), (23.3, 980, 1130, 1.05)])),
     (23.3, 25.0, sc_jalan2, kam([(23.3, 900, 1120, .95), (25.0, 950, 1120, 1.0)])),
     (25.0, 29.4, sc_showroom, kam([(25.0, 1240, 1080, 1.4), (25.6, 1240, 1080, 1.05), (29.4, 1240, 1080, 1.0)])),
