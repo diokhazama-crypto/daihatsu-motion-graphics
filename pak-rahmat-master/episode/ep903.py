@@ -5,7 +5,7 @@ Latar 3D Blender gaya Pak Rahmat (kamera samping + parallax): tes3d/dunia_ayla.p
 import math, random
 from aset_efek import *
 import aset_dio as _D
-from aset_ayla import ayla25
+from aset_ayla2 import ayla
 import gaya
 
 N = 903
@@ -78,7 +78,9 @@ def pemain(c, t, items):
     for it in sorted(items, key=lambda p: (p.get('z', 0), p['y'])):
         if it.get('ayla'):
             c.save(); c.translate(it['x'], it['y']); c.scale(it['besar'], it['besar'])
-            ayla25(c, 0, 0, s=it['s'], az=it['az'], el=it['el'], roda=it['roda'], sopir=it['sopir'], t=t, warna=it['warna'])
+            az = it['az']
+            ayla(c, 0, 0, s=it['s'], tampak='samping' if abs(az) >= 75 else 'serong', arah=1 if az < 0 else -1,
+                 roda=it['roda'], sopir=it['sopir'], t=t, warna=it['warna'])
             c.restore()
         else:
             tokoh_terang(c, t, it)
