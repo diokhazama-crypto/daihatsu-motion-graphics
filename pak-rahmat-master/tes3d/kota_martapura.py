@@ -7,7 +7,8 @@ Dibangun dalam METER nyata lalu diperbesar x2 (dunia x2). Bidang tokoh y=0 = ten
 import sys, os, math, random
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 ARG = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-import jalan_kalimantan as JK                    # helper mesh, daun partikel, rumput helai (gaya tumbuhan terbaru)
+import jalan_kalimantan as JK                    # helper mesh, rumput helai
+import pohon_lebat as PL                         # pohon rindang lebat (daun runcing partikel)
 import bpy, bmesh
 import util3d as U
 import plate3d_bangun as PB
@@ -84,7 +85,7 @@ def kelapa(x, y, z, tinggi, rnd, BATANG, M_DAUN):
     for k in range(5): bola((tx + rnd.uniform(-.25, .25), y + rnd.uniform(-.25, .25), tz - .35), .16, mat('buah_kelapa', L('#5E7A22'), .6), 10)
 
 def bangun(waktu='siang'):
-    sc = U.kosongkan(); PB.sc = sc; JK._C.clear(); JK.TAJUK.clear(); _PELEPAH.clear()
+    sc = U.kosongkan(); PB.sc = sc; JK._C.clear(); PL.GEROMBOL.clear(); _PELEPAH.clear()
     sore = waktu == 'sore'
     PB.dunia_langit(.06 if sore else .07, 10 if sore else 38)
     rnd = random.Random(17)
@@ -226,7 +227,7 @@ def bangun(waktu='siang'):
     for xk, yk in ((-4.0, 12.5), (5.2, 13.0), (-4.5, 26), (5.5, 27), (-12, 40), (13, 41)):
         kelapa(xk, yk, 0, rnd.uniform(9, 12), rnd, BATANG_K, DAUN_K)
     for xk, yk, tg in ((-9, 34, 10), (9.5, 33, 9), (-26, 50, 12), (27, 50, 12), (-40, 30, 11), (42, 30, 10)):
-        JK.pohon_hutan(xk, yk, 0, tg, rnd, None, BATANG)
+        PL.pohon(xk, yk, 0, tg, rnd, BATANG, rnd.choice(['rindang', 'ketapang', 'tinggi']))
     # rumah-rumah latar (atap seng pelana) di kiri-kanan halaman
     for k in range(40):
         x = rnd.uniform(-90, 90)
@@ -237,7 +238,7 @@ def bangun(waktu='siang'):
     for k in range(70):
         x = rnd.uniform(-160, 160); y = rnd.uniform(80, 150)
         if abs(x - 1) < 30 and y < 95: continue
-        JK.pohon_hutan(x, y, 0, rnd.uniform(9, 15), rnd, None, BATANG)
+        PL.pohon(x, y, 0, rnd.uniform(9, 15), rnd, BATANG, rnd.choice(['rindang', 'tinggi']))
     kotak((0, 110, -.05), (600, 160, .1), RUMPUT)
 
     # ---------------- POSKO RELAWAN (tenda di trotoar jauh)
@@ -301,13 +302,13 @@ def perbesar(sc):
         if o.type in ('LIGHT', 'CAMERA') or o.name.startswith(('ranting', 'tajuk_jauh')): continue
         o.location = (o.location.x * SK, o.location.y * SK, o.location.z * SK)
         o.scale = (o.scale.x * SK, o.scale.y * SK, o.scale.z * SK)
-    JK.TAJUK[:] = [((c[0] * SK, c[1] * SK, c[2] * SK), r * SK, kz) for c, r, kz in JK.TAJUK]
+    PL.GEROMBOL[:] = [((c[0] * SK, c[1] * SK, c[2] * SK), r * SK, kz) for c, r, kz in PL.GEROMBOL]
 
 if __name__ == '__main__':
     sc, rnd = bangun('sore' if NAMA.endswith('_sore') else 'siang')
     perbesar(sc)
     # tumbuhan "asli" (setelah diperbesar, dalam satuan dunia x2): daun partikel + rumput helai
-    JK.bangun_tajuk(rnd, mat('tajuk_dalam', L('#24501C'), .9), jumlah=len(JK.TAJUK) * 140)
+    PL.bangun(rnd)
     HELAI = JK.mat_rumput_helai('#2B4A14', '#8FB040')
     for x0, x1 in ((-12.0, -3.4), (5.4, 14.0)):
         JK.tanah_rumput(x0, x1, 17.6, 70.0, .02, mat('tanah_halaman', L('#3A5F20'), .9), HELAI, 70, .5)        # halaman masjid
