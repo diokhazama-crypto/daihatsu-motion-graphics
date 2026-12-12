@@ -4,6 +4,7 @@ import { PutriShot } from "./PutriShot";
 import { MajapahitHoror } from "./MajapahitHoror";
 import { KUYANG_FRAMES, Kuyang } from "./Kuyang";
 import { BayiSheet, KuyangSheet, LatarPembuka, SuamiSheet } from "./KuyangDesign";
+import { InteriorKamar, InteriorLorong, InteriorRuangTengah, IPhoneSheet } from "./KuyangInterior";
 import { GranMaxPromo } from "./GranMaxPromo";
 import { GranMaxIklan } from "./GranMaxIklan";
 import { MajapahitToon } from "./MajapahitToon";
@@ -61,5 +62,9 @@ export const RemotionRoot: React.FC = () => (
     <Still id="SuamiSheet" component={SuamiSheet} width={2400} height={1600} />
     <Still id="KuyangSheet" component={KuyangSheet} width={2400} height={1600} />
     <Still id="LatarPembuka" component={LatarPembuka} width={1080} height={1920} />
+    <Still id="InteriorRuangTengah" component={InteriorRuangTengah} width={1080} height={1920} />
+    <Still id="InteriorKamar" component={InteriorKamar} width={1080} height={1920} />
+    <Still id="InteriorLorong" component={InteriorLorong} width={1080} height={1920} />
+    <Still id="IPhoneSheet" component={IPhoneSheet} width={2400} height={1600} />
   </>
 );
