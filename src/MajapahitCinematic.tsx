@@ -3,6 +3,7 @@ import "@fontsource/playfair-display/400-italic.css";
 import React from "react";
 import {
   AbsoluteFill,
+  Audio,
   Easing,
   Img,
   Sequence,
@@ -799,6 +800,7 @@ export const MajapahitCinematic: React.FC = () => {
   const grainY = (frame * 71) % 400;
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
+      <Audio src={staticFile("majapahit_music.wav")} />
       <Sequence from={0} durationInFrames={135}>
         <Shot1 />
       </Sequence>
