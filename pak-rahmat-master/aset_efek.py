@@ -924,3 +924,11 @@ def kalimantan_3d(c, t, sore=False):
     atur_cahaya('sore' if sore else 'siang')
     if _D.MODE[0] == 'fg': return
     plate3d(c, 'kal_jalan_sore' if sore else 'kal_jalan')
+
+
+def martapura_3d(c, t, sore=False):
+    """latar kota Martapura saat Haul Abah Guru Sekumpul (plate mtp_haul, tes3d/kota_martapura.py, dunia x2 seperti ay_*):
+    ruko, gapura & masjid kubah toska, rumah Banjar, posko relawan, baliho, umbul-umbul. Kaki tokoh Y 1430 (s .72), mobil s .816."""
+    atur_cahaya('sore' if sore else 'siang')
+    if _D.MODE[0] == 'fg': return
+    plate3d(c, 'mtp_haul_sore' if sore else 'mtp_haul', 1380, .85)

@@ -29,6 +29,9 @@ Ini menggantikan membaca PANDUAN_VIDEO_V4 dan MASTER_PAK_RAHMAT di Drive: JANGAN
   (tinggi: Gran Max 1,89, Terios 1,705, Sigra 1,60, Ayla 1,52). Pakai s yang SAMA untuk semua mobil di satu adegan (dunia x2: .816).
   Jalan tanjakan hutan Kalimantan: plate kal_jalan (tes3d/jalan_kalimantan.py), aset_efek.kalimantan_3d(c, t);
   kaki/roda di Y = kal_y(X) (miring 9 %), mobil diputar kal_miring(c, x, y).
+  Kota Martapura (Haul Abah Guru Sekumpul, nuansa islami): plate mtp_haul (tes3d/kota_martapura.py), aset_efek.martapura_3d(c, t).
+  Tumbuhan di plate baru WAJIB realistis (daun partikel + rumput helai dari jalan_kalimantan.py), bukan bola ditumpuk.
+  Tokoh nyata (ulama dsb) TIDAK digambar wajahnya; cukup suasana/nama acara.
   kartu ikon pop-up, layar angka berputar, stempel centang/silang, teks_komik, garis_laju, confetti, CTA 2 pilihan, WATERMARK None.
 - Plate ay_*.png SUDAH di git (git add -f). Bila ada latar baru, render `dunia_ayla.py <nama> 24` (~10-15 mnt/plate) sebelum render video.
 - Kerangka episode baru: salin episode/ep903.py lalu ganti adegan/teks sesuai audio.
