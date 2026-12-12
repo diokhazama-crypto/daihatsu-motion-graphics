@@ -87,7 +87,7 @@ def _ranting():
     o = bpy.data.objects.new('ranting_lebat', me); bpy.context.collection.objects.link(o); o.location = (0, -700, -700); o.hide_render = True
     return o
 
-def bangun(rnd, ukuran=1.6, padat=3.2, maks=1200000):
+def bangun(rnd, ukuran=2.6, padat=2.4, maks=900000):
     """semua gerombol -> mesh tajuk bergelombang (warna dalam gelap) + ranting daun menutup rapat."""
     if not GEROMBOL: return
     me = bpy.data.meshes.new('tajuk_lebat'); bm = bmesh.new(); luas = 0.0
