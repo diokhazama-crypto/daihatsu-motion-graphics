@@ -12,7 +12,7 @@ import { FACE2, V2Defs } from "./PutriV2";
 /* ------------------------------------------------------------------ */
 /* Bantuan umum                                                          */
 /* ------------------------------------------------------------------ */
-const Defs: React.FC = () => (
+export const Defs: React.FC = () => (
   <defs>
     <filter id="b2"><feGaussianBlur stdDeviation="2" /></filter>
     <filter id="b5"><feGaussianBlur stdDeviation="5" /></filter>
@@ -36,7 +36,7 @@ const Defs: React.FC = () => (
 );
 
 /** Garis tebal-tipis: garis tipis + garis tebal hanya di sisi bayangan (kiri). */
-const VL: React.FC<{ d: string; c: string; w?: number; W?: number; cut?: number }> = ({ d, c, w = 3, W = 7, cut = 520 }) => (
+export const VL: React.FC<{ d: string; c: string; w?: number; W?: number; cut?: number }> = ({ d, c, w = 3, W = 7, cut = 520 }) => (
   <g>
     <clipPath id={`vl${cut}`}>
       <rect x={-2000} y={-2000} width={2000 + cut} height={6000} />
@@ -47,7 +47,7 @@ const VL: React.FC<{ d: string; c: string; w?: number; W?: number; cut?: number 
 );
 
 /** Bingkai lembar desain 2400x1600. */
-const Sheet: React.FC<{ title: string; sub: string; bg: [string, string]; accent: string; children: React.ReactNode }> = ({ title, sub, bg, accent, children }) => (
+export const Sheet: React.FC<{ title: string; sub: string; bg: [string, string]; accent: string; children: React.ReactNode }> = ({ title, sub, bg, accent, children }) => (
   <AbsoluteFill>
     <svg viewBox="0 0 2400 1600" width={2400} height={1600} style={{ position: "absolute", inset: 0 }}>
       <Defs />
@@ -72,13 +72,13 @@ const Sheet: React.FC<{ title: string; sub: string; bg: [string, string]; accent
   </AbsoluteFill>
 );
 
-const Label: React.FC<{ x: number; y: number; t: string; size?: number }> = ({ x, y, t, size = 28 }) => (
+export const Label: React.FC<{ x: number; y: number; t: string; size?: number }> = ({ x, y, t, size = 28 }) => (
   <text x={x} y={y} textAnchor="middle" fontFamily="Playfair Display" fontStyle="italic" fontSize={size} fill="#f0e4d4">
     {t}
   </text>
 );
 
-const Palette: React.FC<{ x: number; y: number; items: [string, string][] }> = ({ x, y, items }) => (
+export const Palette: React.FC<{ x: number; y: number; items: [string, string][] }> = ({ x, y, items }) => (
   <g>
     {items.map(([c, n], i) => (
       <g key={c + n} transform={`translate(${x + i * 128} ${y})`}>
@@ -95,7 +95,7 @@ const Palette: React.FC<{ x: number; y: number; items: [string, string][] }> = (
 );
 
 /** Sel ekspresi: isi dipotong ke rentang y0..y1 (koordinat karakter), diskalakan ke titik (x,y). */
-const Cell: React.FC<{ x: number; y: number; s: number; y0: number; y1: number; label: string; id: string; children: React.ReactNode }> = ({ x, y, s, y0, y1, label, id, children }) => (
+export const Cell: React.FC<{ x: number; y: number; s: number; y0: number; y1: number; label: string; id: string; children: React.ReactNode }> = ({ x, y, s, y0, y1, label, id, children }) => (
   <g>
     <clipPath id={`cell${id}`}>
       <rect x={-200} y={y0} width={1480} height={y1 - y0} rx={30} />
@@ -113,9 +113,9 @@ const Cell: React.FC<{ x: number; y: number; s: number; y0: number; y1: number; 
 const B = { skin: "#f6bfa0", sh1: "#e0957c", sh2: "#c27068", hi: "#fff0e2", line: "#8a4436", blush: "#ff8a7a" };
 const BABY_HEAD = "M352 690 C346 540 440 462 540 460 C648 458 736 540 728 690 C726 772 712 824 690 856 C658 902 600 924 540 924 C480 924 422 902 390 856 C368 824 354 772 352 690Z";
 
-type BabyMood = "tidur" | "bangun" | "nangis" | "senyum";
+export type BabyMood = "tidur" | "bangun" | "nangis" | "senyum";
 
-const BabyHead: React.FC<{ m: BabyMood; id: string }> = ({ m, id }) => (
+export const BabyHead: React.FC<{ m: BabyMood; id: string }> = ({ m, id }) => (
   <g>
     <defs>
       <radialGradient id={`bsk${id}`} cx="0.58" cy="0.38" r="0.72">
@@ -227,7 +227,7 @@ const BabyHead: React.FC<{ m: BabyMood; id: string }> = ({ m, id }) => (
 );
 
 /** Bedong batik kawung yang membungkus badan, dengan tudung & kepalan tangan kecil. */
-const Swaddle: React.FC<{ id: string; children?: React.ReactNode }> = ({ id, children }) => {
+export const Swaddle: React.FC<{ id: string; children?: React.ReactNode }> = ({ id, children }) => {
   const body = "M330 840 C300 960 300 1180 360 1360 C410 1500 480 1560 540 1564 C600 1560 670 1500 720 1360 C780 1180 780 960 750 840 C700 900 620 930 540 932 C460 930 380 900 330 840Z";
   const hood = "M318 860 C270 700 300 470 420 400 C480 368 600 368 660 400 C780 470 810 700 762 860 C740 820 728 760 724 690 C718 560 640 470 540 468 C440 470 362 560 356 690 C352 760 340 820 318 860Z";
   return (
@@ -320,9 +320,9 @@ export const BayiSheet: React.FC = () => (
 /* ================================================================== */
 const M = { skin: "#d39a72", sh1: "#b07454", sh2: "#80493c", hi: "#f2c8a4", rim: "#ffd8b0", line: "#4a2418", hair: "#141012", hairMid: "#2e2628" };
 const MFACE = "M380 690 C376 580 450 506 540 506 C630 506 704 580 700 690 C700 790 694 860 668 918 C640 976 596 1004 540 1006 C484 1004 440 976 412 918 C386 860 380 790 380 690Z";
-type HMood = "senyum" | "bicara" | "serius" | "janggal";
+export type HMood = "senyum" | "bicara" | "serius" | "janggal";
 
-const MaleEye: React.FC<{ x: number; flip?: boolean; dx?: number; open?: number; id: string }> = ({ x, flip, dx = 0, open = 1, id }) => {
+export const MaleEye: React.FC<{ x: number; flip?: boolean; dx?: number; open?: number; id: string }> = ({ x, flip, dx = 0, open = 1, id }) => {
   const o = open;
   const shape = `M-42 4 C-28 ${-26 * o} 22 ${-28 * o} 42 -2 C26 16 -22 18 -42 4Z`;
   return (
@@ -353,7 +353,7 @@ const MaleEye: React.FC<{ x: number; flip?: boolean; dx?: number; open?: number;
   );
 };
 
-const HusbandHead: React.FC<{ m: HMood; id: string }> = ({ m, id }) => {
+export const HusbandHead: React.FC<{ m: HMood; id: string }> = ({ m, id }) => {
   const smile = m === "senyum" ? 1 : m === "janggal" ? 1.6 : m === "bicara" ? 0.3 : 0;
   return (
     <g>
@@ -455,7 +455,7 @@ const HusbandHead: React.FC<{ m: HMood; id: string }> = ({ m, id }) => {
   );
 };
 
-const HusbandBust: React.FC<{ m: HMood; id: string }> = ({ m, id }) => (
+export const HusbandBust: React.FC<{ m: HMood; id: string }> = ({ m, id }) => (
   <g>
     <defs>
       <linearGradient id={`kaos${id}`} x1="0" y1="0" x2="1" y2="0">
@@ -534,15 +534,15 @@ export const SuamiSheet: React.FC = () => (
 /* ================================================================== */
 /* KUYANG                                                               */
 /* ================================================================== */
-type KMood = { grin: number; open: number; stare: number; brow: number };
-const KM: Record<string, KMood> = {
+export type KMood = { grin: number; open: number; stare: number; brow: number };
+export const KM: Record<string, KMood> = {
   tatap: { grin: 0, open: 0, stare: 1, brow: 0 },
   seringai: { grin: 1, open: 0.35, stare: 0.6, brow: 6 },
   bisik: { grin: 0.4, open: 0.45, stare: 0.8, brow: 2 },
   jerit: { grin: 0.3, open: 1, stare: 1.2, brow: 14 },
 };
 
-const KuyangDetail: React.FC<{ m: KMood; id: string; organs?: boolean; sway?: number }> = ({ m, id, organs = true, sway = 0 }) => {
+export const KuyangDetail: React.FC<{ m: KMood; id: string; organs?: boolean; sway?: number }> = ({ m, id, organs = true, sway = 0 }) => {
   const sw = sway;
   const half = 64 + m.grin * 46;
   const lift = 4 + m.grin * 24;
@@ -792,6 +792,14 @@ export const LatarPembuka: React.FC = () => (
   <AbsoluteFill>
     <svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
       <Defs />
+      <LatarPembukaArt />
+    </svg>
+  </AbsoluteFill>
+);
+
+/** Isi latar pembuka (koordinat 1080x1920). t = frame untuk animasi kecil (air, kunang-kunang). */
+export const LatarPembukaArt: React.FC<{ t?: number }> = ({ t = 0 }) => (
+    <g>
       <defs>
         <linearGradient id="lpSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#0a1228" />
@@ -971,8 +979,7 @@ export const LatarPembuka: React.FC = () => (
       <BananaLeaf x={1110} y={1760} r={185} s={1.1} c1="#102018" c2="#24402c" />
       {/* kunang-kunang */}
       {Array.from({ length: 12 }).map((_, i) => (
-        <circle key={i} cx={100 + rr(i + 500) * 880} cy={1300 + rr(i + 520) * 420} r={3.5} fill="#e8f0a0" opacity={0.85} />
+        <circle key={i} cx={100 + rr(i + 500) * 880 + Math.sin(t / 20 + i) * 14} cy={1300 + rr(i + 520) * 420 + Math.cos(t / 25 + i) * 10} r={3.5} fill="#e8f0a0" opacity={0.5 + 0.4 * Math.sin(t / 8 + i)} />
       ))}
-    </svg>
-  </AbsoluteFill>
+    </g>
 );
