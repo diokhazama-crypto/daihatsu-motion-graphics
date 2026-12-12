@@ -2,6 +2,7 @@ import "@fontsource/playfair-display/700.css";
 import "@fontsource/playfair-display/400-italic.css";
 import React from "react";
 import { AbsoluteFill, Img, staticFile } from "remotion";
+import { Bust2, EXPR2, HairBack2, HeadFront2, V2Defs } from "./PutriV2";
 
 /**
  * Character sheet "Putri" (Majapahit) - gambar diam 2400x1600, 100% kode SVG.
@@ -321,7 +322,7 @@ const FullBody: React.FC = () => {
   const e = EXPR.senyum;
   return (
     <g>
-      <g transform="translate(540 0) scale(1.12 1) translate(-540 0)"><HairBack bottom={2650} /></g>
+      <g transform="translate(540 0) scale(1.12 1) translate(-540 0)"><HairBack2 bottom={2650} id="fb" /></g>
       <g transform="translate(540 0) scale(1.28 1) translate(-540 0)">
       {/* leher & bahu */}
       <path d="M232 1290 C238 1215 300 1185 380 1170 C430 1160 455 1110 462 1075 L618 1075 C625 1110 650 1160 700 1170 C780 1185 842 1215 848 1290 L820 1470 L260 1470Z" fill={SKIN} />
@@ -426,7 +427,7 @@ const FullBody: React.FC = () => {
         );
       })}
       </g>
-      <HeadFront e={e} id="full" />
+      <HeadFront2 e={EXPR2.senyum} id="full" />
     </g>
   );
 };
@@ -459,6 +460,7 @@ export const PutriSheet: React.FC = () => {
     <AbsoluteFill style={{ background: "#120a07" }}>
       <svg viewBox="0 0 2400 1600" width={2400} height={1600} style={{ position: "absolute", inset: 0 }}>
         <SharedDefs />
+        <V2Defs />
         {/* latar hangat dengan cahaya di belakang tokoh */}
         <rect width={2400} height={1600} fill="#1c0f09" />
         <g filter="url(#glow)">
@@ -490,7 +492,7 @@ export const PutriSheet: React.FC = () => {
         {HEADS.map((h) => (
           <g key={h.key}>
             <g transform={`translate(${h.x + 320} ${h.y}) scale(${S_HEAD}) translate(-540 -372)`}>
-              <Bust e={EXPR[h.key]} id={h.key} />
+              <Bust2 e={EXPR2[h.key]} id={h.key} />
             </g>
             <text x={h.x + 320} y={h.y + 590} textAnchor="middle" fontFamily="Playfair Display" fontStyle="italic" fontSize={28} fill="#f6e6c8">
               {h.label}
