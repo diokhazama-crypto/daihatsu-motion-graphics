@@ -3,6 +3,7 @@ import { PutriSheet } from "./PutriSheet";
 import { PutriShot } from "./PutriShot";
 import { MajapahitHoror } from "./MajapahitHoror";
 import { KUYANG_FRAMES, Kuyang } from "./Kuyang";
+import { BayiSheet, KuyangSheet, LatarPembuka, SuamiSheet } from "./KuyangDesign";
 import { GranMaxPromo } from "./GranMaxPromo";
 import { GranMaxIklan } from "./GranMaxIklan";
 import { MajapahitToon } from "./MajapahitToon";
@@ -56,5 +57,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="MajapahitHoror" component={MajapahitHoror} durationInFrames={600} fps={30} width={1080} height={1920} />
     {/* Kuyang: animasi dari narasi pengguna */}
     <Composition id="Kuyang" component={Kuyang} durationInFrames={KUYANG_FRAMES} fps={30} width={1080} height={1920} />
+    <Still id="BayiSheet" component={BayiSheet} width={2400} height={1600} />
+    <Still id="SuamiSheet" component={SuamiSheet} width={2400} height={1600} />
+    <Still id="KuyangSheet" component={KuyangSheet} width={2400} height={1600} />
+    <Still id="LatarPembuka" component={LatarPembuka} width={1080} height={1920} />
   </>
 );

@@ -182,9 +182,30 @@ const MomHead: React.FC<{ e: Expr2; id: string }> = ({ e, id }) => (
   </g>
 );
 
-const NECK = "M472 930 C470 990 466 1040 456 1112 L624 1112 C614 1040 610 990 608 930Z";
+const NECK = "M472 930 C470 990 466 1040 456 1090 C446 1122 420 1136 390 1142 L690 1142 C660 1136 634 1122 624 1090 C614 1040 610 990 608 930Z";
+const NECK_LINE = "M472 930 C470 990 466 1040 456 1090 C446 1122 420 1136 390 1142 M608 930 C610 990 614 1040 624 1090 C634 1122 660 1136 690 1142";
 const BODY = "M180 2100 C165 1700 168 1330 255 1205 C300 1165 345 1148 395 1136 Q540 1110 685 1136 C735 1148 780 1165 825 1205 C912 1330 915 1700 900 2100Z";
 const DASTER = "M180 2100 C165 1700 168 1330 255 1205 C300 1165 345 1148 395 1136 Q540 1270 685 1136 C735 1148 780 1165 825 1205 C912 1330 915 1700 900 2100Z";
+
+/** Leher menyatu ke bahu & dada: garis leher bersambung ke bahu, bayangan dagu, tulang selangka. */
+const MomNeck: React.FC<{ id: string }> = ({ id }) => (
+  <g>
+    <path d={BODY} fill={P.skin} />
+    <path d={NECK} fill={P.skin} />
+    <clipPath id={`bd${id}`}>
+      <path d={BODY} />
+    </clipPath>
+    <g clipPath={`url(#bd${id})`}>
+      <path d="M440 900 L640 900 L640 1000 Q540 1070 440 1006Z" fill={SKIN_SH} opacity={0.75} filter="url(#v2s3)" />
+      <path d="M430 900 L492 900 L482 1100 Q450 1130 400 1140 L380 1150 L380 900Z" fill={SKIN_SH} opacity={0.4} filter="url(#v2s8)" />
+      <ellipse cx={540} cy={1170} rx={150} ry={46} fill={SKIN_SH} opacity={0.45} filter="url(#v2s8)" />
+      <ellipse cx={640} cy={1180} rx={120} ry={40} fill={P.hi} opacity={0.45} filter="url(#v2s8)" />
+    </g>
+    <path d={NECK_LINE} fill="none" stroke={P.lineSkin} strokeWidth={4} strokeLinecap="round" />
+    <path d="M494 1004 L512 1086 M586 1004 L568 1086" stroke={SKIN_SH} strokeWidth={3} fill="none" opacity={0.7} />
+    <path d="M508 1160 Q452 1166 404 1178 M572 1160 Q628 1166 676 1178" stroke={P.lineSkin} strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.6} />
+  </g>
+);
 
 /** Motif bunga kecil putih-kuning pada daster. */
 const DressPrint: React.FC<{ id: string; d: string }> = ({ id, d }) => (
@@ -325,13 +346,7 @@ const ayunHand = (a: number) => {
 const Mom: React.FC<{ e: Expr2; id: string; t: number; pose?: "baby" | "phone" | "none" | "reach"; sway?: number; cry?: boolean; hand?: { x: number; y: number } }> = ({ e, id, t, pose = "baby", sway = 0, cry, hand }) => (
   <g>
     <MomHairBack />
-    <path d={BODY} fill={P.skin} />
-    <clipPath id={`nk${id}`}>
-      <path d={NECK} />
-    </clipPath>
-    <path d={NECK} fill={P.skin} />
-    <path d="M440 900 L640 900 L640 1000 Q540 1068 440 1006Z" fill={SKIN_SH} opacity={0.7} clipPath={`url(#nk${id})`} />
-    <path d="M472 930 C470 990 466 1040 460 1100 M608 930 C610 990 614 1040 620 1100" fill="none" stroke={P.lineSkin} strokeWidth={4} />
+    <MomNeck id={id} />
     <path d={DASTER} fill={DRESS} />
     <DressPrint id={id} d={DASTER} />
     <path d="M255 1205 C190 1300 175 1420 182 1480 L300 1490 C300 1400 310 1320 330 1260Z" fill={DRESS} {...ink(5)} />
@@ -734,7 +749,7 @@ const S5Peek: React.FC = () => {
       <g transform={`translate(${shake} 0)`}>
         <g transform={cam(1.75 - flinch * 0.18, 560, 800, 120 + flinch * 40, -60 + flinch * 20)}>
           <MomHairBack />
-          <path d={NECK} fill={P.skin} />
+          <MomNeck id="peek" />
           <path d={DASTER} fill={DRESS} />
           <MomHead e={e} id="peek" />
         </g>
