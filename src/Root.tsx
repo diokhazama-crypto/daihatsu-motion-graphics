@@ -1,4 +1,5 @@
-import { Composition } from "remotion";
+import { Composition, Still } from "remotion";
+import { PutriSheet } from "./PutriSheet";
 import { GranMaxPromo } from "./GranMaxPromo";
 import { GranMaxIklan } from "./GranMaxIklan";
 import { MajapahitToon } from "./MajapahitToon";
@@ -44,5 +45,7 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
     />
+    {/* Character sheet putri (gambar diam) */}
+    <Still id="PutriSheet" component={PutriSheet} width={2400} height={1600} />
   </>
 );
