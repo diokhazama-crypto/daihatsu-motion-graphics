@@ -723,7 +723,7 @@ const S11HusbandV3: React.FC = () => {
           </g>
           <HusbandBust m={m} id={`hb${m}`} />
         </g>
-        <path d={`M-20 -20 L300 -20 C${280 + Math.sin(f / 20) * 10} 600 ${330 + Math.sin(f / 17) * 14} 1300 260 1940 L-20 1940Z`} fill="url(#iNet)" stroke="#ffffff" strokeOpacity={0.7} strokeWidth={4} />
+        <path d={`M-20 -20 L300 -20 C${280 + Math.sin(f / 20) * 10} 600 ${330 + Math.sin(f / 17) * 14} 1300 260 1940 L-20 1940Z`} fill="#ffffff" opacity={0.22} stroke="#ffffff" strokeOpacity={0.7} strokeWidth={4} />
         <path d="M80 -20 Q100 960 60 1940 M180 -20 Q200 960 170 1940" stroke="#ffffff" strokeOpacity={0.45} strokeWidth={6} fill="none" />
       </g>
       <Streaks o={inn} />

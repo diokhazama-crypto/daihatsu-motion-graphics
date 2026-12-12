@@ -94,9 +94,9 @@ export const V2Defs: React.FC = () => (
       <stop offset="0.8" stopColor="#a82e24" />
       <stop offset="1" stopColor="#7a1818" />
     </linearGradient>
-    <filter id="v2s3"><feGaussianBlur stdDeviation="3" /></filter>
-    <filter id="v2s8"><feGaussianBlur stdDeviation="8" /></filter>
-    <filter id="v2s18"><feGaussianBlur stdDeviation="18" /></filter>
+    <filter id="v2s3" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="3" /></filter>
+    <filter id="v2s8" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="8" /></filter>
+    <filter id="v2s18" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="18" /></filter>
   </defs>
 );
 

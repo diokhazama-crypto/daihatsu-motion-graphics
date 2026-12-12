@@ -32,10 +32,10 @@ const ln = (w: number, c = IB.line) => ({ stroke: c, strokeWidth: w, strokeLinej
 /** Definisi gradasi & filter ibu (pasang sekali per SVG). */
 export const IbuDefs: React.FC = () => (
   <defs>
-    <filter id="ib_b3"><feGaussianBlur stdDeviation="3" /></filter>
-    <filter id="ib_b6"><feGaussianBlur stdDeviation="6" /></filter>
-    <filter id="ib_b12"><feGaussianBlur stdDeviation="12" /></filter>
-    <filter id="ib_b24"><feGaussianBlur stdDeviation="24" /></filter>
+    <filter id="ib_b3" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="3" /></filter>
+    <filter id="ib_b6" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="6" /></filter>
+    <filter id="ib_b12" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="12" /></filter>
+    <filter id="ib_b24" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="24" /></filter>
     <radialGradient id="ib_face" cx="0.62" cy="0.55" r="0.8">
       <stop offset="0" stopColor="#f8c4a0" />
       <stop offset="0.6" stopColor={IB.skin} />
@@ -107,11 +107,13 @@ export const IbuDefs: React.FC = () => (
 /* KEPALA (bisa menoleh: turn -1..1, 0 = depan, ±0.5 = 3/4)              */
 /* ================================================================== */
 const faceD = (t: number) => {
-  const L = 372 - t * 10 + Math.max(0, -t) * 56;
-  const R = 708 - t * 10 - Math.max(0, t) * 56;
+  const L = 372 - t * 10 + Math.max(0, -t) * 50;
+  const R = 708 - t * 10 - Math.max(0, t) * 50;
   const top = 540 + t * 26;
-  const chin = 540 + t * 86;
-  return `M${L} 690 C${L - 4} 590 ${top - 95} 515 ${top} 515 C${top + 95} 515 ${R + 4} 590 ${R} 690 C${R - 2} 785 ${R - 18 + t * 6} 858 ${R - 53 + t * 10} 912 C${chin + 82 - t * 30} 962 ${chin + 42 - t * 14} 990 ${chin} 994 C${chin - 42 - t * 14} 990 ${L + 86 - t * 30} 962 ${L + 53 + t * 10} 912 C${L + 18 + t * 6} 858 ${L + 2} 785 ${L} 690Z`;
+  const chin = 540 + t * 70;
+  const jL = L + 50;
+  const jR = R - 50;
+  return `M${L} 690 C${L - 4} 590 ${top - 95} 515 ${top} 515 C${top + 95} 515 ${R + 4} 590 ${R} 690 C${R - 2} 785 ${R - 16} 858 ${jR} 912 C${jR - (jR - chin) * 0.45} 962 ${chin + 40} 994 ${chin} 994 C${chin - 40} 994 ${jL + (chin - jL) * 0.45} 962 ${jL} 912 C${L + 16} 858 ${L + 2} 785 ${L} 690Z`;
 };
 
 export type IbuExpr = Expr2 & { talk?: number; tear?: boolean };
@@ -242,8 +244,10 @@ export const IbuHead: React.FC<{ e: IbuExpr; id: string; turn?: number }> = ({ e
         {Math.abs(t) > 0.15 && <path d={`M${nx - t * 6} 760 C${nx + t * 18} 800 ${nx + t * 30} 836 ${nx + t * 22} 850`} stroke={IB.sh1} strokeWidth={10} fill="none" opacity={0.6} filter="url(#ib_b3)" />}
       </g>
       <path d={fd} fill="none" {...ln(4.2)} />
-      <ellipse cx={ex1 - 12} cy={828} rx={44 * w1} ry={20} fill="url(#ib_blush)" />
-      <ellipse cx={ex2 + 12} cy={828} rx={44 * w2} ry={20} fill="url(#ib_blush)" />
+      <g clipPath={`url(#ibf${id})`}>
+        <ellipse cx={ex1 - 8} cy={828} rx={44 * w1} ry={20} fill="url(#ib_blush)" />
+        <ellipse cx={ex2 + 8} cy={828} rx={44 * w2} ry={20} fill="url(#ib_blush)" />
+      </g>
       {/* alis */}
       <path d={`M${ex1 - 44 * w1} ${694 - e.browL} Q${ex1 - 6 * w1} ${672 - e.browL} ${ex1 + 38 * w1} ${684 - e.browL * 0.6}`} stroke="#2a1614" strokeWidth={7} fill="none" strokeLinecap="round" />
       <path d={`M${ex2 + 44 * w2} ${694 - e.browR} Q${ex2 + 6 * w2} ${672 - e.browR} ${ex2 - 38 * w2} ${684 - e.browR * 0.6}`} stroke="#2a1614" strokeWidth={7} fill="none" strokeLinecap="round" />
@@ -502,6 +506,9 @@ export const ArmHD: React.FC<{
         </g>
       )}
       <Hand pose={pose} side={side} x={wx} y={wy} rot={handAngle} s={hs} />
+      {/* sambungan pergelangan: menutup garis antara lengan bawah & telapak */}
+      <path d={`M${wx - Math.cos(fa) * 34} ${wy - Math.sin(fa) * 34} L${wx + Math.cos(fa) * 4} ${wy + Math.sin(fa) * 4}`} stroke={IB.skin} strokeWidth={Math.min(60 * th, 56 * hs)} strokeLinecap="round" />
+      <path d={`M${wx - Math.cos(fa) * 30 + nF.x * 10} ${wy - Math.sin(fa) * 30 + nF.y * 10} L${wx + nF.x * 10} ${wy + nF.y * 10}`} stroke={IB.sh1} strokeWidth={12} strokeLinecap="round" opacity={0.35} />
     </g>
   );
 };
@@ -570,8 +577,10 @@ export const IbuProfile: React.FC<{ e: IbuExpr; id: string; flow?: number }> = (
   return (
     <g>
       {/* kuncir mengalir ke belakang */}
-      <path d={`M430 720 C360 760 ${300 - flow * 60} ${820 + flow * 10} ${220 - flow * 120} ${880 - flow * 30} C${180 - flow * 140} ${910 - flow * 40} ${150 - flow * 160} ${960 + Math.sin(flow * 3) * 30} ${120 - flow * 200} ${1040 + Math.sin(flow * 3) * 40} C${200 - flow * 120} ${1000 - flow * 10} ${290 - flow * 60} ${930} 400 860Z`} fill="url(#ib_hair)" {...ln(4, "#0a0408")} />
+      <path d={`M410 700 C360 740 ${300 - flow * 60} ${820 + flow * 10} ${220 - flow * 120} ${880 - flow * 30} C${180 - flow * 140} ${910 - flow * 40} ${150 - flow * 160} ${960 + Math.sin(flow * 3) * 30} ${120 - flow * 200} ${1040 + Math.sin(flow * 3) * 40} C${200 - flow * 120} ${1000 - flow * 10} ${290 - flow * 60} ${930} 400 860Z`} fill="url(#ib_hair)" {...ln(4, "#0a0408")} />
       <path d={`M400 760 C330 800 ${260 - flow * 80} 860 ${180 - flow * 150} ${930 - flow * 20}`} stroke={IB.hairHi} strokeWidth={5} fill="none" opacity={0.5} strokeLinecap="round" />
+      {/* tengkorak belakang tertutup rambut (bulat penuh) */}
+      <path d="M560 500 C460 496 380 560 366 660 C354 740 380 820 430 870 C470 900 520 900 560 880 L600 560Z" fill="url(#ib_hair)" {...ln(4, "#0a0408")} />
       <path d={PROFILE} fill="url(#ib_face)" />
       <clipPath id={`ibp${id}`}>
         <path d={PROFILE} />
@@ -598,9 +607,9 @@ export const IbuProfile: React.FC<{ e: IbuExpr; id: string; flow?: number }> = (
       {/* mulut profil */}
       {e.mouth === "open" ? <path d="M716 900 L698 904 L714 918Z" fill="#4a1220" {...ln(2.4)} /> : <path d="M720 898 L702 900" {...ln(3, "#4a1220")} />}
       {/* rambut atas profil */}
-      <path d="M400 800 C380 700 390 600 452 556 C500 520 560 508 620 520 C668 530 700 560 712 610 C690 590 650 580 620 590 C600 620 580 650 560 700 C540 740 520 760 500 760 C470 760 440 780 430 820Z" fill="url(#ib_hair)" {...ln(3.4, "#0a0408")} />
+      <path d="M372 760 C360 660 380 580 452 540 C500 512 560 504 620 516 C668 528 700 560 712 610 C690 590 650 580 620 590 C600 620 580 650 560 700 C540 740 524 756 500 756 C480 790 470 840 440 868 C400 850 378 810 372 760Z" fill="url(#ib_hair)" {...ln(3.4, "#0a0408")} />
       <path d="M470 560 C540 530 620 534 680 570" stroke={IB.hairHi} strokeWidth={9} fill="none" strokeLinecap="round" opacity={0.55} />
-      <path d="M430 760 Q420 800 440 830" stroke={IB.tie} strokeWidth={16} strokeLinecap="round" />
+      <path d="M398 742 Q392 780 410 812" stroke={IB.tie} strokeWidth={18} strokeLinecap="round" />
     </g>
   );
 };
@@ -641,7 +650,7 @@ export const IbuRunSide: React.FC<{ p: number; id: string; e?: IbuExpr }> = ({ p
   return (
     <g transform={`translate(0 ${bob}) rotate(7 560 1900)`}>
       <Leg hx={610} hy={2000} p={p + Math.PI} near={false} />
-      <path d="M536 880 L666 880 L690 1150 L512 1150Z" fill="url(#ib_neck)" {...ln(4)} />
+      <path d="M540 900 L676 900 L706 1150 L500 1150Z" fill="url(#ib_neck)" {...ln(4)} />
       {/* lengan jauh: telapak di punggung bayi */}
       <ArmHD sx={600} sy={1230} hx={850} hy={1400} bend={1} L1={280} L2={280} pose="cradle" side="R" handRot={-40} sleeve />
       <Leg hx={570} hy={2000} p={p} near />
@@ -659,7 +668,7 @@ export const IbuRunSide: React.FC<{ p: number; id: string; e?: IbuExpr }> = ({ p
       <BabyHeld x={810} y={1470} rot={12} s={0.5} mood="nangis" id={`rs${id}`} />
       {/* lengan dekat: menopang bokong bayi */}
       <ArmHD sx={620} sy={1250} hx={880} hy={1640} bend={1} L1={300} L2={300} pose="cradle" side="L" handRot={-115} sleeve />
-      <g transform="translate(580 930) scale(1.24) translate(-560 -940)">
+      <g transform="translate(590 975) scale(1.24) translate(-560 -940)">
         <IbuProfile e={e} id={id} flow={0.6 + Math.sin(p * 2) * 0.2} />
       </g>
     </g>
@@ -761,10 +770,10 @@ const SheetFrame: React.FC<{ title: string; sub: string; accent: string; childre
   <svg viewBox="0 0 2400 1600" width={2400} height={1600} style={{ position: "absolute", inset: 0 }}>
     <IbuDefs />
     <defs>
-      <filter id="b2"><feGaussianBlur stdDeviation="2" /></filter>
-      <filter id="b5"><feGaussianBlur stdDeviation="5" /></filter>
-      <filter id="b10"><feGaussianBlur stdDeviation="10" /></filter>
-      <filter id="b20"><feGaussianBlur stdDeviation="20" /></filter>
+      <filter id="b2" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="2" /></filter>
+      <filter id="b5" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="5" /></filter>
+      <filter id="b10" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="10" /></filter>
+      <filter id="b20" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="20" /></filter>
       <radialGradient id="isBg" cx="0.3" cy="0.45" r="0.9">
         <stop offset="0" stopColor="#3a4644" />
         <stop offset="1" stopColor="#0e1414" />

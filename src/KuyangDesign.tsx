@@ -14,11 +14,11 @@ import { FACE2, V2Defs } from "./PutriV2";
 /* ------------------------------------------------------------------ */
 export const Defs: React.FC = () => (
   <defs>
-    <filter id="b2"><feGaussianBlur stdDeviation="2" /></filter>
-    <filter id="b5"><feGaussianBlur stdDeviation="5" /></filter>
-    <filter id="b10"><feGaussianBlur stdDeviation="10" /></filter>
-    <filter id="b20"><feGaussianBlur stdDeviation="20" /></filter>
-    <filter id="b40"><feGaussianBlur stdDeviation="40" /></filter>
+    <filter id="b2" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="2" /></filter>
+    <filter id="b5" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="5" /></filter>
+    <filter id="b10" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="10" /></filter>
+    <filter id="b20" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="20" /></filter>
+    <filter id="b40" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="40" /></filter>
     <filter id="grainF">
       <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={3} />
       <feColorMatrix type="saturate" values="0" />

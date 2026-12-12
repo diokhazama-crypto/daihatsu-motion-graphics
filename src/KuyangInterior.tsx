@@ -17,10 +17,10 @@ const rr = (i: number) => {
 
 export const InteriorDefs: React.FC = () => (
   <defs>
-    <filter id="ib3"><feGaussianBlur stdDeviation="3" /></filter>
-    <filter id="ib8"><feGaussianBlur stdDeviation="8" /></filter>
-    <filter id="ib20"><feGaussianBlur stdDeviation="20" /></filter>
-    <filter id="ib50"><feGaussianBlur stdDeviation="50" /></filter>
+    <filter id="ib3" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="3" /></filter>
+    <filter id="ib8" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="8" /></filter>
+    <filter id="ib20" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="20" /></filter>
+    <filter id="ib50" filterUnits="userSpaceOnUse" x={-4000} y={-4000} width={12000} height={12000}><feGaussianBlur stdDeviation="50" /></filter>
     <filter id="iwood">
       <feTurbulence type="fractalNoise" baseFrequency="0.006 0.16" numOctaves={3} seed={5} />
       <feColorMatrix type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.07  0 0 0 0 0.03  0 0 0 0.9 -0.25" />
@@ -395,7 +395,7 @@ export const BedroomHD: React.FC<{ bed?: boolean; window?: boolean }> = ({ bed =
     {bed && (
       <g>
         {/* kelambu dari plafon */}
-        <path d="M60 300 L1020 300 L1100 1500 L-20 1500Z" fill="url(#iNet)" />
+        <path d="M60 300 L1020 300 L1100 1500 L-20 1500Z" fill="#ffffff" opacity={0.08} />
         <path d="M60 300 L1020 300" stroke="#ffffff" strokeWidth={6} opacity={0.6} />
         {/* sandaran ranjang berukir */}
         <rect x={120} y={1040} width={840} height={300} rx={20} fill="url(#iPost)" {...k(5)} />
