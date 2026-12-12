@@ -318,6 +318,68 @@ const Bust: React.FC<{ e: Expr; id: string }> = ({ e, id }) => (
 const DRESS =
   "M300 1420 C420 1388 660 1388 780 1420 C772 1560 742 1700 700 1850 C690 1980 690 2080 692 2150 C740 2300 772 2500 772 2750 C772 3200 762 3800 752 4420 L328 4420 C318 3800 308 3200 308 2750 C308 2500 340 2300 388 2150 C390 2080 390 1980 380 1850 C338 1700 308 1560 300 1420Z";
 
+
+/* ------------------------------------------------------------------ */
+/* Tangan bertaut: digambar di luar grup yang dilebarkan agar proporsinya benar */
+/* ------------------------------------------------------------------ */
+/** Satu jari: kapsul meruncing dari pangkal (x0,y0) ke ujung (x1,y1), dengan kuku. */
+const Finger: React.FC<{ x0: number; y0: number; x1: number; y1: number; w: number; nail?: boolean; fill?: string }> = ({ x0, y0, x1, y1, w, nail = true, fill = SKIN }) => {
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const L = Math.hypot(dx, dy);
+  const ux = dx / L;
+  const uy = dy / L;
+  const px = -uy;
+  const py = ux;
+  const wb = w / 2;
+  const wt = w * 0.42;
+  const P = (t: number, s: number) => `${(x0 + dx * t + px * s).toFixed(1)} ${(y0 + dy * t + py * s).toFixed(1)}`;
+  // sedikit melengkung (ruas tengah lebih lebar) agar tidak kaku
+  const d = `M${P(0, -wb)} C${P(0.4, -wb * 1.05)} ${P(0.75, -wt * 1.1)} ${P(0.92, -wt)} A${wt} ${wt} 0 0 0 ${P(0.92, wt)} C${P(0.75, wt * 1.1)} ${P(0.4, wb * 1.05)} ${P(0, wb)}`;
+  const nx = x0 + dx * 0.86;
+  const ny = y0 + dy * 0.86;
+  const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+  return (
+    <g>
+      <path d={d} fill={fill} {...ink(3.5)} />
+      {/* lipatan ruas jari */}
+      <path d={`M${P(0.5, -wb * 0.5)} Q${P(0.53, 0)} ${P(0.5, wb * 0.5)}`} stroke={SKIN_SH} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+      {nail && (
+        <g transform={`translate(${nx} ${ny}) rotate(${ang})`}>
+          <ellipse rx={L * 0.09} ry={wt * 0.72} fill="#f6c7b0" stroke="#b86a58" strokeWidth={2} />
+          <ellipse cx={-L * 0.02} cy={-wt * 0.25} rx={L * 0.035} ry={wt * 0.18} fill="#fff4ea" opacity={0.85} />
+        </g>
+      )}
+    </g>
+  );
+};
+
+const HAND_MID = "#d9956f";
+const ClaspedHands: React.FC = () => (
+  <g transform="translate(540 2462) scale(1.22) translate(-540 -2462)">
+    {/* tangan kanan (bawah): telapak menadah, jari melengkung ke kiri dan keluar di bawah tangan atas */}
+    <path d="M609 2452 C640 2470 660 2510 650 2560 C640 2610 600 2640 556 2650 C520 2656 500 2640 512 2616 C540 2590 560 2560 566 2520 C570 2490 584 2464 609 2452Z" fill={HAND_MID} {...ink(4)} />
+    <Finger x0={560} y0={2620} x1={474} y1={2668} w={30} fill={HAND_MID} />
+    <Finger x0={566} y0={2640} x1={486} y1={2694} w={28} fill={HAND_MID} />
+    <Finger x0={574} y0={2656} x1={506} y1={2712} w={25} fill={HAND_MID} />
+    {/* tangan kiri (atas): punggung tangan terlihat, jari menjuntai ke kanan bawah */}
+    <path d="M454 2470 C480 2446 520 2452 548 2476 C580 2502 610 2530 626 2566 L616 2584 C600 2600 560 2604 530 2596 C500 2588 476 2560 462 2530 C454 2512 448 2490 454 2470Z" fill={SKIN} {...ink(4)} />
+    {/* jempol kiri: melingkar di sisi dalam */}
+    <Finger x0={496} y0={2540} x1={548} y1={2618} w={30} />
+    {/* empat jari kiri, dari telunjuk sampai kelingking */}
+    <Finger x0={604} y0={2560} x1={662} y1={2648} w={30} />
+    <Finger x0={586} y0={2580} x1={640} y1={2676} w={31} />
+    <Finger x0={566} y0={2592} x1={612} y1={2690} w={30} />
+    <Finger x0={546} y0={2596} x1={582} y1={2684} w={27} />
+    {/* buku jari & urat halus di punggung tangan */}
+    <ellipse cx={545} cy={2530} rx={50} ry={28} fill={SKIN_HI} opacity={0.55} filter="url(#soft8)" />
+    <path d="M498 2492 Q540 2520 584 2546 M494 2510 Q528 2540 560 2572" stroke={SKIN_SH} strokeWidth={2.5} fill="none" strokeLinecap="round" opacity={0.6} />
+    {[[600, 2556], [584, 2574], [564, 2586], [546, 2592]].map(([x, y], i) => (
+      <path key={i} d={`M${x - 8} ${y + 2} q8 -6 16 0`} stroke={SKIN_SH} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+    ))}
+  </g>
+);
+
 const FullBody: React.FC = () => {
   const e = EXPR.senyum;
   return (
@@ -400,21 +462,6 @@ const FullBody: React.FC = () => {
         <path d="M380 2400 C360 2700 350 3100 356 3480 M420 2440 C405 2750 400 3100 404 3480" stroke="#5a1a08" strokeWidth={6} fill="none" opacity={0.5} />
         <rect x={296} y={3420} width={160} height={30} fill={GOLD} opacity={0.85} />
       </g>
-      {/* tangan bertaut (ukuran asli: ~dagu sampai garis rambut) */}
-      {[true, false].map((m) => {
-        const X = (x: number) => (m ? 1080 - x : x);
-        return (
-          <g key={`h${m}`}>
-            <path
-              d={`M${X(470)} 2446 C${X(530)} 2430 ${X(596)} 2470 ${X(626)} 2530 C${X(646)} 2570 ${X(648)} 2630 ${X(630)} 2676 C${X(620)} 2700 ${X(594)} 2700 ${X(588)} 2676 C${X(578)} 2640 ${X(566)} 2616 ${X(544)} 2604 C${X(510)} 2586 ${X(478)} 2556 ${X(458)} 2506 Z`}
-              fill={m ? SKIN : SKIN_HI}
-              {...ink(4.5)}
-            />
-            <path d={`M${X(608)} 2578 Q${X(624)} 2626 ${X(610)} 2668 M${X(586)} 2572 Q${X(600)} 2616 ${X(590)} 2650 M${X(564)} 2566 Q${X(576)} 2600 ${X(568)} 2626`} stroke={SKIN_SH} strokeWidth={3.5} fill="none" strokeLinecap="round" />
-            <path d={`M${X(500)} 2470 C${X(536)} 2462 ${X(566)} 2482 ${X(580)} 2514 C${X(586)} 2530 ${X(574)} 2538 ${X(562)} 2528`} stroke={INK} strokeWidth={3.5} fill="none" strokeLinecap="round" />
-          </g>
-        );
-      })}
       {/* kaki & sandal */}
       {[false, true].map((m) => {
         const X = (x: number) => (m ? 1080 - x : x);
@@ -427,6 +474,7 @@ const FullBody: React.FC = () => {
         );
       })}
       </g>
+      <ClaspedHands />
       <HeadFront2 e={EXPR2.senyum} id="full" />
     </g>
   );
