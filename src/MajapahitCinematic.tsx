@@ -194,7 +194,7 @@ const Walker: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-const Shot1: React.FC = () => {
+export const Shot1: React.FC = () => {
   const f = useCurrentFrame();
   const zoom = interpolate(f, [0, 135], [1, 1.09], { easing: Easing.out(Easing.quad) });
   const layer = (p: number) => `translate(540 1250) scale(${1 + (zoom - 1) * p}) translate(-540 -1250)`;
@@ -607,7 +607,7 @@ const Shot2: React.FC = () => {
 
 const FACE3 = "M160 900 C150 700 300 560 540 560 C780 560 930 700 920 900 C915 1100 900 1300 800 1430 C720 1520 620 1560 540 1560 C460 1560 360 1520 280 1430 C180 1300 165 1100 160 900Z";
 
-const Shot3: React.FC = () => {
+export const Shot3: React.FC = () => {
   const f = useCurrentFrame();
   const zoom = interpolate(f, [0, 150], [1.08, 1.0], { easing: Easing.out(Easing.quad) });
   // lirikan curiga: kiri -> kanan -> tengah
