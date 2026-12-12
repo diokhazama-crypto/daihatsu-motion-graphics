@@ -2,6 +2,7 @@ import { Composition } from "remotion";
 import { GranMaxPromo } from "./GranMaxPromo";
 import { GranMaxIklan } from "./GranMaxIklan";
 import { MajapahitToon } from "./MajapahitToon";
+import { MajapahitCinematic } from "./MajapahitCinematic";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 
@@ -30,6 +31,15 @@ export const RemotionRoot: React.FC = () => (
       id="MajapahitToon"
       component={MajapahitToon}
       durationInFrames={150}
+      fps={30}
+      width={1080}
+      height={1920}
+    />
+    {/* Kartun Majapahit sinematik 3 shot, 16 dtk, digambar dengan kode */}
+    <Composition
+      id="MajapahitCinematic"
+      component={MajapahitCinematic}
+      durationInFrames={480}
       fps={30}
       width={1080}
       height={1920}
