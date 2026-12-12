@@ -300,9 +300,9 @@ const Bust: React.FC<{ e: Expr; id: string }> = ({ e, id }) => (
     </g>
     <HeadFront e={e} id={id} />
     {e.hand && (
-      <g>
+      <g transform="translate(556 950) scale(1.35) translate(-556 -950)">
         {/* tangan di dagu */}
-        <path d="M600 1300 C602 1200 610 1120 626 1060 L690 1080 C676 1140 670 1220 672 1300Z" fill="url(#skinArm)" {...ink(4.5)} />
+        <path d="M600 1230 C602 1180 610 1120 626 1060 L690 1080 C676 1130 670 1190 672 1230Z" fill="url(#skinArm)" {...ink(4.5)} />
         <path d="M600 1060 C590 1030 600 1000 630 995 C665 990 700 1010 704 1045 C708 1080 690 1100 660 1104 C630 1108 606 1092 600 1060Z" fill={SKIN} {...ink(4.5)} />
         <path d="M612 1002 C600 985 580 975 562 968 C548 963 545 950 556 946 C576 940 610 955 632 990" fill={SKIN} {...ink(4)} />
         <path d="M622 1040 Q650 1036 680 1046 M618 1066 Q648 1064 676 1074" stroke={SKIN_SH} strokeWidth={3} fill="none" strokeLinecap="round" />
@@ -324,7 +324,9 @@ const FullBody: React.FC = () => {
       <g transform="translate(540 0) scale(1.12 1) translate(-540 0)"><HairBack bottom={2650} /></g>
       <g transform="translate(540 0) scale(1.28 1) translate(-540 0)">
       {/* leher & bahu */}
-      <path d="M232 1290 C238 1215 300 1185 380 1170 C430 1160 455 1110 462 1075 L618 1075 C625 1110 650 1160 700 1170 C780 1185 842 1215 848 1290 L820 1470 L260 1470Z" fill="url(#skinG)" {...ink(5)} />
+      <path d="M232 1290 C238 1215 300 1185 380 1170 C430 1160 455 1110 462 1075 L618 1075 C625 1110 650 1160 700 1170 C780 1185 842 1215 848 1290 L820 1470 L260 1470Z" fill={SKIN} />
+      <ellipse cx={540} cy={1250} rx={200} ry={90} fill={SKIN_HI} opacity={0.45} filter="url(#soft18)" />
+      <path d="M232 1290 C238 1215 300 1185 380 1170 C430 1160 455 1110 462 1075 M618 1075 C625 1110 650 1160 700 1170 C780 1185 842 1215 848 1290" fill="none" {...ink(5)} />
       <path d="M472 930 C470 990 466 1040 456 1100 L624 1100 C614 1040 610 990 608 930Z" fill={SKIN} />
       <path d="M472 930 C470 990 466 1040 460 1085 M608 930 C610 990 614 1040 620 1085" fill="none" {...ink(5)} />
       <path d="M470 935 Q540 1040 610 935 L612 1010 Q540 1060 468 1010Z" fill={SKIN_SH} opacity={0.55} />
@@ -369,14 +371,21 @@ const FullBody: React.FC = () => {
         <circle r={7} fill="#b8701a" />
       </g>
 
-      {/* lengan (kiri & kanan) */}
+      {/* lengan utuh: bahu -> siku -> pergelangan, satu bentuk tanpa sambungan */}
       {[false, true].map((m) => {
         const X = (x: number) => (m ? 1080 - x : x);
+        const outer = `M${X(232)} 1290 C${X(212)} 1500 ${X(222)} 1810 ${X(276)} 2120 C${X(320)} 2320 ${X(400)} 2440 ${X(468)} 2494`;
+        const inner = `M${X(504)} 2440 C${X(432)} 2390 ${X(370)} 2260 ${X(350)} 2100 C${X(334)} 1850 ${X(326)} 1560 ${X(336)} 1380`;
         return (
           <g key={String(m)}>
-            <path d={`M${X(234)} 1270 C${X(212)} 1500 ${X(222)} 1810 ${X(280)} 2124 L${X(352)} 2112 C${X(332)} 1850 ${X(322)} 1560 ${X(334)} 1360Z`} fill="url(#skinArm)" {...ink(5)} />
-            <path d={`M${X(280)} 2110 C${X(330)} 2300 ${X(420)} 2432 ${X(498)} 2500 L${X(542)} 2442 C${X(470)} 2380 ${X(392)} 2250 ${X(352)} 2104Z`} fill="url(#skinArm)" {...ink(5)} />
-            <path d={`M${X(456)} 2420 L${X(486)} 2384 L${X(500)} 2398 L${X(470)} 2434Z`} fill={GOLD} {...ink(3)} />
+            <path d={`${outer} L${X(504)} 2440 C${X(432)} 2390 ${X(370)} 2260 ${X(350)} 2100 C${X(334)} 1850 ${X(326)} 1560 ${X(336)} 1380 C${X(320)} 1330 ${X(290)} 1290 ${X(250)} 1240Z`} fill={SKIN} />
+            <path d={inner} stroke={SKIN_SH} strokeWidth={26} fill="none" opacity={0.45} filter="url(#soft8)" />
+            <path d={outer} fill="none" {...ink(5)} />
+            <path d={inner} fill="none" {...ink(4)} />
+            <path d={`M${X(344)} 2088 q${m ? 10 : -10} 18 ${m ? 4 : -4} 38`} stroke={SKIN_SH} strokeWidth={3.5} fill="none" strokeLinecap="round" />
+            {/* gelang */}
+            <path d={`M${X(462)} 2486 L${X(500)} 2434`} stroke={GOLD} strokeWidth={18} strokeLinecap="round" />
+            <path d={`M${X(462)} 2486 L${X(500)} 2434`} stroke={INK} strokeWidth={2} />
           </g>
         );
       })}
@@ -390,12 +399,21 @@ const FullBody: React.FC = () => {
         <path d="M380 2400 C360 2700 350 3100 356 3480 M420 2440 C405 2750 400 3100 404 3480" stroke="#5a1a08" strokeWidth={6} fill="none" opacity={0.5} />
         <rect x={296} y={3420} width={160} height={30} fill={GOLD} opacity={0.85} />
       </g>
-      {/* tangan bertaut */}
-      <g>
-        <path d="M478 2470 C470 2430 500 2410 540 2420 C580 2430 590 2470 570 2500 C550 2525 495 2515 478 2470Z" fill={SKIN} {...ink(4.5)} />
-        <path d="M520 2440 C540 2420 600 2418 618 2448 C636 2478 610 2510 570 2512 C540 2514 515 2490 520 2440Z" fill={SKIN_HI} {...ink(4.5)} />
-        <path d="M560 2442 Q585 2440 606 2452 M556 2466 Q584 2466 612 2476 M556 2488 Q582 2490 604 2498" stroke={SKIN_SH} strokeWidth={3} fill="none" strokeLinecap="round" />
-      </g>
+      {/* tangan bertaut (ukuran asli: ~dagu sampai garis rambut) */}
+      {[true, false].map((m) => {
+        const X = (x: number) => (m ? 1080 - x : x);
+        return (
+          <g key={`h${m}`}>
+            <path
+              d={`M${X(470)} 2446 C${X(530)} 2430 ${X(596)} 2470 ${X(626)} 2530 C${X(646)} 2570 ${X(648)} 2630 ${X(630)} 2676 C${X(620)} 2700 ${X(594)} 2700 ${X(588)} 2676 C${X(578)} 2640 ${X(566)} 2616 ${X(544)} 2604 C${X(510)} 2586 ${X(478)} 2556 ${X(458)} 2506 Z`}
+              fill={m ? SKIN : SKIN_HI}
+              {...ink(4.5)}
+            />
+            <path d={`M${X(608)} 2578 Q${X(624)} 2626 ${X(610)} 2668 M${X(586)} 2572 Q${X(600)} 2616 ${X(590)} 2650 M${X(564)} 2566 Q${X(576)} 2600 ${X(568)} 2626`} stroke={SKIN_SH} strokeWidth={3.5} fill="none" strokeLinecap="round" />
+            <path d={`M${X(500)} 2470 C${X(536)} 2462 ${X(566)} 2482 ${X(580)} 2514 C${X(586)} 2530 ${X(574)} 2538 ${X(562)} 2528`} stroke={INK} strokeWidth={3.5} fill="none" strokeLinecap="round" />
+          </g>
+        );
+      })}
       {/* kaki & sandal */}
       {[false, true].map((m) => {
         const X = (x: number) => (m ? 1080 - x : x);
