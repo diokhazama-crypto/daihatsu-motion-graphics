@@ -111,7 +111,7 @@ const VLine: React.FC<{ d: string; c: string; w?: number; W?: number }> = ({ d, 
 /* ------------------------------------------------------------------ */
 /* Mata                                                                 */
 /* ------------------------------------------------------------------ */
-const Eye2: React.FC<{ x: number; y: number; flip?: boolean; o: number; dx: number; dy: number; id: string }> = ({ x, y, flip, o: open, dx, dy, id }) => {
+export const Eye2: React.FC<{ x: number; y: number; flip?: boolean; o: number; dx: number; dy: number; id: string }> = ({ x, y, flip, o: open, dx, dy, id }) => {
   const o = Math.max(0.05, open);
   const shape = `M-48 6 C-34 ${-34 * o} 20 ${-38 * o} 48 -2 C30 20 -24 24 -48 6Z`;
   const cx = (flip ? -dx : dx) - 2;

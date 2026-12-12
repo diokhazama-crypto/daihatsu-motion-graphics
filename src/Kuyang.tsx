@@ -2,7 +2,7 @@ import "@fontsource/playfair-display/700.css";
 import "@fontsource/playfair-display/400-italic.css";
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { Expr2, FACE2, HeadFront2, P, V2Defs } from "./PutriV2";
+import { Expr2, Eye2, FACE2, P, V2Defs } from "./PutriV2";
 
 /**
  * "Kuyang" - horor Kalimantan, 56 detik (1080x1920, 30 fps).
@@ -37,13 +37,14 @@ const WORDS: [string, number][][] = [
   [["Seketika,", 1229], ["terdengar", 1268], ["suara", 1281], ["dari", 1295], ["belakang", 1303], ["tubuhnya.", 1312]],
   [["“Sayang,", 1373], ["kamu", 1417], ["bicara", 1424], ["sama", 1433], ["siapa?”", 1439]],
   [["Padahal,", 1488], ["sejak", 1518], ["tadi,", 1528], ["suaminya", 1538], ["sedang", 1550], ["duduk", 1556], ["di", 1566], ["dalam", 1570], ["kamar.", 1575]],
+  [["“...aku", 1590], ["masih", 1604], ["di", 1619], ["jalan...”", 1630]],
 ];
-const RED = ["menangis", "kepala", "melayang", "belakang", "duduk", "“Jangan", "“Sayang,"];
+const RED = ["“...aku", "jalan...”", "menangis", "kepala", "melayang", "belakang", "duduk", "“Jangan", "“Sayang,"];
 
 const Subtitles: React.FC = () => {
   const f = useCurrentFrame();
   const idx = WORDS.findIndex((l, i) => {
-    const end = i + 1 < WORDS.length ? WORDS[i + 1][0][1] - 4 : 1600;
+    const end = i + 1 < WORDS.length ? WORDS[i + 1][0][1] - 4 : 1665;
     return f >= l[0][1] - 2 && f < end;
   });
   if (idx < 0) return null;
@@ -55,7 +56,7 @@ const Subtitles: React.FC = () => {
         {line.map(([w, t], i) => {
           const op = interpolate(f, [t - 2, t + 3], [0, 1], C);
           const y = interpolate(f, [t - 2, t + 5], [12, 0], C);
-          const red = RED.some((r) => w.startsWith(r));
+          const red = RED.some((r) => w.startsWith(r)) || line[0][0] === "“...aku";
           return (
             <span
               key={i}
@@ -84,24 +85,102 @@ const Subtitles: React.FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Karakter: Ibu (kepala memakai HeadFront2, rambut & daster baru)       */
+/* Karakter: Ibu (daster bunga)                                          */
 /* ------------------------------------------------------------------ */
 const SKIN_SH = "#cc7c66";
 const DRESS = "#2f8a84";
 const DRESS_SH = "#1f6662";
+const HAIR = "#1e1416";
+const HAIR_MID = "#3a2a2e";
 
-const MomHairBack: React.FC<{ sway: number }> = ({ sway }) => {
-  const d = `M330 700 C300 520 410 410 540 410 C670 410 780 520 750 700 C770 880 ${796 + sway} 1040 ${770 + sway} 1180 Q540 1230 ${310 + sway} 1180 C${284 + sway} 1040 310 880 330 700Z`;
+/* ------------------------------------------------------------------ */
+/* Karakter: Ibu (desain sendiri: belah tengah, kuncir di bahu, tanpa perhiasan mencolok) */
+/* ------------------------------------------------------------------ */
+const MomHairBack: React.FC = () => (
+  <g>
+    <path d="M344 760 C320 560 420 412 540 410 C660 412 760 560 736 760 C730 800 716 830 700 846 L380 846 C364 830 350 800 344 760Z" fill={HAIR} stroke={P.lineHair} strokeWidth={4} />
+  </g>
+);
+
+/** Kuncir rambut yang jatuh ke depan di atas bahu kiri layar. */
+const MomPonytail: React.FC<{ sway: number }> = ({ sway }) => {
+  const d = `M388 812 C340 900 ${306 + sway * 0.5} 1050 ${300 + sway} 1250 C${296 + sway} 1330 ${318 + sway} 1390 ${344 + sway} 1430 C${352 + sway} 1380 ${366 + sway} 1260 ${398 + sway * 0.4} 1100 C412 1000 424 900 436 846Z`;
   return (
     <g>
-      <path d={d} fill={P.hair} />
-      {[350, 395, 690, 735].map((x, i) => (
-        <path key={i} d={`M${x} 760 C${x + (i < 2 ? -14 : 14)} 900 ${x + (i < 2 ? -16 : 16) + sway * 0.6} 1050 ${x + (i < 2 ? -10 : 10) + sway} 1170`} stroke={i % 2 ? P.hairMid : P.hairLine} strokeWidth={i % 2 ? 18 : 3} fill="none" />
-      ))}
-      <path d={d} fill="none" stroke={P.lineHair} strokeWidth={4} />
+      <path d={d} fill={HAIR} stroke={P.lineHair} strokeWidth={4} />
+      <path d={`M400 900 C370 1000 ${346 + sway * 0.6} 1120 ${330 + sway} 1300 M420 930 C396 1040 ${380 + sway * 0.6} 1160 ${360 + sway} 1360`} stroke={HAIR_MID} strokeWidth={6} fill="none" strokeLinecap="round" />
+      {/* ikat rambut merah */}
+      <path d="M376 880 Q408 900 438 884 L432 912 Q404 926 372 908Z" fill="#c8343a" stroke={P.lineHair} strokeWidth={3} />
     </g>
   );
 };
+
+const MomMouth: React.FC<{ e: Expr2 }> = ({ e }) => {
+  const LIP = "#c46a62";
+  if (e.mouth === "open")
+    return (
+      <g>
+        <ellipse cx={540} cy={902} rx={26} ry={32} fill="#5a1a22" stroke={LIP} strokeWidth={8} />
+        <path d="M524 882 Q540 878 556 882 L554 890 Q540 887 526 890Z" fill="#fbf2ea" />
+        <ellipse cx={540} cy={902} rx={27} ry={33} fill="none" stroke={P.lineSkin} strokeWidth={2.4} />
+      </g>
+    );
+  const s = e.mouth === "smile" ? e.smile ?? 1 : 0;
+  const yC = 888 - s * 9;
+  return (
+    <g>
+      <path d={`M494 ${yC} C510 878 528 876 540 882 C552 876 570 878 586 ${yC} Q540 ${896 + s * 4} 494 ${yC}Z`} fill="#a8505a" stroke={P.lineSkin} strokeWidth={2.2} />
+      <path d={`M494 ${yC} Q540 ${896 + s * 4} 586 ${yC} C574 ${912 + s * 2} 506 ${912 + s * 2} 494 ${yC}Z`} fill={LIP} stroke={P.lineSkin} strokeWidth={2.2} />
+      <path d={`M494 ${yC} Q540 ${896 + s * 4} 586 ${yC}`} stroke="#5a1a22" strokeWidth={3} fill="none" strokeLinecap="round" />
+      <ellipse cx={548} cy={902} rx={10} ry={3.5} fill="#f0b0a8" opacity={0.8} />
+    </g>
+  );
+};
+
+const MomHead: React.FC<{ e: Expr2; id: string }> = ({ e, id }) => (
+  <g>
+    {[
+      { x: 376, f: 1 },
+      { x: 704, f: -1 },
+    ].map(({ x, f }) => (
+      <g key={x}>
+        <ellipse cx={x} cy={770} rx={20} ry={34} fill={P.skin} stroke={P.lineSkin} strokeWidth={3.5} />
+        <ellipse cx={x + f * 3} cy={772} rx={9} ry={20} fill={P.sh1} opacity={0.8} />
+        <circle cx={x} cy={806} r={5} fill="#e3b04a" stroke="#7a4a10" strokeWidth={1.5} />
+      </g>
+    ))}
+    <path d={FACE2} fill={P.skin} />
+    <clipPath id={`mf${id}`}>
+      <path d={FACE2} />
+    </clipPath>
+    <g clipPath={`url(#mf${id})`}>
+      <path d="M352 720 L446 720 C440 790 448 842 464 878 C484 924 508 962 548 1010 L352 1010Z" fill={P.sh1} opacity={0.45} />
+      <path d="M536 760 C524 800 518 830 526 848 C534 853 542 849 541 841 C536 820 538 790 543 762Z" fill={P.sh1} opacity={0.8} />
+    </g>
+    <path d={FACE2} fill="none" stroke={P.lineSkin} strokeWidth={4.5} />
+    <ellipse cx={455} cy={826} rx={40} ry={18} fill="url(#v2blush)" opacity={0.7} />
+    <ellipse cx={625} cy={826} rx={40} ry={18} fill="url(#v2blush)" opacity={0.7} />
+    {/* alis tipis alami */}
+    <path d={`M424 ${694 - e.browL} Q462 ${672 - e.browL} 506 ${684 - e.browL * 0.6}`} stroke="#2a1a16" strokeWidth={7} fill="none" strokeLinecap="round" />
+    <path d={`M656 ${694 - e.browR} Q618 ${672 - e.browR} 574 ${684 - e.browR * 0.6}`} stroke="#2a1a16" strokeWidth={7} fill="none" strokeLinecap="round" />
+    <Eye2 x={468} y={746} flip o={e.open} dx={e.dx} dy={e.dy} id={`me${id}L`} />
+    <Eye2 x={612} y={746} o={e.open} dx={e.dx} dy={e.dy} id={`me${id}R`} />
+    {/* kantung mata: ibu kurang tidur */}
+    <path d="M432 786 Q468 800 504 786 M576 786 Q612 800 648 786" stroke={P.sh1} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.8} />
+    <path d="M520 847 Q530 854 538 849 M542 849 Q550 854 560 847" stroke={P.lineSkin} strokeWidth={2.8} fill="none" strokeLinecap="round" />
+    <MomMouth e={e} />
+    {/* poni belah tengah */}
+    {[false, true].map((m) => (
+      <g key={String(m)} transform={m ? "translate(1080 0) scale(-1 1)" : undefined}>
+        <path d="M540 430 C480 428 408 468 378 540 C354 600 354 690 366 776 C378 704 392 644 422 600 C454 554 500 520 540 470Z" fill={HAIR} stroke={P.lineHair} strokeWidth={3.5} />
+        <path d="M530 448 C480 470 430 520 404 590 M520 466 C470 500 430 560 410 640" stroke={HAIR_MID} strokeWidth={5} fill="none" strokeLinecap="round" />
+      </g>
+    ))}
+    <path d="M454 446 Q540 420 626 446" stroke="#4a3a40" strokeWidth={9} fill="none" strokeLinecap="round" />
+    {/* helai lepas */}
+    <path d="M418 600 C400 660 410 720 396 780 M664 600 C684 660 672 720 690 780 M540 432 C560 410 590 404 606 418" stroke={P.lineHair} strokeWidth={2.4} fill="none" strokeLinecap="round" />
+  </g>
+);
 
 const NECK = "M472 930 C470 990 466 1040 456 1112 L624 1112 C614 1040 610 990 608 930Z";
 const BODY = "M180 2100 C165 1700 168 1330 255 1205 C300 1165 345 1148 395 1136 Q540 1110 685 1136 C735 1148 780 1165 825 1205 C912 1330 915 1700 900 2100Z";
@@ -171,35 +250,101 @@ const Baby: React.FC<{ t: number; cry?: boolean }> = ({ t, cry }) => (
   </g>
 );
 
+/** Lengan kapsul dari bahu (x0,y0) ke tangan (x1,y1). */
+const Arm: React.FC<{ x0: number; y0: number; x1: number; y1: number; sleeve?: boolean }> = ({ x0, y0, x1, y1, sleeve }) => {
+  const mx = (x0 + x1) / 2;
+  const my = (y0 + y1) / 2 + 40;
+  const d = `M${x0} ${y0} Q${mx} ${my} ${x1} ${y1}`;
+  return (
+    <g>
+      <path d={d} stroke={LINE} strokeWidth={96} fill="none" strokeLinecap="round" />
+      <path d={d} stroke={P.skin} strokeWidth={86} fill="none" strokeLinecap="round" />
+      {sleeve && <circle cx={x0} cy={y0} r={62} fill={DRESS} {...ink(5)} />}
+      <ellipse cx={x1} cy={y1} rx={52} ry={44} fill={P.skin} {...ink(4.5)} />
+      <path d={`M${x1 + 10} ${y1 - 24} q22 6 30 24 M${x1 + 6} ${y1} q22 6 30 24`} stroke={SKIN_SH} strokeWidth={3} fill="none" strokeLinecap="round" />
+    </g>
+  );
+};
+
+/** Ayunan bayi khas Kalimantan: kain sarung digantung pegas dari plafon. Koordinat sama dengan Ibu. */
+const AYUN_X = 1130;
+const AYUN_TOP = -700;
+const Ayunan: React.FC<{ a: number; baby?: boolean; cry?: boolean; t: number }> = ({ a, baby = true, cry, t }) => {
+  const spring = Array.from({ length: 12 })
+    .map((_, i) => `${i % 2 ? AYUN_X + 22 : AYUN_X - 22} ${380 + i * 14}`)
+    .join(" L");
+  return (
+    <g transform={`rotate(${a} ${AYUN_X} ${AYUN_TOP})`}>
+      <line x1={AYUN_X} y1={AYUN_TOP} x2={AYUN_X} y2={380} stroke="#3a2a1c" strokeWidth={8} />
+      <path d={`M${AYUN_X} 380 L${spring} L${AYUN_X} 560`} stroke="#8a8e96" strokeWidth={7} fill="none" strokeLinejoin="round" />
+      <path d={`M${AYUN_X} 560 L${AYUN_X - 140} 1000 M${AYUN_X} 560 L${AYUN_X + 140} 1000`} stroke="#3a2a1c" strokeWidth={7} />
+      {baby && (
+        <g transform={`translate(${AYUN_X - 350} ${1070 - 1388}) rotate(${Math.sin(t / 25) * 3} 350 1388)`}>
+          <ellipse cx={350} cy={1388} rx={66} ry={60} fill={P.skin} {...ink(4.5)} />
+          {cry ? (
+            <g>
+              <path d="M316 1376 l20 8 M386 1376 l-20 8" {...ink(4.5)} />
+              <ellipse cx={351} cy={1414} rx={15} ry={12} fill="#7a2030" {...ink(3)} />
+            </g>
+          ) : (
+            <path d="M314 1382 Q326 1392 338 1382 M362 1382 Q374 1392 386 1382 M344 1414 Q351 1419 358 1414" fill="none" {...ink(3.5)} />
+          )}
+        </g>
+      )}
+      <path d={`M${AYUN_X - 150} 1000 C${AYUN_X - 190} 1200 ${AYUN_X - 150} 1450 ${AYUN_X} 1500 C${AYUN_X + 150} 1450 ${AYUN_X + 190} 1200 ${AYUN_X + 150} 1000 Q${AYUN_X} 1110 ${AYUN_X - 150} 1000Z`} fill="#7a3a8a" {...ink(5)} />
+      {/* motif sarung kotak-kotak */}
+      <clipPath id="ayunClip">
+        <path d={`M${AYUN_X - 150} 1000 C${AYUN_X - 190} 1200 ${AYUN_X - 150} 1450 ${AYUN_X} 1500 C${AYUN_X + 150} 1450 ${AYUN_X + 190} 1200 ${AYUN_X + 150} 1000 Q${AYUN_X} 1110 ${AYUN_X - 150} 1000Z`} />
+      </clipPath>
+      <g clipPath="url(#ayunClip)">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <g key={i}>
+            <rect x={AYUN_X - 220} y={1040 + i * 80} width={440} height={22} fill="#e0b040" opacity={0.8} />
+            <rect x={AYUN_X - 200 + i * 80} y={980} width={18} height={560} fill="#4a1e5a" opacity={0.6} />
+          </g>
+        ))}
+      </g>
+      <path d={`M${AYUN_X - 150} 1000 Q${AYUN_X} 1110 ${AYUN_X + 150} 1000`} fill="none" {...ink(5)} />
+      <rect x={AYUN_X - 170} y={988} width={340} height={24} rx={10} fill="#6a4426" {...ink(4)} />
+    </g>
+  );
+};
+
+/** Titik tepi kiri ayunan setelah diputar (tempat tangan ibu). */
+const ayunHand = (a: number) => {
+  const r = (a * Math.PI) / 180;
+  const x = AYUN_X - 175 - AYUN_X;
+  const y = 1250 - AYUN_TOP;
+  return { x: AYUN_X + x * Math.cos(r) - y * Math.sin(r), y: AYUN_TOP + x * Math.sin(r) + y * Math.cos(r) };
+};
+
 /**
  * Ibu setengah badan. Koordinat kepala: pusat x=540, mata y=746.
- * pose: "baby" menggendong bayi | "phone" menggendong + telepon di telinga | "none" tanpa bayi.
+ * pose: "baby" menggendong bayi | "phone" + telepon di telinga | "reach" tangan kanan layar mengayun | "none".
  */
-const Mom: React.FC<{ e: Expr2; id: string; t: number; pose?: "baby" | "phone" | "none"; sway?: number; cry?: boolean }> = ({ e, id, t, pose = "baby", sway = 0, cry }) => (
+const Mom: React.FC<{ e: Expr2; id: string; t: number; pose?: "baby" | "phone" | "none" | "reach"; sway?: number; cry?: boolean; hand?: { x: number; y: number } }> = ({ e, id, t, pose = "baby", sway = 0, cry, hand }) => (
   <g>
-    <MomHairBack sway={sway} />
+    <MomHairBack />
     <path d={BODY} fill={P.skin} />
-    <path d={NECK} fill={P.skin} />
-    <path d="M440 900 L640 900 L640 1000 Q540 1068 440 1006Z" fill={SKIN_SH} opacity={0.7} clipPath={`url(#nk${id})`} />
     <clipPath id={`nk${id}`}>
       <path d={NECK} />
     </clipPath>
+    <path d={NECK} fill={P.skin} />
+    <path d="M440 900 L640 900 L640 1000 Q540 1068 440 1006Z" fill={SKIN_SH} opacity={0.7} clipPath={`url(#nk${id})`} />
     <path d="M472 930 C470 990 466 1040 460 1100 M608 930 C610 990 614 1040 620 1100" fill="none" stroke={P.lineSkin} strokeWidth={4} />
     <path d={DASTER} fill={DRESS} />
     <DressPrint id={id} d={DASTER} />
-    {/* lengan pendek daster */}
     <path d="M255 1205 C190 1300 175 1420 182 1480 L300 1490 C300 1400 310 1320 330 1260Z" fill={DRESS} {...ink(5)} />
-    <path d="M825 1205 C890 1300 905 1420 898 1480 L780 1490 C780 1400 770 1320 750 1260Z" fill={DRESS} {...ink(5)} />
-    {pose !== "none" && <Baby t={t} cry={cry} />}
-    {pose === "none" && (
-      <g>
-        <path d="M184 1478 C180 1600 200 1800 220 2100 L330 2100 C320 1820 300 1640 298 1488Z" fill={P.skin} {...ink(5)} />
-        <path d="M896 1478 C900 1600 880 1800 860 2100 L750 2100 C760 1820 780 1640 782 1488Z" fill={P.skin} {...ink(5)} />
-      </g>
+    {pose !== "reach" && <path d="M825 1205 C890 1300 905 1420 898 1480 L780 1490 C780 1400 770 1320 750 1260Z" fill={DRESS} {...ink(5)} />}
+    <MomPonytail sway={sway} />
+    {(pose === "baby" || pose === "phone") && <Baby t={t} cry={cry} />}
+    {(pose === "none" || pose === "reach") && (
+      <path d="M184 1478 C180 1600 200 1800 220 2100 L330 2100 C320 1820 300 1640 298 1488Z" fill={P.skin} {...ink(5)} />
     )}
-    {pose !== "none" && (
+    {pose === "none" && <path d="M896 1478 C900 1600 880 1800 860 2100 L750 2100 C760 1820 780 1640 782 1488Z" fill={P.skin} {...ink(5)} />}
+    {pose === "reach" && hand && <Arm x0={830} y0={1290} x1={hand.x} y1={hand.y} sleeve />}
+    {(pose === "baby" || pose === "phone") && (
       <g>
-        {/* lengan kiri layar: menopang kepala bayi */}
         <path d="M184 1478 C176 1580 210 1660 300 1690 C380 1712 470 1700 540 1676 L530 1606 C470 1626 400 1634 340 1616 C300 1600 296 1540 298 1488Z" fill={P.skin} {...ink(5)} />
         <path d="M520 1604 C560 1590 600 1600 610 1630 C618 1660 590 1684 540 1680Z" fill={P.skin} {...ink(4)} />
         <path d="M548 1612 q20 4 36 18 M544 1640 q20 4 34 18" stroke={SKIN_SH} strokeWidth={3} fill="none" strokeLinecap="round" />
@@ -207,16 +352,14 @@ const Mom: React.FC<{ e: Expr2; id: string; t: number; pose?: "baby" | "phone" |
     )}
     {pose === "baby" && (
       <g>
-        {/* lengan kanan layar: memeluk bedong */}
         <path d="M896 1478 C910 1580 880 1650 800 1690 C730 1722 660 1720 600 1700 L612 1632 C670 1648 730 1640 770 1610 C790 1590 784 1540 782 1488Z" fill={P.skin} {...ink(5)} />
         <path d="M620 1630 C580 1620 548 1640 552 1670 C556 1696 590 1708 616 1700Z" fill={P.skin} {...ink(4)} />
         <path d="M580 1640 q-14 10 -16 26 M600 1636 q-14 12 -14 30" stroke={SKIN_SH} strokeWidth={3} fill="none" strokeLinecap="round" />
       </g>
     )}
-    <HeadFront2 e={e} id={id} />
+    <MomHead e={e} id={id} />
     {pose === "phone" && (
       <g>
-        {/* lengan terangkat memegang ponsel di telinga kanan layar */}
         <path d="M898 1480 C930 1340 900 1120 820 980 L740 1010 C800 1130 810 1300 782 1488Z" fill={P.skin} {...ink(5)} />
         <rect x={690} y={690} width={74} height={150} rx={14} fill="#1c1c22" {...ink(4)} transform="rotate(14 727 765)" />
         <path d="M720 900 C700 860 700 820 726 800 C760 776 812 800 826 850 C840 900 820 960 780 990 C750 1010 730 960 720 900Z" fill={P.skin} {...ink(4.5)} />
@@ -227,106 +370,91 @@ const Mom: React.FC<{ e: Expr2; id: string; t: number; pose?: "baby" | "phone" |
 );
 
 /* ------------------------------------------------------------------ */
-/* Karakter: Kuyang (kepala melayang dengan organ bergelantungan)         */
+/* Karakter: Kuyang (kulit pucat kebiruan, rambut basah kusut, organ bergelantungan) */
 /* ------------------------------------------------------------------ */
-const KSKIN = "#d9d3c2";
-const KSH = "#a8a491";
-const KuyangHead: React.FC<{ t: number; grin?: number; stare?: number }> = ({ t, grin = 0.4, stare = 0 }) => {
+const KSKIN = "#c3cdc9";
+const KSH = "#8c9b9c";
+const KuyangHead: React.FC<{ t: number; grin?: number; stare?: number; talk?: number }> = ({ t, grin = 0.4, stare = 0, talk = 0 }) => {
   const sw = Math.sin(t / 14) * 14;
   const sw2 = Math.sin(t / 11 + 1) * 18;
-  const hair = `M330 690 C290 500 410 380 540 380 C670 380 790 500 750 690 C790 860 ${830 + sw} 1050 ${860 + sw * 1.5} 1260 L${800 + sw} 1230 L${780 + sw * 1.4} 1300 L${720 + sw} 1180 C680 1080 640 1040 600 1010 L480 1010 C440 1040 400 1080 ${360 - sw} 1180 L${300 - sw * 1.4} 1300 L${280 - sw} 1230 L${220 - sw * 1.5} 1260 C${250 - sw} 1050 290 860 330 690Z`;
-  const gut = (x0: number, a: number, len: number, w: number, c: string) =>
-    `M${x0} 1040 C${x0 + a + sw2 * 0.4} ${1040 + len * 0.3} ${x0 - a + sw2 * 0.8} ${1040 + len * 0.6} ${x0 + a * 0.5 + sw2} ${1040 + len}`;
+  const hair = `M330 690 C290 500 410 380 540 380 C670 380 790 500 750 690 C790 860 ${830 + sw} 1050 ${860 + sw * 1.5} 1260 L${820 + sw} 1220 L${812 + sw * 1.4} 1330 L${770 + sw} 1210 L${740 + sw * 1.2} 1290 L${712 + sw} 1170 C680 1080 640 1040 600 1010 L480 1010 C440 1040 400 1080 ${368 - sw} 1170 L${340 - sw * 1.2} 1290 L${310 - sw} 1210 L${268 - sw * 1.4} 1330 L${260 - sw} 1220 L${220 - sw * 1.5} 1260 C${250 - sw} 1050 290 860 330 690Z`;
+  const gut = (x0: number, a: number, len: number) => `M${x0} 1040 C${x0 + a + sw2 * 0.4} ${1040 + len * 0.3} ${x0 - a + sw2 * 0.8} ${1040 + len * 0.6} ${x0 + a * 0.5 + sw2} ${1040 + len}`;
+  const guts: [number, number, number, number, string][] = [
+    [500, 40, 330, 30, "#b8344a"],
+    [560, -50, 400, 28, "#c94a5c"],
+    [530, 60, 470, 22, "#a02838"],
+    [590, 30, 300, 20, "#d06070"],
+  ];
+  const half = 70 + grin * 40;
+  const lift = 8 + grin * 22;
+  const open = 14 + grin * 26 + talk * 20;
+  const top = `M${540 - half} ${900 - lift} Q540 ${905 - lift * 0.2} ${540 + half} ${900 - lift}`;
+  const mouth = `${top} Q540 ${910 + open} ${540 - half} ${900 - lift}Z`;
   return (
     <g>
-      {/* organ bergelantungan */}
-      <g>
-        {[
-          [500, 40, 330, 30, "#b8344a"],
-          [560, -50, 400, 28, "#c94a5c"],
-          [530, 60, 470, 22, "#a02838"],
-          [590, 30, 300, 20, "#d06070"],
-        ].map(([x, a, l, w, c], i) => (
-          <g key={i}>
-            <path d={gut(x as number, a as number, l as number, w as number, c as string)} stroke={LINE} strokeWidth={(w as number) + 9} fill="none" strokeLinecap="round" />
-            <path d={gut(x as number, a as number, l as number, w as number, c as string)} stroke={c as string} strokeWidth={w as number} fill="none" strokeLinecap="round" />
-            <path d={gut(x as number, a as number, l as number, w as number, c as string)} transform="translate(-5 0)" stroke="#f0a0a8" strokeWidth={4} fill="none" strokeLinecap="round" strokeDasharray="20 30" />
-          </g>
-        ))}
-        {/* jantung & paru-paru */}
-        <g transform={`translate(${sw2 * 0.25} 0)`}>
-          <path d="M450 1030 C420 1080 430 1160 480 1170 C520 1176 535 1120 530 1060Z" fill="#d06878" {...ink(4)} />
-          <path d="M630 1030 C660 1080 650 1160 600 1170 C560 1176 545 1120 550 1060Z" fill="#d06878" {...ink(4)} />
-          <path d="M540 1060 C510 1030 470 1060 490 1100 C505 1130 540 1150 540 1170 C540 1150 575 1130 590 1100 C610 1060 570 1030 540 1060Z" fill="#8e1a2a" {...ink(4)} />
-          <path d="M520 1072 q-12 10 -6 24" stroke="#e07080" strokeWidth={4} fill="none" strokeLinecap="round" />
+      {guts.map(([x, a, l, w, c], i) => (
+        <g key={i}>
+          <path d={gut(x, a, l)} stroke={LINE} strokeWidth={w + 9} fill="none" strokeLinecap="round" />
+          <path d={gut(x, a, l)} stroke={c} strokeWidth={w} fill="none" strokeLinecap="round" />
+          <path d={gut(x, a, l)} transform="translate(-5 0)" stroke="#f0a0a8" strokeWidth={4} fill="none" strokeLinecap="round" strokeDasharray="20 30" />
         </g>
-        {/* tetesan */}
-        {[0, 1].map((k) => {
-          const p = ((t + k * 23) % 46) / 46;
-          return <ellipse key={k} cx={500 + k * 70 + sw2 * 0.6} cy={1300 + p * 300 + k * 60} rx={7} ry={11} fill="#8e1a2a" opacity={1 - p} />;
-        })}
+      ))}
+      <g transform={`translate(${sw2 * 0.25} 0)`}>
+        <path d="M450 1030 C420 1080 430 1160 480 1170 C520 1176 535 1120 530 1060Z" fill="#d06878" {...ink(4)} />
+        <path d="M630 1030 C660 1080 650 1160 600 1170 C560 1176 545 1120 550 1060Z" fill="#d06878" {...ink(4)} />
+        <path d="M540 1060 C510 1030 470 1060 490 1100 C505 1130 540 1150 540 1170 C540 1150 575 1130 590 1100 C610 1060 570 1030 540 1060Z" fill="#8e1a2a" {...ink(4)} />
+        <path d="M520 1072 q-12 10 -6 24" stroke="#e07080" strokeWidth={4} fill="none" strokeLinecap="round" />
       </g>
-      {/* rambut belakang panjang */}
-      <path d={hair} fill="#120c10" />
-      {[360, 420, 660, 720].map((x, i) => (
-        <path key={i} d={`M${x} 760 C${x + (i < 2 ? -30 : 30)} 950 ${x + (i < 2 ? -50 : 50) + sw} 1100 ${x + (i < 2 ? -70 : 70) + sw * 1.4} 1240`} stroke="#2e2430" strokeWidth={8} fill="none" />
+      {[0, 1].map((k) => {
+        const p = ((t + k * 23) % 46) / 46;
+        return <ellipse key={k} cx={500 + k * 70 + sw2 * 0.6} cy={1300 + p * 300 + k * 60} rx={7} ry={11} fill="#8e1a2a" opacity={1 - p} />;
+      })}
+      {/* rambut belakang basah, ujung menggumpal runcing */}
+      <path d={hair} fill="#0e0a0e" />
+      {[340, 380, 420, 660, 700, 740].map((x, i) => (
+        <path key={i} d={`M${x} 760 C${x + (i < 3 ? -30 : 30)} 950 ${x + (i < 3 ? -50 : 50) + sw} 1100 ${x + (i < 3 ? -70 : 70) + sw * 1.4} 1250`} stroke={i % 2 ? "#3a3440" : "#26202a"} strokeWidth={i % 2 ? 5 : 9} fill="none" />
       ))}
       <path d={hair} fill="none" stroke="#050305" strokeWidth={4} />
-      {/* leher putus */}
       <path d="M470 960 C470 990 472 1010 480 1030 L500 1020 L520 1040 L545 1022 L570 1042 L590 1020 L604 1030 C610 1010 612 990 610 960Z" fill={KSKIN} {...ink(4)} />
       <path d="M484 1026 L500 1020 L520 1040 L545 1022 L570 1042 L590 1020 L598 1026" stroke="#8e1a2a" strokeWidth={7} fill="none" />
-      {/* wajah pucat */}
       <path d={FACE2} fill={KSKIN} />
       <clipPath id="kface">
         <path d={FACE2} />
       </clipPath>
       <g clipPath="url(#kface)">
-        <path d="M352 600 L470 600 C440 690 436 780 456 850 C476 912 506 958 550 1010 L352 1010Z" fill={KSH} opacity={0.7} />
+        <path d="M352 600 L470 600 C440 690 436 780 456 850 C476 912 506 958 550 1010 L352 1010Z" fill={KSH} opacity={0.75} />
         <path d="M430 880 Q470 930 520 960 L440 960Z M650 880 Q610 930 560 960 L640 960Z" fill={KSH} opacity={0.6} />
+        {/* urat kebiruan di pelipis & dahi */}
+        <path d="M400 620 q20 20 10 50 q-10 20 6 44 M690 610 q-24 24 -12 54 q8 20 -6 40 M560 560 q-10 24 6 40" stroke="#5e7488" strokeWidth={3} fill="none" opacity={0.8} />
       </g>
       <path d={FACE2} fill="none" {...ink(5)} />
-      {/* mata cekung */}
       {[468, 612].map((x, i) => (
         <g key={x}>
-          <ellipse cx={x} cy={752} rx={66} ry={44} fill="#6a5a5a" opacity={0.65} />
-          <path d={`M${x - 46} 752 C${x - 30} ${722 - stare * 6} ${x + 30} ${722 - stare * 6} ${x + 46} 752 C${x + 30} 778 ${x - 30} 778 ${x - 46} 752Z`} fill="#f4efe2" {...ink(4)} />
+          <ellipse cx={x} cy={752} rx={68} ry={46} fill="#4e4652" opacity={0.75} />
+          <path d={`M${x - 46} 752 C${x - 30} ${722 - stare * 6} ${x + 30} ${722 - stare * 6} ${x + 46} 752 C${x + 30} 778 ${x - 30} 778 ${x - 46} 752Z`} fill="#efe9dc" {...ink(4)} />
           <circle cx={x + (i ? -4 : 4)} cy={752} r={15 - stare * 3} fill="#c4141c" stroke="#500406" strokeWidth={3} />
           <circle cx={x + (i ? -4 : 4)} cy={752} r={5} fill="#100204" />
-          {/* urat merah */}
-          <path d={`M${x - 40} 754 l14 -4 M${x + 40} 756 l-14 -6`} stroke="#c4141c" strokeWidth={2} />
+          <path d={`M${x - 40} 754 l14 -4 M${x + 40} 756 l-14 -6 M${x - 36} 762 l12 0`} stroke="#c4141c" strokeWidth={2} />
         </g>
       ))}
-      {/* alis menukik */}
       <path d="M404 690 L512 716 L508 728 L402 704Z M676 690 L568 716 L572 728 L678 704Z" fill="#1a1012" />
-      {/* hidung */}
       <path d="M528 850 Q540 862 552 850" fill="none" {...ink(3.5)} />
       <path d="M546 780 Q552 820 546 840" stroke={KSH} strokeWidth={4} fill="none" />
-      {/* seringai bergigi */}
-      {(() => {
-        const half = 70 + grin * 40;
-        const lift = 8 + grin * 22;
-        const open = 14 + grin * 26;
-        const top = `M${540 - half} ${900 - lift} Q540 ${905 - lift * 0.2} ${540 + half} ${900 - lift}`;
-        const bot = `Q540 ${910 + open} ${540 - half} ${900 - lift}`;
-        return (
-          <g>
-            <path d={`${top} ${bot}Z`} fill="#3a0810" {...ink(4)} />
-            <clipPath id="kmouth">
-              <path d={`${top} ${bot}Z`} />
-            </clipPath>
-            <g clipPath="url(#kmouth)">
-              {Array.from({ length: 10 }).map((_, i) => {
-                const x = 540 - half + ((i + 0.5) * 2 * half) / 10;
-                return <path key={i} d={`M${x - 9} 860 L${x + 9} 860 L${x} ${905 + Math.abs(x - 540) * -0.15}Z`} fill="#f4ecd8" stroke="#6a5a4a" strokeWidth={1.5} />;
-              })}
-              <path d={`M${540 - half} ${960} L${540 + half} 960 L540 ${900 + open * 0.4}Z`} fill="none" />
-            </g>
-          </g>
-        );
-      })()}
-      {/* rambut depan belah tengah menutupi sisi wajah */}
-      <path d={`M540 400 C470 400 400 440 370 520 C340 600 350 720 330 860 C320 960 ${300 - sw * 0.5} 1060 ${290 - sw} 1120 L360 1060 C380 980 400 880 410 760 C420 640 460 520 540 440 C620 520 660 640 670 760 C680 880 700 980 720 1060 L${790 + sw} 1120 C${780 + sw * 0.5} 1060 760 960 750 860 C730 720 740 600 710 520 C680 440 610 400 540 400Z`} fill="#120c10" stroke="#050305" strokeWidth={3} />
-      <path d="M540 410 C480 470 440 560 420 680 M540 410 C600 470 640 560 660 680 M500 430 C440 520 410 640 395 800 M580 430 C640 520 670 640 685 800" stroke="#33283a" strokeWidth={4} fill="none" />
+      <path d={mouth} fill="#2a0610" stroke="#3a1a24" strokeWidth={6} />
+      <clipPath id="kmouth">
+        <path d={mouth} />
+      </clipPath>
+      <g clipPath="url(#kmouth)">
+        {Array.from({ length: 10 }).map((_, i) => {
+          const x = 540 - half + ((i + 0.5) * 2 * half) / 10;
+          return <path key={i} d={`M${x - 9} 860 L${x + 9} 860 L${x} 905Z`} fill="#e8e0c8" stroke="#6a5a4a" strokeWidth={1.5} />;
+        })}
+      </g>
+      <path d={mouth} fill="none" {...ink(3.5)} />
+      {/* rambut depan basah, helai kusut menyilang wajah */}
+      <path d={`M540 400 C470 400 400 440 370 520 C340 600 350 720 330 860 C320 960 ${300 - sw * 0.5} 1060 ${290 - sw} 1120 L360 1060 C380 980 400 880 410 760 C420 640 460 520 540 440 C620 520 660 640 670 760 C680 880 700 980 720 1060 L${790 + sw} 1120 C${780 + sw * 0.5} 1060 760 960 750 860 C730 720 740 600 710 520 C680 440 610 400 540 400Z`} fill="#0e0a0e" stroke="#050305" strokeWidth={3} />
+      <path d={`M512 430 C486 520 470 640 452 720 C444 760 440 800 ${428 + sw * 0.2} 860 M574 430 C600 540 618 640 640 740 C650 790 660 860 ${676 + sw * 0.2} 930 M530 440 C520 520 512 600 500 660`} stroke="#0e0a0e" strokeWidth={7} fill="none" strokeLinecap="round" />
+      <path d="M540 410 C480 470 440 560 420 680 M540 410 C600 470 640 560 660 680" stroke="#3a3440" strokeWidth={4} fill="none" />
     </g>
   );
 };
@@ -394,8 +522,8 @@ const Husband: React.FC<{ talk: number; smile: number; blink: boolean }> = ({ ta
 /* ------------------------------------------------------------------ */
 /* Latar                                                                 */
 /* ------------------------------------------------------------------ */
-/** Dinding papan kayu kamar dengan jendela bertirai di kiri. */
-const Room: React.FC<{ t: number; curtainWind?: number; showWindow?: boolean }> = ({ t, curtainWind = 0, showWindow = true }) => (
+/** Kamar tidur: dinding papan, kalender, foto pernikahan, bohlam. */
+const Bedroom: React.FC<{ bed?: boolean }> = ({ bed }) => (
   <g>
     <rect x={-400} y={-400} width={1880} height={2800} fill="#8c6246" />
     {Array.from({ length: 22 }).map((_, i) => (
@@ -404,7 +532,6 @@ const Room: React.FC<{ t: number; curtainWind?: number; showWindow?: boolean }> 
         <line x1={-370 + i * 90} y1={(i * 260) % 900} x2={-370 + i * 90} y2={((i * 260) % 900) + 120} stroke="#7a5238" strokeWidth={3} />
       </g>
     ))}
-    {/* kalender & foto pernikahan */}
     <rect x={800} y={420} width={170} height={230} fill="#f4efe4" {...ink(4)} />
     <rect x={800} y={420} width={170} height={60} fill="#c83a32" {...ink(4)} />
     {Array.from({ length: 12 }).map((_, i) => (
@@ -415,33 +542,81 @@ const Room: React.FC<{ t: number; curtainWind?: number; showWindow?: boolean }> 
     <circle cx={688} cy={370} r={18} fill={P.skin} />
     <circle cx={724} cy={372} r={18} fill={MSKIN} />
     <path d="M664 444 Q688 400 712 444 M700 444 Q724 400 748 444" fill="#f4efe4" />
-    {showWindow && (
-      <g>
-        {/* jendela: luar gelap kebiruan */}
-        <rect x={60} y={380} width={420} height={560} fill="#1d2a48" />
-        <circle cx={380} cy={480} r={34} fill="#e8ecd8" />
-        <path d="M60 860 Q140 760 210 840 Q280 740 360 830 Q420 770 480 840 L480 940 L60 940Z" fill="#101a2c" />
-        <rect x={60} y={380} width={420} height={560} fill="none" stroke="#4a2e1c" strokeWidth={26} />
-        <line x1={270} y1={380} x2={270} y2={940} stroke="#4a2e1c" strokeWidth={18} />
-        <rect x={30} y={930} width={480} height={36} fill="#5a3a24" {...ink(4)} />
-        {/* tirai */}
-        <path d={`M40 360 L200 360 C${190 + curtainWind * 30} 600 ${210 + curtainWind * 50} 800 ${190 + curtainWind * 60} 960 L40 960Z`} fill="#c84a3a" {...ink(4)} />
-        <path d={`M500 360 L340 360 C${350 + curtainWind * 20} 600 ${330 + curtainWind * 40} 800 ${350 + curtainWind * 50} 960 L500 960Z`} fill="#c84a3a" {...ink(4)} />
-        {[80, 130, 170, 380, 420, 460].map((x, i) => (
-          <path key={i} d={`M${x} 370 Q${x + (i < 3 ? 1 : -1) * 10 + curtainWind * 20} 660 ${x + curtainWind * 40} 950`} stroke="#9c3226" strokeWidth={6} fill="none" />
-        ))}
-        <rect x={20} y={340} width={500} height={24} rx={10} fill="#3a2414" />
-      </g>
-    )}
-    {/* lampu bohlam sederhana di plafon */}
     <line x1={540} y1={-400} x2={540} y2={120} stroke="#222" strokeWidth={4} />
     <circle cx={540} cy={150} r={30} fill="#fff4c4" {...ink(4)} />
+    {bed && (
+      <g>
+        <rect x={-300} y={1300} width={1680} height={900} fill="#e8e0cc" {...ink(5)} />
+        <path d="M-300 1300 Q540 1240 1380 1300" stroke="#c8bca0" strokeWidth={10} fill="none" />
+        <rect x={-300} y={1420} width={1680} height={60} fill="#5a8ac0" />
+      </g>
+    )}
   </g>
 );
 
-/* ------------------------------------------------------------------ */
-/* Adegan                                                                */
-/* ------------------------------------------------------------------ */
+/** Jendela bertirai (dipakai di ruang tengah). outside = isi di balik kaca. */
+const Window: React.FC<{ wind: number; outside?: React.ReactNode }> = ({ wind, outside }) => (
+  <g>
+    <clipPath id="winClip">
+      <rect x={60} y={380} width={420} height={560} />
+    </clipPath>
+    <rect x={60} y={380} width={420} height={560} fill="#1d2a48" />
+    <g clipPath="url(#winClip)">
+      <circle cx={380} cy={480} r={34} fill="#e8ecd8" />
+      <path d="M60 860 Q140 760 210 840 Q280 740 360 830 Q420 770 480 840 L480 940 L60 940Z" fill="#101a2c" />
+      {outside}
+    </g>
+    <rect x={60} y={380} width={420} height={560} fill="none" stroke="#4a2e1c" strokeWidth={26} />
+    <line x1={270} y1={380} x2={270} y2={940} stroke="#4a2e1c" strokeWidth={18} />
+    <rect x={30} y={930} width={480} height={36} fill="#5a3a24" {...ink(4)} />
+    <path d={`M40 360 L200 360 C${190 + wind * 30} 600 ${210 + wind * 50} 800 ${190 + wind * 60} 960 L40 960Z`} fill="#c84a3a" {...ink(4)} />
+    <path d={`M500 360 L340 360 C${350 + wind * 20} 600 ${330 + wind * 40} 800 ${350 + wind * 50} 960 L500 960Z`} fill="#c84a3a" {...ink(4)} />
+    {[80, 130, 170, 380, 420, 460].map((x, i) => (
+      <path key={i} d={`M${x} 370 Q${x + (i < 3 ? 1 : -1) * 10 + wind * 20} 660 ${x + wind * 40} 950`} stroke="#9c3226" strokeWidth={6} fill="none" />
+    ))}
+    <rect x={20} y={340} width={500} height={24} rx={10} fill="#3a2414" />
+  </g>
+);
+
+/** Ruang tengah: dinding anyaman bambu, jendela, jam dinding menunjuk tengah malam, tikar. */
+const LivingRoom: React.FC<{ wind?: number; outside?: React.ReactNode }> = ({ wind = 0, outside }) => (
+  <g>
+    <defs>
+      <pattern id="anyam" width={60} height={60} patternUnits="userSpaceOnUse">
+        <rect width={60} height={60} fill="#b38a58" />
+        <rect x={2} y={4} width={26} height={22} fill="#c89e68" />
+        <rect x={32} y={34} width={26} height={22} fill="#c89e68" />
+        <rect x={34} y={2} width={22} height={26} fill="#a07a4a" />
+        <rect x={4} y={32} width={22} height={26} fill="#a07a4a" />
+      </pattern>
+    </defs>
+    <rect x={-400} y={-400} width={2600} height={2800} fill="url(#anyam)" />
+    {/* balok kayu */}
+    <rect x={-400} y={250} width={2600} height={40} fill="#5a3a24" {...ink(4)} />
+    <rect x={-400} y={1500} width={2600} height={900} fill="#6a4a30" />
+    {Array.from({ length: 17 }).map((_, i) => (
+      <line key={i} x1={-400 + i * 160} y1={1500} x2={-400 + i * 160} y2={2400} stroke="#d8b878" strokeWidth={8} opacity={0.6} />
+    ))}
+    <rect x={-400} y={1490} width={2600} height={20} fill="#4a2e1c" />
+    <Window wind={wind} outside={outside} />
+    {/* jam dinding 12:00 */}
+    <g transform="translate(800 520)">
+      <circle r={86} fill="#f6f0e0" {...ink(6)} />
+      {Array.from({ length: 12 }).map((_, i) => (
+        <line key={i} x1={0} y1={-70} x2={0} y2={-60} stroke={LINE} strokeWidth={5} transform={`rotate(${i * 30})`} />
+      ))}
+      <line x1={0} y1={0} x2={0} y2={-46} stroke={LINE} strokeWidth={9} strokeLinecap="round" />
+      <line x1={0} y1={0} x2={0} y2={-64} stroke={LINE} strokeWidth={5} strokeLinecap="round" transform="rotate(4)" />
+      <circle r={7} fill="#c83a32" />
+    </g>
+    {/* rak dengan termos & radio */}
+    <rect x={680} y={760} width={300} height={18} fill="#5a3a24" {...ink(3)} />
+    <rect x={700} y={660} width={60} height={100} rx={12} fill="#3a7ac0" {...ink(4)} />
+    <rect x={790} y={690} width={150} height={70} rx={8} fill="#7a4a2a" {...ink(4)} />
+    <circle cx={830} cy={725} r={20} fill="#d8c8a8" {...ink(3)} />
+  </g>
+);
+
 const Frame: React.FC<{ children: React.ReactNode; bg?: string }> = ({ children, bg = "#000" }) => (
   <AbsoluteFill style={{ background: bg }}>
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ position: "absolute", inset: 0 }}>
@@ -453,6 +628,292 @@ const Frame: React.FC<{ children: React.ReactNode; bg?: string }> = ({ children,
 
 /** Kamera: zoom ke titik (x,y) dengan skala s. */
 const cam = (s: number, x = 540, y = 960, dx = 0, dy = 0) => `translate(${540 + dx} ${960 + dy}) scale(${s}) translate(${-x} ${-y})`;
+
+/** Tiang kayu di depan kamera (kedalaman). */
+const Pillar: React.FC<{ x: number; w?: number }> = ({ x, w = 110 }) => (
+  <g>
+    <rect x={x} y={-50} width={w} height={2020} fill="#3e2616" {...ink(6)} />
+    <rect x={x + w * 0.62} y={-50} width={w * 0.18} height={2020} fill="#5a3a24" />
+  </g>
+);
+
+/** Kemiringan kepala patah-patah. */
+const jerk = (f: number, amp = 14, step = 10) => {
+  const k = Math.floor(f / step);
+  const a0 = (rnd(k - 1) - 0.5) * 2 * amp;
+  const a1 = (rnd(k) - 0.5) * 2 * amp;
+  const l = f % step;
+  return l < 2 ? a0 + ((a1 - a0) * l) / 2 : a1;
+};
+
+/** 2-3. Ibu mengayun ayunan bayi, lalu terhenti & menoleh ke jendela. */
+const SMom: React.FC<{ part: 2 | 3 }> = ({ part }) => {
+  const f = useCurrentFrame();
+  const t = f + (part === 3 ? 165 : 0);
+  let e: Expr2;
+  let s: number;
+  let amp: number;
+  if (part === 2) {
+    const blink = f % 70 > 64;
+    e = { open: blink ? 0.08 : 0.45, dx: 14, dy: 12, browL: 2, browR: 2, mouth: "smile", smile: 0.8 };
+    s = interpolate(f, [0, 165], [0.78, 0.84]);
+    amp = 7;
+  } else {
+    const look = interpolate(f, [12, 24], [0, 1], { ...C, easing: ease });
+    e = { open: 0.45 + look * 0.5, dx: 14 - 40 * look, dy: 12 - look * 12, browL: 2 + look * 9, browR: 2 + look * 9, mouth: look > 0.5 ? "neutral" : "smile", smile: 0.8 * (1 - look) };
+    s = interpolate(f, [0, 145], [0.84, 1.0], { easing: ease });
+    amp = 7 * interpolate(f, [8, 40], [1, 0], C);
+  }
+  const a = Math.sin(t / 22) * amp;
+  return (
+    <Frame>
+      <g transform={cam(1.05 + (s - 0.78) * 0.4, 540, 900)}>
+        <LivingRoom wind={part === 3 ? Math.sin(f / 7) * 0.35 : 0} />
+      </g>
+      <g transform={`translate(${part === 3 ? interpolate(f, [0, 145], [0, 60], { easing: ease }) : 0} 0) ${cam(s, 540, 1150, -190, 240)}`}>
+        <Ayunan a={a} t={t} />
+        <Mom e={e} id={`m${part}`} t={t} pose="reach" hand={ayunHand(a)} sway={a} />
+      </g>
+      <Pillar x={-40} />
+    </Frame>
+  );
+};
+
+/** 4. Jendela: tirai bergoyang, sekelebat rambut panjang lewat di celah tirai. */
+const S4Window: React.FC = () => {
+  const f = useCurrentFrame();
+  const s = interpolate(f, [0, 100], [1.5, 2.1], { easing: ease });
+  const wind = Math.sin(f / 5) * 0.6 * interpolate(f, [0, 100], [0.4, 1]);
+  const hx = interpolate(f, [48, 84], [-80, 560], C);
+  const hair = (
+    <g transform={`translate(${hx} 0)`}>
+      <path d="M-60 360 C-70 560 -40 760 -80 960 L80 960 C50 760 70 560 60 360Z" fill="#060408" />
+      {[-40, -10, 20, 50].map((x, i) => (
+        <path key={i} d={`M${x} 380 C${x - 10} 600 ${x + 14} 800 ${x - 20 + Math.sin(f / 4 + i) * 10} 980`} stroke="#1e1824" strokeWidth={5} fill="none" />
+      ))}
+    </g>
+  );
+  return (
+    <Frame>
+      <g transform={cam(s, 270, 660)}>
+        <LivingRoom wind={wind} outside={hair} />
+      </g>
+      {[0, 1, 2].map((i) => {
+        const t0 = 8 + i * 28;
+        const op = interpolate(f, [t0, t0 + 6, t0 + 22, t0 + 30], [0, 1, 1, 0], C);
+        const sc = 0.8 + i * 0.35 + (f - t0) * 0.004;
+        return (
+          <text key={i} x={540 + (i - 1) * 180} y={1250 + i * 110} textAnchor="middle" opacity={op} transform={`rotate(${(i - 1) * 8} 540 1250)`} fontFamily="Playfair Display" fontStyle="italic" fontWeight={700} fontSize={70 * sc} fill="#fff" stroke="#140806" strokeWidth={6} paintOrder="stroke">
+            oek... oek...
+          </text>
+        );
+      })}
+    </Frame>
+  );
+};
+
+/** 5. Mengintip dari balik tirai, membeku, lalu tersentak mundur. */
+const S5Peek: React.FC = () => {
+  const f = useCurrentFrame();
+  const open = interpolate(f, [0, 30], [0, 1], { ...C, easing: ease });
+  const freeze = f > 74;
+  const flinch = interpolate(f, [76, 84], [0, 1], { ...C, easing: Easing.out(Easing.back(2)) });
+  const shake = freeze ? (rnd(f) - 0.5) * 6 : 0;
+  const e: Expr2 = freeze ? { open: 1.04, dx: -6, dy: 0, browL: 17, browR: 17, mouth: "open" } : { open: 0.85, dx: -14, dy: 0, browL: 6, browR: 6, mouth: "neutral" };
+  const cx = 1080 - open * 380;
+  return (
+    <Frame bg="#b38a58">
+      <rect width={W} height={H} fill="url(#anyamP)" />
+      <defs>
+        <pattern id="anyamP" width={60} height={60} patternUnits="userSpaceOnUse">
+          <rect width={60} height={60} fill="#b38a58" />
+          <rect x={2} y={4} width={26} height={22} fill="#c89e68" />
+          <rect x={32} y={34} width={26} height={22} fill="#c89e68" />
+        </pattern>
+      </defs>
+      <g transform={`translate(${shake} 0)`}>
+        <g transform={cam(1.75 - flinch * 0.18, 560, 800, 120 + flinch * 40, -60 + flinch * 20)}>
+          <MomHairBack />
+          <path d={NECK} fill={P.skin} />
+          <path d={DASTER} fill={DRESS} />
+          <MomHead e={e} id="peek" />
+        </g>
+        <path d={`M-100 -100 L${cx - 360} -100 C${cx - 380} 600 ${cx - 330} 1300 ${cx - 370} 2100 L-100 2100Z`} fill="#c84a3a" {...ink(6)} />
+        <path d={`M${cx} -100 L1300 -100 L1300 2100 L${cx + 20} 2100 C${cx - 20} 1300 ${cx + 30} 600 ${cx} -100Z`} fill="#c84a3a" {...ink(6)} />
+        {[0, 1, 2, 3].map((i) => (
+          <path key={i} d={`M${cx - 420 - i * 120} -100 Q${cx - 440 - i * 120} 900 ${cx - 430 - i * 120} 2100 M${cx + 80 + i * 110} -100 Q${cx + 60 + i * 110} 900 ${cx + 90 + i * 110} 2100`} stroke="#9c3226" strokeWidth={10} fill="none" />
+        ))}
+        {[0, 1, 2, 3].map((i) => (
+          <g key={i}>
+            <path d={`M${cx - 30} ${1240 + i * 50} C${cx - 10} ${1226 + i * 50} ${cx + 40} ${1226 + i * 50} ${cx + 56} ${1244 + i * 50} C${cx + 60} ${1262 + i * 50} ${cx + 40} ${1272 + i * 50} ${cx - 30} ${1280 + i * 50}Z`} fill={P.skin} {...ink(4)} />
+            <ellipse cx={cx + 42} cy={1250 + i * 50} rx={10} ry={8} fill="#f6c7b0" stroke="#b86a58" strokeWidth={2} />
+          </g>
+        ))}
+        <path d={`M${cx - 30} 1236 C${cx - 90} 1260 ${cx - 110} 1360 ${cx - 90} 1440 L${cx - 30} 1430Z`} fill={P.skin} {...ink(4)} />
+      </g>
+    </Frame>
+  );
+};
+
+/** Pemandangan luar jendela malam. */
+const NightOutside: React.FC = () => (
+  <g>
+    <rect width={W} height={H} fill="#1f2e50" />
+    <circle cx={880} cy={360} r={70} fill="#e8ecd8" />
+    <path d="M-50 1500 Q100 1300 220 1420 Q340 1260 470 1400 Q600 1280 740 1420 Q880 1300 1130 1440 L1130 1950 L-50 1950Z" fill="#132034" />
+  </g>
+);
+
+/** Bingkai jendela + tirai tepi + dinding bawah (sill) di depan kamera. */
+const WindowFrameFG: React.FC<{ sill?: number }> = ({ sill = 1720 }) => (
+  <g>
+    <rect x={0} y={sill} width={W} height={H - sill} fill="#7a5238" />
+    <rect x={-20} y={sill - 30} width={W + 40} height={50} fill="#5a3a24" {...ink(5)} />
+    <rect x={0} y={0} width={W} height={H} fill="none" stroke="#4a2e1c" strokeWidth={90} />
+    <path d="M0 0 L190 0 C170 600 200 1300 160 1720 L0 1720Z M1080 0 L890 0 C910 600 880 1300 920 1720 L1080 1720Z" fill="#c84a3a" {...ink(6)} />
+    <path d="M70 0 Q90 860 60 1720 M130 0 Q110 860 120 1720 M1010 0 Q990 860 1020 1720 M950 0 Q970 860 960 1720" stroke="#9c3226" strokeWidth={10} fill="none" />
+  </g>
+);
+
+/** Tetes darah mengalir di kaca. */
+const BloodDrip: React.FC<{ x: number; y0: number; len: number }> = ({ x, y0, len }) =>
+  len <= 0 ? null : (
+    <g>
+      <path d={`M${x - 6} ${y0} Q${x - 4} ${y0 + len * 0.5} ${x} ${y0 + len} Q${x + 4} ${y0 + len * 0.5} ${x + 6} ${y0}Z`} fill="#8e1a2a" />
+      <ellipse cx={x} cy={y0 + len} rx={10} ry={13} fill="#8e1a2a" />
+      <ellipse cx={x - 3} cy={y0 + len - 4} rx={3} ry={4} fill="#d0606a" />
+    </g>
+  );
+
+/** 6. Kuyang muncul bertahap: darah menetes di kaca, mata naik dari bawah, lalu kepala patah-patah. */
+const S6Reveal: React.FC = () => {
+  const f = useCurrentFrame();
+  const rise = interpolate(f, [14, 72], [1250, 0], { ...C, easing: Easing.out(Easing.cubic) });
+  const s = interpolate(f, [0, 165], [0.95, 1.18]);
+  const bob = f > 72 ? Math.sin((f - 72) / 16) * 18 : 0;
+  const tilt = f > 80 ? jerk(f) : 0;
+  const grin = interpolate(f, [90, 120], [0.2, 1], C);
+  return (
+    <Frame bg="#1f2e50">
+      <NightOutside />
+      <g transform={`${cam(s, 540, 860, 0, rise + bob)} rotate(${tilt} 540 760)`}>
+        <KuyangHead t={f} grin={grin} stare={interpolate(f, [60, 80], [0, 1], C)} />
+      </g>
+      <BloodDrip x={720} y0={90} len={interpolate(f, [0, 60], [0, 520], C)} />
+      <BloodDrip x={300} y0={90} len={interpolate(f, [100, 165], [0, 380], C)} />
+      <WindowFrameFG />
+    </Frame>
+  );
+};
+
+/** 7a. Ibu meraih bayi dari ayunan. */
+const S7Grab: React.FC = () => {
+  const f = useCurrentFrame();
+  const reach = interpolate(f, [0, 10], [0, 1], { ...C, easing: Easing.out(Easing.cubic) });
+  const lift = interpolate(f, [16, 38], [0, 1], { ...C, easing: Easing.in(Easing.cubic) });
+  const taken = f >= 16;
+  const a = taken ? Math.sin((f - 16) / 3) * 14 * (1 - lift * 0.5) : 0;
+  const up = -1100 * lift;
+  const hl = { x: interpolate(reach, [0, 1], [AYUN_X - 300, AYUN_X - 140]), y: interpolate(reach, [0, 1], [500, 1090]) + up };
+  const hr = { x: interpolate(reach, [0, 1], [AYUN_X + 300, AYUN_X + 140]), y: interpolate(reach, [0, 1], [500, 1090]) + up };
+  return (
+    <Frame>
+      <g transform={cam(1.25, AYUN_X, 1100)}>
+        <LivingRoom />
+        <Ayunan a={a} baby={!taken} cry t={f + 900} />
+        {taken && (
+          <g transform={`translate(0 ${up})`}>
+            <ellipse cx={AYUN_X} cy={1110} rx={190} ry={120} fill="#f2d48c" {...ink(5)} />
+            <path d={`M${AYUN_X - 170} 1140 Q${AYUN_X} 1180 ${AYUN_X + 170} 1130`} stroke="#d6a84e" strokeWidth={6} fill="none" />
+            <ellipse cx={AYUN_X} cy={1070} rx={66} ry={60} fill={P.skin} {...ink(4.5)} />
+            <path d={`M${AYUN_X - 34} 1058 l20 8 M${AYUN_X + 36} 1058 l-20 8`} {...ink(4.5)} />
+            <ellipse cx={AYUN_X + 1} cy={1096} rx={15} ry={12} fill="#7a2030" {...ink(3)} />
+          </g>
+        )}
+        <Arm x0={hl.x - 150} y0={hl.y - 380} x1={hl.x} y1={hl.y} sleeve />
+        <Arm x0={hr.x + 150} y0={hr.y - 380} x1={hr.x} y1={hr.y} sleeve />
+      </g>
+      {lift > 0.2 && (
+        <g stroke="#fff" strokeWidth={8} strokeLinecap="round" opacity={0.8}>
+          <path d="M300 1500 l0 120 M420 1560 l0 160 M660 1560 l0 160 M780 1500 l0 120" />
+        </g>
+      )}
+    </Frame>
+  );
+};
+
+/** 7b. Berlari menggendong bayi di lorong, tiang berkelebat di depan kamera. */
+const S7Run: React.FC = () => {
+  const f = useCurrentFrame();
+  const bounce = Math.abs(Math.sin(f / 4)) * -34;
+  const e: Expr2 = { open: 1, dx: 6, dy: 0, browL: 16, browR: 14, mouth: "open" };
+  return (
+    <Frame bg="#6e4c36">
+      <rect width={W} height={H} fill="#7a5238" />
+      {/* lantai papan & plafon menuju titik hilang */}
+      <path d="M0 1920 L400 1040 L680 1040 L1080 1920Z" fill="#5a3a24" />
+      <path d="M0 0 L400 560 L680 560 L1080 0Z" fill="#4a2e1c" />
+      {Array.from({ length: 7 }).map((_, i) => (
+        <line key={i} x1={400 + i * 46.6} y1={1040} x2={i * 180} y2={1920} stroke="#3a2414" strokeWidth={4} />
+      ))}
+      <rect x={400} y={560} width={280} height={480} fill="#2a1a10" {...ink(5)} />
+      {Array.from({ length: 6 }).map((_, i) => {
+        const p = (f * 0.03 + i / 6) % 1;
+        const k = 0.35 + p * p * 3;
+        const xl = 540 - 540 * k;
+        const xr = 540 + 540 * k;
+        return (
+          <g key={i} opacity={Math.min(1, (1 - p) * 4)}>
+            <rect x={xl - 60 * k} y={800 - 500 * k} width={120 * k} height={900 * k} fill="#4a2e1c" {...ink(3)} />
+            <rect x={xr - 60 * k} y={800 - 500 * k} width={120 * k} height={900 * k} fill="#4a2e1c" {...ink(3)} />
+            {i % 2 === 0 && <rect x={xl + 80 * k} y={700 - 300 * k} width={90 * k} height={110 * k} fill="#c9a24a" {...ink(3)} />}
+            <line x1={0} y1={800 + 500 * k} x2={W} y2={800 + 500 * k} stroke="#3a2414" strokeWidth={6 * k} />
+          </g>
+        );
+      })}
+      <g transform={`${cam(0.95, 540, 1150, Math.sin(f / 6) * 20, 260 + bounce)} rotate(${Math.sin(f / 4) * 4} 540 1400)`}>
+        <Mom e={e} id="run" t={f} sway={Math.sin(f / 4) * 40} cry />
+      </g>
+      {[0, 1].map((i) => {
+        const p = (f * 0.045 + i * 0.5) % 1;
+        const x = i ? 540 + 300 + p * p * 1100 : 540 - 300 - p * p * 1100 - 160 * (1 + p * 3);
+        return <Pillar key={i} x={x} w={160 * (1 + p * 3)} />;
+      })}
+    </Frame>
+  );
+};
+
+/** 7c. Pintu kamar dibanting dan dikunci grendel. */
+const S7Door: React.FC = () => {
+  const f = useCurrentFrame();
+  const w = interpolate(f, [0, 5], [0.12, 1], { ...C, easing: Easing.in(Easing.quad) });
+  const shake = f >= 5 && f < 11 ? (rnd(f) - 0.5) * 30 : 0;
+  const bolt = interpolate(f, [10, 16], [0, 1], { ...C, easing: ease });
+  const xR = 330 + 420 * w;
+  const sk = (1 - w) * 70;
+  return (
+    <Frame>
+      <g transform={`translate(${shake} ${shake * 0.4})`}>
+        <g transform={cam(1.0)}>
+          <Bedroom />
+          <rect x={300} y={470} width={480} height={1060} fill="#2a1a10" {...ink(6)} />
+          <path d={`M330 500 L${xR} ${500 + sk} L${xR} ${1500 - sk} L330 1500Z`} fill="#8a5a36" {...ink(6)} />
+          <path d={`M${330 + (xR - 330) * 0.15} ${560 + sk * 0.3} L${330 + (xR - 330) * 0.85} ${560 + sk * 0.8} L${330 + (xR - 330) * 0.85} ${960} L${330 + (xR - 330) * 0.15} 960Z M${330 + (xR - 330) * 0.15} 1040 L${330 + (xR - 330) * 0.85} 1040 L${330 + (xR - 330) * 0.85} ${1440 - sk * 0.8} L${330 + (xR - 330) * 0.15} ${1440 - sk * 0.3}Z`} fill="none" stroke="#5a3a20" strokeWidth={8} />
+          {w >= 1 && (
+            <g>
+              {/* grendel */}
+              <rect x={640} y={990} width={110} height={30} rx={6} fill="#b8b8c0" {...ink(4)} />
+              <rect x={700 + bolt * 70} y={998} width={80} height={14} rx={7} fill="#d8d8e0" {...ink(3)} />
+              <rect x={770} y={980} width={30} height={50} fill="#9898a0" {...ink(3)} />
+              <Arm x0={1000} y0={1500} x1={700 + bolt * 70} y1={1000} />
+            </g>
+          )}
+          {w < 1 && <Arm x0={xR + 300} y0={1400} x1={xR + 20} y1={1000} />}
+        </g>
+      </g>
+    </Frame>
+  );
+};
 
 /** 1. Rumah panggung di tepi sungai, malam purnama. */
 const S1House: React.FC = () => {
@@ -521,153 +982,8 @@ const S1House: React.FC = () => {
   );
 };
 
-/** 2-3. Ibu menidurkan bayi, lalu menoleh ke jendela. */
-const SMom: React.FC<{ part: 2 | 3 }> = ({ part }) => {
-  const f = useCurrentFrame();
-  const t = f + (part === 3 ? 165 : 0);
-  let e: Expr2;
-  let s: number;
-  let rock: number;
-  if (part === 2) {
-    const blink = f % 70 > 64;
-    e = { open: blink ? 0.08 : 0.5, dx: 0, dy: 10, browL: 2, browR: 2, mouth: "smile", smile: 0.8 };
-    s = interpolate(f, [0, 165], [0.82, 0.9]);
-    rock = Math.sin(f / 14) * 3;
-  } else {
-    const look = interpolate(f, [12, 26], [0, 1], { ...C, easing: ease });
-    e = { open: 0.5 + look * 0.42, dx: -24 * look, dy: 10 - look * 10, browL: 2 + look * 8, browR: 2 + look * 8, mouth: look > 0.5 ? "neutral" : "smile", smile: 0.8 * (1 - look) };
-    s = interpolate(f, [0, 145], [0.9, 1.15], { easing: ease });
-    rock = Math.sin(f / 14) * 3 * (1 - look);
-  }
-  return (
-    <Frame>
-      <g transform={cam(1 + (s - 0.8) * 0.3, 540, 960)}>
-        <Room t={t} curtainWind={part === 3 ? Math.sin(f / 8) * 0.3 : 0} />
-      </g>
-      <g transform={`${cam(s, 540, 1150, 0, 230)} rotate(${rock} 540 1600)`}>
-        <Mom e={e} id={`m${part}`} t={t} sway={rock * 2} />
-      </g>
-    </Frame>
-  );
-};
-
-/** 4. Jendela dari dalam: tirai bergoyang, suara tangisan makin dekat. */
-const S4Window: React.FC = () => {
-  const f = useCurrentFrame();
-  const s = interpolate(f, [0, 100], [1.5, 2.1], { easing: ease });
-  const wind = Math.sin(f / 5) * 0.6 * interpolate(f, [0, 100], [0.4, 1]);
-  return (
-    <Frame>
-      <g transform={cam(s, 270, 660)}>
-        <Room t={f} curtainWind={wind} />
-      </g>
-      {[0, 1, 2].map((i) => {
-        const t0 = 8 + i * 28;
-        const op = interpolate(f, [t0, t0 + 6, t0 + 22, t0 + 30], [0, 1, 1, 0], C);
-        const sc = 0.8 + i * 0.35 + (f - t0) * 0.004;
-        return (
-          <text key={i} x={540 + (i - 1) * 180} y={900 + i * 120} textAnchor="middle" opacity={op} transform={`rotate(${(i - 1) * 8} 540 900)`} fontFamily="Playfair Display" fontStyle="italic" fontWeight={700} fontSize={70 * sc} fill="#fff" stroke="#140806" strokeWidth={6} paintOrder="stroke">
-            oek... oek...
-          </text>
-        );
-      })}
-    </Frame>
-  );
-};
-
-/** 5. Mengintip dari balik tirai, membeku. */
-const S5Peek: React.FC = () => {
-  const f = useCurrentFrame();
-  const open = interpolate(f, [0, 30], [0, 1], { ...C, easing: ease });
-  const freeze = f > 74;
-  const shake = freeze ? (rnd(f) - 0.5) * 6 : 0;
-  const e: Expr2 = freeze ? { open: 1.02, dx: -6, dy: 0, browL: 16, browR: 16, mouth: "neutral" } : { open: 0.85, dx: -14, dy: 0, browL: 6, browR: 6, mouth: "neutral" };
-  const cx = 1080 - open * 380;
-  return (
-    <Frame bg="#8c6246">
-      <g transform={`translate(${shake} 0)`}>
-        <g transform={cam(1.75, 560, 800, 120, -60)}>
-          <MomHairBack sway={0} />
-          <path d={NECK} fill={P.skin} />
-          <path d={DASTER} fill={DRESS} />
-          <HeadFront2 e={e} id="peek" />
-        </g>
-        {/* tirai di depan wajah, ditarik ke kanan */}
-        <path d={`M-100 -100 L${cx - 360} -100 C${cx - 380} 600 ${cx - 330} 1300 ${cx - 370} 2100 L-100 2100Z`} fill="#c84a3a" {...ink(6)} />
-        <path d={`M${cx} -100 L1300 -100 L1300 2100 L${cx + 20} 2100 C${cx - 20} 1300 ${cx + 30} 600 ${cx} -100Z`} fill="#c84a3a" {...ink(6)} />
-        {[0, 1, 2, 3].map((i) => (
-          <path key={i} d={`M${cx - 420 - i * 120} -100 Q${cx - 440 - i * 120} 900 ${cx - 430 - i * 120} 2100 M${cx + 80 + i * 110} -100 Q${cx + 60 + i * 110} 900 ${cx + 90 + i * 110} 2100`} stroke="#9c3226" strokeWidth={10} fill="none" />
-        ))}
-        {/* jari mencengkeram tepi tirai kanan (di bawah wajah) */}
-        {[0, 1, 2, 3].map((i) => (
-          <g key={i}>
-            <path d={`M${cx - 30} ${1240 + i * 50} C${cx - 10} ${1226 + i * 50} ${cx + 40} ${1226 + i * 50} ${cx + 56} ${1244 + i * 50} C${cx + 60} ${1262 + i * 50} ${cx + 40} ${1272 + i * 50} ${cx - 30} ${1280 + i * 50}Z`} fill={P.skin} {...ink(4)} />
-            <ellipse cx={cx + 42} cy={1250 + i * 50} rx={10} ry={8} fill="#f6c7b0" stroke="#b86a58" strokeWidth={2} />
-          </g>
-        ))}
-        <path d={`M${cx - 30} 1236 C${cx - 90} 1260 ${cx - 110} 1360 ${cx - 90} 1440 L${cx - 30} 1430Z`} fill={P.skin} {...ink(4)} />
-      </g>
-    </Frame>
-  );
-};
-
-/** 6 & 12b. Kuyang melayang di depan jendela (dilihat dari dalam). */
-const SKuyang: React.FC<{ variant: "reveal" | "final" }> = ({ variant }) => {
-  const f = useCurrentFrame();
-  const fin = variant === "final";
-  const s = fin ? interpolate(f, [0, 47], [1.3, 1.6], C) : interpolate(f, [0, 165], [0.9, 1.15]);
-  const bob = Math.sin(f / 16) * 22;
-  const grin = fin ? 1 : interpolate(f, [70, 100], [0.3, 1], C);
-  const approach = fin ? 0 : interpolate(f, [0, 30], [200, 0], { ...C, easing: Easing.out(Easing.cubic) });
-  return (
-    <Frame bg="#1d2a48">
-      <rect width={W} height={H} fill="#1f2e50" />
-      {/* langit, bulan, pepohonan di luar */}
-      <circle cx={880} cy={360} r={70} fill="#e8ecd8" />
-      <path d="M-50 1500 Q100 1300 220 1420 Q340 1260 470 1400 Q600 1280 740 1420 Q880 1300 1130 1440 L1130 1950 L-50 1950Z" fill="#132034" />
-      <g transform={cam(s, 540, 860, 0, approach + bob)}>
-        <KuyangHead t={f} grin={grin} stare={fin ? 1 : 0} />
-      </g>
-      {/* bingkai jendela & tirai di tepi */}
-      <rect x={0} y={0} width={W} height={H} fill="none" stroke="#4a2e1c" strokeWidth={90} />
-      <path d="M0 0 L190 0 C170 600 200 1300 160 1920 L0 1920Z M1080 0 L890 0 C910 600 880 1300 920 1920 L1080 1920Z" fill="#c84a3a" {...ink(6)} />
-      <path d="M70 0 Q90 960 60 1920 M130 0 Q110 960 120 1920 M1010 0 Q990 960 1020 1920 M950 0 Q970 960 960 1920" stroke="#9c3226" strokeWidth={10} fill="none" />
-    </Frame>
-  );
-};
-
-/** 7. Berlari menggendong bayi di lorong rumah. */
-const S7Run: React.FC = () => {
-  const f = useCurrentFrame();
-  const bounce = Math.abs(Math.sin(f / 4)) * -30;
-  const e: Expr2 = { open: 1, dx: 6, dy: 0, browL: 16, browR: 14, mouth: "open" };
-  return (
-    <Frame bg="#6e4c36">
-      {/* lorong perspektif yang bergerak maju */}
-      <rect width={W} height={H} fill="#7a5238" />
-      <rect x={380} y={560} width={320} height={480} fill="#3a2414" {...ink(5)} />
-      {Array.from({ length: 6 }).map((_, i) => {
-        const p = ((f * 0.03 + i / 6) % 1);
-        const k = 0.35 + p * p * 3;
-        const xl = 540 - 540 * k;
-        const xr = 540 + 540 * k;
-        return (
-          <g key={i} opacity={Math.min(1, (1 - p) * 4)}>
-            <rect x={xl - 60 * k} y={800 - 500 * k} width={120 * k} height={900 * k} fill="#4a2e1c" {...ink(3)} />
-            <rect x={xr - 60 * k} y={800 - 500 * k} width={120 * k} height={900 * k} fill="#4a2e1c" {...ink(3)} />
-            <line x1={0} y1={800 + 500 * k} x2={W} y2={800 + 500 * k} stroke="#5a3a24" strokeWidth={6 * k} />
-          </g>
-        );
-      })}
-      <g transform={`${cam(0.95, 540, 1150, Math.sin(f / 6) * 20, 260 + bounce)} rotate(${Math.sin(f / 4) * 3} 540 1400)`}>
-        <Mom e={e} id="run" t={f} sway={Math.sin(f / 4) * 30} cry />
-      </g>
-    </Frame>
-  );
-};
-
-/** Layar ponsel. mode "ring" panggilan masuk, "call" sedang tersambung. */
-const Phone: React.FC<{ mode: "ring" | "call"; t: number; secs?: number }> = ({ mode, t, secs = 0 }) => (
+/** Layar ponsel. mode "ring" panggilan masuk, "call" tersambung. swipe 0..1 = tombol hijau digeser ke atas. */
+const Phone: React.FC<{ mode: "ring" | "call"; t: number; secs?: number; swipe?: number }> = ({ mode, t, secs = 0, swipe = 0 }) => (
   <g>
     <path d="M220 1920 C230 1640 270 1420 320 1300 L330 1260 L360 1460 L720 1460 L760 1080 L840 1100 C860 1400 850 1660 860 1920Z" fill={P.skin} {...ink(5)} />
     <path d="M300 1700 Q420 1660 540 1700 M560 1700 Q680 1660 800 1700" stroke={SKIN_SH} strokeWidth={4} fill="none" />
@@ -685,8 +1001,13 @@ const Phone: React.FC<{ mode: "ring" | "call"; t: number; secs?: number }> = ({ 
     {mode === "ring" ? (
       <g>
         <circle cx={430} cy={1300} r={56} fill="#e04444" />
-        <circle cx={650} cy={1300} r={56 + Math.abs(Math.sin(t / 4)) * 8} fill="#3ac46a" />
-        <path d="M410 1300 q20 -16 40 0 M630 1300 q20 -16 40 0" stroke="#fff" strokeWidth={10} fill="none" strokeLinecap="round" />
+        <path d="M410 1300 q20 -16 40 0" stroke="#fff" strokeWidth={10} fill="none" strokeLinecap="round" />
+        {swipe > 0 && <rect x={622} y={1300 - swipe * 260} width={56} height={swipe * 260} rx={28} fill="#3ac46a" opacity={0.35} />}
+        <circle cx={650} cy={1300 - swipe * 260} r={56 + (swipe ? 0 : Math.abs(Math.sin(t / 4)) * 8)} fill="#3ac46a" />
+        <path d={`M630 ${1300 - swipe * 260} q20 -16 40 0`} stroke="#fff" strokeWidth={10} fill="none" strokeLinecap="round" />
+        <text x={650} y={1400} textAnchor="middle" fontFamily="sans-serif" fontSize={24} fill="#c8d4ec">
+          geser ke atas
+        </text>
       </g>
     ) : (
       <g>
@@ -698,7 +1019,6 @@ const Phone: React.FC<{ mode: "ring" | "call"; t: number; secs?: number }> = ({ 
         <path d="M520 1300 q20 -16 40 0" stroke="#fff" strokeWidth={10} fill="none" strokeLinecap="round" />
       </g>
     )}
-    {/* jempol kiri & jari kanan menjepit sisi ponsel */}
     <path d="M300 1250 C270 1200 262 1140 286 1110 C304 1092 326 1104 334 1130 L346 1260Z" fill={P.skin} {...ink(4.5)} />
     <ellipse cx={300} cy={1124} rx={14} ry={11} fill="#f6c7b0" stroke="#b86a58" strokeWidth={2} />
     {[0, 1, 2].map((i) => (
@@ -710,16 +1030,31 @@ const Phone: React.FC<{ mode: "ring" | "call"; t: number; secs?: number }> = ({ 
   </g>
 );
 
-/** 8. Ponsel bergetar. */
+/** Jempol kanan yang menggeser tombol. */
+const Thumb: React.FC<{ x: number; y: number }> = ({ x, y }) => (
+  <g>
+    <path d={`M${x + 380} 2050 Q${x + 160} ${y + 300} ${x} ${y}`} stroke={LINE} strokeWidth={92} fill="none" strokeLinecap="round" />
+    <path d={`M${x + 380} 2050 Q${x + 160} ${y + 300} ${x} ${y}`} stroke={P.skin} strokeWidth={82} fill="none" strokeLinecap="round" />
+    <ellipse cx={x + 8} cy={y + 14} rx={22} ry={28} fill="#f6c7b0" stroke="#b86a58" strokeWidth={3} transform={`rotate(-30 ${x + 8} ${y + 14})`} />
+  </g>
+);
+
+/** 8. Ponsel bergetar, lalu jempol menggeser tombol jawab. */
 const S8Ring: React.FC = () => {
   const f = useCurrentFrame();
-  const buzz = Math.floor(f / 10) % 2 === 0 ? (rnd(f) - 0.5) * 18 : 0;
+  const ringing = f < 62;
+  const buzz = ringing && Math.floor(f / 10) % 2 === 0 ? (rnd(f) - 0.5) * 18 : 0;
+  const tIn = interpolate(f, [52, 66], [0, 1], { ...C, easing: Easing.out(Easing.cubic) });
+  const swipe = interpolate(f, [70, 80], [0, 1], { ...C, easing: ease });
+  const answered = f >= 84;
+  const sc = interpolate(f, [0, 90], [0.95, 1.05]);
   return (
-    <Frame bg="#4a5a78">
+    <Frame bg="#55667f">
       <rect width={W} height={H} fill="#55667f" />
       <path d="M0 1500 Q540 1400 1080 1500 L1080 1920 L0 1920Z" fill="#c8b48a" />
-      <g transform={`translate(${buzz} 0) ${cam(interpolate(f, [0, 90], [0.95, 1.05]), 540, 1000, 0, 60)}`}>
-        <Phone mode="ring" t={f} />
+      <g transform={`translate(${buzz} 0) ${cam(sc, 540, 1000, 0, 60)}`}>
+        <Phone mode={answered ? "call" : "ring"} t={f} secs={0} swipe={swipe} />
+        {tIn > 0 && !answered && <Thumb x={650 + (1 - tIn) * 400} y={1300 - swipe * 260 + (1 - tIn) * 500} />}
       </g>
       {buzz !== 0 && (
         <g stroke="#fff" strokeWidth={8} strokeLinecap="round">
@@ -730,51 +1065,77 @@ const S8Ring: React.FC = () => {
   );
 };
 
-/** 9. Ibu mengangkat telepon. 10. Close up, ada suara di belakangnya. */
+/** Garis kelebat untuk transisi whip pan. */
+const Streaks: React.FC<{ o: number }> = ({ o }) =>
+  o <= 0 ? null : (
+    <g opacity={o}>
+      <rect width={W} height={H} fill="#000" opacity={0.25} />
+      {Array.from({ length: 26 }).map((_, i) => (
+        <rect key={i} x={rnd(i) * 900 - 300} y={rnd(i + 40) * H} width={500 + rnd(i + 7) * 700} height={4 + rnd(i + 3) * 14} fill={i % 3 ? "#f4e8d8" : "#2a1810"} opacity={0.6} />
+      ))}
+    </g>
+  );
+
+/** 9. Ibu mengangkat telepon. 10. Close up, ada suara di belakangnya -> whip pan ke belakang. */
 const SCall: React.FC<{ part: 9 | 10 }> = ({ part }) => {
   const f = useCurrentFrame();
   let e: Expr2;
   let s: number;
   if (part === 9) {
-    e = { open: 0.86, dx: -10, dy: 4, browL: 8, browR: 8, mouth: "neutral" };
+    const blink = f % 60 > 55;
+    e = { open: blink ? 0.1 : 0.86, dx: -10, dy: 4, browL: 8, browR: 8, mouth: f % 40 < 14 && f > 30 ? "open" : "neutral" };
     s = interpolate(f, [0, 105], [0.88, 0.98]);
   } else {
     const w = interpolate(f, [40, 90], [0, 1], { ...C, easing: ease });
-    e = { open: 0.86 + w * 0.18, dx: 22 * w, dy: 0, browL: 8 + w * 10, browR: 8 + w * 10, mouth: w > 0.6 ? "open" : "neutral" };
+    e = { open: 0.86 + w * 0.2, dx: 26 * w, dy: 0, browL: 8 + w * 10, browR: 8 + w * 10, mouth: w > 0.6 ? "open" : "neutral" };
     s = interpolate(f, [0, 140], [1.35, 1.7], { easing: ease });
   }
-  const tremble = part === 10 && f > 60 ? (rnd(f) - 0.5) * 4 : 0;
+  const tremble = part === 10 && f > 60 ? (rnd(f) - 0.5) * 5 : 0;
+  const whip = part === 10 ? interpolate(f, [126, 140], [0, 1], { ...C, easing: Easing.in(Easing.cubic) }) : 0;
+  const turn = part === 10 ? interpolate(f, [96, 124], [0, 1], { ...C, easing: ease }) : 0;
   return (
     <Frame>
-      <g transform={cam(1.2, 540, 960)}>
-        <Room t={f} showWindow={false} />
+      <g transform={`translate(${-whip * 1500} 0)`}>
+        <g transform={cam(1.2, 540, 960)}>
+          <Bedroom />
+        </g>
+        <g transform={`${cam(s, 540, part === 9 ? 1150 : 800, tremble + turn * 70, part === 9 ? 230 : 0)} rotate(${turn * 8} 540 1000)`}>
+          <Mom e={e} id={`c${part}`} t={f} pose="phone" />
+        </g>
       </g>
-      <g transform={cam(s, 540, part === 9 ? 1150 : 800, tremble, part === 9 ? 230 : 0)}>
-        <Mom e={e} id={`c${part}`} t={f} pose="phone" />
-      </g>
+      <Streaks o={whip} />
     </Frame>
   );
 };
 
-/** 11. Suami duduk di tepi kasur, tersenyum. */
+/** 11. Suami duduk di tepi kasur (masuk dengan whip pan), kelambu di depan kamera. */
 const S11Husband: React.FC = () => {
   const f = useCurrentFrame();
-  const t0 = 1373 - 1365;
-  const speaking = (f > t0 && f < t0 + 30) || (f > 52 && f < 82);
+  const inn = interpolate(f, [0, 12], [1, 0], { ...C, easing: Easing.out(Easing.cubic) });
+  const speaking = (f > 8 && f < 38) || (f > 52 && f < 82);
   const talk = speaking ? Math.abs(Math.sin(f / 2.6)) * 0.9 : 0;
   const s = interpolate(f, [0, 115], [0.85, 1.0]);
+  const tilt = interpolate(f, [80, 110], [0, -6], { ...C, easing: ease });
   return (
     <Frame>
-      <g transform={cam(1.1, 540, 960)}>
-        <Room t={f} showWindow={false} />
-        {/* kasur & kelambu */}
-        <rect x={-300} y={1300} width={1680} height={900} fill="#e8e0cc" {...ink(5)} />
-        <path d="M-300 1300 Q540 1240 1380 1300" stroke="#c8bca0" strokeWidth={10} fill="none" />
-        <rect x={-300} y={1420} width={1680} height={60} fill="#5a8ac0" />
+      <defs>
+        <pattern id="net" width={16} height={16} patternUnits="userSpaceOnUse">
+          <rect width={16} height={16} fill="#ffffff" opacity={0.18} />
+          <path d="M0 0 L16 0 M0 0 L0 16" stroke="#ffffff" strokeWidth={1.5} opacity={0.5} />
+        </pattern>
+      </defs>
+      <g transform={`translate(${inn * 1500} 0)`}>
+        <g transform={cam(1.1, 540, 960)}>
+          <Bedroom bed />
+        </g>
+        <g transform={`${cam(s, 540, 1100, 0, 200)} rotate(${tilt} 540 1000)`}>
+          <Husband talk={talk} smile={0.8} blink={f > 96 && f < 101} />
+        </g>
+        {/* kelambu */}
+        <path d={`M-20 -20 L300 -20 C${280 + Math.sin(f / 20) * 10} 600 ${330 + Math.sin(f / 17) * 14} 1300 260 1940 L-20 1940Z`} fill="url(#net)" stroke="#ffffff" strokeOpacity={0.7} strokeWidth={4} />
+        <path d="M80 -20 Q100 960 60 1940 M180 -20 Q200 960 170 1940" stroke="#ffffff" strokeOpacity={0.45} strokeWidth={6} fill="none" />
       </g>
-      <g transform={cam(s, 540, 1100, 0, 200)}>
-        <Husband talk={talk} smile={0.8} blink={false} />
-      </g>
+      <Streaks o={inn} />
     </Frame>
   );
 };
@@ -786,9 +1147,30 @@ const S12Phone: React.FC = () => {
   return (
     <Frame bg="#55667f">
       <rect width={W} height={H} fill="#55667f" />
-      <g transform={`translate(${shake} ${shake * 0.5}) ${cam(interpolate(f, [0, 65], [1.0, 1.2]), 540, 900, 0, 0)}`}>
+      <g transform={`translate(${shake} ${shake * 0.5}) ${cam(interpolate(f, [0, 50], [1.0, 1.2]), 540, 900, 0, 0)}`}>
         <Phone mode="call" t={f} secs={31 + Math.floor(f / 30)} />
       </g>
+    </Frame>
+  );
+};
+
+/** 12b. Kuyang menempel di kaca jendela, berbisik meniru suami. */
+const S12Glass: React.FC = () => {
+  const f = useCurrentFrame();
+  const s = interpolate(f, [0, 135], [1.35, 1.7]);
+  const talk = f > 60 && f < 128 ? Math.abs(Math.sin(f / 2.4)) : 0;
+  const fog = 0.25 + Math.sin(f / 9) * 0.1;
+  return (
+    <Frame bg="#1f2e50">
+      <NightOutside />
+      <g transform={`${cam(s, 540, 820, 0, Math.sin(f / 18) * 10)} rotate(${f > 20 ? jerk(f, 9, 14) : 0} 540 760)`}>
+        <KuyangHead t={f} grin={talk ? 0.7 : 1} stare={1} talk={talk} />
+      </g>
+      {/* embun napas & noda darah di kaca */}
+      <ellipse cx={540} cy={1180} rx={230} ry={120} fill="#e8eef4" opacity={fog} />
+      <BloodDrip x={380} y0={300} len={interpolate(f, [0, 110], [120, 420])} />
+      <BloodDrip x={760} y0={200} len={interpolate(f, [0, 110], [260, 560])} />
+      <WindowFrameFG />
     </Frame>
   );
 };
@@ -797,7 +1179,7 @@ const S12Phone: React.FC = () => {
 const STitle: React.FC = () => {
   const f = useCurrentFrame();
   const op = interpolate(f, [2, 14], [0, 1], C);
-  const s = interpolate(f, [0, 88], [1.08, 1]);
+  const s = interpolate(f, [0, 90], [1.08, 1]);
   return (
     <AbsoluteFill style={{ background: "#0e0a0c", alignItems: "center", justifyContent: "center" }}>
       <div style={{ textAlign: "center", opacity: op, transform: `scale(${s})` }}>
@@ -816,18 +1198,20 @@ const CUTS: [number, number, React.ReactNode][] = [
   [365, 510, <SMom key="3" part={3} />],
   [510, 610, <S4Window key="4" />],
   [610, 745, <S5Peek key="5" />],
-  [745, 910, <SKuyang key="6" variant="reveal" />],
-  [910, 1030, <S7Run key="7" />],
+  [745, 910, <S6Reveal key="6" />],
+  [910, 950, <S7Grab key="7a" />],
+  [950, 1008, <S7Run key="7b" />],
+  [1008, 1030, <S7Door key="7c" />],
   [1030, 1120, <S8Ring key="8" />],
   [1120, 1225, <SCall key="9" part={9} />],
   [1225, 1365, <SCall key="10" part={10} />],
   [1365, 1480, <S11Husband key="11" />],
-  [1480, 1545, <S12Phone key="12" />],
-  [1545, 1592, <SKuyang key="12b" variant="final" />],
-  [1592, 1680, <STitle key="13" />],
+  [1480, 1530, <S12Phone key="12" />],
+  [1530, 1665, <S12Glass key="12b" />],
+  [1665, 1755, <STitle key="13" />],
 ];
 
-export const KUYANG_FRAMES = 1680;
+export const KUYANG_FRAMES = 1755;
 
 export const Kuyang: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
