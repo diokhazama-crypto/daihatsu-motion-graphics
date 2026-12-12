@@ -2,6 +2,7 @@ import { Composition, Still } from "remotion";
 import { PutriSheet } from "./PutriSheet";
 import { PutriShot } from "./PutriShot";
 import { MajapahitHoror } from "./MajapahitHoror";
+import { KUYANG_FRAMES, Kuyang } from "./Kuyang";
 import { GranMaxPromo } from "./GranMaxPromo";
 import { GranMaxIklan } from "./GranMaxIklan";
 import { MajapahitToon } from "./MajapahitToon";
@@ -53,5 +54,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="PutriShot" component={PutriShot} durationInFrames={150} fps={30} width={1080} height={1920} />
     {/* Horor 20 detik dengan narator */}
     <Composition id="MajapahitHoror" component={MajapahitHoror} durationInFrames={600} fps={30} width={1080} height={1920} />
+    {/* Kuyang: animasi dari narasi pengguna */}
+    <Composition id="Kuyang" component={Kuyang} durationInFrames={KUYANG_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
