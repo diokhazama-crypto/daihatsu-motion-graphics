@@ -168,16 +168,28 @@ const Walker: React.FC<{ f: number }> = ({ f }) => {
   const t = f / 135;
   const x = interpolate(t, [0, 1], [600, 548]);
   const y = interpolate(t, [0, 1], [1830, 1640]);
-  const s = interpolate(t, [0, 1], [1.0, 0.55]);
-  const bob = Math.abs(Math.sin(f / 4.5)) * 5;
+  const s = interpolate(t, [0, 1], [0.85, 0.45]);
+  const step = Math.sin(f / 4.5);
+  const bob = Math.abs(step) * 4;
   return (
     <g transform={`translate(${x},${y - bob}) scale(${s})`}>
-      <ellipse cx={0} cy={6} rx={40} ry={8} fill="#000" opacity={0.3} />
-      <path d="M-30 0 L-18 -110 L18 -110 L30 0Z" fill="#c22838" {...ink(4)} />
-      <path d="M-18 -110 L-28 -40 L-14 -40Z" fill="#e8b64a" />
-      <path d="M-22 -112 Q0 -122 22 -112 L18 -160 L-18 -160Z" fill="#e8a27e" {...ink(4)} />
-      <path d="M-20 -150 Q-24 -200 0 -200 Q24 -200 20 -150 L22 -60 L-22 -60Z" fill="#0d0a18" {...ink(4)} />
-      <circle cx={0} cy={-205} r={7} fill="#e8b64a" />
+      <ellipse cx={0} cy={4} rx={34} ry={7} fill="#000" opacity={0.3} />
+      {/* rambut panjang di belakang */}
+      <path d="M-16 -236 Q-18 -262 0 -262 Q18 -262 16 -236 L17 -150 L-17 -150Z" fill="#0d0a18" {...ink(3)} />
+      {/* kain panjang (langkah kaki) */}
+      <path d={`M-24 0 L-19 -150 L19 -150 L24 0 Q${step * 6} -8 -24 0Z`} fill="#c22838" {...ink(3.5)} />
+      <path d="M-19 -150 L-28 -60 L-14 -60Z" fill="#e8b64a" />
+      {/* badan atas */}
+      <path d="M-21 -150 Q0 -156 21 -150 L19 -206 Q0 -214 -19 -206Z" fill="#e8a27e" {...ink(3)} />
+      <path d="M-21 -168 L21 -168 L20 -150 L-20 -150Z" fill="#c22838" />
+      {/* lengan berayun */}
+      <path d={`M-19 -202 L${-24 - step * 6} -128`} stroke="#e8a27e" strokeWidth={7} strokeLinecap="round" />
+      <path d={`M19 -202 L${24 + step * 6} -128`} stroke="#e8a27e" strokeWidth={7} strokeLinecap="round" />
+      {/* leher + kepala (1/7 tinggi) */}
+      <rect x={-5} y={-220} width={10} height={16} fill="#e8a27e" />
+      <ellipse cx={0} cy={-238} rx={14} ry={18} fill="#e8a27e" {...ink(3)} />
+      <path d="M-15 -240 Q-16 -262 0 -262 Q16 -262 15 -240 Q0 -250 -15 -240Z" fill="#0d0a18" />
+      <circle cx={0} cy={-264} r={5} fill="#e8b64a" />
     </g>
   );
 };
@@ -331,259 +343,250 @@ const Shot1: React.FC = () => {
    SHOT 2 - Close-up putri
    ===================================================================== */
 
-const SKIN = "#f1b08c";
-const SKIN_SH = "#c97a6c";
-const HAIR = "#0e0b1c";
+const SKIN = "#e8a97f";
+const SKIN_SH = "#c07a5a";
+const SKIN_HI = "#ffd6b2";
+const HAIR = "#140d12";
+const HAIR_HI = "#4d363b";
+const GOLD2 = "#e3a43a";
 
-const FACE = "M395 760 C395 640 460 570 540 570 C620 570 685 640 685 760 C685 860 660 930 610 975 C585 998 562 1008 540 1008 C518 1008 495 998 470 975 C420 930 395 860 395 760Z";
+/* Wajah oval lembut, dagu runcing (mengikuti character sheet) */
+const FACE = "M372 690 C368 590 445 515 540 515 C635 515 712 590 708 690 C706 785 690 858 655 912 C622 962 582 990 540 994 C498 990 458 962 425 912 C390 858 374 785 372 690Z";
 
 const Eye: React.FC<{ x: number; y: number; flip?: boolean; open: number; dx: number; dy: number; id: string }> = ({ x, y, flip, open, dx, dy, id }) => {
-  const o = Math.max(0.04, open);
-  const shape = `M-44 2 C-24 ${-30 * o} 20 ${-32 * o} 44 -4 C24 16 -22 18 -44 2Z`;
+  const o = Math.max(0.05, open);
+  const shape = `M-48 6 C-34 ${-36 * o} 20 ${-40 * o} 48 -2 C30 20 -24 24 -48 6Z`;
   const idx = flip ? -dx : dx;
   return (
-    <g transform={`translate(${x},${y}) scale(${flip ? -1.15 : 1.15},1.15)`}>
-      <path d={shape} fill="#fbf2ea" />
+    <g transform={`translate(${x},${y}) scale(${flip ? -1 : 1},1)`}>
+      <path d={shape} fill="#fff8f0" />
       <clipPath id={id}>
         <path d={shape} />
       </clipPath>
       <g clipPath={`url(#${id})`}>
-        <circle cx={idx} cy={dy - 2} r={19} fill="#4a2616" />
-        <circle cx={idx} cy={dy - 2} r={13} fill="#24120c" />
-        <circle cx={idx + 6} cy={dy - 9} r={5} fill="#fff" />
-        <circle cx={idx - 6} cy={dy + 5} r={2.2} fill="#fff" opacity={0.7} />
-        {/* bayangan kelopak di bola mata */}
-        <path d={`M-50 ${-34 * o} L50 ${-34 * o} L50 ${-34 * o + 12} L-50 ${-34 * o + 12}Z`} fill="#b07a7a" opacity={0.5} />
+        <circle cx={idx - 2} cy={dy + 2} r={24} fill="url(#iris)" />
+        <circle cx={idx - 2} cy={dy + 2} r={24} fill="none" stroke="#2a140a" strokeWidth={2.5} />
+        <circle cx={idx - 2} cy={dy + 2} r={11} fill="#1a0c06" />
+        <circle cx={idx + 6} cy={dy - 7} r={6.5} fill="#fff" />
+        <circle cx={idx - 10} cy={dy + 10} r={2.6} fill="#fff" opacity={0.75} />
+        <path d={`M-60 ${-40 * o} L60 ${-40 * o} L60 ${-40 * o + 14} L-60 ${-40 * o + 14}Z`} fill="#8a5040" opacity={0.35} />
       </g>
-      {/* garis kelopak atas tebal + eyeliner bersayap */}
-      <path d={`M-46 3 C-24 ${-30 * o} 20 ${-32 * o} 44 -4 L60 -16`} fill="none" {...ink(8)} />
+      {/* kelopak atas tebal + eyeliner bersayap */}
+      <path d={`M-50 8 C-34 ${-36 * o} 20 ${-40 * o} 48 -2`} fill="none" {...ink(7)} />
+      <path d="M42 -6 L66 -18 L50 5Z" fill={INK} />
+      <path d={`M36 ${-24 * o} l9 -10 M22 ${-32 * o} l6 -11`} stroke={INK} strokeWidth={3} strokeLinecap="round" />
       {/* lipatan kelopak */}
-      <path d={`M-34 ${-22 - 14 * o} Q4 ${-38 - 14 * o} 40 ${-18 - 6 * o}`} fill="none" stroke={INK} strokeWidth={3.5} strokeLinecap="round" opacity={0.85} />
+      <path d={`M-36 ${-26 - 16 * o} Q2 ${-44 - 16 * o} 40 ${-22 - 8 * o}`} fill="none" stroke="#8a5040" strokeWidth={3.2} strokeLinecap="round" />
       {/* bulu mata bawah */}
-      <path d="M-30 13 C-10 20 18 18 40 2" fill="none" stroke="#5a2a2a" strokeWidth={2.5} />
-      <path d="M44 -4 l10 -2 M40 0 l9 3" stroke={INK} strokeWidth={3} strokeLinecap="round" />
-      {/* garis di bawah mata (gaya referensi) */}
-      <path d="M-16 30 l8 -3 M0 32 l8 -3" stroke="#a6505a" strokeWidth={2.5} strokeLinecap="round" />
+      <path d="M-40 14 C-14 24 20 20 44 4" fill="none" stroke="#6a3a2a" strokeWidth={2.5} strokeLinecap="round" />
     </g>
   );
 };
 
-const Earring: React.FC<{ x: number; y: number; a: number }> = ({ x, y, a }) => (
+/* Anting bunga emas */
+const FlowerEarring: React.FC<{ x: number; y: number; a: number }> = ({ x, y, a }) => (
   <g transform={`translate(${x},${y}) rotate(${a})`}>
-    <circle r={9} fill="#f2c45a" {...ink(3)} />
-    <line x1={0} y1={9} x2={0} y2={70} stroke="#e8b64a" strokeWidth={4} />
-    <path d="M0 70 L14 92 L0 116 L-14 92Z" fill="#f2c45a" {...ink(3)} />
-    <circle cx={0} cy={93} r={5} fill="#c22838" />
-    <path d="M0 116 Q10 132 0 146 Q-10 132 0 116Z" fill="#f2c45a" {...ink(2.5)} />
+    <line x1={0} y1={0} x2={0} y2={12} stroke={GOLD2} strokeWidth={3} />
+    <g transform="translate(0,28)">
+      {[0, 60, 120, 180, 240, 300].map((r) => (
+        <circle key={r} cx={Math.cos((r * Math.PI) / 180) * 13} cy={Math.sin((r * Math.PI) / 180) * 13} r={10} fill="#f0b43a" {...ink(2.5)} />
+      ))}
+      <circle r={8} fill="#ffd56a" {...ink(2.5)} />
+      <circle r={3} fill="#b8701a" />
+    </g>
   </g>
 );
 
+/* Poni penuh dengan ujung membulat, menyatu dengan volume rambut atas */
+const frontHair = (() => {
+  let d = "M356 772 C330 700 325 560 400 480 C450 432 500 420 540 420 C580 420 630 432 680 480 C755 560 750 700 724 772 C716 730 708 700 698 664";
+  for (let i = 0; i < 10; i++) {
+    const x0 = 698 - i * 30.8;
+    const x1 = x0 - 30.8;
+    const tip = (x0 + x1) / 2;
+    const ty = 672 + (i % 2) * 7;
+    d += ` Q${x0 - 3} ${ty} ${tip} ${ty} Q${x1 + 3} ${ty} ${x1} 658`;
+  }
+  d += " C374 700 364 730 356 772Z";
+  return d;
+})();
+
 const Shot2: React.FC = () => {
   const f = useCurrentFrame();
-  const zoom = interpolate(f, [0, 150], [1.0, 1.12], { easing: Easing.out(Easing.quad) });
+  const zoom = interpolate(f, [0, 150], [1.28, 1.42], { easing: Easing.out(Easing.quad) });
   const look = interpolate(f, [40, 78], [0, 1], { ...C, easing: ease });
   const dx = -12 + look * 12;
-  const dy = 6 - look * 6;
-  let open = 0.52 + look * 0.2;
-  // kedip
+  const dy = 5 - look * 5;
+  let open = 0.8 + look * 0.1;
   const b = f - 112;
   if (b >= 0 && b <= 7) open *= Math.abs(b - 3.5) / 3.5;
+  const smile = interpolate(f, [70, 100], [0, 1], { ...C, easing: ease });
   const tilt = interpolate(f, [0, 150], [-2.5, 1.2], { easing: ease });
   const breathe = Math.sin(f / 16) * 4;
-  const sway = Math.sin(f / 20) * 9;
-  const ear = Math.sin(f / 11) * 7;
+  const sway = Math.sin(f / 20) * 8;
+  const ear = Math.sin(f / 11) * 8;
 
   return (
     <AbsoluteFill>
       <Svg>
         <defs>
-          <Boil id="b2" f={f} scale={3} />
+          <Boil id="b2" f={f} scale={2.5} />
           <linearGradient id="bg2" x1="0" y1="0" x2="0.3" y2="1">
-            <stop offset="0" stopColor="#2b2156" />
-            <stop offset="0.6" stopColor="#4a2756" />
-            <stop offset="1" stopColor="#2a1230" />
+            <stop offset="0" stopColor="#1e0f0a" />
+            <stop offset="0.55" stopColor="#4e2410" />
+            <stop offset="1" stopColor="#7a3a16" />
           </linearGradient>
           <radialGradient id="bok" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#ffcf80" stopOpacity="0.95" />
-            <stop offset="0.7" stopColor="#ff9a50" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#ff7a40" stopOpacity="0" />
+            <stop offset="0" stopColor="#ffd890" stopOpacity="0.95" />
+            <stop offset="0.7" stopColor="#ffa050" stopOpacity="0.5" />
+            <stop offset="1" stopColor="#ff7a30" stopOpacity="0" />
           </radialGradient>
-          <radialGradient id="skinG" cx="0.62" cy="0.4" r="0.75">
-            <stop offset="0" stopColor="#ffd2b2" />
+          <radialGradient id="skinG" cx="0.55" cy="0.35" r="0.8">
+            <stop offset="0" stopColor={SKIN_HI} />
             <stop offset="0.55" stopColor={SKIN} />
-            <stop offset="1" stopColor="#d58a76" />
+            <stop offset="1" stopColor="#c98a66" />
+          </radialGradient>
+          <radialGradient id="iris" cx="0.45" cy="0.35" r="0.65">
+            <stop offset="0" stopColor="#b0703a" />
+            <stop offset="0.6" stopColor="#6a3a1a" />
+            <stop offset="1" stopColor="#3a1a0c" />
           </radialGradient>
           <radialGradient id="blush" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#ec6f78" stopOpacity="0.6" />
-            <stop offset="1" stopColor="#ec6f78" stopOpacity="0" />
+            <stop offset="0" stopColor="#e86a5c" stopOpacity="0.45" />
+            <stop offset="1" stopColor="#e86a5c" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="kembenG" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#7c1424" />
-            <stop offset="0.45" stopColor="#c0242f" />
-            <stop offset="0.8" stopColor="#d8343a" />
-            <stop offset="1" stopColor="#a01c2c" />
-          </linearGradient>
-          <linearGradient id="scarfG" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#f6cf63" />
-            <stop offset="1" stopColor="#c98a22" />
-          </linearGradient>
-          <linearGradient id="hairHi" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#6c66c4" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#8d86e0" stopOpacity="0.9" />
-            <stop offset="1" stopColor="#6c66c4" stopOpacity="0" />
+            <stop offset="0" stopColor="#5e1212" />
+            <stop offset="0.45" stopColor="#8e2020" />
+            <stop offset="0.8" stopColor="#a02a22" />
+            <stop offset="1" stopColor="#6e1616" />
           </linearGradient>
           <clipPath id="faceClip">
             <path d={FACE} />
           </clipPath>
           <filter id="blur14"><feGaussianBlur stdDeviation="14" /></filter>
-          <filter id="blur6"><feGaussianBlur stdDeviation="6" /></filter>
+          <filter id="soft18"><feGaussianBlur stdDeviation="18" /></filter>
         </defs>
 
-        {/* latar: pendopo malam, bokeh pelita */}
+        {/* latar hangat, bokeh pelita */}
         <rect width={1080} height={1920} fill="url(#bg2)" />
         <g filter="url(#blur14)">
-          <rect x={30} y={0} width={120} height={1920} fill="#5e1628" />
-          <rect x={900} y={0} width={140} height={1920} fill="#5e1628" />
-          <rect x={0} y={0} width={1080} height={180} fill="#3a0f22" />
-          <path d="M150 1400 L930 1400 L1080 1920 L0 1920Z" fill="#26102a" />
+          <rect x={30} y={0} width={120} height={1920} fill="#3a1a0e" />
+          <rect x={900} y={0} width={140} height={1920} fill="#3a1a0e" />
+          <path d="M150 1400 L930 1400 L1080 1920 L0 1920Z" fill="#2a1208" />
         </g>
         <g style={{ mixBlendMode: "screen" }}>
           {Array.from({ length: 16 }).map((_, i) => {
             const r = 30 + rnd(i) * 70;
             const x = rnd(i + 20) * 1080 + Math.sin(f / 40 + i) * 12;
             const y = 200 + rnd(i + 40) * 1100 - f * 0.15 * (1 + rnd(i));
-            return <circle key={i} cx={x} cy={y} r={r} fill="url(#bok)" opacity={0.35 + 0.35 * Math.abs(Math.sin(f / 13 + i))} />;
+            return <circle key={i} cx={x} cy={y} r={r} fill="url(#bok)" opacity={0.3 + 0.3 * Math.abs(Math.sin(f / 13 + i))} />;
           })}
         </g>
 
-        <g transform={`translate(540 860) scale(${zoom}) translate(-540 -860)`}>
+        <g transform={`translate(540 900) scale(${zoom}) translate(-540 -860)`}>
           <g transform={`translate(0 ${breathe}) rotate(${tilt} 540 1100)`} filter="url(#b2)">
-            {/* rambut belakang */}
-            <path
-              d={`M380 720 C360 560 450 478 540 478 C630 478 720 560 700 720 C722 950 ${760 + sway} 1250 ${790 + sway} 1660
-                  L ${750 + sway} 1630 L ${715 + sway} 1680 L ${670 + sway} 1640 L ${400 + sway} 1650 L ${355 + sway} 1690 L ${320 + sway} 1640 L ${290 + sway} 1670
-                  C ${318 + sway} 1250 358 950 380 720Z`}
-              fill={HAIR}
-              {...ink(6)}
-            />
-            {/* leher */}
-            <path d="M480 950 L476 1095 Q540 1128 604 1095 L600 950Z" fill={SKIN} {...ink(6)} />
-            <path d="M470 975 Q540 1070 610 975 L604 1045 Q540 1080 476 1045Z" fill={SKIN_SH} opacity={0.8} />
-            {/* bahu */}
-            <path d="M120 1560 C130 1300 280 1140 478 1082 Q540 1112 602 1082 C800 1140 950 1300 960 1560Z" fill="url(#skinG)" {...ink(6)} />
-            <path d="M120 1560 C130 1300 280 1140 478 1082 L470 1200 Q300 1220 200 1560Z" fill="#8a4f8a" opacity={0.28} />
-            <path d="M400 1170 Q450 1150 500 1160 M580 1160 Q630 1150 680 1170" stroke={SKIN_SH} strokeWidth={5} fill="none" strokeLinecap="round" />
-            {/* kalung */}
-            <path d="M440 1120 Q540 1190 640 1120" stroke="#e8b64a" strokeWidth={10} fill="none" />
-            <path d="M440 1120 Q540 1190 640 1120" fill="none" {...ink(2)} />
-            {Array.from({ length: 7 }).map((_, i) => {
-              const t = (i + 1) / 8;
-              const px = 440 + 200 * t;
-              const py = 1120 + 140 * t * (1 - t) * 2;
-              return <path key={i} d={`M${px} ${py} L${px + 7} ${py + 18} L${px} ${py + 32} L${px - 7} ${py + 18}Z`} fill="#f2c45a" {...ink(2)} />;
-            })}
-            <circle cx={540} cy={1180} r={16} fill="#c22838" {...ink(3)} />
+            {/* rambut belakang panjang + sanggul setengah */}
+            <path d={`M330 700 C300 520 410 410 540 410 C670 410 780 520 750 700 C772 950 ${790 + sway} 1250 ${812 + sway} 1720 L ${268 + sway} 1720 C ${290 + sway} 1250 308 950 330 700Z`} fill={HAIR} {...ink(6)} />
+            {[360, 410, 670, 720].map((x, i) => (
+              <path key={i} d={`M${x} 760 C${x + (i < 2 ? -18 : 18)} 1000 ${x + (i < 2 ? -24 : 24) + sway * 0.7} 1300 ${x + (i < 2 ? -30 : 30) + sway} 1700`} stroke={HAIR_HI} strokeWidth={3.5} fill="none" opacity={0.7} />
+            ))}
+            <ellipse cx={540} cy={425} rx={115} ry={42} fill={HAIR} />
+            <path d="M450 425 Q495 398 540 415 Q585 398 630 425" stroke={HAIR_HI} strokeWidth={4} fill="none" />
 
-            {/* kemben batik kawung */}
-            <path d="M225 1315 C400 1272 680 1272 855 1315 L910 1920 L170 1920Z" fill="url(#kembenG)" {...ink(7)} />
+            {/* bahu & lengan */}
+            <path d="M190 1960 C170 1700 170 1320 260 1200 C300 1165 340 1148 380 1138 C430 1122 455 1100 462 1075 Q540 1112 618 1075 C625 1100 650 1122 700 1138 C740 1148 780 1165 820 1200 C910 1320 910 1700 890 1960Z" fill="url(#skinG)" {...ink(5)} />
+            <path d="M505 1110 Q445 1118 385 1142 M575 1110 Q635 1118 695 1142" stroke={SKIN_SH} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.8} />
+
+            {/* leher */}
+            <path d="M472 930 C470 990 466 1040 456 1100 L624 1100 C614 1040 610 990 608 930Z" fill={SKIN} />
+            <path d="M472 930 C470 990 466 1040 460 1085 M608 930 C610 990 614 1040 620 1085" fill="none" {...ink(5)} />
+            <path d="M470 935 Q540 1040 610 935 L612 1010 Q540 1060 468 1010Z" fill={SKIN_SH} opacity={0.6} />
+            {/* kemben batik merah tua, motif bunga sulur emas */}
+            <path d="M268 1330 C410 1298 670 1298 812 1330 L830 1960 L250 1960Z" fill="url(#kembenG)" {...ink(6)} />
             <clipPath id="kemb">
-              <path d="M225 1315 C400 1272 680 1272 855 1315 L910 1920 L170 1920Z" />
+              <path d="M268 1330 C410 1298 670 1298 812 1330 L830 1960 L250 1960Z" />
             </clipPath>
             <g clipPath="url(#kemb)">
-              {Array.from({ length: 8 }).map((_, r) =>
-                Array.from({ length: 9 }).map((__, c) => {
-                  const cx = 200 + c * 86 + (r % 2) * 43;
-                  const cy = 1360 + r * 80;
+              {Array.from({ length: 5 }).map((_, r) =>
+                Array.from({ length: 5 }).map((__, c) => {
+                  const cx = 230 + c * 160 + (r % 2) * 80;
+                  const cy = 1390 + r * 140;
                   return (
-                    <g key={`${r}-${c}`} transform={`translate(${cx},${cy})`} opacity={0.85}>
-                      {[0, 90, 180, 270].map((a) => (
-                        <ellipse key={a} transform={`rotate(${a}) translate(0,-17)`} rx={10} ry={15} fill="none" stroke="#efc25a" strokeWidth={3.5} />
+                    <g key={`${r}-${c}`} transform={`translate(${cx},${cy}) scale(1.45) rotate(${(r * 37 + c * 23) % 40 - 20})`}>
+                      <path d="M-64 50 C-40 0 -10 70 10 20 C25 -20 50 10 64 -40" stroke={GOLD2} strokeWidth={4} fill="none" opacity={0.85} />
+                      <ellipse cx={-30} cy={34} rx={10} ry={5} transform="rotate(-30 -30 34)" fill={GOLD2} opacity={0.85} />
+                      <ellipse cx={34} cy={-6} rx={10} ry={5} transform="rotate(40 34 -6)" fill={GOLD2} opacity={0.85} />
+                      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+                        <ellipse key={a} transform={`rotate(${a}) translate(0,-13)`} rx={6} ry={11} fill="#f0b040" />
                       ))}
-                      <circle r={4} fill="#efc25a" />
+                      <circle r={6} fill="#8e2020" />
                     </g>
                   );
                 })
               )}
-              {/* lipatan kain */}
-              {[300, 420, 610, 760].map((x, i) => (
-                <path key={i} d={`M${x} 1330 Q${x + (i % 2 ? 30 : -30)} 1620 ${x + (i % 2 ? -10 : 20)} 1920`} stroke="#5a0e1c" strokeWidth={14} fill="none" opacity={0.45} />
+              {[330, 460, 620, 750].map((x, i) => (
+                <path key={i} d={`M${x} 1345 Q${x + (i % 2 ? 26 : -26)} 1620 ${x + (i % 2 ? -10 : 18)} 1960`} stroke="#3a0808" strokeWidth={12} fill="none" opacity={0.35} />
               ))}
-              <rect x={150} y={1300} width={250} height={700} fill="#3a1050" opacity={0.25} />
             </g>
-            <path d="M225 1315 C400 1272 680 1272 855 1315 L860 1350 C680 1308 400 1308 220 1350Z" fill="#e8b64a" {...ink(4)} />
-            {/* selendang emas di bahu kanan */}
-            <path d="M700 1110 C780 1140 860 1200 880 1290 C860 1420 820 1600 760 1920 L620 1920 C680 1650 720 1450 740 1320 C730 1240 700 1170 660 1130Z" fill="url(#scarfG)" {...ink(6)} />
-            <path d="M720 1180 C760 1300 740 1500 700 1900 M790 1220 C810 1350 790 1550 740 1900" stroke="#b07316" strokeWidth={5} fill="none" opacity={0.7} />
+            <path d="M268 1330 C410 1298 670 1298 812 1330" stroke="#f0b040" strokeWidth={5} fill="none" />
+            {/* sabuk emas berbunga */}
+            <path d="M256 1700 Q540 1680 824 1700 L828 1770 Q540 1750 252 1770Z" fill={GOLD2} {...ink(5)} />
+            <path d="M256 1716 Q540 1696 824 1716 M254 1754 Q540 1734 826 1754" stroke="#b8701a" strokeWidth={3} fill="none" />
+            <g transform="translate(540,1728)">
+              {[0, 60, 120, 180, 240, 300].map((r) => (
+                <ellipse key={r} transform={`rotate(${r}) translate(0,-24)`} rx={16} ry={22} fill="#f6c450" {...ink(3)} />
+              ))}
+              <circle r={16} fill="#ffd56a" {...ink(3)} />
+            </g>
 
-            {/* rambut samping belakang wajah (gelap) */}
-            <path d="M392 700 C372 860 362 1060 352 1420 L392 1440 L414 1400 C420 1100 425 900 432 760Z" fill={HAIR} {...ink(5)} />
+            {/* telinga (rambut diselipkan ke belakang) */}
+            <ellipse cx={376} cy={770} rx={20} ry={34} fill={SKIN} {...ink(4)} />
+            <path d="M372 752 Q384 768 374 790" stroke={SKIN_SH} strokeWidth={3} fill="none" />
+            <ellipse cx={704} cy={770} rx={20} ry={34} fill={SKIN} {...ink(4)} />
+            <path d="M708 752 Q696 768 706 790" stroke={SKIN_SH} strokeWidth={3} fill="none" />
 
-            {/* wajah */}
-            <path d={FACE} fill="url(#skinG)" {...ink(6)} />
+            {/* wajah + bayangan lembut */}
+            <path d={FACE} fill="url(#skinG)" {...ink(5)} />
             <g clipPath="url(#faceClip)">
-              {/* bayangan ungu sisi kiri */}
-              <ellipse cx={392} cy={820} rx={95} ry={320} fill="#7a4a9a" opacity={0.35} />
-              <path d="M395 680 Q540 760 685 680 L685 600 L395 600Z" fill="#6a3a7a" opacity={0.3} />
-              {/* rim light hangat sisi kanan */}
-              <path d={FACE} transform="translate(-9,0)" fill="none" stroke="#ffb27a" strokeWidth={10} opacity={0.85} />
+              <ellipse cx={380} cy={800} rx={70} ry={260} fill="#a85a48" opacity={0.35} filter="url(#soft18)" />
+              <rect x={360} y={630} width={360} height={70} fill="#8a4838" opacity={0.35} filter="url(#soft18)" />
+              <path d={FACE} transform="translate(-7,0)" fill="none" stroke="#ffc08a" strokeWidth={8} opacity={0.5} />
             </g>
-            {/* blush + arsir */}
-            <ellipse cx={462} cy={890} rx={50} ry={26} fill="url(#blush)" />
-            <ellipse cx={618} cy={890} rx={50} ry={26} fill="url(#blush)" />
-            {[0, 1, 2].map((i) => (
-              <g key={i}>
-                <path d={`M${444 + i * 12} 900 l9 -14`} stroke="#c0505a" strokeWidth={2.5} strokeLinecap="round" />
-                <path d={`M${606 + i * 12} 900 l9 -14`} stroke="#c0505a" strokeWidth={2.5} strokeLinecap="round" />
-              </g>
-            ))}
-            {/* alis */}
-            <path d="M428 735 Q468 708 516 726" stroke={INK} strokeWidth={6.5} fill="none" strokeLinecap="round" />
-            <path d="M652 735 Q612 708 564 726" stroke={INK} strokeWidth={6.5} fill="none" strokeLinecap="round" />
-            {/* mata */}
-            <Eye x={478} y={792} flip open={open} dx={dx} dy={dy} id="eL" />
-            <Eye x={602} y={792} open={open} dx={dx} dy={dy} id="eR" />
-            {/* hidung */}
-            <path d="M552 815 Q562 868 550 892" stroke={SKIN_SH} strokeWidth={5} fill="none" strokeLinecap="round" />
-            <path d="M524 898 Q538 908 556 898" stroke="#9a5050" strokeWidth={4} fill="none" strokeLinecap="round" />
-            {/* bibir */}
-            <path d="M496 946 C512 930 528 925 540 934 C552 925 568 930 584 946 C560 951 520 951 496 946Z" fill="#a01a2e" {...ink(4)} />
-            <path d="M496 946 C520 951 560 951 584 946 C574 976 554 984 540 984 C526 984 506 976 496 946Z" fill="#cf2a3e" {...ink(4)} />
-            <ellipse cx={552} cy={962} rx={16} ry={6} fill="#ff9a96" opacity={0.75} />
+            <ellipse cx={455} cy={818} rx={44} ry={22} fill="url(#blush)" />
+            <ellipse cx={625} cy={818} rx={44} ry={22} fill="url(#blush)" />
+            {/* alis tebal melengkung */}
+            <path d="M418 694 Q455 664 508 680 Q462 678 420 700Z" fill="#2a1810" {...ink(2)} />
+            <path d="M662 694 Q625 664 572 680 Q618 678 660 700Z" fill="#2a1810" {...ink(2)} />
+            {/* mata besar */}
+            <Eye x={468} y={744} flip open={open} dx={dx} dy={dy} id="eL" />
+            <Eye x={612} y={744} open={open} dx={dx} dy={dy} id="eR" />
+            {/* hidung kecil */}
+            <path d="M530 768 Q522 815 528 838" stroke={SKIN_SH} strokeWidth={4} fill="none" opacity={0.7} strokeLinecap="round" />
+            <path d="M520 846 Q530 853 538 848 M542 848 Q550 853 560 846" stroke="#9a5040" strokeWidth={3} fill="none" strokeLinecap="round" />
+            <ellipse cx={545} cy={832} rx={8} ry={5} fill={SKIN_HI} opacity={0.9} />
+            {/* bibir tersenyum */}
+            <g transform={`translate(0 ${-smile * 2})`}>
+              <path d="M492 886 C508 873 526 871 540 878 C554 871 572 873 588 886 C566 891 514 891 492 886Z" fill="#a8283a" {...ink(3)} />
+              <path d="M492 886 C514 891 566 891 588 886 C578 912 558 920 540 920 C522 920 502 912 492 886Z" fill="#c8384a" {...ink(3)} />
+              <ellipse cx={550} cy={904} rx={13} ry={5} fill="#f08a88" opacity={0.75} />
+              <path d={`M488 ${883 - smile * 4} Q491 888 496 887 M592 ${883 - smile * 4} Q589 888 584 887`} stroke="#8a3030" strokeWidth={3} fill="none" strokeLinecap="round" />
+            </g>
+            <path d="M526 958 Q540 965 554 958" stroke={SKIN_SH} strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.7} />
 
-            {/* poni lurus */}
-            <path
-              d="M386 744 C378 578 450 503 540 503 C630 503 702 578 694 744 L672 716 L645 732 L612 714 L578 730 L540 712 L502 730 L468 714 L435 732 L408 716Z"
-              fill={HAIR}
-              {...ink(6)}
-            />
-            <path d="M440 560 Q540 520 640 560" stroke="url(#hairHi)" strokeWidth={16} fill="none" />
-            <path d="M425 610 Q470 580 500 600 M590 595 Q630 578 660 610" stroke="#7d74c9" strokeWidth={5} fill="none" opacity={0.8} />
-            {[460, 500, 540, 580, 620].map((x) => (
-              <path key={x} d={`M${x} 540 Q${x + 4} 640 ${x} 705`} stroke="#2a2550" strokeWidth={3} fill="none" />
-            ))}
-            {/* rambut samping depan */}
-            <path d={`M396 720 C384 900 386 1150 ${400 + sway * 0.6} 1420 L ${430 + sway * 0.6} 1395 L ${448 + sway * 0.6} 1430 C 440 1150 438 900 432 760Z`} fill={HAIR} {...ink(5)} />
-            <path d={`M684 720 C696 900 694 1150 ${680 + sway * 0.6} 1420 L ${650 + sway * 0.6} 1395 L ${632 + sway * 0.6} 1430 C 640 1150 642 900 648 760Z`} fill={HAIR} {...ink(5)} />
-            <path d="M405 800 Q400 1000 412 1250" stroke="#5b55a8" strokeWidth={4} fill="none" opacity={0.7} />
-            <path d="M675 800 Q680 1000 668 1250" stroke="#5b55a8" strokeWidth={4} fill="none" opacity={0.7} />
-            {/* jamang (mahkota) emas */}
-            <g>
-              <path d="M410 600 Q540 520 670 600 L664 622 Q540 548 416 622Z" fill="#e8b64a" {...ink(4)} />
-              {[-2, -1, 0, 1, 2].map((k) => {
-                const x = 540 + k * 52;
-                const y0 = 556 + Math.abs(k) * 12 + k * k * 2;
-                const hh = k === 0 ? 70 : 44 - Math.abs(k) * 6;
-                return (
-                  <g key={k}>
-                    <path d={`M${x - 18} ${y0 + 6} Q${x} ${y0 - hh} ${x + 18} ${y0 + 6}Z`} fill="#f2c45a" {...ink(3.5)} />
-                    <circle cx={x} cy={y0 - hh * 0.35} r={k === 0 ? 9 : 6} fill={k === 0 ? "#c22838" : "#2f8f7a"} {...ink(2)} />
-                  </g>
-                );
-              })}
-            </g>
-            {/* anting */}
-            <Earring x={412} y={880} a={ear} />
-            <Earring x={668} y={880} a={-ear * 0.8} />
+            {/* rambut depan: volume atas + poni penuh */}
+            <path d={frontHair} fill={HAIR} {...ink(5)} />
+            {[1, 3, 4, 6, 8].map((i) => {
+              const x1 = 698 - i * 30.8;
+              return <path key={i} d={`M${x1 + (x1 - 540) * 0.08} 590 Q${x1 + 2} 630 ${x1} 656`} stroke={HAIR_HI} strokeWidth={3} fill="none" opacity={0.7} />;
+            })}
+            <path d="M540 440 C470 450 410 500 392 600 M540 440 C610 450 670 500 688 600" stroke={HAIR_HI} strokeWidth={3} fill="none" opacity={0.6} />
+            <path d="M430 492 Q540 456 650 492" stroke="#6a4c50" strokeWidth={14} fill="none" opacity={0.55} strokeLinecap="round" />
+            {/* helai diselipkan di belakang telinga */}
+            <path d="M362 690 Q350 740 366 790 M718 690 Q730 740 714 790" stroke={HAIR_HI} strokeWidth={3} fill="none" />
+            {/* anting bunga */}
+            <FlowerEarring x={374} y={800} a={ear} />
+            <FlowerEarring x={706} y={800} a={-ear * 0.8} />
           </g>
         </g>
 
@@ -655,12 +658,34 @@ const Shot3: React.FC = () => {
         </g>
 
         <g transform={`translate(540 1000) scale(${zoom}) translate(-540 -1000)`} filter="url(#b3)">
-          {/* badan & kerah */}
-          <path d="M60 1920 C80 1650 260 1520 420 1500 L660 1500 C820 1520 1000 1650 1020 1920Z" fill="#26493c" {...ink(7)} />
-          <path d="M300 1560 Q540 1700 780 1560 L800 1620 Q540 1770 280 1620Z" fill="#e8b64a" {...ink(5)} />
-          {Array.from({ length: 9 }).map((_, i) => (
-            <circle key={i} cx={320 + i * 55} cy={1600 + Math.sin((i / 8) * Math.PI) * 95} r={11} fill="#c22838" {...ink(3)} />
-          ))}
+          {/* ===== badan proporsional: leher kekar, bahu lebar ~2.2x kepala ===== */}
+          <path d="M-60 1920 L-60 1720 C30 1610 210 1545 385 1505 Q540 1565 695 1505 C870 1545 1050 1610 1140 1720 L1140 1920Z" fill="#26493c" {...ink(7)} />
+          <path d="M-60 1720 C30 1610 210 1545 385 1505 L400 1600 Q200 1650 60 1920 L-60 1920Z" fill="#132a24" opacity={0.55} />
+          {/* leher */}
+          <path d="M392 1180 C390 1300 385 1420 380 1520 L700 1520 C695 1420 690 1300 688 1180Z" fill="#d58a70" {...ink(7)} />
+          <path d="M392 1280 Q540 1420 688 1280 L694 1400 Q540 1500 386 1400Z" fill="#a65a58" opacity={0.6} />
+          <path d="M440 1330 L470 1500 M640 1330 L610 1500" stroke="#a65a58" strokeWidth={6} fill="none" opacity={0.7} />
+          {/* dada terbuka (V) + tepi emas */}
+          <path d="M385 1505 L540 1780 L695 1505 Q540 1565 385 1505Z" fill="#d58a70" {...ink(6)} />
+          <path d="M385 1505 L540 1780 L695 1505" stroke="#e8b64a" strokeWidth={24} fill="none" />
+          <path d="M385 1505 L540 1780 L695 1505" stroke={INK} strokeWidth={4} fill="none" />
+          {/* kalung besar */}
+          <path d="M405 1525 Q540 1680 675 1525" stroke="#e8b64a" strokeWidth={20} fill="none" />
+          {Array.from({ length: 7 }).map((_, i) => {
+            const t = (i + 1) / 8;
+            return <circle key={i} cx={405 + 270 * t} cy={1525 + 310 * t * (1 - t)} r={10} fill="#c22838" {...ink(3)} />;
+          })}
+          {/* hiasan bahu */}
+          <circle cx={150} cy={1680} r={46} fill="#e8b64a" {...ink(5)} />
+          <circle cx={930} cy={1680} r={46} fill="#e8b64a" {...ink(5)} />
+          <circle cx={150} cy={1680} r={18} fill="#c22838" {...ink(3)} />
+          <circle cx={930} cy={1680} r={18} fill="#c22838" {...ink(3)} />
+
+          {/* ===== kepala (skala 0.8 agar proporsional dengan badan) ===== */}
+          <g transform="translate(540 960) scale(0.8) translate(-540 -1000)">
+          {/* rambut samping / cambang */}
+          <path d="M180 700 C160 850 168 1000 200 1110 L262 1080 C240 980 236 850 252 720Z" fill={INK} />
+          <path d="M900 700 C920 850 912 1000 880 1110 L818 1080 C840 980 844 850 828 720Z" fill={INK} />
           {/* telinga + subeng */}
           <ellipse cx={160} cy={1000} rx={48} ry={80} fill="#d58a70" {...ink(6)} />
           <ellipse cx={920} cy={1000} rx={48} ry={80} fill="#d58a70" {...ink(6)} />
@@ -763,6 +788,7 @@ const Shot3: React.FC = () => {
               </g>
             );
           })}
+          </g>
         </g>
         <rect width={1080} height={1920} fill="#000" opacity={fadeOut} />
       </Svg>
