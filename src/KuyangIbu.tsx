@@ -107,22 +107,22 @@ export const IbuDefs: React.FC = () => (
 /* KEPALA (bisa menoleh: turn -1..1, 0 = depan, ±0.5 = 3/4)              */
 /* ================================================================== */
 const faceD = (t: number) => {
+  // digambar untuk menoleh ke kanan (sisi kanan menjauh), lalu dicerminkan bila t < 0
   const a = Math.abs(t);
-  const fl = t < 0 ? a : 0; // sisi kiri menjauh
-  const fr = t > 0 ? a : 0; // sisi kanan menjauh
-  const nl = t > 0 ? a : 0;
-  const nr = t < 0 ? a : 0;
-  const L = 372 + fl * 34 - nl * 14;
-  const R = 708 - fr * 34 + nr * 14;
-  const top = 540 + t * 24;
-  const chin = 540 + t * 66;
-  const jL = L + 50 + fl * 6;
-  const jR = R - 50 - fr * 6;
+  const X = (x: number) => (t >= 0 ? x : 1080 - x);
+  const P = (x: number, y: number) => `${X(x)} ${y}`;
+  const L = 372 - 8 * a;
+  const top = 540 + 34 * a;
+  const ft = 708 - 66 * a; // pelipis jauh
+  const cb = 708 - 44 * a; // tulang pipi jauh
+  const jx = 658 - 70 * a; // rahang jauh
+  const chin = 540 + 92 * a;
+  const jn = 422 - 6 * a; // rahang dekat
   return [
-    `M${L} 690 C${L - 4} 590 ${top - 95} 515 ${top} 515 C${top + 95} 515 ${R + 4} 590 ${R} 690`,
-    `C${R - 8 * fr} 716 ${R + 12 * fr} 742 ${R + 16 * fr + 4 * nr} 772 C${R + 20 * fr + 6 * nr} 810 ${R - 14 + 8 * nr} 862 ${jR} 912`,
-    `C${jR - (jR - chin) * 0.45} 962 ${chin + 40} 994 ${chin} 994 C${chin - 40} 994 ${jL + (chin - jL) * 0.45} 962 ${jL} 912`,
-    `C${L + 14 - 8 * nl} 862 ${L - 20 * fl - 6 * nl} 810 ${L - 16 * fl - 4 * nl} 772 C${L - 12 * fl} 742 ${L + 8 * fl} 716 ${L} 690Z`,
+    `M${P(L, 690)} C${P(L - 4, 590)} ${P(top - 95, 515)} ${P(top, 515)} C${P(top + 92 - 20 * a, 515)} ${P(ft + 4, 590)} ${P(ft, 660)}`,
+    `C${P(ft - 2, 690)} ${P(ft - 10 * a, 712)} ${P(ft - 8 * a, 730)} C${P(ft + 14 * a, 754)} ${P(cb + 2, 774)} ${P(cb, 800)}`,
+    `C${P(cb - 4, 846)} ${P(jx + 22, 884)} ${P(jx, 912)} C${P(jx - (jx - chin) * 0.45, 962)} ${P(chin + 38, 994)} ${P(chin, 994)}`,
+    `C${P(chin - 46 - 20 * a, 994)} ${P(jn + (chin - jn) * 0.42, 966 - 6 * a)} ${P(jn, 912 - 14 * a)} C${P(L + 16 - 4 * a, 858)} ${P(L + 2, 785)} ${P(L, 690)}Z`,
   ].join(" ");
 };
 
@@ -192,7 +192,7 @@ const IbuMouth: React.FC<{ e: IbuExpr; cx: number; w: number }> = ({ e, cx, w })
 
 /** Rambut belakang (di belakang kepala/leher). */
 export const IbuHairBack: React.FC<{ turn?: number }> = ({ turn = 0 }) => (
-  <g transform={`translate(${turn * -20} 0)`}>
+  <g transform={`translate(${turn * -60} 0) translate(540 0) scale(${1 + Math.abs(turn) * 0.08} 1) translate(-540 0)`}>
     <path d="M340 760 C316 556 418 404 540 402 C662 404 764 556 740 760 C734 802 720 832 704 848 L376 848 C360 832 346 802 340 760Z" fill="url(#ib_hair)" {...ln(4, "#0a0408")} />
   </g>
 );
@@ -223,7 +223,7 @@ export const IbuHead: React.FC<{ e: IbuExpr; id: string; turn?: number }> = ({ e
   const w2 = 1 - Math.max(0, t) * 0.3;
   const nx = 540 + t * 104;
   const mx = 540 + t * 84;
-  const part = 540 + t * 60;
+  const part = 540 + t * 70;
   return (
     <g>
       {/* telinga (yang jauh tertutup wajah saat menoleh) */}
@@ -284,15 +284,18 @@ export const IbuHead: React.FC<{ e: IbuExpr; id: string; turn?: number }> = ({ e
         </g>
       )}
       {/* poni belah tengah dengan kilau */}
-      {[false, true].map((m) => (
-        <g key={String(m)} transform={`translate(${t * 30} 0) ${m ? `translate(${2 * part - t * 30 * 2} 0) scale(-1 1)` : ""}`}>
-          <path d="M540 428 C478 426 406 466 376 540 C352 600 352 690 364 778 C376 706 392 646 422 600 C454 554 500 520 540 468Z" fill="url(#ib_hair)" {...ln(3.4, "#0a0408")} />
-          <path d="M530 448 C480 470 430 520 404 590 M520 466 C470 500 430 560 410 640" stroke={IB.hairMid} strokeWidth={5} fill="none" strokeLinecap="round" />
-          {/* pita kilau */}
-          <path d="M500 452 C460 470 424 506 404 552" stroke={IB.hairHi} strokeWidth={9} fill="none" strokeLinecap="round" opacity={0.55} />
-          <path d="M498 462 C470 478 446 500 430 524" stroke="#b8aac0" strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.6} />
-        </g>
-      ))}
+      {[-1, 1].map((sd) => {
+        const far = t !== 0 && Math.sign(t) === sd;
+        const kk = far ? 1 - 0.8 * Math.abs(t) : 1 + 0.15 * Math.abs(t);
+        return (
+          <g key={sd} transform={`translate(${part} 0) scale(${-sd * kk} 1) translate(-540 0)`}>
+            <path d="M540 428 C478 426 406 466 376 540 C352 600 352 690 364 778 C376 706 392 646 422 600 C454 554 500 520 540 468Z" fill="url(#ib_hair)" {...ln(3.4, "#0a0408")} />
+            <path d="M530 448 C480 470 430 520 404 590 M520 466 C470 500 430 560 410 640" stroke={IB.hairMid} strokeWidth={5} fill="none" strokeLinecap="round" />
+            <path d="M500 452 C460 470 424 506 404 552" stroke={IB.hairHi} strokeWidth={9} fill="none" strokeLinecap="round" opacity={0.55} />
+            <path d="M498 462 C470 478 446 500 430 524" stroke="#b8aac0" strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.6} />
+          </g>
+        );
+      })}
       <path d={`M${part - 84} 446 Q${part} 420 ${part + 84} 446`} stroke="#5a4a52" strokeWidth={8} fill="none" strokeLinecap="round" opacity={0.7} />
       {/* helai lepas */}
       <path d={`M${418 + t * 30} 600 C${400 + t * 30} 660 ${410 + t * 30} 720 ${396 + t * 30} 780 M${664 + t * 30} 600 C${684 + t * 30} 660 ${672 + t * 30} 720 ${690 + t * 30} 780`} stroke="#0a0408" strokeWidth={2.2} fill="none" strokeLinecap="round" />
