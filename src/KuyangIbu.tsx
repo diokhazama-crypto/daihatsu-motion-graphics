@@ -464,6 +464,18 @@ export const Hand: React.FC<{ pose: HandPose; side?: "L" | "R"; x?: number; y?: 
   return <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${(side === "L" ? -1 : 1) * s} ${s})`}>{body}</g>;
 };
 
+/** Bentuk ruas lengan meruncing dengan sedikit tonjolan otot. */
+const limb = (x0: number, y0: number, x1: number, y1: number, w0: number, w1: number, bulge: number) => {
+  const a = Math.atan2(y1 - y0, x1 - x0);
+  const nx = -Math.sin(a);
+  const ny = Math.cos(a);
+  const mx = (x0 + x1) / 2;
+  const my = (y0 + y1) / 2;
+  const wm = ((w0 + w1) / 2) * bulge;
+  const P = (x: number, y: number, w: number, sg: number) => `${x + nx * (w / 2) * sg} ${y + ny * (w / 2) * sg}`;
+  return `M${P(x0, y0, w0, 1)} Q${P(mx, my, wm * 1.02, 1)} ${P(x1, y1, w1, 1)} L${P(x1, y1, w1, -1)} Q${P(mx, my, wm, -1)} ${P(x0, y0, w0, -1)}Z`;
+};
+
 /** Lengan dua ruas (IK) dari bahu ke pergelangan, dengan lengan baju pendek. bend = arah siku. */
 export const ArmHD: React.FC<{
   sx: number; sy: number; hx: number; hy: number; bend?: 1 | -1; L1?: number; L2?: number; pose?: HandPose; side?: "L" | "R"; handRot?: number; sleeve?: boolean; hs?: number; th?: number; handAbs?: number;
@@ -488,14 +500,17 @@ export const ArmHD: React.FC<{
   const handAngle = handAbs ?? (fa * 180) / Math.PI + 90 + handRot;
   return (
     <g>
-      <path d={up} stroke={IB.line} strokeWidth={96 * th} strokeLinecap="round" fill="none" />
-      <path d={fo} stroke={IB.line} strokeWidth={76 * th} strokeLinecap="round" fill="none" />
-      <path d={up} stroke={IB.skin} strokeWidth={88 * th} strokeLinecap="round" fill="none" />
-      <path d={fo} stroke={IB.skin} strokeWidth={68 * th} strokeLinecap="round" fill="none" />
-      <path d={up} transform={`translate(${nU.x * 22} ${nU.y * 22})`} stroke={IB.sh1} strokeWidth={26} strokeLinecap="round" fill="none" opacity={0.5} filter="url(#ib_b6)" />
-      <path d={fo} transform={`translate(${nF.x * 18} ${nF.y * 18})`} stroke={IB.sh1} strokeWidth={20} strokeLinecap="round" fill="none" opacity={0.5} filter="url(#ib_b6)" />
-      <path d={fo} transform={`translate(${-nF.x * 16} ${-nF.y * 16})`} stroke={IB.skinLt} strokeWidth={10} strokeLinecap="round" fill="none" opacity={0.6} filter="url(#ib_b3)" />
-      <circle cx={ex} cy={ey} r={6} fill={IB.sh1} opacity={0.5} />
+      <path d={limb(sx, sy, ex, ey, 92 * th, 74 * th, 1.1)} fill="none" stroke={IB.line} strokeWidth={8} strokeLinejoin="round" />
+      <path d={limb(ex, ey, wx, wy, 72 * th, 54 * th, 1.12)} fill="none" stroke={IB.line} strokeWidth={8} strokeLinejoin="round" />
+      <circle cx={ex} cy={ey} r={37 * th + 4} fill={IB.line} />
+      <path d={limb(sx, sy, ex, ey, 92 * th, 74 * th, 1.1)} fill={IB.skin} />
+      <path d={limb(ex, ey, wx, wy, 72 * th, 54 * th, 1.12)} fill={IB.skin} />
+      <circle cx={ex} cy={ey} r={37 * th} fill={IB.skin} />
+      <path d={up} transform={`translate(${nU.x * 20} ${nU.y * 20})`} stroke={IB.sh1} strokeWidth={24} strokeLinecap="round" fill="none" opacity={0.5} filter="url(#ib_b6)" />
+      <path d={fo} transform={`translate(${nF.x * 13} ${nF.y * 13})`} stroke={IB.sh1} strokeWidth={16} strokeLinecap="round" fill="none" opacity={0.5} filter="url(#ib_b6)" />
+      <path d={fo} transform={`translate(${-nF.x * 12} ${-nF.y * 12})`} stroke={IB.skinLt} strokeWidth={9} strokeLinecap="round" fill="none" opacity={0.6} filter="url(#ib_b3)" />
+      {/* lipatan siku */}
+      <path d={`M${ex + nF.x * 10 - Math.cos(fa) * 8} ${ey + nF.y * 10 - Math.sin(fa) * 8} q${Math.cos(fa) * 10} ${Math.sin(fa) * 10} ${nF.x * 14} ${nF.y * 14}`} stroke={IB.sh1} strokeWidth={3} fill="none" strokeLinecap="round" />
       {sleeve && (
         <g>
           <path d={`M${sx} ${sy} L${slx} ${sly}`} stroke={IB.dressLine} strokeWidth={126} strokeLinecap="round" fill="none" />
@@ -544,7 +559,7 @@ export const Ibu: React.FC<{
       {(pose === "baby" || pose === "phone" || pose === "hold2") && <BabyHeld x={560} y={1640} rot={-78 + Math.sin(t / 30) * 2} s={0.52} mood={baby} id={id} />}
       {pose === "baby" && <ArmHD sx={R.x} sy={R.y} hx={700} hy={1720} bend={-1} L1={320} L2={320} pose="cradle" side="R" handRot={-20} />}
       {pose === "none" && <ArmHD sx={R.x} sy={R.y} hx={830} hy={1900} bend={1} pose="relax" side="R" />}
-      {pose === "reach" && hand && <ArmHD sx={R.x} sy={R.y} hx={hand.x} hy={hand.y} bend={1} L1={330} L2={310} pose="grip" side="R" handRot={0} />}
+      {pose === "reach" && hand && <ArmHD sx={R.x} sy={R.y} hx={hand.x - 6} hy={hand.y + 58} bend={1} L1={300} L2={290} pose="grip" side="R" handAbs={-8} />}
       <IbuHead e={e} id={id} turn={turn} />
       {pose === "phone" && (
         <g>

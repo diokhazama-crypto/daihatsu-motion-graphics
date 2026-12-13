@@ -123,14 +123,13 @@ const Ayunan: React.FC<{ a: number; baby?: boolean; cry?: boolean; t: number }> 
   );
 };
 
-/** Titik tepi kiri ayunan setelah diputar (tempat tangan ibu). */
+/** Ujung kiri palang kayu ayunan setelah diputar (tempat tangan ibu menggenggam). */
 const ayunHand = (a: number) => {
   const r = (a * Math.PI) / 180;
-  const x = AYUN_X - 175 - AYUN_X;
-  const y = 1250 - AYUN_TOP;
+  const x = -158;
+  const y = 1000 - AYUN_TOP;
   return { x: AYUN_X + x * Math.cos(r) - y * Math.sin(r), y: AYUN_TOP + x * Math.sin(r) + y * Math.cos(r) };
 };
-
 
 const Frame: React.FC<{ children: React.ReactNode; bg?: string }> = ({ children, bg = "#000" }) => (
   <AbsoluteFill style={{ background: bg }}>
