@@ -107,13 +107,23 @@ export const IbuDefs: React.FC = () => (
 /* KEPALA (bisa menoleh: turn -1..1, 0 = depan, ±0.5 = 3/4)              */
 /* ================================================================== */
 const faceD = (t: number) => {
-  const L = 372 - t * 10 + Math.max(0, -t) * 50;
-  const R = 708 - t * 10 - Math.max(0, t) * 50;
-  const top = 540 + t * 26;
-  const chin = 540 + t * 70;
-  const jL = L + 50;
-  const jR = R - 50;
-  return `M${L} 690 C${L - 4} 590 ${top - 95} 515 ${top} 515 C${top + 95} 515 ${R + 4} 590 ${R} 690 C${R - 2} 785 ${R - 16} 858 ${jR} 912 C${jR - (jR - chin) * 0.45} 962 ${chin + 40} 994 ${chin} 994 C${chin - 40} 994 ${jL + (chin - jL) * 0.45} 962 ${jL} 912 C${L + 16} 858 ${L + 2} 785 ${L} 690Z`;
+  const a = Math.abs(t);
+  const fl = t < 0 ? a : 0; // sisi kiri menjauh
+  const fr = t > 0 ? a : 0; // sisi kanan menjauh
+  const nl = t > 0 ? a : 0;
+  const nr = t < 0 ? a : 0;
+  const L = 372 + fl * 34 - nl * 14;
+  const R = 708 - fr * 34 + nr * 14;
+  const top = 540 + t * 24;
+  const chin = 540 + t * 66;
+  const jL = L + 50 + fl * 6;
+  const jR = R - 50 - fr * 6;
+  return [
+    `M${L} 690 C${L - 4} 590 ${top - 95} 515 ${top} 515 C${top + 95} 515 ${R + 4} 590 ${R} 690`,
+    `C${R - 8 * fr} 716 ${R + 12 * fr} 742 ${R + 16 * fr + 4 * nr} 772 C${R + 20 * fr + 6 * nr} 810 ${R - 14 + 8 * nr} 862 ${jR} 912`,
+    `C${jR - (jR - chin) * 0.45} 962 ${chin + 40} 994 ${chin} 994 C${chin - 40} 994 ${jL + (chin - jL) * 0.45} 962 ${jL} 912`,
+    `C${L + 14 - 8 * nl} 862 ${L - 20 * fl - 6 * nl} 810 ${L - 16 * fl - 4 * nl} 772 C${L - 12 * fl} 742 ${L + 8 * fl} 716 ${L} 690Z`,
+  ].join(" ");
 };
 
 export type IbuExpr = Expr2 & { talk?: number; tear?: boolean };
@@ -207,10 +217,10 @@ export const IbuPonytail: React.FC<{ sway?: number; turn?: number }> = ({ sway =
 export const IbuHead: React.FC<{ e: IbuExpr; id: string; turn?: number }> = ({ e, id, turn = 0 }) => {
   const t = turn;
   const fd = faceD(t);
-  const ex1 = 468 + t * 62 + Math.max(0, -t) * 30;
-  const ex2 = 612 + t * 62 - Math.max(0, t) * 30;
-  const w1 = 1 - Math.max(0, -t) * 0.5;
-  const w2 = 1 - Math.max(0, t) * 0.5;
+  const ex1 = 468 + t * 62 + Math.max(0, -t) * 22;
+  const ex2 = 612 + t * 62 - Math.max(0, t) * 22;
+  const w1 = 1 - Math.max(0, -t) * 0.3;
+  const w2 = 1 - Math.max(0, t) * 0.3;
   const nx = 540 + t * 104;
   const mx = 540 + t * 84;
   const part = 540 + t * 60;
@@ -259,6 +269,13 @@ export const IbuHead: React.FC<{ e: IbuExpr; id: string; turn?: number }> = ({ e
       <path d={`M${nx - 4} 770 C${nx - 10 + t * 14} 808 ${nx - 16 + t * 20} 832 ${nx - 6 + t * 16} 846`} stroke={IB.sh1} strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.7} />
       <path d={`M${nx - 20} 846 Q${nx - 10} 856 ${nx - 2} 850 M${nx + 2} 850 Q${nx + 10} 856 ${nx + 20} 846`} {...ln(2.8)} fill="none" />
       <ellipse cx={nx + 4} cy={834} rx={7} ry={5} fill={IB.hi} opacity={0.7} />
+      {Math.abs(t) > 0.15 && (
+        <g opacity={Math.min(1, (Math.abs(t) - 0.15) * 4)}>
+          {/* batang & ujung hidung menonjol saat menoleh */}
+          <path d={`M${nx - t * 34} 768 C${nx - t * 10} 800 ${nx + t * 22} 830 ${nx + t * 30} 846 C${nx + t * 26} 856 ${nx + t * 6} 858 ${nx - t * 8} 852`} {...ln(3)} fill="none" />
+          <path d={`M${nx - t * 34} 776 C${nx - t * 18} 806 ${nx} 830 ${nx + t * 8} 844`} stroke={IB.sh1} strokeWidth={8} fill="none" opacity={0.5} filter="url(#ib_b3)" />
+        </g>
+      )}
       <IbuMouth e={e} cx={mx} w={1 - Math.abs(t) * 0.25} />
       {e.tear && (
         <g>
