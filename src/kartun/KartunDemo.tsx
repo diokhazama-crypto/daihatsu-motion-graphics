@@ -1,9 +1,9 @@
 import "@fontsource/barlow-condensed/700.css";
 import "@fontsource/barlow-condensed/800.css";
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, Sequence, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Easing, staticFile, interpolate, Sequence, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { Cewek, Cowok, O, ArmPose, Eyes, Mouth } from "./Karakter";
-import { Defs, Kantor, Kursi, Meja, MejaRias } from "./Latar";
+import { Botol, Defs, Kantor, Kursi, Meja, MejaRias, Panggung, SemakBunga } from "./Latar";
 
 const FONT = "'Barlow Condensed', sans-serif";
 const YELLOW = "#ffd54f";
@@ -222,12 +222,19 @@ const Debu: React.FC<{ color?: string }> = ({ color = "#fff" }) => {
   );
 };
 
+const XF = 10; // panjang crossfade antar adegan
+
 // Gerakan kamera pelan (zoom pelan, tanpa getar)
 const Kamera: React.FC<{ dur: number; from?: number; to?: number; origin: string; children: React.ReactNode }> = ({ dur, from = 1, to = 1.05, origin, children }) => {
   const f = useCurrentFrame();
   const s = interpolate(f, [0, dur], [from, to], { extrapolateRight: "clamp", easing: Easing.inOut(Easing.sin) });
-  const fadeIn = interpolate(f, [0, 8], [0, 1], { extrapolateRight: "clamp" });
-  return <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: origin, opacity: fadeIn }}>{children}</AbsoluteFill>;
+  const fadeIn = interpolate(f, [0, XF], [0, 1], { extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ opacity: fadeIn, overflow: "hidden" }}>
+      <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: origin }}>{children}</AbsoluteFill>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0) 55%, rgba(30,20,60,0.28) 100%)" }} />
+    </AbsoluteFill>
+  );
 };
 
 // ===================== ADEGAN 1: KANTOR =====================
@@ -344,30 +351,148 @@ const Adegan2: React.FC = () => {
   );
 };
 
+// ===================== ADEGAN 0: PANGGUNG PARFUM =====================
+const Kelopak: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+      {Array.from({ length: 26 }).map((_, i) => {
+        const sp = 2 + (i % 5) * 0.6;
+        const y = ((i * 233 + f * sp) % 1600) - 100;
+        const x = ((i * 157) % 1080) + Math.sin(f / 20 + i) * 40;
+        const r = f * (2 + (i % 3)) + i * 40;
+        const sc = 0.7 + (i % 4) * 0.25;
+        return (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${r}) scale(${sc} ${sc * Math.abs(Math.cos(f / 12 + i))})`} opacity={0.85}>
+            <path d="M0 -14 C12 -10 12 10 0 14 C-12 10 -12 -10 0 -14 Z" fill={i % 2 ? "#ffc4dc" : "#ffe1ee"} />
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+const JudulBesar: React.FC<{ text: string; top: number }> = ({ text, top }) => {
+  const s = useSpring(8, { damping: 9, stiffness: 150 });
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top,
+        left: 0,
+        right: 0,
+        textAlign: "center",
+        fontFamily: FONT,
+        fontWeight: 800,
+        fontSize: 130,
+        color: "#fff",
+        letterSpacing: 2,
+        transform: `scale(${s})`,
+        textShadow: "0 6px 0 rgba(90,40,120,0.45), 0 0 40px rgba(255,255,255,0.6)",
+        WebkitTextStroke: `3px ${O}`,
+      }}
+    >
+      {text}
+    </div>
+  );
+};
+
+const ADEGAN0 = 105;
+const Adegan0: React.FC = () => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const naik = spring({ frame: f - 2, fps, config: { damping: 14, stiffness: 110 } });
+  const melayang = Math.sin(f / 14) * 10;
+  return (
+    <AbsoluteFill>
+      <Kamera dur={ADEGAN0} from={1} to={1.06} origin="50% 50%">
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+          <Defs />
+          <Panggung f={f} />
+          <g transform={`translate(540 ${1180 + (1 - naik) * 700 + melayang}) scale(1.35)`}>
+            <Botol f={f} label="PARFUM" sub="EAU DE PARFUM" />
+          </g>
+          <SemakBunga f={f} />
+        </svg>
+        <Kelopak />
+        <JudulBesar text="SEJUTA?!" top={230} />
+        <Debu />
+      </Kamera>
+    </AbsoluteFill>
+  );
+};
+
+// ===================== ADEGAN 3: CLOSE-UP COWOK =====================
+const ADEGAN3 = 120;
+const Adegan3: React.FC = () => {
+  const f = useCurrentFrame();
+  const mouth: Mouth = f < 16 ? "o" : "grin";
+  const eyes: Eyes = f > 60 && f < 76 ? "happy" : kedip(f, 20) ? "closed" : "wide";
+  return (
+    <AbsoluteFill>
+      <Kamera dur={ADEGAN3} from={1} to={1.07} origin="50% 42%">
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+          <Defs />
+          <g transform="translate(540 860) scale(1.75) translate(-800 -770)">
+            <Kantor f={f} />
+            <Kursi />
+            <g transform={`translate(600 ${480 + Math.sin(f / 14) * 3}) rotate(${Math.sin(f / 18) * 3} 200 300)`}>
+              <Cowok eyes={eyes} mouth={mouth} blush={0.9} />
+            </g>
+            <Meja />
+          </g>
+        </svg>
+        <JejakWangi from={[-40, 1010]} to={[530, 830]} start={0} amp={55} />
+        <Hearts x={560} y={470} starts={[18, 30, 42, 54, 66, 78, 90]} />
+        <Sequence from={14}>
+          <Bubble x={560} y={330} text="Masih wangi, kok!" color={PINK} />
+        </Sequence>
+        <Debu />
+      </Kamera>
+    </AbsoluteFill>
+  );
+};
+
 // ===================== KOMPOSISI =====================
-export const KARTUN_FRAMES = ADEGAN1 + ADEGAN2;
+// Waktu mulai tiap adegan (frame, 30 fps). Dipakai juga oleh scripts/make_kartun_audio.py
+export const T = {
+  s0: 0,
+  s1: ADEGAN0,
+  s2: ADEGAN0 + ADEGAN1,
+  s3: ADEGAN0 + ADEGAN1 + ADEGAN2,
+};
+export const KARTUN_FRAMES = T.s3 + ADEGAN3;
+
+const CAPTIONS: [number, number, string, string][] = [
+  [T.s0, T.s1, "Parfum sejuta", "kok bisa?!"],
+  [T.s1, T.s1 + 86, "Lagi nggak", "pakai parfum?"],
+  [T.s1 + 86, T.s2, "Ada yang pakai", "aroma andalanmu..."],
+  [T.s2, T.s2 + SALAH_AT, "Langsung kepikiran,", "“Kok kayak...”"],
+  [T.s2 + SALAH_AT, T.s3, "Eh, tunggu...", "Salah!"],
+  [T.s3, KARTUN_FRAMES, "Hidung bisa terbiasa", "dengan aroma"],
+];
 
 export const KartunDemo: React.FC = () => (
   <AbsoluteFill style={{ background: "#1c1a3a" }}>
-    <Sequence durationInFrames={ADEGAN1}>
+    <Sequence durationInFrames={ADEGAN0 + XF}>
+      <Adegan0 />
+    </Sequence>
+    <Sequence from={T.s1} durationInFrames={ADEGAN1 + XF}>
       <Adegan1 />
     </Sequence>
-    <Sequence from={ADEGAN1} durationInFrames={ADEGAN2}>
+    <Sequence from={T.s2} durationInFrames={ADEGAN2 + XF}>
       <Adegan2 />
     </Sequence>
+    <Sequence from={T.s3} durationInFrames={ADEGAN3}>
+      <Adegan3 />
+    </Sequence>
     <CaptionArea />
-    <Sequence durationInFrames={86}>
-      <Caption a="Lagi nggak" b="pakai parfum?" dur={86} />
-    </Sequence>
-    <Sequence from={86} durationInFrames={ADEGAN1 - 86}>
-      <Caption a="Ada yang pakai" b="aroma andalanmu..." dur={ADEGAN1 - 86} />
-    </Sequence>
-    <Sequence from={ADEGAN1} durationInFrames={SALAH_AT}>
-      <Caption a="Langsung kepikiran," b="“Kok kayak...”" dur={SALAH_AT} />
-    </Sequence>
-    <Sequence from={ADEGAN1 + SALAH_AT} durationInFrames={ADEGAN2 - SALAH_AT}>
-      <Caption a="Eh, tunggu..." b="Salah!" dur={9999} />
-    </Sequence>
+    {CAPTIONS.map(([a, b, l1, l2]) => (
+      <Sequence key={a} from={a} durationInFrames={b - a}>
+        <Caption a={l1} b={l2} dur={b === KARTUN_FRAMES ? 9999 : b - a} />
+      </Sequence>
+    ))}
     <Badge />
+    <Audio src={staticFile("kartun_audio.wav")} />
   </AbsoluteFill>
 );
