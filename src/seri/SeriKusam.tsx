@@ -24,8 +24,8 @@ const HEAD_DY = -448 * TS; // pusat kepala relatif lantai
 
 // ============================================================ kamera: [detik, cx, cy, zoom, lama gerak (0 = potong)]
 type Cam = [number, number, number, number, number];
-const CS = (t: number, d = 0): Cam => [t, SINTA.x, 831, 2.2, d]; // close-up Sinta
-const CR = (t: number, d = 0): Cam => [t, RINA.x, 831, 2.2, d]; // close-up Rina
+const CS = (t: number, d = 0): Cam => [t, 520, 720, 1.5, d]; // dua tokoh, condong ke Sinta
+const CR = (t: number, d = 0): Cam => [t, 570, 720, 1.5, d]; // dua tokoh, condong ke Rina
 const W = (t: number, d = 0.5, z = 1, cy = 900): Cam => [t, 540, cy, z, d]; // shot lebar
 const TWO = (t: number, d = 0): Cam => [t, 545, 720, 1.5, d]; // dua tokoh, tetap dekat (tidak zoom out jauh)
 const CAM: Cam[] = [
@@ -36,7 +36,7 @@ const CAM: Cam[] = [
   CS(13.4),
   CR(14.6),
   CS(16.54),
-  [20.7, 340, 760, 1.7, 0.5], // Sinta + jendela (matahari)
+  [20.7, 545, 720, 1.5, 0.5], // Sinta + jendela (matahari)
   CS(22.9, 0.4),
   CR(24.82),
   CS(27.18),
