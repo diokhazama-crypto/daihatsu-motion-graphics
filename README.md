@@ -9,6 +9,24 @@ Potongan, zoom, flash dan teks semuanya dikunci ke ketukan lagu.
 |----|-----|--------|
 | `GranMaxPromo` | v1-v2: jedag jedug TikTok, sinkron lagu MP3 | 60 detik |
 | `GranMaxIklan` | v3: iklan profesional, pakai lagu MP3 yang sama, potongan tiap bar | 60 detik |
+| `EduEksfoliasi` | edukasi TikTok skincare: eksfoliasi AHA/BHA/PHA, 60 fps, dari voiceover | 63.6 detik |
+
+## Video edukasi (`EduEksfoliasi`)
+
+Semua animasi, caption karaoke dan ~100 sound effect dikunci ke **kata** di voiceover
+(timestamp per kata dari faster-whisper, disimpan di `scripts/edu_words.json`).
+
+```bash
+cp <voiceover.wav> assets/edu_vo.wav
+cp <backsound.mp3> assets/edu_bgm.mp3   # opsional; tanpa file ini dipakai musik sintesis
+python3 scripts/build_edu.py            # src/edu.json  (adegan, caption, titik peristiwa, SFX)
+python3 scripts/make_edu_audio.py       # public/edu_audio.wav (VO + backsound ducking + SFX)
+npx remotion render EduEksfoliasi out/edu_eksfoliasi.mp4 --crf=18 --audio-bitrate=320k
+```
+
+- Ejaan caption: `FIX` di `build_edu.py`. Waktu kata yang meleset dikoreksi di sana juga.
+- Volume backsound: `BGM_LEVEL` di `make_edu_audio.py` (otomatis turun saat ada suara).
+- Adegan: `src/edu/scenes1.tsx`, `src/edu/scenes2.tsx`; transisi, caption & HUD: `src/EduEksfoliasi.tsx`.
 
 Render versi 3:
 

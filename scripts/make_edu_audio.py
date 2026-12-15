@@ -1,0 +1,651 @@
+"""Audio video edukasi: voiceover + musik latar (ducking) + sound effect detail.
+
+Semua musik & SFX disintesis dari nol (bebas hak cipta). Waktu SFX dibaca dari src/edu.json
+(hasil build_edu.py), jadi selalu sinkron dengan animasi.
+
+  python3 scripts/make_edu_audio.py [assets/edu_vo.wav]  ->  public/edu_audio.wav (48 kHz stereo)
+"""
+import json
+import os
+import sys
+import wave
+
+import numpy as np
+from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SR = 48000
+D = json.load(open(os.path.join(ROOT, "src", "edu.json")))
+EV = D["ev"]
+N = int(D["end"] * SR)
+rng = np.random.default_rng(7)
+
+
+# =============================================================== util
+def tt(d):
+    return np.arange(int(d * SR)) / SR
+
+
+def flt(x, f, kind="low", o=2):
+    return sosfilt(butter(o, f, btype=kind, fs=SR, output="sos"), x)
+
+
+def env(n, a=0.005, d=0.2, curve=4.0):
+    t = np.arange(n) / SR
+    e = np.minimum(1.0, t / max(a, 1e-4)) * np.exp(-np.maximum(0, t - a) / max(d, 1e-4) * 1.0)
+    return e ** (curve / 4.0)
+
+
+def adsr(n, a, r):
+    e = np.ones(n)
+    na, nr = int(a * SR), int(r * SR)
+    if na:
+        e[:na] = np.linspace(0, 1, na) ** 2
+    if nr:
+        e[-nr:] *= np.linspace(1, 0, nr) ** 2
+    return e
+
+
+def noise(d):
+    return rng.standard_normal(int(d * SR))
+
+
+def sweep_sine(f0, f1, d, curve="exp"):
+    t = tt(d)
+    if curve == "exp":
+        f = f0 * (f1 / f0) ** (t / d)
+    else:
+        f = f0 + (f1 - f0) * (t / d)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR), f
+
+
+def svf_bp(x, fc, q=2.0):
+    """band-pass state-variable filter dengan cutoff berubah per sampel (untuk whoosh)"""
+    fc = np.broadcast_to(fc, x.shape)
+    low = band = 0.0
+    out = np.empty_like(x)
+    k = 1.0 / q
+    for i in range(len(x)):
+        f = 2 * np.sin(np.pi * min(fc[i], SR / 6) / SR)
+        high = x[i] - low - k * band
+        band += f * high
+        low += f * band
+        out[i] = band
+    return out
+
+
+def ov(*xs):
+    """jumlahkan sinyal (mono/stereo) dengan panjang berbeda"""
+    xs = [st(x) for x in xs]
+    n = max(len(x) for x in xs)
+    out = np.zeros((n, 2))
+    for x in xs:
+        out[: len(x)] += x
+    return out
+
+
+def norm(x, peak=1.0):
+    m = np.max(np.abs(x)) + 1e-9
+    return x / m * peak
+
+
+def st(x, w=0.0):
+    """mono -> stereo dengan sedikit pelebaran (delay Haas kecil)"""
+    if x.ndim == 2:
+        return x
+    d = int(0.0006 * SR * w)
+    r = np.concatenate([np.zeros(d), x])[: len(x)] if d else x
+    return np.stack([x, r], 1)
+
+
+def bell(f, d=1.6, partials=((1, 1), (2.76, 0.4), (5.4, 0.2), (8.93, 0.08)), dec=0.5):
+    t = tt(d)
+    s = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t / (dec / r ** 0.5)) for r, a in partials)
+    return s * adsr(len(t), 0.002, 0.05)
+
+
+def pluck(f, d=1.2, bright=0.6):
+    """Karplus-Strong"""
+    n = int(d * SR)
+    p = int(SR / f)
+    buf = rng.uniform(-1, 1, p)
+    buf = flt(np.concatenate([buf, buf]), 2000 + 6000 * bright)[:p]
+    out = np.zeros(n)
+    for i in range(n):
+        out[i] = buf[i % p]
+        buf[i % p] = 0.5 * (buf[i % p] + buf[(i + 1) % p]) * 0.996
+    return out * adsr(n, 0.001, 0.1)
+
+
+# =============================================================== IR reverb
+def make_ir(d=1.8, dec=0.55):
+    t = tt(d)
+    l = rng.standard_normal(len(t)) * np.exp(-t / dec)
+    r = rng.standard_normal(len(t)) * np.exp(-t / dec)
+    l, r = flt(l, 6500), flt(r, 6500)
+    return norm(np.stack([l, r], 1), 0.25)
+
+
+IR = make_ir()
+
+
+def reverb(x, mix=0.25):
+    x2 = st(x)
+    wet = np.stack([fftconvolve(x2[:, c], IR[:, c])[: len(x2)] for c in range(2)], 1)
+    return x2 * (1 - mix * 0.5) + wet * mix
+
+
+# =============================================================== SFX
+def whoosh(d=0.55, f0=300, f1=4500, peak_at=0.65):
+    t = tt(d)
+    fc = f0 * (f1 / f0) ** (t / d)
+    x = svf_bp(noise(d), fc, 1.6)
+    e = np.where(t < d * peak_at, (t / (d * peak_at)) ** 2, ((d - t) / (d * (1 - peak_at))) ** 1.5)
+    x = norm(x * e)
+    # stereo: geser kiri -> kanan
+    pan = t / d
+    return np.stack([x * np.cos(pan * np.pi / 2), x * np.sin(pan * np.pi / 2)], 1) * 1.3
+
+
+def SFX_whoosh():
+    return whoosh(0.5, 250, 3500)
+
+
+def SFX_whoosh_up():
+    w = whoosh(0.62, 150, 6000, 0.85)
+    s, _ = sweep_sine(120, 900, 0.62)
+    return w + st(s * np.linspace(0, 1, len(s)) ** 3 * 0.25)
+
+
+def SFX_swish():
+    return whoosh(0.32, 1500, 8000, 0.5) * 0.8
+
+
+def SFX_whip():
+    w = whoosh(0.28, 600, 9000, 0.8)
+    c = flt(noise(0.03), 2000, "high") * env(int(0.03 * SR), 0.0005, 0.008)
+    out = w.copy()
+    i = len(w) - len(c)
+    out[i:] += st(c * 0.8)
+    return out
+
+
+def SFX_riser_short():
+    d = 0.5
+    w = whoosh(d, 200, 7000, 0.95)
+    s, _ = sweep_sine(200, 1600, d)
+    return w * 0.7 + st(s * np.linspace(0, 1, len(s)) ** 2 * 0.2)
+
+
+def SFX_boom_soft():
+    s, _ = sweep_sine(90, 38, 1.2)
+    return reverb(s * env(len(s), 0.004, 0.45) * 0.9, 0.2)
+
+
+def SFX_impact():
+    s, _ = sweep_sine(110, 32, 1.6)
+    sub = s * env(len(s), 0.002, 0.6)
+    n = flt(noise(0.5), 3000) * env(int(0.5 * SR), 0.001, 0.07)
+    hit = np.zeros(len(sub))
+    hit[: len(n)] += n * 0.8
+    click = flt(noise(0.01), 3000, "high") * 0.6
+    hit[: len(click)] += click
+    return reverb(sub + hit, 0.35)
+
+
+def SFX_cash():
+    x = bell(2093, 1.1, dec=0.35) * 0.6 + bell(2637, 1.1, dec=0.35) * 0.5
+    x = np.concatenate([np.zeros(int(0.06 * SR)), x])
+    # gemerincing koin
+    for k in range(6):
+        o = int((0.12 + k * 0.045 + rng.uniform(0, 0.02)) * SR)
+        b = bell(rng.uniform(3500, 6000), 0.25, dec=0.06) * 0.25
+        x[o: o + len(b)] += b[: len(x) - o]
+    mech = flt(noise(0.06), 1500, "high") * env(int(0.06 * SR), 0.001, 0.015)
+    x[: len(mech)] += mech * 0.5
+    return reverb(x, 0.2)
+
+
+def _pop(f0, f1, d=0.09):
+    s, _ = sweep_sine(f0, f1, d)
+    return s * env(len(s), 0.001, d / 3)
+
+
+def SFX_pop():
+    return reverb(_pop(900, 250, 0.08), 0.15)
+
+
+def SFX_pop_hi():
+    x = _pop(1600, 600, 0.07) + 0.5 * bell(2400, 0.4, dec=0.12)[: int(0.07 * SR)]
+    return reverb(np.concatenate([x, np.zeros(int(0.3 * SR))]), 0.25)
+
+
+def SFX_dull_thud():
+    s, _ = sweep_sine(140, 45, 0.6)
+    x = s * env(len(s), 0.003, 0.15) + flt(noise(0.6), 400) * env(int(0.6 * SR), 0.002, 0.05) * 0.6
+    return reverb(x, 0.2)
+
+
+def SFX_crackle():
+    d = 0.7
+    x = np.zeros(int(d * SR))
+    for _ in range(45):
+        o = rng.integers(0, len(x) - 400)
+        c = flt(noise(0.004), 2500, "high") * rng.uniform(0.2, 1)
+        x[o: o + len(c)] += c
+    return st(x * np.linspace(1, 0.3, len(x)) * 0.6, 1)
+
+
+def _click(f=3000, d=0.012):
+    return flt(noise(d), f, "high") * env(int(d * SR), 0.0003, d / 4)
+
+
+def SFX_tick():
+    x = _click(4000) + 0.4 * bell(3200, 0.08, dec=0.02)[: int(0.012 * SR)]
+    return np.concatenate([x, np.zeros(int(0.05 * SR))])
+
+
+def SFX_tick_tock():
+    x = np.zeros(int(0.9 * SR))
+    for k, f in enumerate([2600, 1800, 2600, 1800]):
+        c = _click(f, 0.015) * 0.7 + 0.3 * bell(f / 2, 0.06, dec=0.015)[: int(0.015 * SR)]
+        o = int(k * 0.2 * SR)
+        x[o: o + len(c)] += c
+    return x
+
+
+def SFX_shimmer():
+    d = 1.6
+    x = np.zeros((int(d * SR), 2))
+    for k in range(14):
+        f = rng.choice([2093, 2349, 2637, 3136, 3520, 4186])
+        b = bell(f, 0.9, dec=0.25) * 0.18
+        o = int(k * 0.045 * SR)
+        p = rng.uniform(0, 1)
+        x[o: o + len(b), 0] += b * np.cos(p * np.pi / 2)
+        x[o: o + len(b), 1] += b * np.sin(p * np.pi / 2)
+    return reverb(x, 0.4)
+
+
+def SFX_ui_bloop():
+    s, f = sweep_sine(420, 980, 0.13)
+    x = s * env(len(s), 0.004, 0.06) + 0.3 * np.sin(2 * np.pi * np.cumsum(f * 2) / SR) * env(len(s), 0.004, 0.03)
+    return reverb(np.concatenate([x, np.zeros(int(0.2 * SR))]), 0.2)
+
+
+def SFX_layer_slide():
+    return ov(whoosh(0.22, 800, 2500, 0.4) * 0.6, _pop(300, 200, 0.05) * 0.2)
+
+
+def SFX_bubble():
+    d = 0.06
+    s, _ = sweep_sine(rng.uniform(500, 800), rng.uniform(1400, 2200), d)
+    return np.concatenate([s * env(len(s), 0.002, 0.02), np.zeros(int(0.05 * SR))])
+
+
+def SFX_stack():
+    c = flt(flt(noise(0.04), 500, "high"), 2500) * env(int(0.04 * SR), 0.0005, 0.01)
+    t = tt(0.06)
+    r = np.sin(2 * np.pi * rng.uniform(620, 760) * t) * np.exp(-t / 0.015)
+    x = np.zeros(len(t))
+    x[: len(c)] += c
+    return x + r * 0.5
+
+
+def SFX_scrub_loop():
+    d = 1.35
+    t = tt(d)
+    n = flt(flt(noise(d), 1800, "high"), 7000)
+    am = 0.55 + 0.45 * np.sin(2 * np.pi * 7.5 * t) ** 2
+    pan = 0.5 + 0.35 * np.sin(2 * np.pi * 3.75 * t)
+    x = n * am * adsr(len(t), 0.05, 0.25)
+    return np.stack([x * np.cos(pan * np.pi / 2), x * np.sin(pan * np.pi / 2)], 1) * 0.9
+
+
+def SFX_stamp():
+    s, _ = sweep_sine(160, 40, 0.8)
+    sub = s * env(len(s), 0.001, 0.22)
+    slap = flt(noise(0.12), 900, "high") * env(int(0.12 * SR), 0.0005, 0.025)
+    x = sub * 1.0
+    x[: len(slap)] += slap * 0.9
+    return reverb(x, 0.3)
+
+
+def SFX_buzzer():
+    d = 0.5
+    t = tt(d)
+    f = np.where(t < 0.22, 220.0, 175.0)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    sq = np.sign(np.sin(ph)) * 0.5 + np.sign(np.sin(ph * 1.01)) * 0.5
+    x = flt(sq, 2200) * adsr(len(t), 0.005, 0.08)
+    gap = np.ones(len(t))
+    gap[int(0.2 * SR): int(0.24 * SR)] = 0
+    return reverb(x * gap * 0.6, 0.15)
+
+
+def SFX_brick():
+    s, _ = sweep_sine(260, 120, 0.12)
+    x = s * env(len(s), 0.001, 0.03) * 0.7
+    c = flt(noise(0.03), 1500) * env(int(0.03 * SR), 0.0005, 0.008)
+    x[: len(c)] += c * 0.6
+    return x
+
+
+def SFX_sizzle():
+    d = 1.3
+    n = flt(noise(d), 4000, "high") * (0.5 + 0.5 * rng.random(int(d * SR)) ** 8)
+    return st(n * adsr(int(d * SR), 0.15, 0.6) * 0.6, 1)
+
+
+def _crack(d=0.9, big=True):
+    x = np.zeros(int(d * SR))
+    for k in range(18 if big else 7):
+        o = int((k * 0.012 + rng.uniform(0, 0.03) + (0 if k < 8 else 0.1)) * SR)
+        c = flt(noise(0.008), 1200, "high") * rng.uniform(0.3, 1)
+        x[o: o + len(c)] += c
+    if big:
+        s, _ = sweep_sine(120, 50, 0.6)
+        x[: len(s)] += s * env(len(s), 0.001, 0.15) * 0.8
+    return reverb(x, 0.3)
+
+
+def SFX_crack():
+    return _crack(0.9, True)
+
+
+def SFX_crack_small():
+    return _crack(0.5, False) * 0.7
+
+
+def SFX_sparkle_rise():
+    d = 1.2
+    x = np.zeros((int(d * SR), 2))
+    notes = [1047, 1319, 1568, 2093, 2637, 3136, 4186]
+    for k, f in enumerate(notes):
+        b = bell(f, 0.7, dec=0.2) * 0.25
+        o = int(k * 0.07 * SR)
+        p = k / len(notes)
+        x[o: o + len(b), 0] += b[: len(x) - o] * np.cos(p * np.pi / 2)
+        x[o: o + len(b), 1] += b[: len(x) - o] * np.sin(p * np.pi / 2)
+    return reverb(x, 0.4)
+
+
+def SFX_pluck_1():
+    return reverb(pluck(523.25), 0.3)
+
+
+def SFX_pluck_2():
+    return reverb(pluck(659.25), 0.3)
+
+
+def SFX_pluck_3():
+    return reverb(pluck(783.99) + 0.4 * pluck(1046.5, bright=0.4), 0.3)
+
+
+def SFX_molecule():
+    a = bell(880, 0.8, partials=((1, 1), (2, 0.3), (3, 0.1)), dec=0.25) * 0.5
+    s, _ = sweep_sine(300, 700, 0.15)
+    a[: len(s)] += s * env(len(s), 0.005, 0.05) * 0.5
+    return reverb(a, 0.35)
+
+
+def SFX_fizz():
+    d = 1.6
+    x = flt(noise(d), 5000, "high") * 0.15
+    for _ in range(40):
+        o = rng.integers(0, int((d - 0.1) * SR))
+        b = SFX_bubble() * rng.uniform(0.2, 0.6)
+        x[o: o + len(b)] += b[: len(x) - o]
+    return st(x * adsr(len(x), 0.1, 0.6), 1)
+
+
+def SFX_lift():
+    s, _ = sweep_sine(600, 1500, 0.12)
+    return np.concatenate([s * env(len(s), 0.01, 0.05) * 0.6, np.zeros(int(0.05 * SR))])
+
+
+def SFX_suction():
+    d = 0.5
+    t = tt(d)
+    fc = 3000 * (300 / 3000) ** (t / d)
+    x = svf_bp(noise(d), fc, 3.0) * adsr(len(t), 0.05, 0.05)
+    x = norm(x, 0.6)
+    p = _pop(700, 200, 0.07)
+    return np.concatenate([x, p * 0.9])
+
+
+def SFX_silk():
+    return whoosh(0.9, 2500, 6000, 0.4) * 0.4 + SFX_shimmer()[: int(0.9 * SR)] * 0.5
+
+
+def SFX_reveal():
+    d = 2.2
+    x = np.zeros((int(d * SR), 2))
+    w = whoosh(0.7, 150, 5000, 0.95) * 0.7
+    x[: len(w)] += w
+    o = int(0.68 * SR)
+    for f in [523.25, 659.25, 783.99, 1046.5]:
+        b = st(bell(f, 1.5, dec=0.6) * 0.18)
+        x[o: o + len(b)] += b[: len(x) - o]
+    s, _ = sweep_sine(70, 40, 0.8)
+    x[o: o + len(s)] += st(s * env(len(s), 0.002, 0.25) * 0.6)
+    return reverb(x, 0.4)
+
+
+def SFX_glint():
+    return reverb(bell(4186, 0.6, dec=0.15) * 0.5 + bell(5274, 0.6, dec=0.1) * 0.3, 0.4)
+
+
+def SFX_ding():
+    return reverb(bell(1318.5, 1.6, dec=0.6) * 0.7, 0.3)
+
+
+def SFX_check():
+    a = bell(1318.5, 0.35, partials=((1, 1), (2, 0.2)), dec=0.1)
+    b = bell(1975.5, 0.5, partials=((1, 1), (2, 0.2)), dec=0.15)
+    x = np.zeros(int(0.6 * SR))
+    x[: len(a)] += a * 0.5
+    o = int(0.08 * SR)
+    x[o: o + len(b)] += b * 0.6
+    return reverb(x, 0.2)
+
+
+def SFX_drop():
+    s, _ = sweep_sine(500, 1900, 0.05)
+    x = np.concatenate([s * env(len(s), 0.001, 0.025), np.zeros(int(0.3 * SR))])
+    return reverb(x, 0.4)
+
+
+def SFX_sun_swell():
+    d = 1.6
+    t = tt(d)
+    x = sum(np.sin(2 * np.pi * f * t) / (i + 1) for i, f in enumerate([349.2, 440, 523.25, 659.25]))
+    x = flt(x, 2500) * np.sin(np.pi * t / d) ** 2 * 0.3
+    return reverb(st(x, 1), 0.4)
+
+
+def SFX_boing():
+    d = 0.5
+    t = tt(d)
+    f = 220 + 160 * np.exp(-t / 0.15) * np.sin(2 * np.pi * 14 * t) + 120 * (1 - t / d)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(t), 0.003, 0.18)
+    return reverb(x * 0.8, 0.2)
+
+
+def SFX_save_chime():
+    x = np.zeros(int(1.6 * SR))
+    for k, f in enumerate([1046.5, 1318.5, 1568, 2093]):
+        b = bell(f, 1.2, dec=0.45) * 0.3
+        o = int(k * 0.09 * SR)
+        x[o: o + len(b)] += b[: len(x) - o]
+    return reverb(x, 0.35)
+
+
+# =============================================================== musik latar
+BPM = 92
+BEAT = 60 / BPM
+
+
+def midi(m):
+    return 440.0 * 2 ** ((m - 69) / 12)
+
+
+def pad_chord(notes, d):
+    t = tt(d)
+    x = np.zeros(len(t))
+    for m in notes:
+        f = midi(m)
+        for det in (-0.12, 0.0, 0.12):
+            ff = f * 2 ** (det / 12)
+            x += (np.sin(2 * np.pi * ff * t) + 0.25 * np.sin(4 * np.pi * ff * t)) / 3
+    x = flt(x, 1800) * adsr(len(t), 0.4, 0.5)
+    return x / len(notes)
+
+
+def kick():
+    s, _ = sweep_sine(120, 45, 0.35)
+    return s * env(len(s), 0.001, 0.09)
+
+
+def hat():
+    return flt(noise(0.05), 7000, "high") * env(int(0.05 * SR), 0.0005, 0.012)
+
+
+def make_music():
+    L = N
+    pad = np.zeros(L)
+    arp = np.zeros(L)
+    drm = np.zeros(L)
+    # Fmaj7 - Am7 - Dm7 - Bbmaj7 (hangat, "clean beauty")
+    prog = [[53, 57, 60, 64], [57, 60, 64, 67], [50, 53, 57, 60], [46, 50, 53, 57]]
+    bar = BEAT * 4
+    nb = int(np.ceil(D["end"] / bar)) + 1
+    for b in range(nb):
+        ch = prog[b % 4]
+        t0 = b * bar
+        p = pad_chord(ch, bar + 0.6)
+        i = int(t0 * SR)
+        j = min(L, i + len(p))
+        if i < L:
+            pad[i:j] += p[: j - i]
+        # arpeggio 8th notes
+        seq = [ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[3] + 12, ch[2] + 12, ch[1] + 12, ch[2] + 24, ch[3] + 12]
+        for k, m in enumerate(seq):
+            ts = t0 + k * BEAT / 2
+            i = int(ts * SR)
+            if i >= L:
+                break
+            n = bell(midi(m), 0.6, partials=((1, 1), (2, 0.15), (3, 0.05)), dec=0.18) * (0.5 if k % 2 else 0.7)
+            j = min(L, i + len(n))
+            arp[i:j] += n[: j - i]
+        for k in range(4):
+            ts = t0 + k * BEAT
+            i = int(ts * SR)
+            if i >= L:
+                break
+            if k in (0, 2):
+                kk = kick()
+                j = min(L, i + len(kk))
+                drm[i:j] += kk[: j - i]
+            for h in (0, 0.5):
+                ih = int((ts + h * BEAT) * SR)
+                hh = hat() * (0.35 if h else 0.2)
+                jh = min(L, ih + len(hh))
+                if ih < L:
+                    drm[ih:jh] += hh[: jh - ih]
+    t = np.arange(L) / SR
+    # struktur: intro tanpa drum -> drum masuk di "Tahukah" -> hening di "Salah!" -> penuh di solusi
+    drum_g = np.interp(t, [0, EV["tahukah"] - 0.5, EV["tahukah"], 1e9], [0, 0, 1, 1])
+    arp_g = np.interp(t, [0, 1.0, EV["solusi"] - 0.2, EV["solusi"], 1e9], [0.5, 0.6, 0.6, 1.0, 1.0])
+    music = pad * 0.55 + arp * 0.22 * arp_g + drm * 0.45 * drum_g
+    # Salah! -> musik putus total, kembali pelan saat "Eksfoliasi" (filter dibuka)
+    gate = np.interp(t, [EV["salah"] - 0.08, EV["salah"] - 0.02, EV["eksfo"] + 0.1, EV["eksfo"] + 1.2],
+                     [1, 0, 0, 1])
+    # akhir: fade out
+    gate *= np.interp(t, [D["end"] - 2.0, D["end"] - 0.1], [1, 0])
+    music = music * gate
+    return st(music, 1)
+
+
+def load_bgm(path, start=0.55):
+    """backsound dari file (MP3/WAV) -> stereo 48 kHz, dipotong sepanjang video"""
+    import subprocess
+    raw = subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-ss", str(start), "-i", path, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"],
+        check=True, capture_output=True,
+    ).stdout
+    x = np.frombuffer(raw, dtype=np.float32).astype(np.float64).reshape(-1, 2)
+    if len(x) < N:  # loop bila lagu lebih pendek
+        x = np.concatenate([x] * (N // len(x) + 1))
+    x = x[:N]
+    t = np.arange(N) / SR
+    gate = np.interp(t, [0, 0.4], [0, 1])
+    # "Salah!" -> backsound berhenti sejenak biar hentakannya terasa
+    gate *= np.interp(t, [EV["salah"] - 0.08, EV["salah"] - 0.02, EV["eksfo"] + 0.1, EV["eksfo"] + 1.2], [1, 0, 0, 1])
+    gate *= np.interp(t, [D["end"] - 2.5, D["end"] - 0.1], [1, 0])
+    return x * gate[:, None]
+
+
+# =============================================================== mix
+BGM = os.path.join(ROOT, "assets", "edu_bgm.mp3")  # hapus file ini -> pakai musik sintesis
+BGM_LEVEL = 0.10  # puncak backsound (kecil, biar VO jelas)
+
+
+def main():
+    src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "assets", "edu_vo.wav")
+    with wave.open(src) as w:
+        sr0 = w.getframerate()
+        ch = w.getnchannels()
+        vo = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
+    if ch == 2:
+        vo = vo.reshape(-1, 2).mean(1)
+    if sr0 != SR:
+        g = np.gcd(sr0, SR)
+        vo = resample_poly(vo, SR // g, sr0 // g)
+    vo = flt(vo, 80, "high")
+    vo = norm(vo, 0.9)
+    v = np.zeros(N)
+    v[: min(N, len(vo))] = vo[:N]
+
+    # envelope suara -> ducking musik
+    e = np.sqrt(np.maximum(0, flt(v ** 2, 8)))
+    e = np.convolve(np.abs(e), np.ones(int(0.25 * SR)) / int(0.25 * SR), "same")
+    e = e / (e.max() + 1e-9)
+    duck = 1 - 0.55 * np.clip(e * 4, 0, 1)
+
+    if os.path.exists(BGM):
+        music = norm(load_bgm(BGM), BGM_LEVEL) * duck[:, None]
+    else:
+        music = norm(make_music(), 0.22) * duck[:, None]
+
+    bus = np.zeros((N, 2))
+    cache = {}
+    for c in D["sfx"]:
+        name = c["n"]
+        if name not in cache or name in ("bubble", "stack", "crackle"):
+            cache[name] = globals()["SFX_" + name]()
+        x = st(cache[name])
+        x = norm(x, 1.0) * 10 ** (c["db"] / 20)
+        p = (c["pan"] + 1) / 2
+        x = x * np.array([np.cos(p * np.pi / 2), np.sin(p * np.pi / 2)]) * 1.41
+        i = int(max(0, c["t"]) * SR)
+        j = min(N, i + len(x))
+        if i < N:
+            bus[i:j] += x[: j - i]
+    bus *= 0.55
+
+    mix = st(v) * 1.0 + music + bus
+    # limiter lembut
+    pk = np.max(np.abs(mix))
+    mix = np.tanh(mix / pk * 1.2) / np.tanh(1.2) * 0.95
+    out = os.path.join(ROOT, "public", "edu_audio.wav")
+    with wave.open(out, "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((mix * 32767).astype(np.int16).tobytes())
+    print("->", out, f"{N / SR:.2f} dtk, {len(D['sfx'])} SFX, {len(cache)} jenis")
+
+
+if __name__ == "__main__":
+    main()

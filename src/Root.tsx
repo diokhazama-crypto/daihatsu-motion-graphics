@@ -3,6 +3,8 @@ import { GranMaxPromo } from "./GranMaxPromo";
 import { GranMaxIklan } from "./GranMaxIklan";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
+import { EduEksfoliasi } from "./EduEksfoliasi";
+import edu from "./edu.json";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -21,6 +23,15 @@ export const RemotionRoot: React.FC = () => (
       component={GranMaxIklan}
       durationInFrames={iklan.durationInFrames}
       fps={iklan.fps}
+      width={1080}
+      height={1920}
+    />
+    {/* Edukasi TikTok: eksfoliasi AHA/BHA/PHA (voiceover + motion graphic) */}
+    <Composition
+      id="EduEksfoliasi"
+      component={EduEksfoliasi}
+      durationInFrames={edu.durationInFrames}
+      fps={edu.fps}
       width={1080}
       height={1920}
     />
