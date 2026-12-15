@@ -587,8 +587,9 @@ def load_bgm(path, start=0.55):
 
 
 # =============================================================== mix
-BGM = os.path.join(ROOT, "assets", "edu_bgm.mp3")  # hapus file ini -> pakai musik sintesis
-BGM_LEVEL = 0.10  # puncak backsound (kecil, biar VO jelas)
+BGM = os.path.join(ROOT, "assets", "edu_bgm.mp3")  # opsional; tanpa file ini -> musik sintesis bebas hak cipta
+BGM_LEVEL = 0.10  # puncak backsound file (kecil, biar VO jelas)
+SYNTH_LEVEL = 0.13  # puncak musik sintesis (~ -34 dB RMS, sama kecilnya)
 
 
 def main():
@@ -616,7 +617,7 @@ def main():
     if os.path.exists(BGM):
         music = norm(load_bgm(BGM), BGM_LEVEL) * duck[:, None]
     else:
-        music = norm(make_music(), 0.22) * duck[:, None]
+        music = norm(make_music(), SYNTH_LEVEL) * duck[:, None]
 
     bus = np.zeros((N, 2))
     cache = {}
