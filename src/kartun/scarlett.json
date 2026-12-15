@@ -1,0 +1,85 @@
+{
+  "durasi": 73.4,
+  "shots": [
+    { "t": 0, "type": "panggung", "label": "PARFUM", "sub": "EAU DE PARFUM", "title": "SEJUTA?!" },
+    { "t": 2.9, "type": "rias", "pose": [[0, "fist", "auto", "grin"]] },
+    {
+      "t": 4.3, "type": "kantor", "enter": true,
+      "cewek": [[0, "down", "auto", "smile"], [6.4, "down", "auto", "grin"]],
+      "cowok": [[0, "open", "flat", 0.2], [6.3, "wide", "o", 0.6], [6.8, "open", "grin", 0.85]],
+      "trail": 6.0, "hearts": 6.9, "bubbles": [[6.7, "Wangi banget!", "cowok"]]
+    },
+    {
+      "t": 8.3, "type": "rias",
+      "pose": [[0, "down", "auto", "frown"], [8.8, "sniff", "closed", "flat"]],
+      "bubble": [8.5, "Wangi aku, kan?"], "trail": 8.9
+    },
+    { "t": 11.8, "type": "rias", "pose": [[0, "fist", "auto", "grin"]], "salah": [11.8, "SALAH!"] },
+    {
+      "t": 13.9, "type": "kantor",
+      "cewek": [[0, "sniff", "closed", "flat"]],
+      "cowok": [[0, "open", "grin", 0.85]],
+      "trail": 13.9, "hearts": 14.6, "bubbles": [[14.1, "Kok hilang?", "cewek"], [14.8, "Wangi banget!", "cowok"]]
+    },
+    { "t": 18.6, "type": "close", "bubble": [19.0, "Masih wangi, kok!"], "hearts": 19.2 },
+    { "t": 21.6, "type": "panggung", "label": "SCARLETT", "sub": "EXTRAIT DE PARFUM", "title": "SCARLETT", "titleSub": "EXTRAIT DE PARFUM" },
+    { "t": 25.9, "type": "rias", "pose": [[0, "fist", "auto", "grin"]], "salah": [25.9, "SALAH BESAR!"] },
+    { "t": 28.0, "type": "rias", "pose": [[0, "fist", "auto", "smile"]], "talk": [28.0, 31.5], "bubble": [28.4, "Sini, dengerin!"] },
+    { "t": 32.2, "type": "jenis", "pulses": [35.5, 36.6, 38.0] },
+    { "t": 40.3, "type": "panggung", "label": "SCARLETT", "sub": "EXTRAIT DE PARFUM", "title": "SCARLETT", "titleSub": "EXTRAIT DE PARFUM" },
+    { "t": 46.5, "type": "close", "bubble": [46.8, "Pakai parfum apa?"], "hearts": 47.0 },
+    { "t": 48.6, "type": "rias", "pose": [[0, "hold", "auto", "smile"]], "bubble": [48.8, "Cukup berapa kali?"], "spray": [49.3, 50.1, 50.9] },
+    { "t": 51.3, "type": "rias", "pose": [[0, "chest", "auto", "smile"]], "lotion": 51.5 },
+    { "t": 56.1, "type": "close", "bubble": [56.4, "Laporannya mana?!"], "layar": "Wangiii...", "hearts": 56.6 },
+    { "t": 58.8, "type": "rias", "pose": [[0, "fist", "auto", "grin"]], "talk": [58.8, 60.0] },
+    { "t": 60.6, "type": "rias", "pose": [[0, "sniff", "closed", "flat"]], "bubble": [60.9, "Kok nggak kecium?"], "trail": 60.8 },
+    {
+      "t": 64.9, "type": "kantor",
+      "cewek": [[0, "sniff", "closed", "flat"]],
+      "cowok": [[0, "open", "grin", 0.85]],
+      "trail": 64.9, "hearts": 65.2, "bubbles": [[65.0, "Kok hilang?", "cewek"], [65.3, "Wangi banget!", "cowok"]]
+    },
+    { "t": 66.3, "type": "close", "bubble": [66.6, "Pakai parfum apa?"], "hearts": 66.8 },
+    { "t": 69.0, "type": "close", "bubble": [69.2, "Lho... tetangga?!"], "layar": "Wangiii...", "hearts": 69.4 },
+    {
+      "t": 71.6, "type": "kantor",
+      "cewek": [[0, "fist", "auto", "grin"]],
+      "cowok": [[0, "open", "grin", 0.85]],
+      "trail": 71.6, "hearts": 71.9, "bubbles": [[71.8, "Nomor berapa?", "cowok"]]
+    }
+  ],
+  "captions": [
+    [0, 2.9, "Parfum sejuta", "kok bisa?!"],
+    [2.9, 4.3, "Coba jawab", "pertanyaan ini..."],
+    [4.3, 6.0, "Lagi nggak", "pakai parfum?"],
+    [6.0, 8.3, "Ada yang pakai", "aroma andalanmu..."],
+    [8.3, 9.8, "Langsung kepikiran,", "“Kok kayak...”"],
+    [9.8, 11.8, "“Ini baunya", "kayak bau aku deh!”"],
+    [11.8, 13.9, "Eh, tunggu...", "Salah!"],
+    [13.9, 16.0, "Kamu mulai", "terbiasa..."],
+    [16.0, 18.6, "Kamu nggak cium,", "dia masih cium!"],
+    [18.6, 20.4, "Hidung bisa terbiasa", "dengan aroma"],
+    [20.4, 21.6, "Namanya", "smell blindness"],
+    [21.6, 23.6, "Parfum sejuta...", "apa yang dinilai?"],
+    [23.6, 25.9, "Cuma ukuran", "atau merek?"],
+    [25.9, 28.0, "Kalau cuma itu...", "salah besar!"],
+    [28.0, 32.2, "Sebelum lanjut,", "dengar baik-baik"],
+    [32.2, 35.4, "Kadar alkohol", "bisa berbeda"],
+    [35.4, 37.7, "Eau de cologne,", "eau de parfum"],
+    [37.7, 40.3, "Sampai", "parfum"],
+    [40.3, 43.9, "Salah satunya...", "Scarlett"],
+    [43.9, 46.5, "Wangi yang", "bikin ingat"],
+    [46.5, 48.6, "Sekali lewat...", "masih kepikiran"],
+    [48.6, 50.0, "Biar wanginya", "lebih awet?"],
+    [50.0, 51.3, "Seberapa sering", "kamu semprot?"],
+    [51.3, 54.6, "Rutinitasmu", "juga berpengaruh"],
+    [54.6, 56.1, "Misalnya...", "pakai losion"],
+    [56.1, 58.8, "Kasihan yang", "duduk di sebelah..."],
+    [58.8, 60.6, "Sekarang", "giliran kamu!"],
+    [60.6, 64.9, "1 • Parfum sendiri", "tiba-tiba nggak tercium?"],
+    [64.9, 66.3, "Pernah merasa", "wanginya hilang?"],
+    [66.3, 69.0, "2 • Pernah baper", "gara-gara wangi?"],
+    [69.0, 71.6, "Wanginya mirip", "tetangga?!"],
+    [71.6, 73.4, "Jujur aja...", "kamu 1 atau 2?", "TULIS DI KOMENTAR"]
+  ]
+}
