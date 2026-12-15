@@ -6,7 +6,8 @@
  "audio": "sun_audio.wav",
  "bgm": "assets/sun_bgm.mp3",
  "bgm_start": 0.0,
- "bgm_level": 0.11,
+ "bgm_level": 0.3,
+ "duck": 0.42,
  "music": {
   "gate": [
    14.76,

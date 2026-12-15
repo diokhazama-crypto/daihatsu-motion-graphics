@@ -799,7 +799,7 @@ def main():
     e = np.sqrt(np.maximum(0, flt(v ** 2, 8)))
     e = np.convolve(np.abs(e), np.ones(int(0.25 * SR)) / int(0.25 * SR), "same")
     e = e / (e.max() + 1e-9)
-    duck = 1 - 0.55 * np.clip(e * 4, 0, 1)
+    duck = 1 - D.get("duck", 0.55) * np.clip(e * 4, 0, 1)
 
     if os.path.exists(BGM):
         music = norm(load_bgm(BGM), BGM_LEVEL) * duck[:, None]
