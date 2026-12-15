@@ -18,8 +18,8 @@ export const SERI_FRAMES = 1800;
 
 // ============================================================ tokoh & posisi dunia
 const TS = 1.25; // skala tokoh
-const SINTA = { x: 300, y: 1280 };
-const RINA = { x: 790, y: 1280 };
+const SINTA = { x: 340, y: 1280 };
+const RINA = { x: 750, y: 1280 };
 const HEAD_DY = -448 * TS; // pusat kepala relatif lantai
 
 // ============================================================ kamera: [detik, cx, cy, zoom, lama gerak (0 = potong)]
@@ -27,26 +27,28 @@ type Cam = [number, number, number, number, number];
 const CS = (t: number, d = 0): Cam => [t, SINTA.x, 831, 2.2, d]; // close-up Sinta
 const CR = (t: number, d = 0): Cam => [t, RINA.x, 831, 2.2, d]; // close-up Rina
 const W = (t: number, d = 0.5, z = 1, cy = 900): Cam => [t, 540, cy, z, d]; // shot lebar
+const TWO = (t: number, d = 0): Cam => [t, 545, 720, 1.5, d]; // dua tokoh, tetap dekat (tidak zoom out jauh)
 const CAM: Cam[] = [
   CS(0),
   CR(2.54),
-  W(3.84, 0.45),
-  W(8.16, 0.5, 1.0, 880),
-  [13.4, 540, 860, 1.15, 0.7],
+  CS(3.84),
+  TWO(8.16, 0.4),
+  CS(13.4),
+  CR(14.6),
   CS(16.54),
-  W(20.7, 0.6, 1, 860),
-  CS(22.9, 0.5),
+  [20.7, 340, 760, 1.7, 0.5], // Sinta + jendela (matahari)
+  CS(22.9, 0.4),
   CR(24.82),
   CS(27.18),
-  W(29.34, 0.5),
-  W(32.58, 0.3, 1.0, 880),
+  CS(29.34),
+  TWO(32.58, 0.3),
   CR(34.62),
-  W(36.22, 0.45),
+  TWO(36.22, 0.4),
   CS(45.1),
-  W(46.7, 0.45),
-  CS(48.28, 0.45),
+  TWO(46.7, 0.4),
+  CS(48.28, 0.4),
   CR(50.92),
-  W(54.6, 0.6),
+  TWO(54.6, 0.5),
 ];
 const camAt = (t: number) => {
   let i = 0;
