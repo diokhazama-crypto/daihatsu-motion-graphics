@@ -197,8 +197,8 @@ export const Toon: React.FC<{
   const tilt = face.tilt + Math.sin(frame * 0.05 + (who === "rina" ? 2 : 0)) * 1.5;
   const open = blink(who, frame);
   const isS = who === "sinta";
-  const top = isS ? "#F08A5D" : "#FFFFFF";
-  const sleeve = isS ? "#F08A5D" : "#FFFFFF";
+  const top = isS ? "#F08A5D" : "#8ED1B1";
+  const sleeve = isS ? "#F08A5D" : "#8ED1B1";
   return (
     <g transform={`translate(${x},${y}) scale(${(flip ? -1 : 1) * s},${s})`}>
       {/* bayangan lantai */}
@@ -230,14 +230,11 @@ export const Toon: React.FC<{
           </>
         ) : (
           <>
-            {/* celemek pink + name tag */}
-            <path d="M -54,-330 L 54,-330 L 62,-182 L -62,-182 Z" fill="#F27BA0" stroke={OUT} strokeWidth={5} strokeLinejoin="round" />
-            <path d="M -30,-372 L -38,-330 M 30,-372 L 38,-330" stroke={OUT} strokeWidth={5} />
-            <rect x={-40} y={-300} width={80} height={36} rx={6} fill="#fff" stroke={OUT} strokeWidth={4} />
-            <text x={0} y={-276} textAnchor="middle" fontFamily="Montserrat, Arial" fontWeight={900} fontSize={18} fill="#C9466D">
-              RINA
-            </text>
-            <path d="M -26,-240 Q 0,-228 26,-240" stroke="#fff" strokeWidth={5} fill="none" opacity={0.6} />
+            {/* kaos santai + tali tas */}
+            <path d="M -40,-372 Q 0,-340 40,-372" stroke={OUT} strokeWidth={5} fill="none" />
+            <path d="M 56,-366 L -70,-216" stroke="#F27BA0" strokeWidth={14} />
+            <path d="M 56,-366 L -70,-216" stroke={OUT} strokeWidth={3} strokeDasharray="8 8" />
+            <path d="M -30,-300 Q 0,-286 30,-300" stroke="#fff" strokeWidth={5} fill="none" opacity={0.6} />
           </>
         )}
       </g>
@@ -266,6 +263,14 @@ export const Toon: React.FC<{
           </>
         )}
       </g>
+      {!isS && (
+        <g transform="translate(-84,-210)">
+          <path d="M -26,-34 Q -26,-76 0,-76 Q 26,-76 26,-34" stroke={OUT} strokeWidth={8} fill="none" />
+          <rect x={-46} y={-40} width={92} height={96} rx={10} fill="#FFE1A8" stroke={OUT} strokeWidth={OW} />
+          <path d="M -30,-10 Q 0,6 30,-10" stroke="#F2A33A" strokeWidth={6} fill="none" />
+          <text x={0} y={34} textAnchor="middle" fontFamily="Montserrat, Arial" fontWeight={900} fontSize={22} fill="#C9466D">GLOW</text>
+        </g>
+      )}
       {/* lengan */}
       <ArmV side={-1} hand={lHand} sleeve={sleeve} skin={skin} />
       <ArmV side={1} hand={rHand} sleeve={sleeve} skin={skin} />

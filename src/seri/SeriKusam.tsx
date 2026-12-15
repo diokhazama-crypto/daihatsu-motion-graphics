@@ -12,7 +12,7 @@ import { CartButton, TapHand } from "../edukasi/ui";
 import { FPS, clamp01, ease, kf, lerp, outBack, pop, ramp, win } from "../edukasi/util";
 import { Badge, Card, Choice, Cloud, Label, MONT } from "./parts";
 import { F, Face, Hand, OUT, SkinFx, Toon } from "./Toon";
-import { Store } from "./World";
+import { Bedroom } from "./World";
 
 export const SERI_FRAMES = 1800;
 
@@ -397,8 +397,8 @@ export const SeriKusam: React.FC = () => {
     const pts: [number, number, number][] = [
       [10.0, 760, 600],
       [11.9, 760, 760],
-      [56.6, 800, 840],
-      [58.5, 800, 1010],
+      [56.6, 800, 640],
+      [58.5, 800, 770],
     ];
     const vis = win(t, 9.5, 12.6, 0.3) + win(t, 56.0, 59.4, 0.3);
     let x = 920;
@@ -430,7 +430,7 @@ export const SeriKusam: React.FC = () => {
       {/* ---------------- dunia (kamera) */}
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
         <g transform={camT}>
-          <Store blur={bgBlur} t={t} sunUp={sunUp} />
+          <Bedroom blur={bgBlur} t={t} sunUp={sunUp} />
           <Toon
             who="sinta"
             x={SINTA.x}
@@ -492,7 +492,7 @@ export const SeriKusam: React.FC = () => {
         {t > 21.4 && t < 24.7 && (
           <g opacity={win(t, 21.4, 24.7, 0.3)}>
             {Array.from({ length: 4 }).map((_, i) => {
-              const sun = toScreen(190, 260 - sunUp * 120);
+              const sun = toScreen(210, 360);
               const k = ((t - 21.4 - i * 0.3) % 1.2) / 1.2;
               if (t < 21.4 + i * 0.3) return null;
               const x1 = sHead.x - 30;
@@ -727,7 +727,7 @@ export const SeriKusam: React.FC = () => {
             <div style={{ marginTop: 12, fontWeight: 800, fontSize: 32, color: "#3FB993", opacity: ramp(t, 49.74, 50.0) }}>+ perawatan tambahan untuk kulit kering</div>
           </Card>
         )}
-        <CartButton x={540} y={590} p={t > 48.8 && t < 51 ? pop(frame, 48.9) * (1 - ramp(t, 50.75, 50.95)) : 0} pulse={(t * 1.3) % 1} />
+        <CartButton x={540} y={1180} p={t > 48.8 && t < 51 ? pop(frame, 48.9) * (1 - ramp(t, 50.75, 50.95)) : 0} pulse={(t * 1.3) % 1} />
 
         {/* tapi ingat */}
         <Label p={t > 50.8 && t < 52 ? pop(frame, 50.92, 9) * (1 - ramp(t, 51.6, 51.8)) : 0} y={330} bg="#E8434B" size={92} rot={-6}>
