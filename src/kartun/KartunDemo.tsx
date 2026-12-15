@@ -1,0 +1,373 @@
+import "@fontsource/barlow-condensed/700.css";
+import "@fontsource/barlow-condensed/800.css";
+import React from "react";
+import { AbsoluteFill, Easing, interpolate, Sequence, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { Cewek, Cowok, O, ArmPose, Eyes, Mouth } from "./Karakter";
+import { Defs, Kantor, Kursi, Meja, MejaRias } from "./Latar";
+
+const FONT = "'Barlow Condensed', sans-serif";
+const YELLOW = "#ffd54f";
+const PINK = "#e8336e";
+
+// Kedip mata alami: tiap ~2,7 dtk, 4 frame
+const kedip = (f: number, offset = 0) => (f + offset) % 82 < 4;
+
+const useSpring = (start: number, cfg = { damping: 12, stiffness: 160 }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return spring({ frame: f - start, fps, config: cfg });
+};
+
+// ===================== OVERLAY =====================
+const Badge: React.FC = () => (
+  <div
+    style={{
+      position: "absolute",
+      left: 40,
+      top: 60,
+      background: "#221f42",
+      color: "#fff",
+      fontFamily: FONT,
+      fontWeight: 700,
+      fontSize: 30,
+      padding: "8px 26px 8px 20px",
+      borderRadius: 40,
+      display: "flex",
+      alignItems: "center",
+      gap: 14,
+      letterSpacing: 0.5,
+    }}
+  >
+    <span style={{ width: 14, height: 14, borderRadius: 7, background: YELLOW, display: "inline-block" }} />
+    KOK BARU NGEH
+  </div>
+);
+
+const CaptionArea: React.FC = () => (
+  <div
+    style={{
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: 560,
+      background: "linear-gradient(to bottom, rgba(34,31,70,0) 0%, rgba(34,31,70,0.92) 32%, #1c1a3a 60%)",
+    }}
+  />
+);
+
+const Caption: React.FC<{ a: string; b: string; dur: number }> = ({ a, b, dur }) => {
+  const f = useCurrentFrame();
+  const s1 = useSpring(0);
+  const s2 = useSpring(5);
+  const out = interpolate(f, [dur - 6, dur], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const line = (txt: string, s: number, color: string, size: number) => (
+    <div
+      style={{
+        fontFamily: FONT,
+        fontWeight: 800,
+        fontSize: size,
+        color,
+        lineHeight: 1.08,
+        textTransform: "uppercase",
+        transform: `translateY(${(1 - s) * 40}px) scale(${0.8 + s * 0.2})`,
+        opacity: Math.min(1, s * 1.5),
+        textShadow: "0 4px 0 rgba(0,0,0,0.25)",
+      }}
+    >
+      {txt}
+    </div>
+  );
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1560, textAlign: "center", opacity: out }}>
+      {line(a, s1, "#fff", 80)}
+      {line(b, s2, YELLOW, 88)}
+    </div>
+  );
+};
+
+const Bubble: React.FC<{ x: number; y: number; text: string; color?: string; hideAt?: number; tail?: "left" | "right" }> = ({
+  x,
+  y,
+  text,
+  color = O,
+  hideAt = 9999,
+  tail = "left",
+}) => {
+  const f = useCurrentFrame();
+  const s = useSpring(0, { damping: 9, stiffness: 200 });
+  const hide = interpolate(f, [hideAt, hideAt + 6], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const bob = Math.sin(f / 10) * 4;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: x,
+        top: y + bob,
+        transform: `translate(-50%, -50%) scale(${s * hide})`,
+        transformOrigin: tail === "left" ? "30% 120%" : "70% 120%",
+      }}
+    >
+      <div
+        style={{
+          background: "#fff",
+          border: `6px solid ${O}`,
+          borderRadius: 34,
+          padding: "16px 40px",
+          fontFamily: FONT,
+          fontWeight: 700,
+          fontSize: 50,
+          color,
+          whiteSpace: "nowrap",
+          boxShadow: "0 8px 0 rgba(43,33,64,0.15)",
+        }}
+      >
+        {text}
+      </div>
+      <svg width={60} height={44} style={{ position: "absolute", left: tail === "left" ? "28%" : "62%", top: "100%", marginTop: -7 }}>
+        <path d="M4 0 L30 40 L44 0" fill="#fff" stroke={O} strokeWidth={6} strokeLinejoin="round" />
+        <rect x={8} y={0} width={32} height={8} fill="#fff" />
+      </svg>
+    </div>
+  );
+};
+
+const HEART = "M50 88 C20 65 4 48 4 30 C4 15 16 5 29 5 C39 5 46 11 50 19 C54 11 61 5 71 5 C84 5 96 15 96 30 C96 48 80 65 50 88 Z";
+
+const Hearts: React.FC<{ x: number; y: number; starts: number[] }> = ({ x, y, starts }) => {
+  const f = useCurrentFrame();
+  return (
+    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+      {starts.map((st, i) => {
+        const t = f - st;
+        if (t < 0 || t > 60) return null;
+        const p = t / 60;
+        const sc = interpolate(t, [0, 8], [0, 1], { extrapolateRight: "clamp" }) * (i % 2 ? 0.45 : 0.6);
+        const hx = x + (i % 3 - 1) * 70 + Math.sin(t / 7 + i) * 18;
+        const hy = y - p * 220;
+        return (
+          <g key={i} transform={`translate(${hx} ${hy}) scale(${sc}) translate(-50 -50)`} opacity={1 - p * p}>
+            <path d={HEART} fill="#ff3d6e" stroke={O} strokeWidth={8} />
+            <ellipse cx={30} cy={28} rx={10} ry={7} fill="#fff" opacity={0.7} />
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+const STAR = "M0 -1 C0.1 -0.1 0.1 -0.1 1 0 C0.1 0.1 0.1 0.1 0 1 C-0.1 0.1 -0.1 0.1 -1 0 C-0.1 -0.1 -0.1 -0.1 0 -1 Z";
+
+// Jejak aroma: kurva bergelombang dengan gradasi + kilauan yang mengalir
+const JejakWangi: React.FC<{ from: [number, number]; to: [number, number]; start: number; amp?: number }> = ({ from, to, start, amp = 40 }) => {
+  const f = useCurrentFrame();
+  const t = f - start;
+  if (t < 0) return null;
+  const reveal = interpolate(t, [0, 24], [0, 1], { extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
+  const [x0, y0] = from;
+  const [x1, y1] = to;
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const len = Math.hypot(dx, dy);
+  const nx = -dy / len;
+  const ny = dx / len;
+  const pt = (u: number, ph: number, a: number) => {
+    const off = Math.sin(u * Math.PI * 2.2 + ph) * a * Math.sin(u * Math.PI);
+    return [x0 + dx * u + nx * off, y0 + dy * u + ny * off];
+  };
+  const strand = (ph: number, a: number) =>
+    Array.from({ length: 50 }, (_, i) => {
+      const [x, y] = pt((i / 49) * reveal, ph, a);
+      return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+    }).join(" ");
+  const ph = -t / 7;
+  return (
+    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+      <defs>
+        <linearGradient id={`wg${start}`} gradientUnits="userSpaceOnUse" x1={x0} y1={y0} x2={x1} y2={y1}>
+          <stop offset="0" stopColor="#ff9ec4" stopOpacity={0.2} />
+          <stop offset="0.5" stopColor="#ffd1e3" />
+          <stop offset="1" stopColor="#ffe28a" />
+        </linearGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
+      </defs>
+      <path d={strand(ph, amp)} stroke="#fff" strokeWidth={22} fill="none" opacity={0.6} filter="url(#glow)" strokeLinecap="round" />
+      <path d={strand(ph, amp)} stroke={`url(#wg${start})`} strokeWidth={9} fill="none" strokeLinecap="round" />
+      <path d={strand(ph + 1.4, amp * 0.7)} stroke="#ff8fb8" strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.85} />
+      <path d={strand(ph + 2.6, amp * 0.5)} stroke="#ffe9a8" strokeWidth={4} fill="none" strokeLinecap="round" />
+      {Array.from({ length: 9 }).map((_, i) => {
+        const u = ((t / 50 + i / 9) % 1) * reveal;
+        const [x, y] = pt(u, ph + i, amp * 0.8);
+        const s = (8 + (i % 3) * 5) * (0.6 + 0.4 * Math.sin(t / 3 + i * 2));
+        return <path key={i} d={STAR} transform={`translate(${x} ${y}) scale(${s})`} fill={i % 2 ? "#fff" : "#ffe28a"} />;
+      })}
+    </svg>
+  );
+};
+
+// Kilauan yang melayang pelan di seluruh layar
+const Debu: React.FC<{ color?: string }> = ({ color = "#fff" }) => {
+  const f = useCurrentFrame();
+  return (
+    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+      {Array.from({ length: 22 }).map((_, i) => {
+        const x = (i * 211) % 1080;
+        const y = ((i * 337 + 1500 - f * (0.6 + (i % 4) * 0.25)) % 1500 + 1500) % 1500;
+        const s = 5 + (i % 3) * 3;
+        return <path key={i} d={STAR} transform={`translate(${x} ${y}) scale(${s * (0.5 + 0.5 * Math.abs(Math.sin(f / 9 + i)))})`} fill={color} opacity={0.75} />;
+      })}
+    </svg>
+  );
+};
+
+// Gerakan kamera pelan (zoom pelan, tanpa getar)
+const Kamera: React.FC<{ dur: number; from?: number; to?: number; origin: string; children: React.ReactNode }> = ({ dur, from = 1, to = 1.05, origin, children }) => {
+  const f = useCurrentFrame();
+  const s = interpolate(f, [0, dur], [from, to], { extrapolateRight: "clamp", easing: Easing.inOut(Easing.sin) });
+  const fadeIn = interpolate(f, [0, 8], [0, 1], { extrapolateRight: "clamp" });
+  return <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: origin, opacity: fadeIn }}>{children}</AbsoluteFill>;
+};
+
+// ===================== ADEGAN 1: KANTOR =====================
+const ADEGAN1 = 175;
+const Adegan1: React.FC = () => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const masuk = spring({ frame: f, fps, config: { damping: 16, stiffness: 90 } });
+  const walk = f < 24 ? Math.abs(Math.sin(f / 3)) * -14 : 0;
+  const napas = Math.sin(f / 12) * 4;
+
+  const cowokMouth: Mouth = f < 64 ? "flat" : f < 78 ? "o" : "grin";
+  const cowokEyes: Eyes = kedip(f, 30) && f < 64 ? "closed" : "open";
+  const cowokBlush = interpolate(f, [64, 85], [0.2, 0.85], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const cowokTilt = interpolate(f, [70, 90], [0, -6], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+  return (
+    <AbsoluteFill>
+      <Kamera dur={ADEGAN1} origin="60% 45%">
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+          <Defs />
+          <Kantor f={f} />
+          <Kursi />
+          <g transform={`translate(600 ${480 + Math.sin(f / 14) * 3}) rotate(${cowokTilt} 200 300)`}>
+            <Cowok eyes={cowokEyes} mouth={cowokMouth} blush={cowokBlush} />
+          </g>
+          <Meja />
+          <g transform={`translate(${-430 + masuk * 470} ${430 + walk + napas}) `}>
+            <g transform={`translate(0 ${-napas}) scale(1 ${1 + Math.sin(f / 12) * 0.006})`}>
+              <Cewek arm="down" eyes={kedip(f) ? "closed" : "open"} mouth={f < 70 ? "smile" : "grin"} />
+            </g>
+          </g>
+        </svg>
+        <JejakWangi from={[350, 860]} to={[788, 760]} start={50} amp={45} />
+        <Hearts x={800} y={600} starts={[82, 94, 106, 118, 130, 142]} />
+        <Sequence from={74}>
+          <Bubble x={800} y={460} text="Wangi banget!" color={PINK} tail="left" />
+        </Sequence>
+        <Debu />
+      </Kamera>
+    </AbsoluteFill>
+  );
+};
+
+// ===================== ADEGAN 2: MEJA RIAS =====================
+const ADEGAN2 = 165;
+const SALAH_AT = 98;
+
+const PapanSalah: React.FC = () => {
+  const f = useCurrentFrame();
+  const s = useSpring(0, { damping: 8, stiffness: 140 });
+  const wob = Math.sin(f / 6) * 2 * Math.exp(-f / 30);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 540,
+        top: 300,
+        transform: `translate(-50%, ${-50 - (1 - s) * 400}%) rotate(${-5 + wob}deg) scale(${0.6 + s * 0.4})`,
+      }}
+    >
+      <div
+        style={{
+          background: "linear-gradient(#f24a82, #d81b60)",
+          border: `7px solid ${O}`,
+          borderRadius: 22,
+          padding: "6px 64px 10px",
+          fontFamily: FONT,
+          fontWeight: 800,
+          fontSize: 150,
+          color: "#fff",
+          letterSpacing: 2,
+          boxShadow: "0 12px 0 rgba(43,33,64,0.25)",
+          textShadow: "0 5px 0 rgba(0,0,0,0.2)",
+        }}
+      >
+        SALAH!
+      </div>
+    </div>
+  );
+};
+
+const Adegan2: React.FC = () => {
+  const f = useCurrentFrame();
+  const napas = Math.sin(f / 12) * 4;
+  const salah = f >= SALAH_AT;
+  const arm: ArmPose = salah ? "fist" : f < 30 ? "down" : "sniff";
+  const eyes: Eyes = salah ? (kedip(f, 40) ? "closed" : "open") : f < 30 ? (kedip(f, 50) ? "closed" : "open") : "closed";
+  const mouth: Mouth = salah ? "grin" : f < 30 ? "frown" : "flat";
+  const pop = salah ? 1 + Math.exp(-(f - SALAH_AT) / 5) * 0.06 * Math.cos((f - SALAH_AT) / 2) : 1;
+
+  return (
+    <AbsoluteFill>
+      <Kamera dur={ADEGAN2} from={1.02} to={1.08} origin="50% 35%">
+        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+          <Defs />
+          <MejaRias f={f} />
+          <g transform={`translate(330 ${400 + napas})`}>
+            <g transform={`translate(200 990) scale(${1.05 * pop}) translate(-200 -990)`}>
+              <Cewek arm={arm} eyes={eyes} mouth={mouth} blush={f >= 30 && !salah ? 0.75 : 0.55} />
+            </g>
+          </g>
+        </svg>
+        {!salah && <JejakWangi from={[560, 690]} to={[820, 520]} start={38} amp={30} />}
+        <Sequence from={6}>
+          <Bubble x={540} y={300} text="Wangi aku, kan?" hideAt={SALAH_AT - 10} tail="left" />
+        </Sequence>
+        <Sequence from={SALAH_AT}>
+          <PapanSalah />
+        </Sequence>
+        <Debu />
+      </Kamera>
+    </AbsoluteFill>
+  );
+};
+
+// ===================== KOMPOSISI =====================
+export const KARTUN_FRAMES = ADEGAN1 + ADEGAN2;
+
+export const KartunDemo: React.FC = () => (
+  <AbsoluteFill style={{ background: "#1c1a3a" }}>
+    <Sequence durationInFrames={ADEGAN1}>
+      <Adegan1 />
+    </Sequence>
+    <Sequence from={ADEGAN1} durationInFrames={ADEGAN2}>
+      <Adegan2 />
+    </Sequence>
+    <CaptionArea />
+    <Sequence durationInFrames={86}>
+      <Caption a="Lagi nggak" b="pakai parfum?" dur={86} />
+    </Sequence>
+    <Sequence from={86} durationInFrames={ADEGAN1 - 86}>
+      <Caption a="Ada yang pakai" b="aroma andalanmu..." dur={ADEGAN1 - 86} />
+    </Sequence>
+    <Sequence from={ADEGAN1} durationInFrames={SALAH_AT}>
+      <Caption a="Langsung kepikiran," b="“Kok kayak...”" dur={SALAH_AT} />
+    </Sequence>
+    <Sequence from={ADEGAN1 + SALAH_AT} durationInFrames={ADEGAN2 - SALAH_AT}>
+      <Caption a="Eh, tunggu..." b="Salah!" dur={9999} />
+    </Sequence>
+    <Badge />
+  </AbsoluteFill>
+);
