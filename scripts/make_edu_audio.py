@@ -3,7 +3,7 @@
 Semua musik & SFX disintesis dari nol (bebas hak cipta). Waktu SFX dibaca dari src/edu.json
 (hasil build_edu.py), jadi selalu sinkron dengan animasi.
 
-  python3 scripts/make_edu_audio.py [assets/edu_vo.wav]  ->  public/edu_audio.wav (48 kHz stereo)
+  python3 scripts/make_edu_audio.py [src/xxx.json]  ->  public/<audio> (48 kHz stereo)
 """
 import json
 import os
@@ -15,8 +15,18 @@ from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 48000
-D = json.load(open(os.path.join(ROOT, "src", "edu.json")))
+# file timeline: argumen pertama (default src/edu.json). Contoh: make_edu_audio.py src/cakey.json
+D = json.load(open(sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].endswith(".json") else os.path.join(ROOT, "src", "edu.json")))
 EV = D["ev"]
+# parameter musik (default = video eksfoliasi)
+MU = {
+    "bpm": 92,
+    "prog": [[53, 57, 60, 64], [57, 60, 64, 67], [50, 53, 57, 60], [46, 50, 53, 57]],
+    "drums_in": EV.get("tahukah", 7.3),
+    "lift": EV.get("solusi", 28.7),
+    "gate": [EV.get("salah", 0), EV.get("eksfo", 0)],
+}
+MU.update(D.get("music", {}))
 N = int(D["end"] * SR)
 rng = np.random.default_rng(7)
 
@@ -481,8 +491,90 @@ def SFX_save_chime():
     return reverb(x, 0.35)
 
 
+# --------------------------------------------------------------- SFX tambahan (video makeup)
+def SFX_pump():
+    """pompa botol: klik + desis krim"""
+    c = _click(2200, 0.02) * 0.8
+    sq = flt(noise(0.22), 600, "high")
+    sq = flt(sq, 3000) * adsr(len(sq), 0.02, 0.12) * 0.5
+    x = np.zeros(int(0.35 * SR))
+    x[: len(c)] += c
+    o = int(0.04 * SR)
+    x[o: o + len(sq)] += sq
+    return reverb(x, 0.15)
+
+
+def SFX_splat():
+    s, _ = sweep_sine(380, 120, 0.09)
+    x = s * env(len(s), 0.002, 0.03) * 0.6
+    n = flt(flt(noise(0.12), 400, "high"), 2500) * env(int(0.12 * SR), 0.002, 0.03)
+    return ov(x, n * 0.6)
+
+
+def SFX_roller():
+    d = 1.1
+    t = tt(d)
+    n = flt(flt(noise(d), 250, "high"), 1800)
+    am = 0.7 + 0.3 * np.sin(2 * np.pi * 11 * t)
+    x = n * am * adsr(len(t), 0.08, 0.2)
+    pan = t / d
+    return np.stack([x * np.cos(pan * np.pi / 2), x * np.sin(pan * np.pi / 2)], 1)
+
+
+def SFX_clock_spin():
+    d = 0.9
+    x = np.zeros(int(d * SR))
+    k = 0
+    tt0 = 0.0
+    while tt0 < d - 0.02:
+        c = _click(3500 if k % 2 else 2500, 0.01) * 0.7
+        i = int(tt0 * SR)
+        x[i: i + len(c)] += c
+        tt0 += 0.11 * (1 - 0.7 * tt0 / d)
+        k += 1
+    b = bell(1760, 0.6, dec=0.2) * 0.4
+    i = int((d - 0.05) * SR)
+    out = np.zeros(i + len(b))
+    out[: len(x)] += x
+    out[i:] += b
+    return reverb(out, 0.2)
+
+
+def SFX_mask_on():
+    s, _ = sweep_sine(200, 70, 0.4)
+    return ov(whoosh(0.35, 3000, 400, 0.7) * 0.5, np.concatenate([np.zeros(int(0.3 * SR)), s * env(len(s), 0.002, 0.1)]))
+
+
+def SFX_sponge():
+    d = 0.09
+    s, _ = sweep_sine(220, 160, d)
+    x = s * env(len(s), 0.004, 0.03) * 0.5 + flt(noise(d), 1200) * env(int(d * SR), 0.003, 0.02) * 0.4
+    return np.concatenate([x, np.zeros(int(0.05 * SR))])
+
+
+def SFX_slurp():
+    d = 0.6
+    t = tt(d)
+    fc = 600 + 900 * np.abs(np.sin(2 * np.pi * 5 * t))
+    x = svf_bp(noise(d), fc, 4.0) * adsr(len(t), 0.05, 0.15)
+    return norm(x, 0.6)
+
+
+def SFX_vs_hit():
+    return ov(SFX_impact() * 0.8, SFX_whip() * 0.6)
+
+
+def SFX_flip():
+    return ov(whoosh(0.3, 900, 5000, 0.5) * 0.7, np.concatenate([np.zeros(int(0.25 * SR)), _click(1500, 0.02) * 0.6]))
+
+
+def SFX_meter():
+    s, _ = sweep_sine(300, 1200, 0.5)
+    return reverb(s * adsr(len(s), 0.02, 0.1) * 0.35, 0.2)
+
+
 # =============================================================== musik latar
-BPM = 92
+BPM = MU["bpm"]
 BEAT = 60 / BPM
 
 
@@ -517,7 +609,7 @@ def make_music():
     arp = np.zeros(L)
     drm = np.zeros(L)
     # Fmaj7 - Am7 - Dm7 - Bbmaj7 (hangat, "clean beauty")
-    prog = [[53, 57, 60, 64], [57, 60, 64, 67], [50, 53, 57, 60], [46, 50, 53, 57]]
+    prog = MU["prog"]
     bar = BEAT * 4
     nb = int(np.ceil(D["end"] / bar)) + 1
     for b in range(nb):
@@ -555,11 +647,11 @@ def make_music():
                     drm[ih:jh] += hh[: jh - ih]
     t = np.arange(L) / SR
     # struktur: intro tanpa drum -> drum masuk di "Tahukah" -> hening di "Salah!" -> penuh di solusi
-    drum_g = np.interp(t, [0, EV["tahukah"] - 0.5, EV["tahukah"], 1e9], [0, 0, 1, 1])
-    arp_g = np.interp(t, [0, 1.0, EV["solusi"] - 0.2, EV["solusi"], 1e9], [0.5, 0.6, 0.6, 1.0, 1.0])
+    drum_g = np.interp(t, [0, MU["drums_in"] - 0.5, MU["drums_in"], 1e9], [0, 0, 1, 1])
+    arp_g = np.interp(t, [0, 1.0, MU["lift"] - 0.2, MU["lift"], 1e9], [0.5, 0.6, 0.6, 1.0, 1.0])
     music = pad * 0.55 + arp * 0.22 * arp_g + drm * 0.45 * drum_g
     # Salah! -> musik putus total, kembali pelan saat "Eksfoliasi" (filter dibuka)
-    gate = np.interp(t, [EV["salah"] - 0.08, EV["salah"] - 0.02, EV["eksfo"] + 0.1, EV["eksfo"] + 1.2],
+    gate = np.interp(t, [MU["gate"][0] - 0.08, MU["gate"][0] - 0.02, MU["gate"][1] + 0.1, MU["gate"][1] + 1.2],
                      [1, 0, 0, 1])
     # akhir: fade out
     gate *= np.interp(t, [D["end"] - 2.0, D["end"] - 0.1], [1, 0])
@@ -581,19 +673,20 @@ def load_bgm(path, start=0.55):
     t = np.arange(N) / SR
     gate = np.interp(t, [0, 0.4], [0, 1])
     # "Salah!" -> backsound berhenti sejenak biar hentakannya terasa
-    gate *= np.interp(t, [EV["salah"] - 0.08, EV["salah"] - 0.02, EV["eksfo"] + 0.1, EV["eksfo"] + 1.2], [1, 0, 0, 1])
+    gate *= np.interp(t, [MU["gate"][0] - 0.08, MU["gate"][0] - 0.02, MU["gate"][1] + 0.1, MU["gate"][1] + 1.2], [1, 0, 0, 1])
     gate *= np.interp(t, [D["end"] - 2.5, D["end"] - 0.1], [1, 0])
     return x * gate[:, None]
 
 
 # =============================================================== mix
-BGM = os.path.join(ROOT, "assets", "edu_bgm.mp3")  # opsional; tanpa file ini -> musik sintesis bebas hak cipta
+BGM = os.path.join(ROOT, D.get("bgm", "assets/edu_bgm.mp3"))  # opsional; tanpa file ini -> musik sintesis bebas hak cipta
 BGM_LEVEL = 0.10  # puncak backsound file (kecil, biar VO jelas)
+TARGET_DB = -17.0  # RMS bagian bersuara (dBFS)
 SYNTH_LEVEL = 0.13  # puncak musik sintesis (~ -34 dB RMS, sama kecilnya)
 
 
 def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "assets", "edu_vo.wav")
+    src = os.path.join(ROOT, D.get("vo", "assets/edu_vo.wav"))
     with wave.open(src) as w:
         sr0 = w.getframerate()
         ch = w.getnchannels()
@@ -636,10 +729,14 @@ def main():
     bus *= 0.55
 
     mix = st(v) * 1.0 + music + bus
-    # limiter lembut
-    pk = np.max(np.abs(mix))
-    mix = np.tanh(mix / pk * 1.2) / np.tanh(1.2) * 0.95
-    out = os.path.join(ROOT, "public", "edu_audio.wav")
+    # loudness: RMS bagian bersuara -> target (~ -14 LUFS), lalu limiter lembut
+    blk = int(0.4 * SR)
+    m = mix.mean(1)
+    r = np.array([np.sqrt((m[i:i + blk] ** 2).mean()) for i in range(0, len(m) - blk, blk)])
+    loud = np.sqrt((r[r > 10 ** (-40 / 20)] ** 2).mean())
+    mix = mix * (10 ** (TARGET_DB / 20) / loud)
+    mix = np.tanh(mix / 0.89) * 0.89
+    out = os.path.join(ROOT, "public", D.get("audio", "edu_audio.wav"))
     with wave.open(out, "wb") as w:
         w.setnchannels(2)
         w.setsampwidth(2)

@@ -9,6 +9,7 @@ Potongan, zoom, flash dan teks semuanya dikunci ke ketukan lagu.
 |----|-----|--------|
 | `GranMaxPromo` | v1-v2: jedag jedug TikTok, sinkron lagu MP3 | 60 detik |
 | `GranMaxIklan` | v3: iklan profesional, pakai lagu MP3 yang sama, potongan tiap bar | 60 detik |
+| `MakeupCakey` | edukasi TikTok "Kenapa Makeup Orang Lain Mulus, Punyamu Cakey?", tema cerah, 30 fps | 60.2 detik |
 | `EduEksfoliasi` | edukasi TikTok skincare: eksfoliasi AHA/BHA/PHA, 60 fps, dari voiceover | 63.6 detik |
 
 ## Video edukasi (`EduEksfoliasi`)
@@ -26,6 +27,9 @@ npx remotion render EduEksfoliasi out/edu_eksfoliasi.mp4 --crf=18 --audio-bitrat
 
 - Ejaan caption: `FIX` di `build_edu.py`. Waktu kata yang meleset dikoreksi di sana juga.
 - Volume backsound: `BGM_LEVEL` di `make_edu_audio.py` (otomatis turun saat ada suara).
+- Video makeup cakey: `python3 scripts/build_cakey.py && python3 scripts/make_edu_audio.py src/cakey.json`,
+  lalu `npx remotion render MakeupCakey "out/Kenapa Makeup Orang Lain Mulus, Punyamu Cakey.mp4"`.
+  Adegan di `src/cakey/`, transisi (iris, stripes, liquid, flip, zoom, slide) di `src/MakeupCakey.tsx`.
 - Adegan: `src/edu/scenes1.tsx`, `src/edu/scenes2.tsx`; transisi, caption & HUD: `src/EduEksfoliasi.tsx`.
 
 Render versi 3:

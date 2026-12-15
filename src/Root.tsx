@@ -5,6 +5,8 @@ import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 import { EduEksfoliasi } from "./EduEksfoliasi";
 import edu from "./edu.json";
+import { MakeupCakey } from "./MakeupCakey";
+import cakey from "./cakey.json";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -32,6 +34,15 @@ export const RemotionRoot: React.FC = () => (
       component={EduEksfoliasi}
       durationInFrames={edu.durationInFrames}
       fps={edu.fps}
+      width={1080}
+      height={1920}
+    />
+    {/* Edukasi TikTok: "Kenapa Makeup Orang Lain Mulus, Punyamu Cakey?" (tema cerah, 30 fps) */}
+    <Composition
+      id="MakeupCakey"
+      component={MakeupCakey}
+      durationInFrames={cakey.durationInFrames}
+      fps={cakey.fps}
       width={1080}
       height={1920}
     />
