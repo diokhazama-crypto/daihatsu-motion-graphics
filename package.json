@@ -5,6 +5,7 @@
   "description": "Video promo Daihatsu (Remotion) - jedag jedug TikTok 9:16",
   "scripts": {
     "music": "python3 scripts/make_music.py",
+    "backsound": "python3 scripts/make_backsound_ceria.py",
     "studio": "remotion studio",
     "render": "remotion render GranMaxPromo out/granmax_promo.mp4 --codec=h264 --crf=18 --audio-bitrate=320k"
   },
