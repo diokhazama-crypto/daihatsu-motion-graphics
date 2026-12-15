@@ -10,6 +10,7 @@ Potongan, zoom, flash dan teks semuanya dikunci ke ketukan lagu.
 | `GranMaxPromo` | v1-v2: jedag jedug TikTok, sinkron lagu MP3 | 60 detik |
 | `GranMaxIklan` | v3: iklan profesional, pakai lagu MP3 yang sama, potongan tiap bar | 60 detik |
 | `MakeupCakey` | edukasi TikTok "Kenapa Makeup Orang Lain Mulus, Punyamu Cakey?", tema cerah, 30 fps | 60.2 detik |
+| `SunscreenEdu` | edukasi TikTok "Udah Pakai Sunscreen, Kok Tetap Kusam & Flek?", tema sinematik cahaya, 30 fps | 70.2 detik |
 | `EduEksfoliasi` | edukasi TikTok skincare: eksfoliasi AHA/BHA/PHA, 60 fps, dari voiceover | 63.6 detik |
 
 ## Video edukasi (`EduEksfoliasi`)
@@ -30,6 +31,11 @@ npx remotion render EduEksfoliasi out/edu_eksfoliasi.mp4 --crf=18 --audio-bitrat
 - Video makeup cakey: `python3 scripts/build_cakey.py && python3 scripts/make_edu_audio.py src/cakey.json`,
   lalu `npx remotion render MakeupCakey "out/Kenapa Makeup Orang Lain Mulus, Punyamu Cakey.mp4"`.
   Adegan di `src/cakey/`, transisi (iris, stripes, liquid, flip, zoom, slide) di `src/MakeupCakey.tsx`.
+- Video sunscreen: taruh narasi di `assets/sun_vo.wav` dan backsound di `assets/sun_bgm.mp3`, lalu
+  `python3 scripts/build_sun.py && python3 scripts/make_edu_audio.py src/sun.json` dan
+  `npx remotion render SunscreenEdu "out/Udah Pakai Sunscreen, Kok Tetap Kusam & Flek.mp4"`.
+  `build_sun.py` memotong kalimat placeholder "nama produk" dari narasi (54.75–60.30 dtk).
+  Adegan di `src/sun/`, transisi cahaya (flare, blinds, burst, dive, doors) di `src/SunscreenEdu.tsx`.
 - Adegan: `src/edu/scenes1.tsx`, `src/edu/scenes2.tsx`; transisi, caption & HUD: `src/EduEksfoliasi.tsx`.
 
 Render versi 3:

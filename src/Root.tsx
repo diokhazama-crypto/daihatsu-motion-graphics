@@ -7,6 +7,8 @@ import { EduEksfoliasi } from "./EduEksfoliasi";
 import edu from "./edu.json";
 import { MakeupCakey } from "./MakeupCakey";
 import cakey from "./cakey.json";
+import { SunscreenEdu } from "./SunscreenEdu";
+import sun from "./sun.json";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -43,6 +45,15 @@ export const RemotionRoot: React.FC = () => (
       component={MakeupCakey}
       durationInFrames={cakey.durationInFrames}
       fps={cakey.fps}
+      width={1080}
+      height={1920}
+    />
+    {/* Edukasi TikTok: "Udah Pakai Sunscreen, Kok Tetap Kusam & Flek?" (tema sinematik cahaya, 30 fps) */}
+    <Composition
+      id="SunscreenEdu"
+      component={SunscreenEdu}
+      durationInFrames={sun.durationInFrames}
+      fps={sun.fps}
       width={1080}
       height={1920}
     />

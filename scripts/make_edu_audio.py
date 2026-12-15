@@ -578,6 +578,99 @@ BPM = MU["bpm"]
 BEAT = 60 / BPM
 
 
+# ---------------------------------------------------------------- SFX tema matahari / cuaca (video sunscreen)
+def SFX_ray():
+    """sinar UV melesat: desis tinggi + sapuan sinus"""
+    d = 0.45
+    s, _ = sweep_sine(2400, 600, d)
+    n = svf_bp(noise(d), np.linspace(9000, 2500, int(d * SR)), 3.0)
+    x = (s * 0.35 + norm(n) * 0.6) * env(int(d * SR), 0.01, 0.16)
+    return reverb(x, 0.3)
+
+
+def SFX_rain():
+    d = 2.2
+    n = int(d * SR)
+    x = flt(noise(d), 5000) * 0.12
+    for k in range(140):
+        o = int(rng.uniform(0, d - 0.05) * SR)
+        c = flt(noise(0.012), rng.uniform(2500, 7000), "high") * env(int(0.012 * SR), 0.0005, 0.003) * rng.uniform(0.2, 1)
+        x[o: o + len(c)] += c
+    return st(x * adsr(n, 0.3, 0.7), 1)
+
+
+def SFX_glass():
+    a = bell(2637, 1.0, partials=((1, 1), (2.32, 0.5), (4.25, 0.25), (6.8, 0.1)), dec=0.35)
+    return reverb(a * 0.6, 0.35)
+
+
+def SFX_shield():
+    """perisai menyala: akor naik + kilau"""
+    d = 1.1
+    t = tt(d)
+    x = sum(np.sin(2 * np.pi * f * (1 + 0.02 * t) * t) for f in (392, 587.3, 784, 1174.7)) / 4
+    x = flt(x, 3000) * np.minimum(1, t / 0.25) * np.exp(-t / 0.5)
+    return reverb(st(x, 1), 0.4)
+
+
+def SFX_wind():
+    d = 1.6
+    t = tt(d)
+    x = svf_bp(noise(d), 500 + 400 * np.sin(np.pi * t / d), 4.0)
+    return st(norm(x) * np.sin(np.pi * t / d) ** 2 * 0.7, 1)
+
+
+def SFX_flare():
+    """lens flare: whoosh lembut + kilau bel"""
+    w = whoosh(0.7, 400, 7000, 0.6) * 0.6
+    g = st(np.pad(reverb(bell(3520, 0.9, dec=0.25) * 0.35, 0.5).mean(1), (int(0.32 * SR), 0)))
+    return ov(w, g)
+
+
+def SFX_ruler():
+    x = np.zeros(int(0.7 * SR))
+    for k in range(9):
+        c = _click()
+        o = int(k * 0.06 * SR)
+        c = c[: int(0.02 * SR)] * (0.4 + 0.07 * k)
+        x[o: o + len(c)] += c
+    return st(x)
+
+
+def SFX_splash():
+    d = 0.9
+    n = flt(noise(d), 1800, "high") * env(int(d * SR), 0.005, 0.18)
+    x = n * 0.5
+    for k in range(10):
+        s, _ = sweep_sine(rng.uniform(500, 900), rng.uniform(1500, 2600), 0.04)
+        o = int(rng.uniform(0.02, 0.4) * SR)
+        x[o: o + len(s)] += s * env(len(s), 0.001, 0.02) * 0.3
+    return reverb(x, 0.3)
+
+
+def SFX_tick_loop():
+    x = np.zeros(int(1.3 * SR))
+    for k in range(6):
+        c = bell(2800 if k % 2 else 2200, 0.08, partials=((1, 1), (3.1, 0.3)), dec=0.015)
+        o = int(k * 0.2 * SR)
+        x[o: o + len(c)] += c * 0.6
+    return reverb(x, 0.2)
+
+
+def SFX_cloud():
+    """awan bergulung: rumble rendah"""
+    d = 1.4
+    t = tt(d)
+    x = flt(noise(d), 220) * np.sin(np.pi * t / d) ** 1.5
+    return reverb(norm(x) * 0.8, 0.3)
+
+
+def SFX_spot():
+    """flek muncul: blip rendah"""
+    s, _ = sweep_sine(300, 120, 0.12)
+    return reverb(s * env(len(s), 0.002, 0.05) * 0.8, 0.25)
+
+
 def midi(m):
     return 440.0 * 2 ** ((m - 69) / 12)
 
@@ -659,7 +752,8 @@ def make_music():
     return st(music, 1)
 
 
-def load_bgm(path, start=0.55):
+def load_bgm(path, start=None):
+    start = D.get("bgm_start", 0.55) if start is None else start
     """backsound dari file (MP3/WAV) -> stereo 48 kHz, dipotong sepanjang video"""
     import subprocess
     raw = subprocess.run(
@@ -680,7 +774,7 @@ def load_bgm(path, start=0.55):
 
 # =============================================================== mix
 BGM = os.path.join(ROOT, D.get("bgm", "assets/edu_bgm.mp3"))  # opsional; tanpa file ini -> musik sintesis bebas hak cipta
-BGM_LEVEL = 0.10  # puncak backsound file (kecil, biar VO jelas)
+BGM_LEVEL = D.get("bgm_level", 0.10)  # puncak backsound file (kecil, biar VO jelas)
 TARGET_DB = -17.0  # RMS bagian bersuara (dBFS)
 SYNTH_LEVEL = 0.13  # puncak musik sintesis (~ -34 dB RMS, sama kecilnya)
 
