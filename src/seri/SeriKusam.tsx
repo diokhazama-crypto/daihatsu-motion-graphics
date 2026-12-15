@@ -10,6 +10,7 @@ import captions from "../edukasi_captions.json";
 import { Check, Drop, Gauge, IconCleanser, IconJar, IconMask, IconSunscreen, MaskSachet, SkinSlab, Sparkles } from "../edukasi/props";
 import { CartButton, TapHand } from "../edukasi/ui";
 import { FPS, clamp01, ease, kf, lerp, outBack, pop, ramp, win } from "../edukasi/util";
+import { DehydSkin, MicroSkin, UVSkin } from "./Premium";
 import { Card, Choice, Cloud, Label, MONT } from "./parts";
 import { F, Face, Hand, OUT, SkinFx, Toon } from "./Toon";
 import { Bedroom } from "./World";
@@ -630,14 +631,7 @@ export const SeriKusam: React.FC = () => {
         </Label>
         {t > 16.8 && t < 20.8 && (
           <Card p={pop(frame, 16.9) * (1 - ramp(t, 20.5, 20.7))} x={80} y={360} w={920} pad="0">
-            <div style={{ position: "relative", height: 470, overflow: "hidden", borderRadius: 24 }}>
-              <div style={{ position: "absolute", left: 0, top: 0, transform: "translate(10px,-330px) scale(1)", transformOrigin: "left top" }}>
-                <SkinSlab t={t} cellsT={17.32} raysT={18.74} p={1} />
-              </div>
-              <div style={{ position: "absolute", left: 20, bottom: 16, fontFamily: MONT, fontWeight: 900, fontSize: 36, color: "#E8434B", opacity: ramp(t, 19.3, 19.6) }}>
-                Permukaan kasar = cahaya tak memantul rata
-              </div>
-            </div>
+            <MicroSkin t={t} />
           </Card>
         )}
 
@@ -648,6 +642,12 @@ export const SeriKusam: React.FC = () => {
         <Label p={t > 23.5 && t < 24.8 ? pop(frame, 23.7) * (1 - ramp(t, 24.6, 24.8)) : 0} y={420} x={540} bg="#9B59D9" size={50} rot={4}>
           MUNCUL NODA GELAP!
         </Label>
+
+        {t > 21.7 && t < 24.7 && (
+          <Card p={pop(frame, 21.8) * (1 - ramp(t, 24.4, 24.65))} x={80} y={330} w={920} pad="0">
+            <UVSkin t={t} />
+          </Card>
+        )}
 
         {/* fakta + #3 dehidrasi */}
         <Label p={t > 24.7 && t < 27.2 ? pop(frame, 24.82, 9) * (1 - ramp(t, 26.95, 27.15)) : 0} y={300} bg="#FFD233" color={OUT} size={96} rot={-6}>
@@ -663,15 +663,11 @@ export const SeriKusam: React.FC = () => {
           BERMINYAK TAPI KURANG AIR
         </Label>
         {t > 29.3 && t < 32.6 && (
-          <Card p={pop(frame, 29.4) * (1 - ramp(t, 32.3, 32.55))} x={110} y={300} w={860}>
-            <div style={{ textAlign: "center", fontWeight: 900, fontSize: 44 }}>WAJAH BERMINYAK...</div>
-            <div style={{ position: "relative", height: 470 }}>
-              <Gauge x={150} y={10} level={kf(t, [[29.5, 0], [30.3, 0.88]])} color="linear-gradient(180deg,#FFD866,#F2B233)" label="Minyak" icon={<Drop s={0.8} color="#F2B233" />} p={1} />
-              <Gauge x={460} y={10} level={kf(t, [[29.8, 0], [30.6, 0.22]])} color="linear-gradient(180deg,#8ED3FF,#3D9BE9)" label="Air" icon={<Drop s={0.8} />} p={1} warn={win(t, 30.6, 32.6, 0.2) * (0.5 + 0.5 * Math.sin(t * 10))} />
-            </div>
+          <Card p={pop(frame, 29.4) * (1 - ramp(t, 32.3, 32.55))} x={80} y={330} w={920} pad="0">
+            <DehydSkin t={t} />
           </Card>
         )}
-        <Label p={t > 30.4 && t < 32.6 ? pop(frame, 30.5) * (1 - ramp(t, 32.3, 32.55)) : 0} y={860} bg="#E8434B" size={52} rot={-3}>
+        <Label p={t > 30.4 && t < 32.6 ? pop(frame, 30.5) * (1 - ramp(t, 32.3, 32.55)) : 0} y={880} bg="#E8434B" size={52} rot={-3}>
           BERMINYAK ≠ LEMBAP
         </Label>
 
@@ -694,7 +690,7 @@ export const SeriKusam: React.FC = () => {
                     <div style={{ fontWeight: 900, fontSize: 44 }}>{t > it.t0 - 0.05 ? it.a : "???"}</div>
                     <div style={{ fontWeight: 700, fontSize: 30, color: "#7C6470" }}>{t > it.t0 - 0.05 ? it.b : ""}</div>
                   </div>
-                  <Check p={pop(frame, it.t0 + 0.5)} size={70} />
+                  <Check p={pop(frame, it.t0 + 0.5)} size={70} color="#E5A92B" />
                 </div>
               );
             })}
@@ -720,7 +716,7 @@ export const SeriKusam: React.FC = () => {
         {t > 48.2 && t < 51.0 && (
           <Card p={pop(frame, 48.4) * (1 - ramp(t, 50.75, 50.95))} x={140} y={300} w={800} pad="22px 30px">
             <div style={{ display: "flex", alignItems: "center", gap: 12, fontWeight: 900, fontSize: 40 }}>
-              <Drop s={0.7} /> KELEMBAPAN
+              <Drop s={0.7} /> KELEMBAPAN KULIT <span style={{ marginLeft: "auto", color: "#2B7FC4" }}>{Math.round(kf(t, [[48.5, 15], [50.2, 92]]))}%</span>
             </div>
             <div style={{ marginTop: 12, height: 44, borderRadius: 22, border: `5px solid ${OUT}`, background: "#EEF6FB", overflow: "hidden" }}>
               <div style={{ width: `${kf(t, [[48.5, 15], [50.2, 92]])}%`, height: "100%", background: "linear-gradient(90deg,#8ED3FF,#3D9BE9)" }} />
