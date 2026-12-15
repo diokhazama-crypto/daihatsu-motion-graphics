@@ -7,3 +7,4 @@ assets/
 .DS_Store
 public/edu_audio.wav
 __pycache__/
+public/ketiak_audio.wav

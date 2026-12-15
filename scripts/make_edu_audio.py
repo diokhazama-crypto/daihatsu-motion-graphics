@@ -15,7 +15,9 @@ from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 48000
-D = json.load(open(os.path.join(ROOT, "src", "edu.json")))
+D = json.load(open(os.environ.get("EDU_JSON", os.path.join(ROOT, "src", "edu.json"))))
+OUT = os.environ.get("EDU_OUT", os.path.join(ROOT, "public", "edu_audio.wav"))
+MUS = D.get("music")
 EV = D["ev"]
 N = int(D["end"] * SR)
 rng = np.random.default_rng(7)
@@ -554,13 +556,21 @@ def make_music():
                 if ih < L:
                     drm[ih:jh] += hh[: jh - ih]
     t = np.arange(L) / SR
-    # struktur: intro tanpa drum -> drum masuk di "Tahukah" -> hening di "Salah!" -> penuh di solusi
-    drum_g = np.interp(t, [0, EV["tahukah"] - 0.5, EV["tahukah"], 1e9], [0, 0, 1, 1])
-    arp_g = np.interp(t, [0, 1.0, EV["solusi"] - 0.2, EV["solusi"], 1e9], [0.5, 0.6, 0.6, 1.0, 1.0])
-    music = pad * 0.55 + arp * 0.22 * arp_g + drm * 0.45 * drum_g
-    # Salah! -> musik putus total, kembali pelan saat "Eksfoliasi" (filter dibuka)
-    gate = np.interp(t, [EV["salah"] - 0.08, EV["salah"] - 0.02, EV["eksfo"] + 0.1, EV["eksfo"] + 1.2],
-                     [1, 0, 0, 1])
+    if MUS:  # dari json video (mis. ketiak.json)
+        drum_g = np.interp(t, [0, MUS["drum_in"] - 0.5, MUS["drum_in"], 1e9], [0, 0, 1, 1])
+        arp_g = np.interp(t, [0, 1.0, MUS["arp_up"] - 0.2, MUS["arp_up"], 1e9], [0.5, 0.6, 0.6, 1.0, 1.0])
+        music = pad * 0.55 + arp * 0.22 * arp_g + drm * 0.45 * drum_g
+        gate = np.ones(L)
+        for a, b in MUS["cuts"]:
+            gate *= np.interp(t, [a - 0.08, a - 0.02, b - 0.1, b + 0.9], [1, 0, 0, 1])
+    else:
+        # struktur: intro tanpa drum -> drum masuk di "Tahukah" -> hening di "Salah!" -> penuh di solusi
+        drum_g = np.interp(t, [0, EV["tahukah"] - 0.5, EV["tahukah"], 1e9], [0, 0, 1, 1])
+        arp_g = np.interp(t, [0, 1.0, EV["solusi"] - 0.2, EV["solusi"], 1e9], [0.5, 0.6, 0.6, 1.0, 1.0])
+        music = pad * 0.55 + arp * 0.22 * arp_g + drm * 0.45 * drum_g
+        # Salah! -> musik putus total, kembali pelan saat "Eksfoliasi" (filter dibuka)
+        gate = np.interp(t, [EV["salah"] - 0.08, EV["salah"] - 0.02, EV["eksfo"] + 0.1, EV["eksfo"] + 1.2],
+                         [1, 0, 0, 1])
     # akhir: fade out
     gate *= np.interp(t, [D["end"] - 2.0, D["end"] - 0.1], [1, 0])
     music = music * gate
@@ -614,7 +624,7 @@ def main():
     e = e / (e.max() + 1e-9)
     duck = 1 - 0.55 * np.clip(e * 4, 0, 1)
 
-    if os.path.exists(BGM):
+    if os.path.exists(BGM) and not MUS:
         music = norm(load_bgm(BGM), BGM_LEVEL) * duck[:, None]
     else:
         music = norm(make_music(), SYNTH_LEVEL) * duck[:, None]
@@ -639,7 +649,7 @@ def main():
     # limiter lembut
     pk = np.max(np.abs(mix))
     mix = np.tanh(mix / pk * 1.2) / np.tanh(1.2) * 0.95
-    out = os.path.join(ROOT, "public", "edu_audio.wav")
+    out = OUT
     with wave.open(out, "wb") as w:
         w.setnchannels(2)
         w.setsampwidth(2)

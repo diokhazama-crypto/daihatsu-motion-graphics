@@ -5,6 +5,8 @@ import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 import { EduEksfoliasi } from "./EduEksfoliasi";
 import edu from "./edu.json";
+import { EduKetiak } from "./EduKetiak";
+import ketiak from "./ketiak.json";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -32,6 +34,15 @@ export const RemotionRoot: React.FC = () => (
       component={EduEksfoliasi}
       durationInFrames={edu.durationInFrames}
       fps={edu.fps}
+      width={1080}
+      height={1920}
+    />
+    {/* Edukasi TikTok: ketiak gelap (voiceover + motion graphic, 30 fps) */}
+    <Composition
+      id="EduKetiak"
+      component={EduKetiak}
+      durationInFrames={ketiak.durationInFrames}
+      fps={ketiak.fps}
       width={1080}
       height={1920}
     />

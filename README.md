@@ -10,6 +10,19 @@ Potongan, zoom, flash dan teks semuanya dikunci ke ketukan lagu.
 | `GranMaxPromo` | v1-v2: jedag jedug TikTok, sinkron lagu MP3 | 60 detik |
 | `GranMaxIklan` | v3: iklan profesional, pakai lagu MP3 yang sama, potongan tiap bar | 60 detik |
 | `EduEksfoliasi` | edukasi TikTok skincare: eksfoliasi AHA/BHA/PHA, 60 fps, dari voiceover | 63.6 detik |
+| `EduKetiak` | edukasi TikTok: ketiak gelap (mitos, penyebab, proses melanin, perawatan), 30 fps, gaya flat terang | 61 detik |
+
+## Video edukasi ketiak gelap (`EduKetiak`)
+
+```bash
+cp <voiceover.wav> assets/ketiak_vo.wav
+python3 scripts/build_ketiak.py     # src/ketiak.json (adegan, caption, SFX; timestamp kata di scripts/ketiak_words.json)
+EDU_JSON=src/ketiak.json EDU_OUT=public/ketiak_audio.wav python3 scripts/make_edu_audio.py assets/ketiak_vo.wav
+npx remotion render EduKetiak out/edu_ketiak.mp4 --crf=18 --audio-bitrate=320k
+```
+
+Adegan: `src/ketiak/scenes1.tsx`, `src/ketiak/scenes2.tsx`; tema & komponen: `src/ketiak/kit.tsx`;
+kotak FAKTA/KENAPA per bagian: `FACTS` di `src/EduKetiak.tsx`.
 
 ## Video edukasi (`EduEksfoliasi`)
 
