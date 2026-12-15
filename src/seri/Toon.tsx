@@ -116,6 +116,14 @@ const FaceV: React.FC<{ f: Face; open: number; talk: number; fx: SkinFx; skin: s
       </clipPath>
       <g clipPath={`url(#fc-${who})`}>
         <circle cx={0} cy={0} r={80} fill="#7C7262" opacity={fx.dull * 0.3} />
+        <g opacity={fx.glow}>
+          <circle cx={0} cy={0} r={80} fill="#FFE9C7" opacity={0.3} />
+          <ellipse cx={-46} cy={16} rx={22} ry={13} fill="#fff" opacity={0.75} />
+          <ellipse cx={46} cy={16} rx={22} ry={13} fill="#fff" opacity={0.75} />
+          <ellipse cx={0} cy={-46} rx={28} ry={8} fill="#fff" opacity={0.8} />
+          <ellipse cx={5} cy={6} rx={5} ry={12} fill="#fff" opacity={0.8} />
+          <rect x={-140 + ((frame * 6) % 300)} y={-90} width={34} height={190} fill="#fff" opacity={0.4} transform="rotate(18 0 0)" />
+        </g>
         <g fill="#8E5536" opacity={fx.spots * 0.85}>
           <circle cx={-44} cy={8} r={5} />
           <circle cx={-34} cy={20} r={3.5} />

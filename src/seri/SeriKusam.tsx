@@ -102,6 +102,8 @@ const SINTA_F: [number, string][] = [
   [45.1, "sad"],
   [46.7, "shocked"],
   [47.3, "happy"],
+  [49.6, "shocked"],
+  [50.15, "happy"],
   [50.9, "lookR"],
   [54.6, "happy"],
   [56.0, "curious"],
@@ -155,6 +157,7 @@ const FX: [number, Partial<SkinFx>][] = [
   [32.5, { dull: 0.35 }],
   [45.0, { dull: 0.5, dry: 1 }],
   [48.3, { dull: 0.1, mask: 1, dry: 0.3 }],
+  [49.6, { dull: 0, mask: 0, dry: 0, glow: 0.2 }],
   [50.9, { glow: 1 }],
 ];
 const fxAt = (t: number): SkinFx => {
@@ -166,6 +169,8 @@ const fxAt = (t: number): SkinFx => {
   const k = i === 0 ? 1 : ease(clamp01((t - FX[i][0]) / 0.5));
   const o = { ...cur };
   (Object.keys(cur) as (keyof SkinFx)[]).forEach((key) => (o[key] = lerp(prev[key], cur[key], k)));
+  if (t >= 49.6) o.mask = 0; // masker langsung terlepas (animasi lepas digambar terpisah)
+  if (t >= 49.6 && t < 50.9) o.glow = ease(ramp(t, 49.7, 50.3));
   return o;
 };
 
@@ -204,8 +209,12 @@ const SINTA_H: HK[] = [
   [46.9, ...DOWN],
   [48.3, ...DOWN],
   [48.6, -70, -330, 70, -330],
-  [50.6, -70, -330, 70, -330],
-  [51.0, ...DOWN],
+  [49.3, -70, -330, 70, -330],
+  [49.65, -78, -430, 78, -430], // angkat masker
+  [50.2, -70, -400, 70, -400],
+  [50.5, -78, -420, 78, -420], // sentuh pipi yang glowing
+  [50.85, -78, -420, 78, -420],
+  [51.2, ...DOWN],
   [58.6, ...DOWN],
   [59.0, -92, -190, 150, -520], // melambai
 ];
@@ -424,6 +433,7 @@ export const SeriKusam: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#7FB8E6", overflow: "hidden" }}>
       <Audio src={staticFile("edukasi_vo.wav")} />
+      <Audio src={staticFile("bgm.wav")} volume={0.1} />
       {SFX.map(([s, n, v], i) => (
         <Sequence key={i} from={Math.round(s * FPS)} durationInFrames={30}>
           <Audio src={staticFile(`sfx/${n}.wav`)} volume={v} />
@@ -448,6 +458,18 @@ export const SeriKusam: React.FC = () => {
             bob={t > 34.62 && t < 36 ? Math.abs(Math.sin(frame * 0.4)) * 14 : 0}
           />
           <Toon who="rina" x={RINA.x} y={RINA.y} s={TS} frame={frame} face={faceAt(t, RINA_F)} talk={sintaTalks ? 0 : m} lHand={rl} rHand={rr} holdR={undefined} bob={t > 34.62 && t < 36 ? Math.abs(Math.sin(frame * 0.45 + 1)) * 10 : 0} />
+          {t > 49.58 && t < 50.35 && (() => {
+            const k = ease(ramp(t, 49.6, 50.3));
+            return (
+              <g transform={`translate(${SINTA.x - k * 70},${SINTA.y + HEAD_DY + 8 - k * 300}) rotate(${-k * 55}) scale(${TS})`} opacity={1 - ramp(t, 50.05, 50.33)}>
+                <path d="M 0,-92 C 52,-92 80,-52 80,-6 C 80,52 46,92 0,92 C -46,92 -80,52 -80,-6 C -80,-52 -52,-92 0,-92 Z" fill="#F2FAFF" stroke={OUT} strokeWidth={5} />
+                <ellipse cx={-30} cy={-14} rx={19} ry={12} fill="#BFE0F2" stroke={OUT} strokeWidth={3} />
+                <ellipse cx={30} cy={-14} rx={19} ry={12} fill="#BFE0F2" stroke={OUT} strokeWidth={3} />
+                <ellipse cx={0} cy={50} rx={22} ry={11} fill="#BFE0F2" stroke={OUT} strokeWidth={3} />
+                <path d="M -50,-60 Q -20,-76 10,-66" stroke="#CFE3F0" strokeWidth={4} fill="none" />
+              </g>
+            );
+          })()}
           {holdSachet && <g transform={`translate(${RINA.x + rl.x * TS},${RINA.y + rl.y * TS})`}>{holdSachet}</g>}
 
           {/* keringat */}
@@ -725,6 +747,10 @@ export const SeriKusam: React.FC = () => {
           </Card>
         )}
         <CartButton x={540} y={1180} p={t > 48.8 && t < 51 ? pop(frame, 48.9) * (1 - ramp(t, 50.75, 50.95)) : 0} pulse={(t * 1.3) % 1} />
+
+        <Label p={t > 49.95 && t < 50.85 ? pop(frame, 50.0, 9) * (1 - ramp(t, 50.6, 50.85)) : 0} y={470} bg="#FFD233" color={OUT} size={80} rot={-5}>
+          LANGSUNG GLOWING!
+        </Label>
 
         {/* tapi ingat */}
         <Label p={t > 50.8 && t < 52 ? pop(frame, 50.92, 9) * (1 - ramp(t, 51.6, 51.8)) : 0} y={330} bg="#E8434B" size={92} rot={-6}>
