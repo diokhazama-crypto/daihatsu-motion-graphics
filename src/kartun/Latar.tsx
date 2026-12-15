@@ -258,13 +258,26 @@ export const Kursi: React.FC = () => (
 );
 
 // Meja kerja + laptop
-export const Meja: React.FC = () => (
+export const Meja: React.FC<{ layar?: string }> = ({ layar }) => (
   <g>
     <ellipse cx={800} cy={1440} rx={340} ry={30} fill="#2a2450" opacity={0.2} filter="url(#blur10)" />
     {/* laptop */}
     <path d="M630 880 Q630 860 650 860 H950 Q970 860 970 880 V1010 H630 Z" fill="url(#silver)" stroke={O} strokeWidth={6} />
     <path d="M660 870 L720 870 L660 960 Z" fill="#fff" opacity={0.6} />
     <Flower x={800} y={935} r={22} color="#ffb3cf" />
+    {layar && (
+      <g>
+        <rect x={642} y={872} width={316} height={128} rx={10} fill="#2b2f45" stroke={O} strokeWidth={5} />
+        <rect x={656} y={884} width={288} height={104} rx={6} fill="#fff" />
+        <rect x={656} y={884} width={288} height={26} fill="#2a9d7f" />
+        <text x={800} y={903} textAnchor="middle" fontFamily="'Barlow Condensed', sans-serif" fontWeight={800} fontSize={18} fill="#fff" letterSpacing={2}>
+          LAPORAN
+        </text>
+        <text x={800} y={962} textAnchor="middle" fontFamily="'Barlow Condensed', sans-serif" fontWeight={800} fontSize={44} fill="#e8336e">
+          {layar}
+        </text>
+      </g>
+    )}
     <path d="M596 1006 H1004 L1014 1024 H586 Z" fill="#cfd5df" stroke={O} strokeWidth={5} strokeLinejoin="round" />
     {/* tempat pensil */}
     <path d="M532 930 l-8 -52 M548 930 l2 -62 M562 930 l12 -46" stroke={O} strokeWidth={11} strokeLinecap="round" />
@@ -379,7 +392,7 @@ export const MejaRias: React.FC<{ f: number }> = ({ f }) => {
 };
 
 // ===================== PANGGUNG PARFUM =====================
-export const Botol: React.FC<{ f: number; label: string; sub: string }> = ({ f, label, sub }) => {
+export const Botol: React.FC<{ f: number; label: string; sub: string; uid?: string; liquid?: [string, string] }> = ({ f, label, sub, uid = "a", liquid = ["#ffc2b4", "#ef7f8f"] }) => {
   const wave = (k: number) =>
     `M-150 ${-150 + Math.sin(f / 10 + k) * 6} ` +
     Array.from({ length: 13 }, (_, i) => {
@@ -390,27 +403,27 @@ export const Botol: React.FC<{ f: number; label: string; sub: string }> = ({ f, 
   return (
     <g>
       <defs>
-        <linearGradient id="kacaBotol" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id={`kacaBotol${uid}`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#fff" stopOpacity={0.95} />
           <stop offset="0.5" stopColor="#fff4ee" stopOpacity={0.85} />
           <stop offset="1" stopColor="#ffd9d3" stopOpacity={0.95} />
         </linearGradient>
-        <linearGradient id="cairan" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffc2b4" />
-          <stop offset="1" stopColor="#ef7f8f" />
+        <linearGradient id={`cairan${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={liquid[0]} />
+          <stop offset="1" stopColor={liquid[1]} />
         </linearGradient>
-        <linearGradient id="tutup" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id={`tutup${uid}`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#4a1f3c" />
           <stop offset="0.35" stopColor="#7a3a62" />
           <stop offset="1" stopColor="#2a0f24" />
         </linearGradient>
-        <clipPath id="badanBotol">
+        <clipPath id={`badanBotol${uid}`}>
           <rect x={-150} y={-290} width={300} height={290} rx={52} />
         </clipPath>
       </defs>
       <ellipse cx={0} cy={-150} rx={260} ry={260} fill="#fff" opacity={0.3} filter="url(#blur10)" />
       {/* tutup */}
-      <rect x={-72} y={-430} width={144} height={112} rx={20} fill="url(#tutup)" stroke={O} strokeWidth={7} />
+      <rect x={-72} y={-430} width={144} height={112} rx={20} fill={`url(#tutup${uid})`} stroke={O} strokeWidth={7} />
       {[-48, -24, 0, 24, 48].map((x) => (
         <line key={x} x1={x} y1={-420} x2={x} y2={-326} stroke="#1c0817" strokeWidth={3} opacity={0.5} />
       ))}
@@ -418,9 +431,9 @@ export const Botol: React.FC<{ f: number; label: string; sub: string }> = ({ f, 
       <rect x={-56} y={-322} width={112} height={30} rx={6} fill="url(#emas)" stroke={O} strokeWidth={6} />
       <rect x={-34} y={-296} width={68} height={16} fill="#fff1e6" stroke={O} strokeWidth={5} />
       {/* badan kaca */}
-      <rect x={-150} y={-290} width={300} height={290} rx={52} fill="url(#kacaBotol)" />
-      <g clipPath="url(#badanBotol)">
-        <path d={wave(0)} fill="url(#cairan)" />
+      <rect x={-150} y={-290} width={300} height={290} rx={52} fill={`url(#kacaBotol${uid})`} />
+      <g clipPath={`url(#badanBotol${uid})`}>
+        <path d={wave(0)} fill={`url(#cairan${uid})`} />
         <path d={wave(2)} fill="#fff" opacity={0.18} />
       </g>
       <rect x={-150} y={-290} width={300} height={290} rx={52} fill="none" stroke={O} strokeWidth={8} />
@@ -431,7 +444,7 @@ export const Botol: React.FC<{ f: number; label: string; sub: string }> = ({ f, 
       <rect x={-96} y={-236} width={192} height={148} rx={6} fill="#fff6e4" stroke="url(#emas)" strokeWidth={8} />
       <rect x={-86} y={-226} width={172} height={128} rx={4} fill="none" stroke="#e3b14c" strokeWidth={2} />
       <Flower x={0} y={-206} r={11} color="#ffa8cb" />
-      <text x={0} y={-150} textAnchor="middle" fontFamily="'Barlow Condensed', sans-serif" fontWeight={800} fontSize={label.length > 7 ? 40 : 48} fill={O}>
+      <text x={0} y={-150} textAnchor="middle" fontFamily="'Barlow Condensed', sans-serif" fontWeight={800} fontSize={label.length > 10 ? 28 : label.length > 6 ? 38 : 48} fill={O}>
         {label}
       </text>
       <text x={0} y={-120} textAnchor="middle" fontFamily="'Barlow Condensed', sans-serif" fontWeight={700} fontSize={19} fill="#e8336e" letterSpacing={1}>
@@ -502,5 +515,23 @@ export const SemakBunga: React.FC<{ f: number }> = ({ f }) => (
       const y = 1210 + (i % 3) * 22;
       return <Flower key={i} x={x} y={y} r={26 + (i % 3) * 6} rot={f * 0.3 + i * 20} color={i % 3 ? "#ffb3d1" : "#ff8fbd"} />;
     })}
+  </g>
+);
+
+// Botol lotion (properti meja rias)
+export const Lotion: React.FC = () => (
+  <g>
+    <ellipse cx={0} cy={0} rx={90} ry={16} fill="#2a2450" opacity={0.2} filter="url(#blur10)" />
+    <rect x={-14} y={-300} width={28} height={50} fill="#e6eaf2" stroke={O} strokeWidth={5} />
+    <path d="M-14 -300 h70 v18 h-20 v-6 h-50 Z" fill="#e6eaf2" stroke={O} strokeWidth={5} strokeLinejoin="round" />
+    <rect x={-40} y={-262} width={80} height={30} rx={8} fill="#2a9d7f" stroke={O} strokeWidth={5} />
+    <rect x={-76} y={-240} width={152} height={240} rx={34} fill="#fbfdff" stroke={O} strokeWidth={7} />
+    <rect x={-62} y={-226} width={18} height={200} rx={9} fill="#fff" />
+    <rect x={44} y={-220} width={14} height={190} rx={7} fill="#dfe5f0" />
+    <rect x={-56} y={-170} width={112} height={110} rx={10} fill="#fff1f6" stroke="#f2a3c2" strokeWidth={4} />
+    <Flower x={0} y={-140} r={14} />
+    <text x={0} y={-92} textAnchor="middle" fontFamily="'Barlow Condensed', sans-serif" fontWeight={800} fontSize={34} fill={O}>
+      LOTION
+    </text>
   </g>
 );

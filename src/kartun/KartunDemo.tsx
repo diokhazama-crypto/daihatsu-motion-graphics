@@ -5,21 +5,21 @@ import { AbsoluteFill, Audio, Easing, staticFile, interpolate, Sequence, spring,
 import { Cewek, Cowok, O, ArmPose, Eyes, Mouth } from "./Karakter";
 import { Botol, Defs, Kantor, Kursi, Meja, MejaRias, Panggung, SemakBunga } from "./Latar";
 
-const FONT = "'Barlow Condensed', sans-serif";
-const YELLOW = "#ffd54f";
-const PINK = "#e8336e";
+export const FONT = "'Barlow Condensed', sans-serif";
+export const YELLOW = "#ffd54f";
+export const PINK = "#e8336e";
 
 // Kedip mata alami: tiap ~2,7 dtk, 4 frame
-const kedip = (f: number, offset = 0) => (f + offset) % 82 < 4;
+export const kedip = (f: number, offset = 0) => (f + offset) % 82 < 4;
 
-const useSpring = (start: number, cfg = { damping: 12, stiffness: 160 }) => {
+export const useSpring = (start: number, cfg = { damping: 12, stiffness: 160 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   return spring({ frame: f - start, fps, config: cfg });
 };
 
 // ===================== OVERLAY =====================
-const Badge: React.FC = () => (
+export const Badge: React.FC = () => (
   <div
     style={{
       position: "absolute",
@@ -43,7 +43,7 @@ const Badge: React.FC = () => (
   </div>
 );
 
-const CaptionArea: React.FC = () => (
+export const CaptionArea: React.FC = () => (
   <div
     style={{
       position: "absolute",
@@ -56,7 +56,7 @@ const CaptionArea: React.FC = () => (
   />
 );
 
-const Caption: React.FC<{ a: string; b: string; dur: number }> = ({ a, b, dur }) => {
+export const Caption: React.FC<{ a: string; b: string; c?: string; dur: number }> = ({ a, b, c, dur }) => {
   const f = useCurrentFrame();
   const s1 = useSpring(0);
   const s2 = useSpring(5);
@@ -80,13 +80,14 @@ const Caption: React.FC<{ a: string; b: string; dur: number }> = ({ a, b, dur })
   );
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 1560, textAlign: "center", opacity: out }}>
-      {line(a, s1, "#fff", 80)}
-      {line(b, s2, YELLOW, 88)}
+      {line(a, s1, "#fff", a.length > 22 ? 68 : 80)}
+      {line(b, s2, YELLOW, b.length > 22 ? 72 : 88)}
+      {c && <div style={{ fontFamily: FONT, fontWeight: 700, fontSize: 40, color: "#fff", marginTop: 16, opacity: s2 }}>{c}</div>}
     </div>
   );
 };
 
-const Bubble: React.FC<{ x: number; y: number; text: string; color?: string; hideAt?: number; tail?: "left" | "right" }> = ({
+export const Bubble: React.FC<{ x: number; y: number; text: string; color?: string; hideAt?: number; tail?: "left" | "right" }> = ({
   x,
   y,
   text,
@@ -134,7 +135,7 @@ const Bubble: React.FC<{ x: number; y: number; text: string; color?: string; hid
 
 const HEART = "M50 88 C20 65 4 48 4 30 C4 15 16 5 29 5 C39 5 46 11 50 19 C54 11 61 5 71 5 C84 5 96 15 96 30 C96 48 80 65 50 88 Z";
 
-const Hearts: React.FC<{ x: number; y: number; starts: number[] }> = ({ x, y, starts }) => {
+export const Hearts: React.FC<{ x: number; y: number; starts: number[] }> = ({ x, y, starts }) => {
   const f = useCurrentFrame();
   return (
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
@@ -159,7 +160,7 @@ const Hearts: React.FC<{ x: number; y: number; starts: number[] }> = ({ x, y, st
 const STAR = "M0 -1 C0.1 -0.1 0.1 -0.1 1 0 C0.1 0.1 0.1 0.1 0 1 C-0.1 0.1 -0.1 0.1 -1 0 C-0.1 -0.1 -0.1 -0.1 0 -1 Z";
 
 // Jejak aroma: kurva bergelombang dengan gradasi + kilauan yang mengalir
-const JejakWangi: React.FC<{ from: [number, number]; to: [number, number]; start: number; amp?: number }> = ({ from, to, start, amp = 40 }) => {
+export const JejakWangi: React.FC<{ from: [number, number]; to: [number, number]; start: number; amp?: number }> = ({ from, to, start, amp = 40 }) => {
   const f = useCurrentFrame();
   const t = f - start;
   if (t < 0) return null;
@@ -208,7 +209,7 @@ const JejakWangi: React.FC<{ from: [number, number]; to: [number, number]; start
 };
 
 // Kilauan yang melayang pelan di seluruh layar
-const Debu: React.FC<{ color?: string }> = ({ color = "#fff" }) => {
+export const Debu: React.FC<{ color?: string }> = ({ color = "#fff" }) => {
   const f = useCurrentFrame();
   return (
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
@@ -222,13 +223,13 @@ const Debu: React.FC<{ color?: string }> = ({ color = "#fff" }) => {
   );
 };
 
-const XF = 10; // panjang crossfade antar adegan
+export const XF = 10; // panjang crossfade antar adegan
 
 // Gerakan kamera pelan (zoom pelan, tanpa getar)
-const Kamera: React.FC<{ dur: number; from?: number; to?: number; origin: string; children: React.ReactNode }> = ({ dur, from = 1, to = 1.05, origin, children }) => {
+export const Kamera: React.FC<{ dur: number; from?: number; to?: number; origin: string; fade?: number; children: React.ReactNode }> = ({ dur, from = 1, to = 1.05, origin, fade = XF, children }) => {
   const f = useCurrentFrame();
   const s = interpolate(f, [0, dur], [from, to], { extrapolateRight: "clamp", easing: Easing.inOut(Easing.sin) });
-  const fadeIn = interpolate(f, [0, XF], [0, 1], { extrapolateRight: "clamp" });
+  const fadeIn = fade > 0 ? interpolate(f, [0, fade], [0, 1], { extrapolateRight: "clamp" }) : 1;
   return (
     <AbsoluteFill style={{ opacity: fadeIn, overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `scale(${s})`, transformOrigin: origin }}>{children}</AbsoluteFill>
@@ -283,7 +284,7 @@ const Adegan1: React.FC = () => {
 const ADEGAN2 = 165;
 const SALAH_AT = 98;
 
-const PapanSalah: React.FC = () => {
+export const PapanSalah: React.FC<{ text?: string }> = ({ text = "SALAH!" }) => {
   const f = useCurrentFrame();
   const s = useSpring(0, { damping: 8, stiffness: 140 });
   const wob = Math.sin(f / 6) * 2 * Math.exp(-f / 30);
@@ -304,14 +305,15 @@ const PapanSalah: React.FC = () => {
           padding: "6px 64px 10px",
           fontFamily: FONT,
           fontWeight: 800,
-          fontSize: 150,
+          fontSize: text.length > 7 ? 116 : 150,
+          whiteSpace: "nowrap",
           color: "#fff",
           letterSpacing: 2,
           boxShadow: "0 12px 0 rgba(43,33,64,0.25)",
           textShadow: "0 5px 0 rgba(0,0,0,0.2)",
         }}
       >
-        SALAH!
+        {text}
       </div>
     </div>
   );
@@ -352,7 +354,7 @@ const Adegan2: React.FC = () => {
 };
 
 // ===================== ADEGAN 0: PANGGUNG PARFUM =====================
-const Kelopak: React.FC = () => {
+export const Kelopak: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
@@ -372,7 +374,7 @@ const Kelopak: React.FC = () => {
   );
 };
 
-const JudulBesar: React.FC<{ text: string; top: number }> = ({ text, top }) => {
+export const JudulBesar: React.FC<{ text: string; top: number; sub?: string }> = ({ text, top, sub }) => {
   const s = useSpring(8, { damping: 9, stiffness: 150 });
   return (
     <div
@@ -393,6 +395,9 @@ const JudulBesar: React.FC<{ text: string; top: number }> = ({ text, top }) => {
       }}
     >
       {text}
+      {sub && (
+        <div style={{ fontSize: 42, letterSpacing: 3, marginTop: -14, WebkitTextStroke: `1.5px ${O}`, textShadow: "0 3px 0 rgba(90,40,120,0.45)" }}>{sub}</div>
+      )}
     </div>
   );
 };

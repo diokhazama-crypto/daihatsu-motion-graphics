@@ -190,7 +190,7 @@ const HairDefs: React.FC<{ id: string }> = ({ id }) => (
   </defs>
 );
 
-export type ArmPose = "down" | "fist" | "sniff";
+export type ArmPose = "down" | "fist" | "sniff" | "hold" | "chest";
 
 // ===================== CEWEK KANTORAN (berdiri) =====================
 // Koordinat lokal: lebar 400, tinggi ~990, kepala di (200, 215)
@@ -266,15 +266,49 @@ export const Cewek: React.FC<{ arm: ArmPose; eyes: Eyes; mouth: Mouth; blush?: n
       {/* ikat pinggang */}
       <rect x={100} y={586} width={200} height={22} fill="#1d1b33" stroke={O} strokeWidth={4} />
       <rect x={186} y={584} width={28} height={26} rx={4} fill="none" stroke="#f2c14e" strokeWidth={5} />
-      {/* tangan kiri (selalu turun) */}
-      <Limb pts={[[110, 388], [80, 488], [94, 582]]} color={sleeve} shade={sleeveShade} w={46} />
-      <path d="M76 566 l38 -4" stroke="#f2c14e" strokeWidth={13} strokeLinecap="round" />
-      <Hand x={96} y={600} />
+      {/* tangan kiri */}
+      {arm === "chest" ? (
+        <>
+          <Limb pts={[[110, 388], [86, 486], [170, 492]]} color={sleeve} shade={sleeveShade} w={46} />
+          <path d="M156 474 l4 38" stroke="#f2c14e" strokeWidth={13} strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          <Limb pts={[[110, 388], [80, 488], [94, 582]]} color={sleeve} shade={sleeveShade} w={46} />
+          <path d="M76 566 l38 -4" stroke="#f2c14e" strokeWidth={13} strokeLinecap="round" />
+          <Hand x={96} y={600} />
+        </>
+      )}
       {arm === "down" && (
         <>
           <Limb pts={[[290, 388], [320, 488], [306, 582]]} color={sleeve} shade={sleeveShade} w={46} />
           <path d="M286 562 l38 4" stroke="#f2c14e" strokeWidth={13} strokeLinecap="round" />
           <Hand x={304} y={600} />
+        </>
+      )}
+      {arm === "chest" && (
+        <>
+          <Limb pts={[[290, 388], [316, 482], [228, 478]]} color={sleeve} shade={sleeveShade} w={46} />
+          <path d="M244 460 l-4 38" stroke="#f2c14e" strokeWidth={13} strokeLinecap="round" />
+          <Hand x={186} y={492} r={24} />
+          <Hand x={212} y={478} r={24} />
+        </>
+      )}
+      {arm === "hold" && (
+        <>
+          <Limb pts={[[290, 388], [350, 476], [372, 400]]} color={sleeve} shade={sleeveShade} w={46} />
+          <path d="M352 414 l40 4" stroke="#f2c14e" strokeWidth={13} strokeLinecap="round" />
+          {/* botol parfum mini */}
+          <g transform="translate(374 300)">
+            <rect x={-16} y={-58} width={32} height={26} rx={6} fill="#5a2a4a" stroke={O} strokeWidth={4} />
+            <rect x={-12} y={-34} width={24} height={10} fill="#e3b14c" stroke={O} strokeWidth={3} />
+            <rect x={-34} y={-26} width={68} height={86} rx={16} fill="#ffd9d3" stroke={O} strokeWidth={5} />
+            <rect x={-34} y={10} width={68} height={50} rx={14} fill="#f59aa5" />
+            <rect x={-34} y={-26} width={68} height={86} rx={16} fill="none" stroke={O} strokeWidth={5} />
+            <rect x={-20} y={-10} width={40} height={30} rx={3} fill="#fff6e4" stroke="#e3b14c" strokeWidth={3} />
+            <rect x={-28} y={-18} width={7} height={60} rx={3} fill="#fff" opacity={0.7} />
+          </g>
+          <Hand x={372} y={372} r={27} />
         </>
       )}
       {arm === "fist" && (
