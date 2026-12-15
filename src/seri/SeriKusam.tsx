@@ -10,7 +10,7 @@ import captions from "../edukasi_captions.json";
 import { Check, Drop, Gauge, IconCleanser, IconJar, IconMask, IconSunscreen, MaskSachet, SkinSlab, Sparkles } from "../edukasi/props";
 import { CartButton, TapHand } from "../edukasi/ui";
 import { FPS, clamp01, ease, kf, lerp, outBack, pop, ramp, win } from "../edukasi/util";
-import { Badge, Card, Choice, Cloud, Label, MONT } from "./parts";
+import { Card, Choice, Cloud, Label, MONT } from "./parts";
 import { F, Face, Hand, OUT, SkinFx, Toon } from "./Toon";
 import { Bedroom } from "./World";
 
@@ -527,7 +527,6 @@ export const SeriKusam: React.FC = () => {
 
       {/* ---------------- overlay */}
       <AbsoluteFill>
-        <Badge text="KULIT SEHAT SERIES • EP 1" />
 
         {/* hook */}
         <Label p={pop(frame, 0.08, 10) * (1 - ramp(t, 2.4, 2.55))} y={300} bg="#E8434B" size={78} rot={-6}>
@@ -781,7 +780,7 @@ export const SeriKusam: React.FC = () => {
             </div>
             <CartButton x={540} y={1090} p={pop(frame, 58.6)} pulse={(t * 1.3) % 1} />
             <div style={{ position: "absolute", top: 1230, width: 1080, display: "flex", justifyContent: "center", opacity: ramp(t, 59.0, 59.3) }}>
-              <div style={{ background: "#FFD233", border: `5px solid ${OUT}`, borderRadius: 999, padding: "8px 28px", fontFamily: MONT, fontWeight: 900, fontSize: 34, color: OUT }}>FOLLOW UNTUK EP 2 ▶</div>
+              <div style={{ background: "#FFD233", border: `5px solid ${OUT}`, borderRadius: 999, padding: "8px 28px", fontFamily: MONT, fontWeight: 900, fontSize: 34, color: OUT }}>FOLLOW UNTUK TIPS LAINNYA ▶</div>
             </div>
           </div>
         )}
