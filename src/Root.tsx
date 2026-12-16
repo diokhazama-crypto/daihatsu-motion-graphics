@@ -9,6 +9,8 @@ import { MakeupCakey } from "./MakeupCakey";
 import cakey from "./cakey.json";
 import { MakeupCakey2 } from "./MakeupCakey2";
 import cakey2 from "./cakey2.json";
+import { AcneFix } from "./AcneFix";
+import acne from "./acne.json";
 import { HairFall } from "./HairFall";
 import hair from "./hair.json";
 import { SunscreenEdu } from "./SunscreenEdu";
@@ -69,6 +71,8 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
     />
+    {/* Edukasi TikTok: "Jerawat Balik Lagi? Bukan Karena Kamu Jorok" (60 fps) */}
+    <Composition id="AcneFix" component={AcneFix} durationInFrames={acne.durationInFrames} fps={acne.fps} width={1080} height={1920} />
     {/* Edukasi TikTok: "Rambut Rontok Tiap Keramas?" (60 fps) */}
     <Composition id="HairFall" component={HairFall} durationInFrames={hair.durationInFrames} fps={hair.fps} width={1080} height={1920} />
     {/* Edukasi TikTok: "Udah Pakai Sunscreen, Kok Tetap Kusam & Flek?" (tema sinematik cahaya, 30 fps) */}
