@@ -57,30 +57,99 @@ const Moon: React.FC<{ s?: number; bg?: string }> = ({ s = 1, bg = LT.night }) =
     <circle cx={26} cy={-18} r={50} fill={bg} />
   </g>
 );
-/** siluet badan depan; glowA = tangan, glowL = kaki */
+/** orang berdiri (kaus + celana pendek), proporsi manusia; glowA = lengan dilapisi sunscreen, glowL = kaki */
 const Body: React.FC<{ t: number; glowA: number; glowL: number }> = ({ t, glowA, glowL }) => {
   const col = SKIN.base;
-  const limb = (d: string, g: number, w: number) => (
-    <>
-      {g > 0.01 ? <path d={d} fill="none" stroke={LT.sun} strokeWidth={w + 34} strokeLinecap="round" opacity={g * (0.35 + 0.15 * Math.sin(t * 6))} /> : null}
-      <path d={d} fill="none" stroke={K.ink} strokeWidth={w + 12} strokeLinecap="round" />
-      <path d={d} fill="none" stroke={col} strokeWidth={w} strokeLinecap="round" />
-      {g > 0.01 ? <path d={d} fill="none" stroke="#fff" strokeWidth={w * 0.5} strokeLinecap="round" opacity={g * 0.55} strokeDasharray="1 30" /> : null}
-    </>
+  const shade = SKIN.mid;
+  const HAIR = "#4A2F25";
+  const blink = Math.abs(Math.sin(t * 0.8)) > 0.985 ? 0.15 : 1;
+  /** anggota badan: dua ruas (pangkal→sendi→ujung) dengan lebar mengecil */
+  const limb = (pts: [number, number][], w: [number, number], g: number, key: string) => {
+    const [p0, p1, p2] = pts;
+    const d1 = `M${p0[0]} ${p0[1]} L${p1[0]} ${p1[1]}`;
+    const d2 = `M${p1[0]} ${p1[1]} L${p2[0]} ${p2[1]}`;
+    const all = `M${p0[0]} ${p0[1]} L${p1[0]} ${p1[1]} L${p2[0]} ${p2[1]}`;
+    return (
+      <g key={key}>
+        {g > 0.01 ? <path d={all} fill="none" stroke={LT.sun} strokeWidth={w[0] + 40} strokeLinecap="round" strokeLinejoin="round" opacity={g * (0.28 + 0.12 * Math.sin(t * 6))} /> : null}
+        <path d={d1} stroke={K.ink} strokeWidth={w[0] + 11} strokeLinecap="round" />
+        <path d={d2} stroke={K.ink} strokeWidth={w[1] + 11} strokeLinecap="round" />
+        <path d={d1} stroke={col} strokeWidth={w[0]} strokeLinecap="round" />
+        <path d={d2} stroke={col} strokeWidth={w[1]} strokeLinecap="round" />
+        {/* bayangan sisi */}
+        <path d={all} fill="none" stroke={shade} strokeWidth={w[1] * 0.28} strokeLinecap="round" strokeLinejoin="round" opacity={0.55} transform={`translate(${p2[0] > 0 ? 9 : -9} 0)`} />
+        {/* krim sunscreen menyapu sepanjang lengan/kaki */}
+        {g > 0.01 ? (
+          <>
+            <path d={all} fill="none" stroke="#FFFFFF" strokeWidth={w[1] * 0.62} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${g} 1`} opacity={0.55} />
+            <path d={all} fill="none" stroke="#FFFFFF" strokeWidth={4} strokeLinecap="round" pathLength={1} strokeDasharray={`${g * 0.9} 1`} opacity={0.9} transform={`translate(${p2[0] > 0 ? -8 : 8} 0)`} />
+          </>
+        ) : null}
+      </g>
+    );
+  };
+  const hand = (x: number, y: number, dir: number) => (
+    <g transform={`translate(${x} ${y}) scale(${dir} 1)`}>
+      {[-12, -4, 4, 12].map((fx, i) => (
+        <rect key={i} x={fx - 5} y={8} width={10} height={[22, 28, 27, 20][i]} rx={5} fill={col} stroke={K.ink} strokeWidth={4} />
+      ))}
+      <ellipse cx={0} cy={4} rx={20} ry={22} fill={col} stroke={K.ink} strokeWidth={5} />
+      <path d="M-16 -2 Q-30 8 -26 24" fill="none" stroke={K.ink} strokeWidth={14} strokeLinecap="round" />
+      <path d="M-16 -2 Q-30 8 -26 24" fill="none" stroke={col} strokeWidth={6} strokeLinecap="round" />
+    </g>
+  );
+  const shoe = (x: number, dir: number) => (
+    <g transform={`translate(${x} 402) scale(${dir} 1)`}>
+      <path d="M-26 -14 Q-28 -30 -6 -30 L10 -30 Q40 -24 46 -4 Q48 10 30 12 L-24 12 Q-32 4 -26 -14 Z" fill="#FFFFFF" stroke={K.ink} strokeWidth={5} strokeLinejoin="round" />
+      <path d="M-26 4 L44 4" stroke={LT.peach} strokeWidth={6} />
+    </g>
   );
   return (
     <g>
-      {limb("M-70 -120 Q-130 -20 -150 90", glowA, 50)}
-      {limb("M70 -120 Q130 -20 150 90", glowA, 50)}
-      {limb("M-40 130 L-55 330", glowL, 62)}
-      {limb("M40 130 L55 330", glowL, 62)}
-      <path d="M-90 -140 Q0 -170 90 -140 L80 150 L-80 150 Z" fill={LT.mint} stroke={K.ink} strokeWidth={6} strokeLinejoin="round" />
-      <rect x={-22} y={-190} width={44} height={50} rx={18} fill={col} stroke={K.ink} strokeWidth={5} />
-      <circle cy={-240} r={66} fill={col} stroke={K.ink} strokeWidth={6} />
-      <path d="M-66 -250 Q-60 -320 0 -316 Q60 -320 66 -250 Q30 -290 -66 -250 Z" fill="#5A3B2E" />
-      <circle cx={-22} cy={-236} r={6} fill={K.ink} />
-      <circle cx={22} cy={-236} r={6} fill={K.ink} />
-      <path d="M-16 -210 Q0 -198 16 -210" fill="none" stroke={K.ink} strokeWidth={5} strokeLinecap="round" />
+      {/* rambut belakang (bob) */}
+      <path d="M-74 -250 Q-80 -330 0 -334 Q80 -330 74 -250 L78 -182 Q40 -170 30 -196 L-30 -196 Q-40 -170 -78 -182 Z" fill={HAIR} stroke={K.ink} strokeWidth={5} />
+      {/* kaki */}
+      {limb([[-36, 190], [-40, 290], [-38, 385]], [56, 44], glowL, "kl")}
+      {limb([[36, 190], [40, 290], [38, 385]], [56, 44], glowL, "kr")}
+      {shoe(-44, -1)}
+      {shoe(44, 1)}
+      {/* celana pendek */}
+      <path d="M-82 80 L82 80 L92 205 L10 210 L0 150 L-10 210 L-92 205 Z" fill="#6C8BD8" stroke={K.ink} strokeWidth={6} strokeLinejoin="round" />
+      <path d="M0 96 L0 150" stroke={K.ink} strokeWidth={4} opacity={0.5} />
+      {/* lengan */}
+      {limb([[-118, -78], [-148, 28], [-160, 128]], [44, 37], glowA, "al")}
+      {limb([[118, -78], [148, 28], [160, 128]], [44, 37], glowA, "ar")}
+      {hand(-161, 140, -1)}
+      {hand(161, 140, 1)}
+      {/* leher */}
+      <path d="M-20 -196 L-22 -150 L22 -150 L20 -196 Z" fill={col} stroke={K.ink} strokeWidth={5} strokeLinejoin="round" />
+      <path d="M-20 -170 Q0 -160 20 -170" fill="none" stroke={shade} strokeWidth={6} opacity={0.6} />
+      {/* kaus berlengan pendek */}
+      <path d="M-34 -160 Q0 -136 34 -160 L92 -146 Q120 -132 142 -76 L104 -54 L90 -86 L84 92 L-84 92 L-90 -86 L-104 -54 L-142 -76 Q-120 -132 -92 -146 Z" fill={LT.mint} stroke={K.ink} strokeWidth={6} strokeLinejoin="round" />
+      <path d="M-34 -160 Q0 -128 34 -160" fill="none" stroke={K.ink} strokeWidth={5} />
+      <path d="M-60 -30 Q-50 20 -58 70" fill="none" stroke="#fff" strokeWidth={8} strokeLinecap="round" opacity={0.3} />
+      {/* kepala */}
+      <ellipse cx={-56} cy={-238} rx={10} ry={15} fill={col} stroke={K.ink} strokeWidth={4} />
+      <ellipse cx={56} cy={-238} rx={10} ry={15} fill={col} stroke={K.ink} strokeWidth={4} />
+      <ellipse cy={-240} rx={54} ry={62} fill={col} stroke={K.ink} strokeWidth={6} />
+      <path d="M-56 -258 Q-50 -306 0 -306 Q52 -306 58 -256 Q24 -276 6 -296 Q-12 -270 -56 -258 Z" fill={HAIR} />
+      <path d="M-34 -258 Q-24 -264 -12 -258 M12 -258 Q24 -264 34 -258" fill="none" stroke={HAIR} strokeWidth={5} strokeLinecap="round" />
+      <ellipse cx={-22} cy={-238} rx={6.5} ry={9 * blink} fill={K.ink} />
+      <ellipse cx={22} cy={-238} rx={6.5} ry={9 * blink} fill={K.ink} />
+      <circle cx={-20} cy={-241} r={2.4} fill="#fff" opacity={blink} />
+      <circle cx={24} cy={-241} r={2.4} fill="#fff" opacity={blink} />
+      <path d="M0 -228 Q4 -216 -3 -212" fill="none" stroke={K.ink} strokeWidth={3.5} strokeLinecap="round" opacity={0.6} />
+      <circle cx={-34} cy={-216} r={9} fill={K.pink} opacity={0.35} />
+      <circle cx={34} cy={-216} r={9} fill={K.pink} opacity={0.35} />
+      <path d="M-14 -201 Q0 -190 14 -201" fill="none" stroke={K.ink} strokeWidth={4.5} strokeLinecap="round" />
+      {/* kilau krim */}
+      {glowA + glowL > 0.05
+        ? [[-170, -20], [175, 60], [-60, 330], [60, 250]].map(([x, y], i) => (
+            <g key={i} transform={`translate(${x} ${y}) scale(${(i < 2 ? glowA : glowL) * (0.6 + 0.4 * Math.sin(t * 7 + i))})`}>
+              <Spark s={0.9} c="#FFFFFF" />
+            </g>
+          ))
+        : null}
     </g>
   );
 };
@@ -492,7 +561,7 @@ export const Cara: React.FC<P> = ({ t }) => {
             <g transform={`translate(820 ${700 + (1 - sunIn) * 100})`} opacity={sunIn}>
               <Sun t={t} s={0.9} />
             </g>
-            <g transform="translate(420 870) scale(0.82)">
+            <g transform="translate(430 858) scale(0.78)">
               <Body t={t} glowA={ga} glowL={gl} />
             </g>
             {/* tube sunscreen */}
