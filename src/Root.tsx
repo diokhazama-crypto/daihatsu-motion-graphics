@@ -59,6 +59,14 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
     />
+    <Composition
+      id="MakeupCakey2-60"
+      component={MakeupCakey2}
+      durationInFrames={Math.round(cakey2.end * 60)}
+      fps={60}
+      width={1080}
+      height={1920}
+    />
     {/* Edukasi TikTok: "Udah Pakai Sunscreen, Kok Tetap Kusam & Flek?" (tema sinematik cahaya, 30 fps) */}
     <Composition
       id="SunscreenEdu"

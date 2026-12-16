@@ -1,7 +1,7 @@
 // Versi 2 "Kenapa Makeup Orang Lain Mulus, Punyamu Cakey?" — dibuat ulang dari data TikTok Studio (hook kuat, ±42 dtk)
 // Timeline: src/cakey2.json (scripts/build_cakey2.py). Audio: public/cakey2_audio.wav (make_edu_audio.py src/cakey2.json)
 import React, { useEffect, useState } from "react";
-import { AbsoluteFill, Audio, continueRender, delayRender, random, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, continueRender, delayRender, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import data from "./cakey2.json";
 import { E, K, SANS, Spark, ip, rnd, spr } from "./cakey/kit";
 import { Found, Hook, Salah, Sebab } from "./cakey2/scenesA";
@@ -11,7 +11,6 @@ type Scene = { id: string; s: number; e: number; in: string };
 type Cap = { s: number; e: number; w: { w: string; s: number; x: number }[] };
 const scenes = data.scenes as Scene[];
 const caps = data.captions as Cap[];
-const FPS = data.fps;
 
 const SCENE: Record<string, React.FC<{ t: number }>> = {
   hook: Hook, found: Found, salah: Salah, sebab: Sebab,
@@ -321,7 +320,8 @@ const Vignette: React.FC<{ t: number }> = ({ t }) => {
 };
 
 const Grain: React.FC = () => {
-  const g = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const g = Math.floor((useCurrentFrame() * 30) / fps); // butiran tetap 30x/dtk
   return (
     <AbsoluteFill
       style={{
@@ -335,7 +335,8 @@ const Grain: React.FC = () => {
 
 export const MakeupCakey2: React.FC = () => {
   useFonts();
-  const t = useCurrentFrame() / FPS;
+  const { fps } = useVideoConfig();
+  const t = useCurrentFrame() / fps;
   const curId = [...scenes].reverse().find((s) => t >= s.s)?.id;
   return (
     <AbsoluteFill style={{ background: K.cream, overflow: "hidden" }}>
