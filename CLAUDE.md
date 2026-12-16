@@ -5,9 +5,24 @@ Pengguna menulis dalam bahasa Indonesia santai. Balas dalam bahasa Indonesia.
 ## Alur wajib untuk video edukasi baru
 
 Video **"Kenapa Makeup Orang Lain Mulus, Punyamu Cakey?"** (`src/MakeupCakey.tsx`, `src/cakey/`) yang paling ramai.
-Menurut pengamatan pengguna, penonton suka bagian **interaktif yang bikin penasaran**: kartu bernomor yang terkunci
-("?") lalu terbuka satu per satu mengikuti narasi (`Sebab` di `src/cakey/scenesA.tsx`).
-Pakai alur dan pola ini sebagai acuan untuk setiap video edukasi berikutnya.
+Pengguna menilai penonton suka bagian **interaktif yang bikin penasaran**: kartu bernomor yang terkunci ("?")
+lalu terbuka satu per satu (`Sebab` di `src/cakey/scenesA.tsx`). Pakai alur dan pola ini sebagai acuan.
+
+### Data TikTok Studio video cakey (±12 jam setelah posting, 320 tayangan — sampel masih kecil)
+- 98,3% tayangan dari For You (Saran); pencarian 0%.
+- Waktu tonton rata-rata 9,2 dtk dari 60 dtk; yang menonton sampai habis 2,46%.
+- Retensi: sekitar separuh penonton pergi dalam ±5 dtk pertama, lalu landai rendah.
+- Puncak "suka" di **0:05** (wajah jadi "topeng" + label RETAK/MENGGUMPAL), puncak kecil ±0:12, **0% setelah 0:16**.
+- Artinya: momen visual paling kuat ada di hook. Kartu terkunci baru muncul di 0:14, saat kebanyakan penonton sudah pergi,
+  jadi datanya belum bisa membuktikan pola itu bekerja — tapi pola rasa penasaran harus dipindah ke awal.
+
+### Aturan dari data (wajib)
+1. **Detik 0–2 sudah penuh**: visual paling dramatis (seperti wajah "topeng") tampil di frame pertama, bukan setelah animasi masuk.
+2. **Buka "loop penasaran" di 3 detik pertama**: tampilkan slot terkunci 1-2-3 (atau janji "no. 3 paling sering") sejak hook,
+   lalu buka satu per satu sepanjang video. Jangan tunggu sampai detik 14.
+3. **Lebih pendek**: utamakan 25–40 dtk. Potong pengulangan; satu poin = satu adegan.
+4. Ganti visual tiap ±2–3 dtk; tiap adegan punya satu aksi yang jelas.
+5. Bandingkan lagi data setelah 48 jam dan untuk video berikutnya sebelum mengubah aturan ini.
 
 ### Urutan adegan (contoh dari video cakey, 60 dtk)
 
@@ -17,7 +32,7 @@ Pakai alur dan pola ini sebagai acuan untuk setiap video edukasi berikutnya.
 | 2 | Kebiasaan keliru | yang biasanya dilakukan orang ("tambah foundation") | aksi visual (pump, tetes, meter "lapisan" naik) |
 | 3 | **"Salah!"** | stempel/hentakan full layar, musik berhenti sejenak | potongan keras (cut), tanpa caption |
 | 4 | Penjelasan konsep | grafik/konsep "lebih banyak ≠ lebih bagus" | kurva tergambar + titik bergerak, catatan "*grafik konsep" |
-| 5 | **Daftar penyebab bernomor** | 3 penyebab | **semua slot muncul terkunci (lingkaran putus-putus, garis placeholder, "?"), lalu tiap kartu FLIP terbuka tepat saat narator menyebutnya; kartu aktif diberi bingkai tebal** |
+| 5 | **Daftar penyebab bernomor** (slot terkunci sebaiknya sudah dipamerkan di hook) | 3 penyebab | **semua slot muncul terkunci (lingkaran putus-putus, garis placeholder, "?"), lalu tiap kartu FLIP terbuka tepat saat narator menyebutnya; kartu aktif diberi bingkai tebal** |
 | 6 | Analogi | sehari-hari (ngecat dinding kasar) | animasi sebab-akibat langsung (roller, cat retak) |
 | 7–9 | Solusi | langkah 1, 2, 3 + contoh produk | meter (hidrasi 20→100%), perbandingan A vs B, swipe before/after |
 | 10 | Cara pakai | langkah praktis | **pelacak langkah (step tracker)** yang maju per langkah |
