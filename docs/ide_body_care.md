@@ -28,7 +28,7 @@ Catatan data: belum ada peringkat resmi TikTok. Angka di bawah dari situs agrega
 
 Sudah pernah dibahas (dilewati): eksfoliasi, sunscreen, jerawat, shampoo rambut rontok, makeup cakey.
 
-## 10 video baru (urut dari potensi terbesar)
+## 10 video baru (no. 8 & 10 batal — naskah final ada di docs/tts_body_care.md)
 Pengaturan Gemini TTS untuk semua: Voice **Leda**, temperature **1.2**.
 Style instructions: *Bacakan seperti teman cewek yang ngobrol santai di TikTok. Cepat, hangat, agak gemes di kalimat pertama. Tegas dan keras di kata "Salah!" dengan jeda sebentar sebelumnya. Jeda pendek sebelum "pertama", "kedua", "ketiga". Ceria di akhir saat tanya tim.*
 Target 38–45 detik (±90 kata).
