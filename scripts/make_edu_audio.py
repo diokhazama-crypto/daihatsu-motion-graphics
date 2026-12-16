@@ -671,6 +671,81 @@ def SFX_spot():
     return reverb(s * env(len(s), 0.002, 0.05) * 0.8, 0.25)
 
 
+def SFX_bass_hit():
+    """808 berat untuk punch zoom"""
+    s, _ = sweep_sine(160, 38, 1.1)
+    sub = np.tanh(s * env(len(s), 0.001, 0.38) * 2.2) * 0.8
+    c = flt(noise(0.02), 2500, "high") * env(int(0.02 * SR), 0.0005, 0.005) * 0.7
+    sub[: len(c)] += c
+    return reverb(sub, 0.18)
+
+
+def _rise_chime(base, n=3, big=False):
+    d = 1.6
+    x = np.zeros((int(d * SR), 2))
+    w = whoosh(0.35, 400, 7000, 0.9) * 0.5
+    x[: len(w)] += w
+    o0 = int(0.3 * SR)
+    for k in range(n):
+        f = base * [1, 1.25, 1.5, 2][k]
+        b = st(bell(f, 1.1, dec=0.35) * 0.22)
+        o = o0 + int(k * 0.06 * SR)
+        x[o: o + len(b)] += b[: len(x) - o]
+    if big:
+        s, _ = sweep_sine(90, 40, 0.9)
+        x[o0: o0 + len(s)] += st(s * env(len(s), 0.002, 0.3) * 0.7)
+    return reverb(x, 0.4)
+
+
+def SFX_rise_1():
+    return _rise_chime(659.25, 2)
+
+
+def SFX_rise_2():
+    return _rise_chime(783.99, 3)
+
+
+def SFX_rise_3():
+    return _rise_chime(1046.5, 4, True)
+
+
+def SFX_squish():
+    """spons ASMR: basah, lembut"""
+    d = 0.22
+    t = tt(d)
+    fc = 500 + 1400 * (t / d) ** 0.7
+    x = svf_bp(noise(d), fc, 5.0) * adsr(len(t), 0.02, 0.08)
+    s, _ = sweep_sine(180, 120, d)
+    x = norm(x, 0.5) + s * env(len(s), 0.01, 0.05) * 0.25
+    return np.concatenate([x, np.zeros(int(0.08 * SR))])
+
+
+def SFX_flakes():
+    """serpihan bedak jatuh: gemericik halus"""
+    d = 1.4
+    x = np.zeros(int(d * SR))
+    for k in range(22):
+        c = flt(noise(0.008), rng.uniform(3500, 7000), "high") * env(int(0.008 * SR), 0.0003, 0.002)
+        o = int(rng.uniform(0, d - 0.05) * SR)
+        x[o: o + len(c)] += c * rng.uniform(0.15, 0.4)
+    return reverb(x, 0.35)
+
+
+def SFX_stinger():
+    """penutup: hit + akor terang + kilau"""
+    d = 2.4
+    x = np.zeros((int(d * SR), 2))
+    h = SFX_bass_hit()
+    x[: len(h)] += h[: len(x)] * 0.8
+    for f in [523.25, 659.25, 783.99, 1046.5, 1318.5]:
+        b = st(bell(f, 2.0, dec=0.7) * 0.15)
+        x[: len(b)] += b[: len(x)]
+    sp = SFX_sparkle_rise()
+    o = int(0.1 * SR)
+    x[o: o + len(sp)] += sp[: len(x) - o] * 0.6
+    return reverb(x, 0.3)
+
+
 def midi(m):
     return 440.0 * 2 ** ((m - 69) / 12)
 

@@ -58,6 +58,28 @@ export const Lembap: React.FC<P> = ({ t }) => {
                 <path key={k} transform={`translate(${X + 110 + k * 110} ${Y + 50 + a * (SURF - Y - 60)})`} d="M0 -26 Q16 -2 16 8 A16 16 0 0 1 -16 8 Q-16 -2 0 -26 Z" fill="#7CC8FF" stroke={K.ink} strokeWidth={3} />
               );
             })}
+            {/* cipratan + riak saat tetes mendarat */}
+            {Array.from({ length: 5 }, (_, k) => {
+              const b = t - (EV.pastikan + k * 0.13 + 0.5);
+              if (b < 0 || b > 0.8) return null;
+              const cx = X + 110 + k * 110;
+              const q = b / 0.8;
+              return (
+                <g key={k}>
+                  {[0, 1].map((r) => {
+                    const rq = Math.max(0, q - r * 0.18);
+                    return <ellipse key={r} cx={cx} cy={SURF + 4} rx={12 + rq * 70} ry={4 + rq * 16} fill="none" stroke="#5DB8F5" strokeWidth={4 - r} opacity={(1 - rq) * 0.9} />;
+                  })}
+                  {Array.from({ length: 6 }, (_, j) => {
+                    const ang = -Math.PI * (0.15 + 0.7 * (j / 5));
+                    const v = 150 + rnd(`spl${k}${j}`) * 90;
+                    const x = cx + Math.cos(ang) * v * b;
+                    const y = SURF - 6 + Math.sin(ang) * v * b + 520 * b * b;
+                    return <circle key={j} cx={x} cy={y} r={6 - q * 3} fill="#7CC8FF" stroke={K.ink} strokeWidth={2} opacity={1 - q} />;
+                  })}
+                </g>
+              );
+            })}
             {m > 0.6
               ? Array.from({ length: 6 }, (_, i) => {
                   const a = (t * 1.2 + i / 6) % 1;
@@ -225,14 +247,43 @@ export const Produk: React.FC<P> = ({ t }) => {
   return (
     <AbsoluteFill>
       <Stage2>
+        <defs>
+          <radialGradient id="bokeh">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.9} />
+            <stop offset="0.6" stopColor="#fff" stopOpacity={0.35} />
+            <stop offset="1" stopColor="#fff" stopOpacity={0} />
+          </radialGradient>
+        </defs>
+        {Array.from({ length: 12 }, (_, i) => {
+          const bx = 60 + rnd(`bkx${i}`) * 900;
+          const by = 620 + rnd(`bky${i}`) * 620 + Math.sin(t * 0.8 + i) * 18;
+          const br = 30 + rnd(`bkr${i}`) * 60;
+          return <circle key={i} cx={bx} cy={by} r={br} fill="url(#bokeh)" opacity={(0.25 + 0.25 * Math.sin(t * 1.3 + i * 2)) * up} />;
+        })}
         <circle cx={300} cy={850} r={230 * up} fill={K.white} opacity={0.75} />
         {[0, 1, 2].map((k) => {
           const a = (t * 0.5 + k / 3) % 1;
           return <circle key={k} cx={300} cy={850} r={230 + a * 120} fill="none" stroke={K.pink} strokeWidth={4} opacity={(1 - a) * up * 0.6} />;
         })}
-        <g transform={`translate(300 ${850 + (1 - up) * 700 + Math.sin(t * 2) * 10}) rotate(${-12 + Math.sin(t * 1.5) * 3}) scale(0.95)`}>
-          <Tube />
-        </g>
+        {(() => {
+          const spin = ip(t, [EV.contohnya, EV.contohnya + 1.0], [1, 0], E.out);
+          const sx = Math.max(0.06, Math.abs(Math.cos(spin * Math.PI * 2))) * (1 + 0.04 * Math.sin(t * 1.7));
+          const sh = ((t - EV.contohnya - 0.8) % 2.4 + 2.4) % 2.4;
+          return (
+            <g transform={`translate(300 ${850 + (1 - up) * 700 + Math.sin(t * 2) * 10}) rotate(${-12 + Math.sin(t * 1.5) * 3}) scale(${0.95 * sx}, 0.95)`}>
+              <Tube />
+              <clipPath id="tubec">
+                <path d="M-80 -200 L80 -200 L66 170 L-66 170 Z" />
+              </clipPath>
+              <g clipPath="url(#tubec)">
+                <g transform={`translate(${-260 + sh * 340} 0) skewX(-24)`}>
+                  <rect x={0} y={-260} width={60} height={520} fill="#fff" opacity={0.7} />
+                  <rect x={76} y={-260} width={18} height={520} fill="#fff" opacity={0.5} />
+                </g>
+              </g>
+            </g>
+          );
+        })()}
         {Array.from({ length: 5 }, (_, i) => {
           const a = (t * 0.7 + i / 5) % 1;
           return (
@@ -330,6 +381,22 @@ export const Cara: React.FC<P> = ({ t }) => {
           return <ellipse cx={760 + (FX - 760) * a} cy={640 + (FY - 640) * a - Math.sin(a * Math.PI) * 120} rx={14} ry={11} fill="#F2C6A6" stroke={K.ink} strokeWidth={3} />;
         })()}
         <Pill t={t} t0={EV.sedikit + 0.2} x={800} y={850} text="1 TETES" bg={K.yellow} fg={K.ink} size={24} />
+        {/* jejak blend spons */}
+        {spOn
+          ? Array.from({ length: 16 }, (_, k) => {
+              const tk = t - k * 0.035;
+              if (tk < EV.ratakan - 0.1) return null;
+              const a2 = (tk - EV.ratakan) * Math.PI * 2 * 0.75;
+              return <circle key={k} cx={FX + Math.cos(a2) * 90 * FS} cy={FY + Math.sin(a2) * 120 * FS + 30} r={34 - k} fill="#F6CDB2" opacity={0.4 * (1 - k / 16)} />;
+            })
+          : null}
+        {Array.from({ length: 6 }, (_, k) => {
+          const b = t - (EV.ratakan + 0.1 + k * 0.22);
+          if (b < 0 || b > 0.35) return null;
+          const a2 = (EV.ratakan + 0.1 + k * 0.22 - EV.ratakan) * Math.PI * 2 * 0.75;
+          const q = b / 0.35;
+          return <circle key={`q${k}`} cx={FX + Math.cos(a2) * 90 * FS} cy={FY + Math.sin(a2) * 120 * FS + 30} r={40 + q * 50} fill="none" stroke={K.pink} strokeWidth={5 * (1 - q)} opacity={1 - q} />;
+        })}
         {/* sponge */}
         {spOn ? (
           <g transform={`translate(${spx} ${spy}) rotate(${Math.sin(spt * 2) * 15}) scale(${1 - 0.12 * Math.abs(Math.sin(spt * 4))}, ${1 + 0.1 * Math.abs(Math.sin(spt * 4))})`}>
@@ -429,11 +496,52 @@ export const Cta: React.FC<P> = ({ t }) => {
             </text>
           </g>
         ) : null}
+        {/* polling: dua tim saling dorong (tanpa angka, hanya ilustrasi) */}
+        {(() => {
+          const pb = spr(t, EV.atau + 0.25, 12, 170);
+          if (pb <= 0.01) return null;
+          const sh = 0.5 + 0.09 * Math.sin((t - EV.atau) * 2.4) + 0.04 * Math.sin((t - EV.atau) * 5.3);
+          const L = 90, W = 840, mid = L + W * sh;
+          return (
+            <g transform={`translate(0 ${(1 - pb) * 80})`} opacity={pb}>
+              <rect x={L} y={1158} width={W} height={34} rx={17} fill={K.ink} transform="translate(0 5)" />
+              <clipPath id="pollc">
+                <rect x={L} y={1158} width={W} height={34} rx={17} />
+              </clipPath>
+              <g clipPath="url(#pollc)">
+                <rect x={L} y={1158} width={mid - L} height={34} fill={K.teal} />
+                <rect x={mid} y={1158} width={L + W - mid} height={34} fill={K.pink} />
+                <rect x={L + ((t * 0.6) % 1.3) * 1000 - 100} y={1158} width={40} height={34} fill="#fff" opacity={0.35} transform="skewX(-20)" />
+              </g>
+              <rect x={L} y={1158} width={W} height={34} rx={17} fill="none" stroke={K.ink} strokeWidth={4} />
+              <circle cx={mid} cy={1175} r={22 + Math.sin(t * 8) * 2} fill={K.yellow} stroke={K.ink} strokeWidth={4} />
+              <text x={mid} y={1183} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={20} fontStyle="italic" fill={K.ink}>
+                VS
+              </text>
+            </g>
+          );
+        })()}
+        {(() => {
+          const cb = spr(t, EV.coverage2 + 0.5, 9, 220);
+          if (cb <= 0.01) return null;
+          const pulse = 1 + 0.1 * Math.max(0, Math.sin(t * 7));
+          return (
+            <g transform={`translate(845 1250) scale(${cb * pulse}) rotate(${Math.sin(t * 5) * 6})`}>
+              <circle r={42 + (t * 60) % 30} fill="none" stroke={K.pink} strokeWidth={4} opacity={1 - ((t * 60) % 30) / 30} />
+              <path d="M-34 -26 Q-34 -38 -22 -38 L22 -38 Q34 -38 34 -26 L34 8 Q34 20 22 20 L-4 20 L-20 36 L-16 20 L-22 20 Q-34 20 -34 8 Z" fill={K.white} stroke={K.ink} strokeWidth={5} strokeLinejoin="round" />
+              {[-14, 0, 14].map((x, i) => (
+                <circle key={x} cx={x} cy={-9 - Math.max(0, Math.sin(t * 9 - i * 0.8)) * 5} r={5} fill={K.pink} />
+              ))}
+            </g>
+          );
+        })()}
+        <Burst t={t} t0={EV.coverage2 + 0.35} x={510} y={880} n={14} r={260} c={K.yellow} />
+        <Burst t={t} t0={EV.coverage2 + 0.45} x={510} y={880} n={10} r={160} c={K.teal} />
         <Pill
           t={t}
           t0={EV.coverage2 + 0.35}
-          x={520}
-          y={1220}
+          x={480}
+          y={1250}
           text="KOMEN & SIMPAN VIDEO INI"
           bg={K.yellow}
           fg={K.ink}

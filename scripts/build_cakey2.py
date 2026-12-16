@@ -216,6 +216,9 @@ E_ = EV
 sfx(0.0, "impact", -8)
 sfx(0.0, "mask_on", -7)
 sfx(0.05, "crack", -9)
+sfx(0.0, "bass_hit", -6)
+sfx(0.3, "flakes", -13)
+sfx(E_["retak"] + 0.2, "flakes", -12)
 for k in range(3):
     sfx(0.4 + k * 0.12, "stack", -10, -0.4 + 0.4 * k)
 sfx(E_["baru"], "ui_bloop", -11)
@@ -224,6 +227,7 @@ sfx(E_["retak"], "crack", -6)
 sfx(E_["gumpal"], "splat", -7, -0.3)
 sfx(E_["gumpal"] + 0.15, "splat", -9, 0.3)
 sfx(E_["topeng"] - 0.1, "pop_hi", -8)
+sfx(E_["topeng"], "bass_hit", -5)
 for k in range(3):
     sfx(E_["topeng"] + 0.25 + k * 0.08, "tick", -12, -0.4 + 0.4 * k)
 # foundation
@@ -231,20 +235,25 @@ for k in range(4):
     sfx(E_["tambahin"] + k * 0.3, "pump", -7, 0.3)
     sfx(E_["tambahin"] + k * 0.3 + 0.22, "splat", -9, -0.2)
 # salah
+sfx(E_["salah"] - 0.55, "riser_short", -8)
 sfx(E_["salah"] - 0.03, "stamp", 0)
+sfx(E_["salah"] - 0.03, "bass_hit", -3)
 sfx(E_["salah"] - 0.03, "buzzer", -9)
 # penyebab (kartu terbuka)
 sfx(ST["sebab"] + 0.15, "stack", -10)
 sfx(E_["cakey"], "ui_bloop", -10)
-for key_ in ("open1", "open2", "open3"):
+for n_, key_ in enumerate(("open1", "open2", "open3")):
     sfx(E_[key_] - 0.1, "flip", -6)
-    sfx(E_[key_] + 0.15, "reveal", -10)
+    sfx(E_[key_] - 0.15, f"rise_{n_ + 1}", -8 + n_)
+    sfx(E_[key_] + 0.2, "glint", -12, 0.3)
+sfx(E_["open3"] + 0.1, "bass_hit", -8)
 sfx(E_["kering"] + 0.3, "crackle", -11)
 for k in range(4):
     sfx(E_["tebal"] + 0.2 + k * 0.12, "stack", -11)
 # lembap
 for k in range(5):
     sfx(E_["pastikan"] + k * 0.13, "drop", -9, -0.5 + 0.25 * k)
+    sfx(E_["pastikan"] + k * 0.13 + 0.5, "splash", -16, -0.5 + 0.25 * k)
 sfx(E_["kelembapan"], "meter", -7)
 sfx(E_["cukup"] + 0.2, "sparkle_rise", -9)
 # tint
@@ -253,6 +262,7 @@ sfx(E_["ringan"], "silk", -9)
 sfx(E_["skin"], "pluck_3", -7)
 # produk
 sfx(E_["contohnya"] + 0.1, "reveal", -6)
+sfx(E_["contohnya"] + 0.9, "glint", -9, -0.3)
 sfx(E_["skintific"], "glint", -9, 0.3)
 sfx(E_["produk"], "pop_hi", -9)
 sfx(E_["meratakan"], "swish", -8)
@@ -262,7 +272,7 @@ sfx(E_["sedikit"], "pump", -7)
 for k in range(5):
     sfx(E_["sedikit"] + 0.35 + k * 0.1, "drop", -11, -0.5 + 0.25 * k)
 for k in range(6):
-    sfx(E_["ratakan"] + 0.1 + k * 0.22, "sponge", -8, -0.3 + 0.12 * k)
+    sfx(E_["ratakan"] + 0.1 + k * 0.22, "squish", -8, -0.3 + 0.12 * k)
 sfx(E_["tambahkan"], "check", -8)
 sfx(E_["bagian"], "ui_bloop", -9)
 sfx(E_["coverage"], "pop_hi", -8)
@@ -271,7 +281,8 @@ sfx(E_["sekarang"], "ui_bloop", -9)
 sfx(E_["natural"], "pluck_1", -6, -0.4)
 sfx(E_["atau"], "vs_hit", -5)
 sfx(E_["full"], "pluck_3", -6, 0.4)
-sfx(E_["coverage2"] + 0.5, "save_chime", -7)
+sfx(E_["coverage2"] + 0.5, "save_chime", -8)
+sfx(E_["coverage2"] + 0.35, "stinger", -5)
 SFX.sort(key=lambda x: x["t"])
 
 data = {

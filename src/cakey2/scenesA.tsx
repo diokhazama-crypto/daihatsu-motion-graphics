@@ -46,6 +46,8 @@ export const Hook: React.FC<P> = ({ t }) => {
         <circle cx={FX} cy={FY} r={290} fill="none" stroke={K.pink} strokeWidth={4} strokeDasharray="2 18" strokeLinecap="round" transform={`rotate(${t * 15} ${FX} ${FY})`} />
         <g transform={`translate(${FX + shake} ${FY}) scale(${0.66 * (1 + punch * 0.12)})`}>
           <Face2 t={t} look={look} />
+          <MaskCracks t={t} />
+          <Flakes t={t} />
         </g>
         {/* jam: 2 jam berlalu */}
         {clock > 0.01 ? (
@@ -75,6 +77,60 @@ export const Hook: React.FC<P> = ({ t }) => {
   );
 };
 
+/** retakan menjalar di atas topeng: sebagian sudah ada di frame 0, lalu bercabang; jaringan baru saat "retak" */
+const CRACKS: [string, number][] = [
+  ["M-30 -205 L-8 -158 L-38 -112 L-16 -64 L-52 -28", -1],
+  ["M-8 -158 L34 -126 L22 -84 L48 -60", -0.8],
+  ["M168 -70 L120 -44 L130 -2 L86 28 L100 72", -0.6],
+  ["M-120 -138 L-88 -104 L-108 -70 L-80 -50", -0.4],
+  ["M-176 30 L-128 46 L-116 92 L-72 112 L-80 150", 0],
+  ["M34 222 L44 176 L12 144 L34 104 L10 80", 0.1],
+  ["M128 150 L92 120 L66 142 L40 128", 0.2],
+  ["M-16 -64 L20 -30 L4 10", 0.3],
+  ["M-116 92 L-150 120", 0.35],
+];
+const MaskCracks: React.FC<{ t: number }> = ({ t }) => (
+  <g>
+    {CRACKS.map(([d, o], i) => {
+      const t0 = o < 0 ? -0.6 + o * 0.3 : EV.retak - 0.05 + o * 0.5;
+      const p = o < 0 ? ip(t, [t0, 1.4 + i * 0.15], [0.35 - i * 0.05, 1], E.out) : ip(t, [t0, t0 + 0.35], [0, 1], E.out);
+      if (p <= 0) return null;
+      const off = 320 * (1 - p);
+      return (
+        <g key={i}>
+          <path d={d} fill="none" stroke="#fff" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={320} strokeDashoffset={off} transform="translate(3 3)" opacity={0.7} />
+          <path d={d} fill="none" stroke="#6E4434" strokeWidth={o < 0 ? 6 : 7} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={320} strokeDashoffset={off} />
+        </g>
+      );
+    })}
+  </g>
+);
+
+/** serpihan bedak rontok terus-menerus (lebih banyak saat "retak") */
+const Flakes: React.FC<{ t: number }> = ({ t }) => {
+  const burst = ip(t, [EV.retak, EV.retak + 0.2, EV.retak + 1.4], [0, 1, 0]);
+  return (
+    <g>
+      {Array.from({ length: 22 }, (_, i) => {
+        const extra = i >= 12;
+        const sp = 0.45 + rnd(`fs${i}`) * 0.35;
+        const ph = extra ? ip(t, [EV.retak + rnd(`fe${i}`) * 0.3, EV.retak + 1.4], [0, 1]) : (t * sp + rnd(`fp${i}`)) % 1;
+        if (ph <= 0 || ph >= 1 || (extra && burst <= 0)) return null;
+        const x0 = -150 + rnd(`fx${i}`) * 300;
+        const y0 = -80 + rnd(`fy${i}`) * 260;
+        const sz = 7 + rnd(`fz${i}`) * 9;
+        const x = x0 + Math.sin(ph * 6 + i) * 14 + (rnd(`fd${i}`) - 0.5) * 80 * ph;
+        const y = y0 + ph * ph * (extra ? 520 : 420);
+        return (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${ph * 360 * (i % 2 ? 1 : -1)})`} opacity={Math.min(1, (1 - ph) * 2.2)}>
+            <path d={`M${-sz} ${-sz * 0.4} L${sz * 0.3} ${-sz * 0.7} L${sz} ${sz * 0.2} L${-sz * 0.2} ${sz * 0.6} Z`} fill="#F4E6DA" stroke="#B9A08C" strokeWidth={2} />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
 /** strip "3 penyebab" terkunci di hook: membuka rasa penasaran sejak detik pertama */
 const LockStrip: React.FC<{ t: number }> = ({ t }) => {
   const s = spr(t, 0.1, 13, 190);
@@ -84,6 +140,12 @@ const LockStrip: React.FC<{ t: number }> = ({ t }) => {
     <g transform={`translate(0 ${(1 - s) * 160})`} opacity={Math.min(1, s * 2)}>
       <Card x={70} y={Y} w={880} h={112} r={30} fill={K.white} />
       <rect x={70} y={Y} width={880} height={112} rx={30} fill="none" stroke={K.ink} strokeWidth={4} />
+      <clipPath id="lockc">
+        <rect x={70} y={Y} width={880} height={112} rx={30} />
+      </clipPath>
+      <g clipPath="url(#lockc)">
+        <rect x={220 + ((t * 0.7) % 1.4) * 1100} y={Y - 40} width={70} height={200} fill="#fff" opacity={0.55} transform={`skewX(-20)`} />
+      </g>
       <text x={100} y={Y + 48} fontFamily={SANS} fontWeight={900} fontSize={28} letterSpacing={1} fill={K.pink}>
         3 PENYEBAB
       </text>
@@ -94,8 +156,11 @@ const LockStrip: React.FC<{ t: number }> = ({ t }) => {
         const x = 470 + i * 160;
         const p = spr(t, 0.2 + i * 0.09, 10, 240);
         const wob = Math.sin(t * 5 + i * 1.3) * 4;
+        const pulse = (Math.sin(t * 4.2 - i * 0.9) + 1) / 2;
         return (
-          <g key={i} transform={`translate(${x} ${Y + 56}) scale(${p}) rotate(${wob})`}>
+          <g key={i} transform={`translate(${x} ${Y + 56}) scale(${p * (1 + pulse * 0.04)}) rotate(${wob})`}>
+            <rect x={-74} y={-46} width={148} height={92} rx={28} fill="none" stroke={K.pink} strokeWidth={10} opacity={0.12 + pulse * 0.28} />
+            <rect x={-84} y={-56} width={168} height={112} rx={34} fill="none" stroke={K.pink} strokeWidth={8} opacity={pulse * 0.12} />
             <rect x={-66} y={-38} width={132} height={76} rx={22} fill="#FBEFF5" stroke={K.pink} strokeWidth={4} strokeDasharray="10 7" />
             <text x={-26} y={12} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={34} fill={K.pink}>
               {i + 1}
@@ -219,6 +284,15 @@ export const Salah: React.FC<P> = ({ t }) => {
         )}
         <g transform={`translate(${540 + dx} ${880 + dy}) rotate(-7) scale(${2.3 - 1.3 * s})`}>
           <path d="M-430 -170 L-330 -200 L-250 -150 L-120 -210 L0 -160 L140 -215 L260 -150 L380 -200 L440 -110 L410 0 L450 110 L360 190 L230 150 L90 215 L-40 160 L-190 210 L-300 150 L-420 190 L-440 70 L-400 -30 Z" fill={K.white} stroke={K.ink} strokeWidth={12} strokeLinejoin="round" />
+          {/* RGB split: salinan merah/cyan yang menyatu ke teks */}
+          {([["#FF2D6F", 1], ["#19D3FF", -1]] as [string, number][]).map(([c, d], k) => {
+            const off = (16 * Math.exp(-a * 5) + 2.5) * d;
+            return (
+              <text key={k} x={off} y={70 - off * 0.3} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={190} fill={c} stroke={c} strokeWidth={10} letterSpacing={2} opacity={0.8}>
+                SALAH!
+              </text>
+            );
+          })}
           <text y={70} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={190} fill={K.pink} stroke={K.ink} strokeWidth={10} paintOrder="stroke" letterSpacing={2}>
             SALAH!
           </text>
@@ -233,6 +307,7 @@ export const Salah: React.FC<P> = ({ t }) => {
           );
         })}
       </Stage2>
+      <AbsoluteFill style={{ background: "#fff", opacity: ip(t, [t0, t0 + 0.03, t0 + 0.16], [0, 0.75, 0]) }} />
     </AbsoluteFill>
   );
 };
@@ -296,11 +371,23 @@ export const Sebab: React.FC<P> = ({ t }) => {
     { t0: EV.tebal, a: "Produk terlalu tebal", b: "lapisan numpuk, gampang retak", c: K.pink2 },
     { t0: EV.tepat - 0.35, a: "Persiapan kurang", b: "contoh: lupa pakai pelembap", c: K.lemon },
   ];
+  // kamera mendorong ke kartu aktif, kartu lain meredup
+  const on = items.map((it) => ip(t, [it.t0 - 0.1, it.t0 + 0.4], [0, 1], E.io));
+  const w = on.map((v, i) => v - (on[i + 1] ?? 0));
+  const fz = w.reduce((x, y) => x + y, 0);
+  const cy = fz > 0.001 ? w.reduce((acc, v, i) => acc + v * (600 + i * 210 + 95), 0) / fz : 905;
+  const zs = 1 + 0.05 * fz;
+  // geser sedikit ke tengah, tapi kartu teratas tetap di bawah judul dan terbawah di atas caption
+  const lo = 585 - cy - (600 - cy) * zs;
+  const hi = 1228 - cy - (1210 - cy) * zs;
+  const ty = Math.min(hi, Math.max(lo, (905 - cy) * 0.45 * fz));
   return (
     <AbsoluteFill>
       <Stage2>
+        <g transform={`translate(0 ${ty}) translate(510 ${cy}) scale(${zs}) translate(-510 ${-cy})`}>
         {items.map((it, i) => {
           const y = 600 + i * 210;
+          const dim = Math.max(0, fz - w[i]);
           const pop = spr(t, ST.sebab - 0.15 + i * 0.1, 12, 170);
           const fl = ip(t, [it.t0 - 0.12, it.t0 + 0.18], [0, 1], E.io);
           const sy = fl < 0.5 ? 1 - fl * 2 : (fl - 0.5) * 2;
@@ -309,7 +396,7 @@ export const Sebab: React.FC<P> = ({ t }) => {
           const act = shown && t < (items[i + 1]?.t0 ?? 99) - 0.2 ? 1 : 0;
           if (pop <= 0.001) return null;
           return (
-            <g key={i} transform={`translate(510 ${y + 95}) scale(${pop * (1 + act * 0.02)}, ${pop * Math.max(0.02, sy)}) translate(-510 ${-(y + 95)})`}>
+            <g key={i} opacity={1 - dim * 0.5} transform={`translate(510 ${y + 95}) scale(${pop * (1 + act * 0.02)}, ${pop * Math.max(0.02, sy)}) translate(-510 ${-(y + 95)})`}>
               <Card x={90} y={y} w={840} h={190} r={32} fill={shown ? K.white : "#FBEFF5"} />
               {shown ? (
                 <>
@@ -328,6 +415,16 @@ export const Sebab: React.FC<P> = ({ t }) => {
                   <text x={365} y={y + 132} fontFamily={SANS} fontWeight={600} fontSize={26} fill={K.ink2}>
                     {it.b}
                   </text>
+                  {/* kilau cahaya menyapu kartu saat terbuka */}
+                  <clipPath id={`sebc${i}`}>
+                    <rect x={90} y={y} width={840} height={190} rx={32} />
+                  </clipPath>
+                  <g clipPath={`url(#sebc${i})`}>
+                    <g transform={`translate(${ip(t, [it.t0 + 0.12, it.t0 + 0.7], [-300, 1150], E.io)} ${y}) skewX(-22)`}>
+                      <rect x={0} y={-20} width={90} height={240} fill="#fff" opacity={0.6} />
+                      <rect x={110} y={-20} width={26} height={240} fill="#fff" opacity={0.45} />
+                    </g>
+                  </g>
                 </>
               ) : (
                 <>
@@ -345,6 +442,13 @@ export const Sebab: React.FC<P> = ({ t }) => {
             </g>
           );
         })}
+        {items.map((it, i) => (
+          <React.Fragment key={i}>
+            <Burst t={t} t0={it.t0 + 0.15} x={115} y={600 + i * 210 + 22} n={i === 2 ? 12 : 8} r={i === 2 ? 130 : 90} c={i === 2 ? K.yellow : K.pink} />
+            {i === 2 ? <Burst t={t} t0={it.t0 + 0.25} x={850} y={600 + i * 210 + 95} n={10} r={120} c={K.yellow} /> : null}
+          </React.Fragment>
+        ))}
+        </g>
       </Stage2>
       <Title2 t={t} t0={ST.sebab - 0.25} kicker="3 PENYEBAB CAKEY" color={K.pink} lines={[["Kenapa", "bisa"], [{ i: "cakey?" }]]} />
     </AbsoluteFill>

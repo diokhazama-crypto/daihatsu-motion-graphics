@@ -208,7 +208,7 @@ const Hud: React.FC<{ t: number }> = ({ t }) => {
   });
   const X0 = 72, X1 = 1008, G = 8;
   const sw = (X1 - X0 - G * (CH.length - 1)) / CH.length;
-  const chg = spr(t, CH[cur][1], 12, 200);
+  const chg = cur === 0 ? 1 : spr(t, CH[cur][1], 12, 200);
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", left: X0, top: 150, fontFamily: SANS, fontWeight: 900, fontSize: 24, letterSpacing: 3, color: K.ink }}>
@@ -284,6 +284,42 @@ const Captions: React.FC<{ t: number; hide: boolean }> = ({ t, hide }) => {
   );
 };
 
+// ------------------------------------------------------------------ kamera: punch zoom + guncangan di momen kunci
+const EVX = data.ev as Record<string, number>;
+const HITS: [number, number, number][] = [
+  [0, 0.07, 12],
+  [EVX.retak, 0.025, 7],
+  [EVX.topeng, 0.06, 14],
+  [EVX.salah - 0.03, 0.05, 0],
+  [EVX.open1, 0.015, 4],
+  [EVX.open2, 0.02, 5],
+  [EVX.open3, 0.045, 11],
+  [EVX.coverage2 + 0.35, 0.04, 9],
+];
+const cam = (t: number) => {
+  let z = 1, dx = 0, dy = 0, rot = 0;
+  for (const [t0, amp, sh] of HITS) {
+    const a = t - t0;
+    if (a < 0 || a > 0.7) continue;
+    const k = Math.exp(-a * 8);
+    z += amp * k;
+    dx += Math.sin(a * 72) * sh * k;
+    dy += Math.cos(a * 57) * sh * 0.6 * k;
+    rot += Math.sin(a * 40) * sh * 0.04 * k;
+  }
+  return `translate(${dx}px, ${dy}px) scale(${z}) rotate(${rot}deg)`;
+};
+
+const Vignette: React.FC<{ t: number }> = ({ t }) => {
+  const end = ip(t, [EVX.coverage2 + 0.35, EVX.coverage2 + 0.4, EVX.coverage2 + 0.7], [0, 0.6, 0]);
+  return (
+    <>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 58%, rgba(107,58,90,0.16) 100%)" }} />
+      {end > 0 ? <AbsoluteFill style={{ background: "#fff", opacity: end }} /> : null}
+    </>
+  );
+};
+
 const Grain: React.FC = () => {
   const g = useCurrentFrame();
   return (
@@ -303,15 +339,18 @@ export const MakeupCakey2: React.FC = () => {
   const curId = [...scenes].reverse().find((s) => t >= s.s)?.id;
   return (
     <AbsoluteFill style={{ background: K.cream, overflow: "hidden" }}>
-      {scenes.map((sc, i) => {
-        const S = SCENE[sc.id];
-        return (
-          <SceneWrap key={sc.id} sc={sc} next={scenes[i + 1]} t={t}>
-            <S t={t} />
-          </SceneWrap>
-        );
-      })}
+      <AbsoluteFill style={{ transform: cam(t) }}>
+        {scenes.map((sc, i) => {
+          const S = SCENE[sc.id];
+          return (
+            <SceneWrap key={sc.id} sc={sc} next={scenes[i + 1]} t={t}>
+              <S t={t} />
+            </SceneWrap>
+          );
+        })}
+      </AbsoluteFill>
       <TransSparkle t={t} />
+      <Vignette t={t} />
       <Hud t={t} />
       <Captions t={t} hide={curId === "salah"} />
       <Grain />
