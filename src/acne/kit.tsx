@@ -62,14 +62,14 @@ export const AcneFace: React.FC<{ t: number; big?: number; bigHead?: number; sma
 };
 
 /** potongan kulit: permukaan di y=0, pori di tengah. plug 0-1: sumbatan minyak+sel mati, inflame 0-1: radang, push: tekanan jari */
-export const SkinSlice: React.FC<{ t: number; w?: number; plug?: number; inflame?: number; push?: number; bact?: number; id: string; oilAll?: number }> = ({
-  t, w = 600, plug = 1, inflame = 0, push = 0, bact = 0, id, oilAll = 0,
+export const SkinSlice: React.FC<{ t: number; w?: number; plug?: number; inflame?: number; push?: number; bact?: number; id: string; oilAll?: number; rr?: number }> = ({
+  t, w = 600, plug = 1, inflame = 0, push = 0, bact = 0, id, oilAll = 0, rr = 26,
 }) => {
   const cx = 0;
   return (
     <g>
       <clipPath id={`ss${id}`}>
-        <rect x={-w / 2} y={-250} width={w} height={500} rx={26} />
+        <rect x={-w / 2} y={-250} width={w} height={500} rx={rr} />
       </clipPath>
       <g clipPath={`url(#ss${id})`}>
         <rect x={-w / 2} y={-250} width={w} height={500} fill="#EFFAFD" />
@@ -109,7 +109,7 @@ export const SkinSlice: React.FC<{ t: number; w?: number; plug?: number; inflame
           ? [-220, -140, 140, 220].map((x, i) => <ellipse key={i} cx={x} cy={-4} rx={30 * oilAll} ry={8} fill={A.sebum} opacity={0.8} />)
           : null}
       </g>
-      <rect x={-w / 2} y={-250} width={w} height={500} rx={26} fill="none" stroke={K.ink} strokeWidth={5} />
+      <rect x={-w / 2} y={-250} width={w} height={500} rx={rr} fill="none" stroke={K.ink} strokeWidth={5} />
     </g>
   );
 };

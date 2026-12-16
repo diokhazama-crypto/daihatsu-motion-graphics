@@ -244,7 +244,7 @@ export const Akibat: React.FC<P> = ({ t }) => {
 };
 
 // ================================================================== 5. 3 PENYEBAB (slot terkunci -> terbuka)
-const CauseArt: React.FC<{ i: number; a: number; t: number }> = ({ i, a, t }) => {
+export const CauseArt: React.FC<{ i: number; a: number; t: number }> = ({ i, a, t }) => {
   if (i === 0)
     return (
       <g>
