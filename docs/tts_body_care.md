@@ -13,7 +13,7 @@ You are a friendly Indonesian body-care TikTok creator talking to a close friend
 3. "Salah!": short, sharp, loud and firm, like slamming a stamp. Clear pause before and after.
 4. Right after "Salah!": worried, a little slower: "makin gelap" sounds like a warning.
 5. THREE POINTS ("Satu... Dua... Dan tiga..."): confident and clear, building excitement, small pause after each number. Number three is the big reveal: slower and surprised, because the cause is something she uses every morning (deodorant).
-6. SOLUTION ("Solusinya?"): bright, practical, like a helpful big sister; gentle on "lembut" ideas, clear on the ingredient names.
+6. SOLUTION ("Solusinya?"): bright, practical, like a helpful big sister; clear and slower on "niacinamide" and "alpha arbutin".
 7. SAFETY LINE: warm and sincere, softer.
 8. CTA ("Kamu tim ..."): playful and curious, rising pitch on "atau tim cabut?", excited "Komen!".
 
@@ -246,8 +246,8 @@ You are a friendly Indonesian body-care TikTok creator talking to a close friend
 2. "Terus kamu ...?": gently teasing, a little skeptical.
 3. "Salah!": short, sharp, loud and firm, like slamming a stamp. Clear pause before and after.
 4. Right after "Salah!": honest and calm, firm on "seratus persen".
-5. THREE POINTS ("Satu... Dua... Dan tiga..."): confident and clear, building excitement, small pause after each number. Number three is the big reveal: hopeful and encouraging, emphasis on "masih merah".
-6. SOLUTION ("Solusinya?"): warm, supportive and positive, like body-positive big sister; reassuring on "cewek maupun cowok".
+5. THREE POINTS ("Satu... Dua... Dan tiga..."): confident and clear, building excitement, small pause after each number. Number two is reassuring, smiling on "cewek maupun cowok". Number three is the big reveal: hopeful and encouraging, emphasis on "masih merah".
+6. SOLUTION ("Solusinya?"): warm, supportive and positive, like a body-positive big sister.
 7. SAFETY LINE: caring and gentle, slower on "lagi hamil".
 8. CTA ("Kamu tim ..."): playful and kind, rising pitch on "atau tim rawat?", excited "Komen!".
 
