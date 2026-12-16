@@ -7,6 +7,8 @@ import { EduEksfoliasi } from "./EduEksfoliasi";
 import edu from "./edu.json";
 import { MakeupCakey } from "./MakeupCakey";
 import cakey from "./cakey.json";
+import { MakeupCakey2 } from "./MakeupCakey2";
+import cakey2 from "./cakey2.json";
 import { SunscreenEdu } from "./SunscreenEdu";
 import sun from "./sun.json";
 
@@ -45,6 +47,15 @@ export const RemotionRoot: React.FC = () => (
       component={MakeupCakey}
       durationInFrames={cakey.durationInFrames}
       fps={cakey.fps}
+      width={1080}
+      height={1920}
+    />
+    {/* Versi 2 video cakey: dibuat ulang dari data TikTok Studio (hook kuat, ±42 dtk) */}
+    <Composition
+      id="MakeupCakey2"
+      component={MakeupCakey2}
+      durationInFrames={cakey2.durationInFrames}
+      fps={cakey2.fps}
       width={1080}
       height={1920}
     />
