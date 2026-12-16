@@ -16,6 +16,14 @@ lalu terbuka satu per satu (`Sebab` di `src/cakey/scenesA.tsx`). Pakai alur dan 
 - Artinya: momen visual paling kuat ada di hook. Kartu terkunci baru muncul di 0:14, saat kebanyakan penonton sudah pergi,
   jadi datanya belum bisa membuktikan pola itu bekerja — tapi pola rasa penasaran harus dipindah ke awal.
 
+### Data video cakey v2 (`MakeupCakey2`, 42 dtk, efek mahal; ±5 jam setelah posting, 533 tayangan)
+- Waktu tonton rata-rata 7,4 dtk (18% durasi; v1: 9,2 dtk = 15%). Yang menonton sampai habis 3,34% (v1: 2,46%). Pengikut baru 0.
+- Puncak "suka" di **0:02** (±16%, wajah topeng retak + 3 slot terkunci di frame pertama), puncak kedua ±0:05, lalu kecil-kecil sampai ±0:24 (area kartu penyebab); 0% setelah ±0:25 (v1: 0% setelah 0:16).
+- Tayangan memuncak di jam ke-3–4 lalu turun (gelombang FYP pertama).
+- Artinya: hook di frame pertama terbukti menarik "suka" lebih awal, dan kartu penyebab ikut disukai. Masalah utama masih penonton pergi sebelum ±8 dtk
+  (rata-rata 7,4 dtk = sebelum "SALAH!" di 8,5 dtk). Belum ada alasan untuk follow. Rata-rata waktu tonton dalam detik turun dibanding v1, padahal persentasenya naik — jangan klaim hook "sudah berhasil".
+- Belum ada data grafik retensi per detik; minta lagi saat 24/48 jam sebelum mengubah aturan.
+
 ### Aturan dari data (wajib)
 1. **Detik 0–2 sudah penuh**: visual paling dramatis (seperti wajah "topeng") tampil di frame pertama, bukan setelah animasi masuk.
 2. **Buka "loop penasaran" di 3 detik pertama**: tampilkan slot terkunci 1-2-3 (atau janji "no. 3 paling sering") sejak hook,
