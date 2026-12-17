@@ -1,0 +1,38 @@
+NASKAH TTS - FOUNDATION JADI GELAP (versi pendek, alur video kita)
+Target durasi: 38-42 detik (sekitar 115 kata). Suara: perempuan, santai gaya Jakarta.
+Cara pakai: copas STYLE INSTRUCTIONS dulu ke GPT/TTS, lalu copas TEKS.
+Kalau tag [short pause] ikut terbaca, hapus tagnya saja.
+Angka ditulis huruf ("lima belas", "satu", "dua") supaya dibaca benar.
+
+--- STYLE INSTRUCTIONS ---
+You are a friendly Indonesian beauty TikTok creator talking to a close friend, in casual Jakarta-style Indonesian. Very expressive, human, never robotic. Follow this emotional journey:
+
+1. HOOK: shocked and annoyed on "Baru dua jam, foundation kamu jadi gelap dan oranye?", then lower and secretive on "yang ketiga... hampir semua orang skip". Punchy and fast.
+2. "Terus kamu ...?": teasing, like catching a friend making a bad choice.
+3. "Salah!": short, sharp, loud and firm, like slamming a stamp. Clear pause before and after.
+4. Right after "Salah!": a little worried: "abu-abu, beda sama leher" sounds like a warning.
+5. CAUSE ("Penyebabnya..."): curious and explaining, like sharing a fun fact; playful on the sand comparison ("kering terang, kena air jadi gelap").
+6. THREE STEPS ("Satu... Dua... Dan tiga..."): confident and clear, small pause after each number. Number three is the reveal: slower and emphasized on "setelah foundation kering".
+7. PUNCHLINE: funny and dramatic on "muka rasa jeruk, leher rasa vanila", with a small laugh.
+8. CTA: playful and curious, rising pitch on "atau tim dua", excited on "Ketik satu atau dua di komen!".
+
+Overall pace: lively and fast at the start, clear in the middle, energetic at the end. Total about 40 seconds.
+
+--- TEKS ---
+Baru dua jam, foundation kamu jadi gelap dan oranye? Ada tiga langkah biar nggak salah shade, dan yang ketiga... hampir semua orang skip.
+
+Terus kamu beli shade dua tingkat lebih putih?
+
+[short pause] Salah! [short pause]
+
+Mukamu malah abu-abu, beda sama leher.
+
+Penyebabnya bukan cuma oksidasi. Minyak alami kulit bercampur sama foundation, jadi warnanya kelihatan lebih gelap. Kayak pasir pantai: kering terang, kena air jadi gelap.
+
+Satu: tes di rahang, tunggu lima belas menit, cek di cahaya jendela.
+Dua: kenali undertone kamu. Warm, cool, atau neutral.
+Dan tiga: pilih warna setelah foundation kering, bukan pas masih basah.
+
+Jangan sampai muka rasa jeruk, leher rasa vanila.
+
+Kamu tim satu, foundation makin gelap, atau tim dua, leher beda server? Ketik satu atau dua di komen!
