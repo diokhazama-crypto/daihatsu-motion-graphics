@@ -1,0 +1,136 @@
+PROMPT ADEGAN ANIMASI — "FOUNDATION 2 JAM JADI GELAP?"
+Audio: Generated_Audio_December_17 (82,6 dtk). Timestamp diambil dari transkrip kata (bisa meleset ±0,5 dtk).
+Cara pakai: copas BAGIAN A dulu ke GPT, lalu BAGIAN B (boleh per adegan).
+
+==================================================
+BAGIAN A — PROMPT UTAMA (copas sekali di awal)
+==================================================
+Kamu adalah motion designer untuk video edukasi beauty TikTok. Buatkan animasi motion graphic 2D vertikal 1080×1920, 30/60 fps, sesuai daftar adegan di bawah. Setiap gerakan harus pas dengan kata narator (timestamp sudah aku kasih).
+
+GAYA VISUAL
+- Ilustrasi flat vector, garis tinta tebal gelap (#2B1D3A), sudut membulat, bayangan keras di bawah kartu.
+- Palet cerah: krem #FFF7EF, pink #FF4F8B, oranye #FF8A3D, kuning #FFC93C, mint #13B5A3, ungu #8B5CF6.
+- Font: Montserrat Black untuk judul/label, Playfair Display Italic untuk kata yang ditekankan (diberi stabilo warna).
+- Karakter wanita sederhana tapi proporsional seperti manusia (rambut bob, alis, mata berkilau, pipi merona), BUKAN boneka.
+- Kemasan produk digambar generik tanpa logo/merek.
+- Background gradasi lembut + doodle kecil bergerak (bintang, lingkaran, garis zig-zag).
+
+ELEMEN TETAP DI SEMUA ADEGAN
+- HUD atas (y≈80–110): tulisan "BEAUTY · 101" di kiri, pil bab di kanan (01 MASALAH, 02 KEBIASAAN, 03 PENYEBAB, 04 ANALOGI, 05 SOLUSI, 06 KAMU?) + progress bar per bab.
+- Judul adegan di y≈280–600: pil kicker kecil + 2 baris headline (kata penting italic + stabilo). Kata muncul satu-satu dari bawah.
+- Caption karaoke per kata mulai y≈1310, kata aktif diberi pil warna.
+- Zona aman TikTok: konten utama y≈600–1230, jangan taruh apa pun di x>940 (ikon kanan TikTok) dan di bawah y≈1500.
+- Transisi antar adegan bervariasi: zoom-blur, iris (lingkaran membesar), liquid (gelombang naik), stripes (sapuan miring), flip 3D. "SALAH!" pakai potongan keras.
+- Kamera: punch-zoom kecil + guncang di momen kunci (frame 0, "Salah!", tiap slot terbuka, "Komen").
+
+POLA WAJIB (bikin penasaran + pancing komen)
+1. Frame pertama sudah dramatis (tidak ada animasi masuk yang kosong).
+2. Sejak detik 0 tampil strip "3 LANGKAH ANTI SALAH SHADE" dengan 3 slot terkunci (kotak putus-putus berisi "1 ?", "2 ?", "3 ?") yang berdenyut; slot terbuka satu per satu di bagian solusi.
+3. Stiker balon komentar (putih, ikon chat dengan 3 titik bergerak) yang meminta jawaban 1 kata: "PERNAH", "TEBAK", "1/2".
+4. Penutup polling 2 kartu bernomor 1 dan 2 + lencana VS + banner "ketik 1 atau 2 di komen".
+5. Grafik/penjelasan konsep diberi catatan kecil "*ilustrasi".
+
+==================================================
+BAGIAN B — DAFTAR ADEGAN
+==================================================
+
+ADEGAN 1 — HOOK (0,0–9,7 dtk) · bab 01 MASALAH · transisi: tidak ada (frame 0 langsung penuh)
+Narasi: "Pernah nggak? Baru 2 jam pakai foundation, wajah yang tadinya cerah dan warnanya pas, tiba-tiba berubah jadi lebih gelap, kusam, bahkan keorenen."
+Judul: kicker "BARU 2 JAM" + "Foundation-nya / *berubah warna?*"
+Visual:
+- Frame 0: wajah wanita close-up dibelah dua vertikal. Kiri "PAGI" warna pas & cerah, kanan "2 JAM KEMUDIAN" lebih gelap-oranye. Garis pembelah berkilau.
+- 1,1 dtk ("2 jam"): ikon jam muncul di atas, jarum berputar cepat 2 putaran.
+- 3,8 dtk ("cerah"): sisi kiri berkilau (sparkle).
+- 6,7 / 7,4 / 8,4 dtk ("gelap" / "kusam" / "keorenen"): 3 label merah muncul satu-satu menunjuk sisi kanan: GELAP, KUSAM, ORANYE; sisi kanan makin oranye tiap label.
+- Bawah (y≈1130): strip 3 slot terkunci "3 LANGKAH ANTI SALAH SHADE" sudah ada sejak frame 0.
+- 2,0 dtk: stiker komen "Kamu pernah juga? ketik PERNAH".
+
+ADEGAN 2 — KEBIASAAN KELIRU (9,7–14,3 dtk) · bab 02 KEBIASAAN · transisi: zoom-blur
+Narasi: "Terus, kamu beli foundation 2 tingkat lebih putih supaya nanti warnanya pas."
+Judul: kicker "TERUS..." + "Beli shade / *2 tingkat lebih putih?*"
+Visual:
+- Deretan 5 swatch warna foundation di rak; tangan menggeser pilihan 2 langkah ke arah lebih terang (panah "+2" melompat).
+- 11,8 dtk ("putih"): botol generik berwarna terang meluncur ke keranjang belanja.
+- Pil "BIAR PAS NANTI" berkedip.
+
+ADEGAN 3 — SALAH! (14,3–15,7 dtk) · potongan keras
+Narasi: "Salah!" (onset sekitar 14,3–14,5 dtk; cek di audio)
+Visual: latar sinar berputar kuning-oranye + titik halftone, stempel komik "SALAH!" pink bergaris tinta dengan efek RGB split, 4 tanda silang merah di sudut, kilat putih 0,1 dtk. Sub-teks pil hitam: "bukan cuma soal shade!". Musik berhenti sejenak, caption disembunyikan.
+
+ADEGAN 4 — MITOS OKSIDASI (15,7–23,8 dtk) · bab 03 PENYEBAB · transisi: iris
+Narasi: "Fenomena ini sering disebut oksidasi makeup. Tapi ternyata perubahan warna foundation nggak selalu disebabkan oleh oksidasi."
+Judul: kicker "KATANYA..." + "Oksidasi / *makeup?*"
+Visual:
+- 17,2 dtk ("oksidasi"): kartu besar "OKSIDASI" dengan molekul O₂ kecil melayang di sekitar setetes foundation.
+- 19,3 dtk ("ternyata"): kartu terbalik (flip) dan muncul tanda tanya besar.
+- 21,2 dtk ("nggak selalu"): stempel "NGGAK SELALU!" miring menimpa kartu, kartu sedikit bergetar.
+
+ADEGAN 5 — PENYEBAB SEBENARNYA: SEBUM (23,8–36,0 dtk) · bab 03 PENYEBAB · transisi: liquid
+Narasi: "Kulit kita secara alami menghasilkan minyak yang disebut sebum. Ketika minyak ini bercampur dengan lapisan foundation, cara pigment memantulkan cahaya bisa berubah, sehingga warnanya terlihat lebih gelap."
+Judul: kicker "PENYEBABNYA" + "Minyak / *alami kulit*"
+Visual (penampang kulit animasi, *ilustrasi):
+- Penampang kulit berlapis (epidermis krem, dermis pink) di y≈700–1100 dengan pori dan kelenjar minyak.
+- 26,0 dtk ("minyak"): tetes minyak kuning naik dari pori ke permukaan, label "SEBUM".
+- 29,9 dtk ("lapisan foundation"): lapisan foundation (butiran pigmen bulat) menyelimuti permukaan.
+- 28,9 dtk ("bercampur"): minyak merembes di antara butiran, butiran tampak basah mengilap.
+- 32,0 dtk ("cahaya"): sinar matahari datang dari kiri atas. Sebelum: sinar memantul tersebar (banyak panah putih). Sesudah tercampur minyak: lebih sedikit sinar terpantul, panah meredup.
+- 35,1 dtk ("lebih gelap"): swatch warna di samping bergeser 1 tingkat lebih gelap, pil "TERLIHAT LEBIH GELAP".
+- Catatan kecil "*ilustrasi".
+
+ADEGAN 6 — ANALOGI PASIR (36,0–44,2 dtk) · bab 04 ANALOGI · transisi: stripes
+Narasi: "Bayangkan pasir di pantai. Ketika kering, warnanya terlihat terang. Tapi begitu terkena air, warnanya langsung terlihat lebih gelap, kan?"
+Judul: kicker "BAYANGKAN" + "Pasir / *di pantai*"
+Visual:
+- Pemandangan pantai sederhana: pasir krem terang, matahari.
+- 38,5 dtk ("kering"): kaca pembesar di pasir kering, label "KERING = TERANG".
+- 41,5 dtk ("air"): ombak datang menyapu setengah pasir; bagian basah berubah cokelat lebih gelap, label "BASAH = GELAP".
+- 43,6 dtk ("kan?"): pasir basah dan foundation berminyak muncul berdampingan dengan tanda "=".
+
+ADEGAN 7 — SOLUSI 3 LANGKAH (44,2–70,4 dtk) · bab 05 SOLUSI · transisi: iris
+Judul: kicker "SOLUSINYA" + "Sebelum beli, / *tes dulu*"
+Tiga slot dari hook muncul lagi di bawah sebagai pelacak langkah (pil: TES RAHANG · CEK UNDERTONE · PILIH SAAT KERING). Tiap slot FLIP terbuka saat disebut.
+
+Langkah 1 — TES DI RAHANG (44,2–53,8 dtk)
+Narasi: "Nah, sebelum membeli foundation, coba aplikasikan sedikit di area rahang. Tunggu sekitar 15–30 menit, lalu periksa warnanya di bawah cahaya alami."
+- 46,9 dtk ("aplikasikan"): jari menggores 3 garis swatch di rahang karakter (profil samping).
+- 50,1 dtk ("15–30 menit"): timer melingkar berputar 15 → 30 menit, warna swatch sedikit berubah.
+- 53,2 dtk ("cahaya alami"): karakter menghadap jendela, cahaya matahari menyorot; swatch yang paling menyatu dicentang hijau.
+
+Langkah 2 — CEK UNDERTONE (53,8–59,6 dtk)
+Narasi: "Perhatikan juga undertone kulit kamu. Apakah warm, cool, atau neutral?"
+- 3 kartu bundar muncul bergantian tepat di kata: WARM (oranye-emas, 57,1), COOL (pink-ungu, 57,9), NEUTRAL (krem, 58,7). Pergelangan tangan dengan urat diperbesar sebagai petunjuk.
+- Stiker komen: "Undertone kamu apa? ketik WARM / COOL / NEUTRAL".
+
+Contoh produk (59,6–65,8 dtk)
+Narasi menyebut foundation matte untuk kulit berminyak.
+- Botol foundation generik bertuliskan "MATTE" (tanpa logo merek), titik minyak di wajah memudar, meter "kilap minyak" turun.
+- Pil "KULIT BERMINYAK".
+(Catatan: kalau ini konten berbayar/endorse, tambahkan label sesuai aturan TikTok.)
+
+Langkah 3 — PILIH SAAT SUDAH KERING (65,8–70,4 dtk)
+Narasi: "Pilih warna yang paling menyatu dengan kulit setelah foundation mengering."
+- Tiga swatch di rahang; saat 69,0 dtk ("mengering") ikon tetes air menghilang, swatch tengah "menghilang" menyatu dengan kulit → centang besar + kilau.
+
+ADEGAN 8 — PUNCHLINE (70,4–75,6 dtk) · transisi: flip
+Narasi: "Niatnya mau tampil glowing, jangan sampai muka rasa jeruk, leher rasa vanila."
+Judul: kicker "JANGAN SAMPAI" + "Muka *jeruk*, / leher *vanila*"
+Visual:
+- 71,3 dtk ("glowing"): karakter berkilau percaya diri.
+- 73,2 dtk ("jeruk"): wajah berubah oranye, ikon jeruk muncul di samping wajah.
+- 74,2 dtk ("vanila"): leher tetap pucat, ikon es krim vanila di samping leher. Garis batas wajah-leher berkedip merah. Gaya lucu.
+
+ADEGAN 9 — CTA POLLING (75,6–akhir) · bab 06 KAMU? · transisi: iris
+Narasi: "Sekarang aku penasaran. Kamu tim foundation makin lama makin gelap, atau tim muka putih tapi leher beda server?"
+Judul: kicker "KAMU?" + "Tim *makin gelap* / atau *beda server?*"
+Visual:
+- 77,6 dtk ("tim"): dua kartu masuk dari kiri & kanan. Kartu 1 (oranye): wajah makin gelap + panah turun, label "TIM MAKIN GELAP". Kartu 2 (ungu): wajah putih, leher beda warna + ikon server/sinyal, label "TIM BEDA SERVER". Nomor besar 1 dan 2 di pojok kartu.
+- 79,9 dtk ("atau"): lencana VS kuning dengan petir berputar masuk.
+- Bar polling oranye vs ungu bergoyang di tengah, banner kuning "ketik 1 atau 2 di komen".
+- 82,0 dtk: ikon balon komentar berdenyut + ledakan konfeti kecil, tahan 1,5 dtk setelah narasi selesai.
+
+==================================================
+CATATAN UNTUK EDITOR
+==================================================
+- Durasi 82 dtk jauh di atas target kita (25–40 dtk). Kalau mau lebih kuat retensinya, bagian Mitos Oksidasi (adegan 4) dan Contoh Produk bisa dipadatkan.
+- Penonton banyak pergi sebelum ±8 dtk, jadi pastikan wajah belah dua + 3 slot terkunci sudah tampil di frame pertama.
+- Klaim di penampang kulit/cahaya diberi "*ilustrasi".
