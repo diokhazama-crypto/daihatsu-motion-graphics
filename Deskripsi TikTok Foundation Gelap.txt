@@ -1,0 +1,61 @@
+DESKRIPSI TIKTOK — FOUNDATION JADI GELAP
+Isi file:
+  BAGIAN 1 = prompt buat GPT (copas ke GPT setelah video selesai dirender)
+  BAGIAN 2 = contoh jadi (kalau mau langsung pakai tanpa GPT)
+
+==================================================
+BAGIAN 1 — PROMPT UNTUK GPT (copas semua)
+==================================================
+Kamu adalah copywriter TikTok untuk akun edukasi beauty berbahasa Indonesia santai (gaya ngobrol sama bestie, bukan iklan).
+Aku baru selesai render video berdurasi sekitar 40 detik. Buatkan deskripsi TikTok-nya.
+
+ISI VIDEO:
+- Hook: "Baru dua jam, foundation kamu jadi gelap dan oranye?" + janji 3 langkah anti salah shade, "yang ketiga hampir semua orang skip".
+- Kebiasaan keliru: beli shade 2 tingkat lebih putih -> "SALAH!" -> muka malah abu-abu, beda sama leher.
+- Penyebab: bukan cuma oksidasi; minyak alami kulit (sebum) bercampur foundation sehingga terlihat lebih gelap. Analogi pasir pantai: kering terang, kena air jadi gelap.
+- 3 langkah: (1) tes di rahang, tunggu 15 menit, cek di cahaya jendela; (2) kenali undertone: warm, cool, atau neutral; (3) pilih warna SETELAH foundation kering.
+- Punchline: "jangan sampai muka rasa jeruk, leher rasa vanila".
+- Penutup polling: Tim 1 = foundation makin gelap, Tim 2 = leher beda server. "Ketik 1 atau 2 di komen".
+
+YANG HARUS KAMU BUAT:
+1. JUDUL COVER: maks 8 kata, bikin penasaran, 1 emoji. Beri 3 pilihan.
+2. CAPTION: maks 3 baris pendek (total di bawah 220 karakter sebelum hashtag).
+   - Baris 1: tantangan tebak "langkah no. 3 apa?" -> tulis tebakan di komen, JANGAN bocorkan jawabannya.
+   - Baris 2: pancing pengakuan 1 kata, contoh "yang pernah beli shade lebih putih, ketik PERNAH".
+   - Baris 3: polling "Tim makin gelap atau tim leher beda server? Ketik 1 atau 2".
+3. HASHTAG: 6-9 hashtag, campur topik spesifik (foundation, shade, undertone, oksidasi) + umum (makeup, beautytips, fyp). Semua huruf kecil, tanpa spasi.
+4. KOMENTAR PERTAMA untuk di-pin: ditulis sebagai pendapat/pengalaman ASLI pemilik akun (bukan pura-pura jadi orang lain), 1-2 kalimat, ditutup pertanyaan yang bisa dijawab 1 kata/angka.
+5. 3 CONTOH BALASAN untuk komen yang masuk (misal yang jawab "1", "2", dan yang nebak no. 3), supaya obrolan berlanjut.
+
+ATURAN:
+- Jangan sebut merek produk apa pun.
+- Jangan klaim berlebihan ("pasti", "100%", "dijamin").
+- Bahasa santai, emoji secukupnya (maks 4 di caption).
+- Tulis hasilnya rapi per bagian supaya gampang aku copas.
+
+==================================================
+BAGIAN 2 — CONTOH JADI (langsung copas)
+==================================================
+Judul cover:
+Baru 2 jam, foundation jadi oranye? 😳
+
+Caption:
+Tebak dulu: langkah no. 3 apa? Tulis tebakanmu di komen sebelum nonton sampai habis 👀
+Yang pernah beli shade lebih putih biar "pas nanti", ketik PERNAH.
+Tim makin gelap atau tim leher beda server? Ketik 1 atau 2 👇
+
+#foundation #foundationoksidasi #salahshade #undertone #makeuptips #makeuppemula #beautytips #edukasimakeup #fyp
+
+Komentar pertama (pin):
+Aku dulu tim 2 😭 muka putih, leher beda server. Kalian 1 atau 2?
+
+Contoh balas komen:
+- Yang jawab "1": "Sama! Kulitmu cenderung berminyak nggak? Coba tes di rahang 15 menit dulu sebelum beli 🙌"
+- Yang jawab "2": "Fix kebanyakan ambil shade lebih putih ya 😆 coba cocokin ke rahang & leher, bukan ke punggung tangan."
+- Yang nebak no. 3: "Bener/hampir! Jawabannya: pilih warna setelah foundation KERING ✨"
+
+--------------------------------------------------
+TIPS
+1. Balas komen di 1 jam pertama, tanya balik supaya jadi obrolan.
+2. Komen menarik dibalas pakai VIDEO (fitur "Balas dengan video").
+3. Pin komentar pertamamu segera setelah posting.
