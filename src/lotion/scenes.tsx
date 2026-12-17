@@ -4,7 +4,7 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import data from "../lotion.json";
 import { Card, E, K, Pill, SANS, SERIF, Spark, Stage2, Tick, Title2, ip, rnd, spr } from "../cakey/kit";
-import { Arm, Burst, CauseCards, LockStrip, Poll, SKIN, SalahScene, ToneScale, Tracker, win } from "../body/common";
+import { Arm, Burst, CommentSticker, CauseCards, LockStrip, Poll, SKIN, SalahScene, ToneScale, Tracker, win } from "../body/common";
 
 type P = { t: number };
 const EV = data.ev as Record<string, number>;
@@ -208,6 +208,7 @@ export const Hook: React.FC<P> = ({ t }) => {
             </g>
           }
         />
+        <CommentSticker t={t} t0={EV.ketiga + 0.35} x={600} y={1058} text="Tebak no. 3 apa?" word="" line2="tulis tebakanmu di komen" color={LT.peach} rot={-3} tail="down" />
       </Stage2>
       <Title2 t={t} t0={-2} size={0.9} kicker="LOTION HABIS 2 BOTOL" color={LT.peach} hl={LT.peach2} lines={[["Kulit"], [{ i: "gitu-gitu aja?" }]]} />
     </AbsoluteFill>
@@ -254,6 +255,7 @@ export const Tebal: React.FC<P> = ({ t }) => {
           </text>
         </g>
         <Pill t={t} t0={EV.tebal} x={250} y={1160} text="TEBAL-TEBAL" bg={LT.peach} rot={-4} size={28} />
+        <CommentSticker t={t} t0={ST.tebal + 0.45} t1={ST.salah} x={680} y={1178} text="Kamu pernah juga?" word="PERNAH" color={LT.peach} rot={3} />
       </Stage2>
       <Title2 t={t} t0={ST.tebal - 0.05} kicker="TERUS..." color={K.orange} lines={[["Oles"], [{ i: "tebal-tebal?" }]]} />
     </AbsoluteFill>
@@ -423,6 +425,7 @@ export const Sebab: React.FC<P> = ({ t }) => (
     <Stage2>
       <CauseCards
         t={t}
+        end={ST.cara}
         st={ST.sebab}
         id="lt"
         color={LT.peach}

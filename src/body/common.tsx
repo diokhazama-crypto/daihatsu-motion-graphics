@@ -57,6 +57,43 @@ export const LockStrip: React.FC<{ t: number; hot: number; color: string; title:
   );
 };
 
+// ------------------------------------------------------------------ stiker pemancing komen (balon komentar + ajakan 1 kata)
+export const CommentIcon: React.FC<{ t: number; color: string; s?: number }> = ({ t, color, s = 1 }) => (
+  <g transform={`scale(${s})`}>
+    <path d="M-34 -26 Q-34 -38 -22 -38 L22 -38 Q34 -38 34 -26 L34 8 Q34 20 22 20 L-4 20 L-20 36 L-16 20 L-22 20 Q-34 20 -34 8 Z" fill={K.white} stroke={K.ink} strokeWidth={5} strokeLinejoin="round" />
+    {[-14, 0, 14].map((x, i) => (
+      <circle key={x} cx={x} cy={-9 - Math.max(0, Math.sin(t * 9 - i * 0.8)) * 5} r={5} fill={color} />
+    ))}
+  </g>
+);
+/** stiker "ketik X di komen"; text = baris atas, word = kata yang diminta diketik (disorot) */
+export const CommentSticker: React.FC<{ t: number; t0: number; t1?: number; x: number; y: number; text: string; word: string; color: string; rot?: number; tail?: "down" | "none"; line2?: string }> = ({
+  t, t0, t1 = 999, x, y, text, word, color, rot = -3, tail = "none", line2: l2,
+}) => {
+  const p = spr(t, t0, 10, 210) * (1 - ip(t, [t1 - 0.2, t1], [0, 1]));
+  if (p <= 0.01) return null;
+  const line2 = l2 ?? `ketik "${word}" di komen`;
+  const w = Math.max(text.length * 17.5, line2.length * 14.5) + 130;
+  const wob = Math.sin((t - t0) * 4) * 2;
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot + wob}) scale(${p * 1.2})`} opacity={Math.min(1, p * 2)}>
+      <rect x={-w / 2} y={-46} width={w} height={92} rx={26} fill={K.ink} transform="translate(0 7)" />
+      <rect x={-w / 2} y={-46} width={w} height={92} rx={26} fill={K.white} stroke={K.ink} strokeWidth={5} />
+      {tail === "down" ? <path d="M30 44 L52 74 L60 44 Z" fill={K.white} stroke={K.ink} strokeWidth={5} strokeLinejoin="round" /> : null}
+      {tail === "down" ? <rect x={26} y={36} width={38} height={10} fill={K.white} /> : null}
+      <g transform={`translate(${-w / 2 + 52} 2)`}>
+        <CommentIcon t={t} color={color} s={0.78} />
+      </g>
+      <text x={-w / 2 + 100} y={-8} fontFamily={SANS} fontWeight={900} fontSize={28} fill={K.ink}>
+        {text}
+      </text>
+      <text x={-w / 2 + 100} y={26} fontFamily={SANS} fontWeight={800} fontSize={23} fill={K.ink2}>
+        {l2 ? l2 : <>ketik <tspan fill={color} fontWeight={900}>"{word}"</tspan> di komen</>}
+      </text>
+    </g>
+  );
+};
+
 // ------------------------------------------------------------------ SALAH! (stempel komik + RGB split + kilat)
 export const SalahScene: React.FC<{ t: number; t0: number; sub: string; bg: [string, string]; ray: [string, string]; dot: string }> = ({ t, t0, sub, bg, ray, dot }) => {
   const a = Math.max(0, t - t0);
@@ -125,8 +162,8 @@ export const SalahScene: React.FC<{ t: number; t0: number; sub: string; bg: [str
 // ------------------------------------------------------------------ 3 kartu penyebab: terkunci -> flip terbuka, kamera fokus ke kartu aktif
 export type CauseItem = { t0: number; a: string; b: string; c: string };
 export const CauseCards: React.FC<{
-  t: number; st: number; items: CauseItem[]; color: string; art: (i: number, a: number, t: number) => React.ReactNode; hot: string; id: string;
-}> = ({ t, st, items, color, art, hot, id }) => {
+  t: number; st: number; items: CauseItem[]; color: string; art: (i: number, a: number, t: number) => React.ReactNode; hot: string; id: string; end?: number;
+}> = ({ t, st, items, color, art, hot, id, end = 999 }) => {
   const on = items.map((it) => ip(t, [it.t0 - 0.1, it.t0 + 0.4], [0, 1], E.io));
   const w = on.map((v, i) => v - (on[i + 1] ?? 0));
   const fz = w.reduce((x, y) => x + y, 0);
@@ -136,6 +173,7 @@ export const CauseCards: React.FC<{
   const hi = 1228 - cy - (1210 - cy) * zs;
   const ty = Math.min(hi, Math.max(lo, (905 - cy) * 0.45 * fz));
   return (
+    <g>
     <g transform={`translate(0 ${ty}) translate(510 ${cy}) scale(${zs}) translate(-510 ${-cy})`}>
       {items.map((it, i) => {
         const y = 600 + i * 210;
@@ -216,6 +254,8 @@ export const CauseCards: React.FC<{
         );
       })()}
     </g>
+    <CommentSticker t={t} t0={items[2].t0 + 0.9} t1={end} x={340} y={1250} text="Tebakanmu bener?" word="BENER" color={color} rot={-2} />
+    </g>
   );
 };
 
@@ -277,6 +317,13 @@ export const Poll: React.FC<{ t: number; kamu: number; atau: number; komen: numb
             <Card x={c.x} y={600} w={400} h={540} fill={c.tm.bg} />
             <rect x={c.x} y={600} width={400} height={540} rx={36} fill="none" stroke={K.ink} strokeWidth={5} />
             <g transform={`translate(${c.x + 200} 800)`}>{c.tm.art(t)}</g>
+            <g transform={`translate(${c.x + 52} 652) rotate(-8)`}>
+              <circle r={40} fill={K.ink} transform="translate(0 5)" />
+              <circle r={40} fill={c.tm.c} stroke={K.ink} strokeWidth={5} />
+              <text y={18} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={52} fill={K.white} stroke={K.ink} strokeWidth={2}>
+                {i + 1}
+              </text>
+            </g>
             <text x={c.x + 200} y={985} textAnchor="middle" fontFamily={SANS} fontWeight={800} fontSize={28} fill={K.ink2}>
               TIM
             </text>
@@ -317,6 +364,20 @@ export const Poll: React.FC<{ t: number; kamu: number; atau: number; komen: numb
             <circle cx={mid} cy={1175} r={22 + Math.sin(t * 8) * 2} fill={K.yellow} stroke={K.ink} strokeWidth={4} />
             <text x={mid} y={1183} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={20} fontStyle="italic" fill={K.ink}>
               VS
+            </text>
+          </g>
+        );
+      })()}
+      {(() => {
+        const bp = spr(t, atau + 0.45, 10, 200);
+        if (bp <= 0.01) return null;
+        const pulse = 1 + 0.04 * Math.max(0, Math.sin((t - komen) * 8)) * (t > komen ? 1 : 0);
+        return (
+          <g transform={`translate(440 1252) scale(${bp * pulse}) rotate(-2)`}>
+            <rect x={-300} y={-36} width={600} height={72} rx={36} fill={K.ink} transform="translate(0 6)" />
+            <rect x={-300} y={-36} width={600} height={72} rx={36} fill={K.yellow} stroke={K.ink} strokeWidth={5} />
+            <text y={12} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={32} fill={K.ink}>
+              ketik <tspan fill={K.white} stroke={K.ink} strokeWidth={2.5} fontSize={42}>1</tspan> atau <tspan fill={K.white} stroke={K.ink} strokeWidth={2.5} fontSize={42}>2</tspan> di komen
             </text>
           </g>
         );

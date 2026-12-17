@@ -4,7 +4,7 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import data from "../ketiak.json";
 import { Card, E, K, Pill, SANS, SERIF, Spark, Stage2, Tick, Title2, ip, rnd, spr } from "../cakey/kit";
-import { Burst, Bust, CauseCards, LockStrip, Poll, SKIN, SalahScene, ToneScale, Tracker, win } from "../body/common";
+import { Burst, Bust, CommentSticker, CauseCards, LockStrip, Poll, SKIN, SalahScene, ToneScale, Tracker, win } from "../body/common";
 
 type P = { t: number };
 const EV = data.ev as Record<string, number>;
@@ -187,6 +187,7 @@ export const Hook: React.FC<P> = ({ t }) => {
             </g>
           }
         />
+        <CommentSticker t={t} t0={EV.ketiga + 0.35} x={600} y={1058} text="Tebak no. 3 apa?" word="" line2="tulis tebakanmu di komen" color={KT.lilac} rot={-3} tail="down" />
       </Stage2>
       <Title2 t={t} t0={-2} size={0.9} kicker="PADAHAL RAJIN LULURAN" color={KT.lilac} hl={KT.lilac2} lines={[["Ketek"], [{ i: "hitam?" }]]} />
     </AbsoluteFill>
@@ -228,6 +229,7 @@ export const Gosok: React.FC<P> = ({ t }) => {
         </g>
         <Pill t={t} t0={EV.gosok + 0.05} x={260} y={700} text="GOSOK KERAS" bg={K.orange} rot={-6} size={30} />
         <Pill t={t} t0={EV.jeruk + 0.1} x={760} y={1130} text="PERIH..." bg={K.red} rot={5} size={30} />
+        <CommentSticker t={t} t0={ST.gosok + 0.45} t1={ST.salah} x={320} y={1175} text="Kamu pernah juga?" word="PERNAH" color={KT.lilac} rot={-3} />
       </Stage2>
       <Title2 t={t} t0={ST.gosok - 0.05} kicker="TERUS..." color={K.orange} lines={[["Digosok"], [{ i: "jeruk nipis?" }]]} />
     </AbsoluteFill>
@@ -400,6 +402,7 @@ export const Sebab: React.FC<P> = ({ t }) => (
     <Stage2>
       <CauseCards
         t={t}
+        end={ST.cara}
         st={ST.sebab}
         id="kt"
         color={KT.lilac}

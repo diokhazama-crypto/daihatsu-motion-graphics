@@ -55,6 +55,15 @@ lalu terbuka satu per satu (`Sebab` di `src/cakey/scenesA.tsx`). Pakai alur dan 
 - **Penutup polling "Tim A vs Tim B"** untuk memancing komentar.
 - Setiap animasi dipicu waktu kata di narasi (`EV` dari whisper), bukan waktu kira-kira.
 
+### Pemancing komen (wajib sejak video body care; komen hampir nol di versi sebelumnya)
+Alur tetap sama, tapi tiap video harus memberi penonton jawaban **1 kata/angka** yang gampang diketik, muncul di 4 titik:
+1. **Hook** (saat slot no. 3 menyala): stiker "Tebak no. 3 apa? tulis tebakanmu di komen" menunjuk slot 3.
+2. **Kebiasaan keliru**: stiker "Kamu pernah juga? ketik PERNAH" (pengakuan = komen paling ringan).
+3. **Kartu no. 3 terbuka**: stiker "Tebakanmu bener? ketik BENER".
+4. **CTA polling**: kartu bernomor **1** dan **2** + banner "ketik 1 atau 2 di komen".
+Komponen: `CommentSticker` dan `Poll` di `src/body/common.tsx`. Caption juga minta tebakan + angka, dan akun sendiri menyematkan komentar pertama (pendapat asli, bukan menyamar jadi orang lain).
+Bandingkan jumlah komen setelah 48 jam sebelum mengubah aturan ini.
+
 ### Gaya visual
 - Video cakey: tema cerah (krem, pink, kuning), kartu putih bergaris tinta, font Montserrat + Playfair italic.
 - Video baru boleh ganti palet/ilustrasi/transisi supaya tidak monoton (contoh: `src/SunscreenEdu.tsx` tema cahaya),

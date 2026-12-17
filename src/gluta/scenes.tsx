@@ -4,7 +4,7 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import data from "../gluta.json";
 import { Card, E, K, Pill, SANS, SERIF, Spark, Stage2, Tick, Title2, ip, rnd, spr } from "../cakey/kit";
-import { Arm, Burst, CauseCards, LockStrip, Poll, SKIN, SalahScene, ToneScale, Tracker, win } from "../body/common";
+import { Arm, Burst, CommentSticker, CauseCards, LockStrip, Poll, SKIN, SalahScene, ToneScale, Tracker, win } from "../body/common";
 
 type P = { t: number };
 const EV = data.ev as Record<string, number>;
@@ -155,6 +155,7 @@ export const Hook: React.FC<P> = ({ t }) => {
             </text>
           }
         />
+        <CommentSticker t={t} t0={EV.ketiga + 0.35} x={600} y={1058} text="Tebak no. 3 apa?" word="" line2="tulis tebakanmu di komen" color={GL.pink} rot={-3} tail="down" />
       </Stage2>
       <Title2 t={t} t0={-2} size={0.9} kicker="SEBULAN PAKAI SABUN GLUTA" color={GL.pink} hl={GL.pink2} lines={[["Kok", "nggak"], [{ i: "putih-putih?" }]]} />
     </AbsoluteFill>
@@ -213,6 +214,7 @@ export const Cari: React.FC<P> = ({ t }) => {
         ) : null}
         <Burst t={t} t0={EV.pemutih + 0.15} x={700} y={750} n={10} r={170} c={K.yellow} />
         <Pill t={t} t0={EV.nendang} x={760} y={1150} text="LEBIH NENDANG!" bg={K.red} rot={-4} size={28} />
+        <CommentSticker t={t} t0={ST.cari + 0.45} t1={ST.salah} x={300} y={1250} text="Kamu pernah juga?" word="PERNAH" color={GL.pink} rot={-2} />
       </Stage2>
       <Title2 t={t} t0={ST.cari - 0.05} kicker="TERUS..." color={K.orange} lines={[["Cari", "pemutih"], [{ i: "lebih nendang?" }]]} />
     </AbsoluteFill>
@@ -412,6 +414,7 @@ export const Sebab: React.FC<P> = ({ t }) => (
     <Stage2>
       <CauseCards
         t={t}
+        end={ST.cara}
         st={ST.sebab}
         id="gl"
         color={GL.aqua}
