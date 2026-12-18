@@ -1,11 +1,11 @@
 // "BIBIR KERING MAKIN PECAH-PECAH" — adegan. Tema peach/coral, luar ruangan berangin.
-// Karakter: cewek rambut panjang, baju/pose/ekspresi beda tiap adegan. Semua animasi dipicu waktu kata (EV).
+// Karakter: Sari (kuncir kuda), baju/pose/ekspresi beda tiap adegan. Semua animasi dipicu waktu kata (EV).
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import data from "../bibir.json";
 import { Card, E, K, SANS, SERIF, Spark, Stage2, Title2, ip, spr } from "../cakey/kit";
 import { Burst, CommentSticker, LockStrip, Poll, SalahScene } from "../body/common";
-import { Ex, Look2 } from "../fpink/chars2";
+import { Ex, Look2, SARI } from "../fpink/chars2";
 import {
   BB, BalmPot, BalmStick, BigLips, Drop, Enzyme, Girl, Hand, INK, IceCream, LipSkin, Moon, NoSign, Note, Outdoor, Steam, Sun, Tag, Viewfinder,
   Zzz, mix,
@@ -17,17 +17,18 @@ const ST = Object.fromEntries(data.scenes.map((s) => [s.id, s.s])) as Record<str
 const EN = Object.fromEntries(data.scenes.map((s) => [s.id, s.e])) as Record<string, number>;
 export { BB };
 
-const BASE = { hairStyle: "long" as const, hair: "#3A2622", iris: "#6A3E2E", skin: BB.skin, earring: "pearl" as const };
+// identitas SARI (kuncir kuda, rambut gelap, iris cokelat); baju beda per adegan, ikat kepala hanya bila cocok
+const BASE = { hairStyle: SARI.hairStyle, hair: SARI.hair, iris: SARI.iris, skin: BB.skin, earring: "none" as const };
 const LOOK: Record<string, Look2> = {
   hook: { ...BASE, id: "bh", outfit: "cardigan", top: "#FFF4E6", pattern: "#FFB38A", clip: K.yellow },
   kupas: { ...BASE, id: "bk", outfit: "hoodie", top: "#7FD6C0", earring: "none" },
   luka: { ...BASE, id: "bl", outfit: "blouse", top: "#CDB8FF" },
   uap: { ...BASE, id: "bu", outfit: "tee", top: "#FFC93C", pattern: BB.coral, glasses: true },
-  siklus: { ...BASE, id: "bs", outfit: "cardigan", top: "#FFFFFF", pattern: "#FF8A75", band: K.purple },
+  siklus: { ...BASE, id: "bs", outfit: "cardigan", top: "#FFFFFF", pattern: "#FF8A75" },
   s1: { ...BASE, id: "b1", outfit: "tee", top: "#8FC8FF", pattern: "#FFFFFF", earring: "star" },
   s2: { ...BASE, id: "b2", outfit: "pajama", top: "#9DB0FF", pattern: "#FFE08A", eyemask: "#FF9EB5", earring: "none" },
   s3: { ...BASE, id: "b3", outfit: "blouse", top: "#FFE08A", sunhat: BB.coral },
-  es: { ...BASE, id: "be", outfit: "cardigan", top: "#FFFFFF", pattern: "#9BE0C9", band: BB.coral },
+  es: { ...BASE, id: "be", outfit: "cardigan", top: "#FFFFFF", pattern: "#9BE0C9" },
 };
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
 const win = (t: number, a: number, b: number, f = 0.2) => ip(t, [a - f, a, b - f, b], [0, 1, 1, 0]);

@@ -295,7 +295,7 @@ export const Chibi2: React.FC<{ l: Look2; skinR?: string; sad?: number; ex?: Ex 
               ))
             : null}
           {hs === "pony" ? (
-            <g>
+            <g transform={`rotate(${gust * (8 + Math.sin(wt * 4.2) * 4)} 96 -150)`}>
               <path d="M90 -150 C190 -170 236 -60 214 60 C204 120 170 170 150 190 C176 120 186 40 150 -40 C136 -80 110 -110 90 -150 Z" fill={`url(#hr${id})`} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
               <path d="M160 -100 C196 -60 204 10 190 80" fill="none" stroke="#fff" strokeWidth={7} strokeLinecap="round" opacity={0.2} />
               <ellipse cx={104} cy={-146} rx={22} ry={16} fill={l.band ?? K.pink} stroke={INK} strokeWidth={5} transform="rotate(-30 104 -146)" />
