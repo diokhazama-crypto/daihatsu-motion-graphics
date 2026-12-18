@@ -5,7 +5,7 @@ import { AbsoluteFill } from "remotion";
 import data from "../komedo.json";
 import { Card, E, K, SANS, SERIF, Spark, Stage2, Title2, ip, rnd, spr } from "../cakey/kit";
 import { Burst, CommentSticker, LockStrip, Poll, SalahScene, win } from "../body/common";
-import { ArmPose, Chibi2, Expr, Look2 } from "../fpink/chars2";
+import { ArmPose, Chibi2, Expr, Look2, SARI } from "../fpink/chars2";
 import {
   Ban, Calendar, CottonPad, Counter, CrossSection, DROP, Jar, KM, LENS_DOTS, LoopArrow, NoseLens, NoseMascot, OilMeter,
   PinchIcon, PoreStrip, Shield, Straw, Tag, Tiles, TonerBottle, WorkSign, mix,
@@ -19,15 +19,16 @@ const EN = Object.fromEntries(data.scenes.map((s) => [s.id, s.e])) as Record<str
 export { KM };
 
 // ------------------------------------------------------------------ karakter + jadwal ekspresi/pose
-const BASE: Look2 = { id: "kg", hairStyle: "pony", hair: "#3A2620", iris: "#6A4030", top: "#FFD66B", earring: "none" };
+// identitas tetap SARI (wajah/rambut/iris); baju berganti sesuai adegan, headband hanya di kamar mandi
+const BASE: Look2 = { ...SARI, sweat: false, towel: false, band: undefined, mouth: undefined, earring: "none" };
 export const LOOK = {
-  mirror: { ...BASE, id: "km1", outfit: "tee", top: "#FFD66B", bandana: KM.pink } as Look2,
+  mirror: { ...BASE, id: "km1", outfit: "tee", top: "#FFD66B", bandana: KM.pink, towel: true } as Look2,
   robe: { ...BASE, id: "km2", outfit: "robe", top: "#FFC9DA", turban: "#FFFFFF" } as Look2,
-  coat: { ...BASE, id: "km3", outfit: "coat", top: "#CFEFFF", glasses: true, band: KM.teal } as Look2,
-  hoodie: { ...BASE, id: "km4", outfit: "hoodie", top: "#B9A6FF", band: "#B9A6FF" } as Look2,
-  pajama: { ...BASE, id: "km5", outfit: "pajama", top: "#8FCBFF", band: KM.yellow } as Look2,
-  cardigan: { ...BASE, id: "km6", outfit: "cardigan", top: "#FFF4E6", clip: KM.teal, band: KM.coral } as Look2,
-  tee2: { ...BASE, id: "km7", outfit: "tee", top: "#7FDCCB", band: KM.coral, earring: "star" } as Look2,
+  coat: { ...BASE, id: "km3", outfit: "coat", top: "#CFEFFF", glasses: true } as Look2,
+  hoodie: { ...BASE, id: "km4", outfit: "hoodie", top: "#B9A6FF" } as Look2,
+  pajama: { ...BASE, id: "km5", outfit: "pajama", top: "#8FCBFF" } as Look2,
+  cardigan: { ...BASE, id: "km6", outfit: "cardigan", top: "#FFF4E6", clip: KM.teal } as Look2,
+  tee2: { ...BASE, id: "km7", outfit: "tee", top: "#7FDCCB" } as Look2,
 };
 type Beat = [number, Expr, ArmPose | undefined];
 const poseAt = (t: number, seq: Beat[]) => {
