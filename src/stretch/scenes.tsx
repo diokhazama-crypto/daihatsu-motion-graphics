@@ -9,6 +9,8 @@ import { Calendar, DoctorBadge, Glint, Jar, Magnifier, NoSign, Note, PregIcon, T
 import { StepHead, StepStrip, span } from "../sari/flow";
 
 type P = { t: number };
+/** satu baju utama untuk seluruh video (aturan: tiap video beda baju, bukan tiap adegan) */
+const OUTFIT = { outfit: "tee", top: "#8ED8C8", print: "heart" } as const;
 const EV = data.ev as Record<string, number>;
 const ST = Object.fromEntries(data.scenes.map((s) => [s.id, s.s])) as Record<string, number>;
 const EN = Object.fromEntries(data.scenes.map((s) => [s.id, s.e])) as Record<string, number>;
@@ -140,7 +142,7 @@ export const Hook: React.FC<P> = ({ t }) => {
         </clipPath>
         <g clipPath="url(#hksari)">
           <g transform={`translate(285 ${880 + bob}) scale(0.8) rotate(${Math.sin(t * 1.6) * 2})`}>
-            <Sari t={t} o={{ outfit: "tee", top: "#8ED8C8", print: "heart" }} exp={exp} pose={pose} item={pose === "holdR" ? <g transform="rotate(-20) scale(0.6)"><Tube c="#FFB8C9" label="KRIM SM" squeeze={dab ? 0.4 + 0.3 * Math.sin(t * 10) : 0} /></g> : undefined} />
+            <Sari t={t} o={OUTFIT} exp={exp} pose={pose} item={pose === "holdR" ? <g transform="rotate(-20) scale(0.6)"><Tube c="#FFB8C9" label="KRIM SM" squeeze={dab ? 0.4 + 0.3 * Math.sin(t * 10) : 0} /></g> : undefined} />
           </g>
         </g>
         <Burst t={t} t0={EV.kok} x={285} y={700} c={K.yellow} n={10} r={150} />
@@ -222,7 +224,7 @@ export const Ganti: React.FC<P> = ({ t }) => {
         </g>
         {/* Sari pakai bathrobe (habis mandi) */}
         <g transform={`translate(215 ${905 + Math.sin(t * 2.2) * 5}) scale(0.72) rotate(${Math.sin(t * 1.7) * 3})`}>
-          <Sari t={t} o={{ outfit: "robe", top: "#FFC9D9" }} exp={exp} pose={pose} band="#FF9DB8" item={pose === "holdR" ? <g transform="rotate(-25) scale(0.5)"><Tube c={ti[0]} cap={ti[1]} label={ti[2]} /></g> : undefined} />
+          <Sari t={t} o={OUTFIT} exp={exp} pose={pose} band="#FF9DB8" item={pose === "holdR" ? <g transform="rotate(-25) scale(0.5)"><Tube c={ti[0]} cap={ti[1]} label={ti[2]} /></g> : undefined} />
         </g>
         <Burst t={t} t0={EV.seminggu + 0.25} x={710} y={710} c={K.red} n={10} r={130} />
         <CommentSticker t={t} t0={EV.pernah - 0.05} x={560} y={1220} text="Kamu pernah juga?" word="PERNAH" color={SM.plum} rot={2} />
@@ -333,7 +335,7 @@ export const Regang: React.FC<P> = ({ t }) => {
         </g>
         {/* Sari kecil, tank top */}
         <g transform={`translate(890 ${640 + Math.sin(t * 2) * 5}) scale(0.42)`}>
-          <Sari t={t} o={{ outfit: "tank", top: "#FF9F68" }} exp={exp} pose={t > EV.dipudarkan && t < EV.susah ? "thumb" : "none"} />
+          <Sari t={t} o={OUTFIT} exp={exp} pose={t > EV.dipudarkan && t < EV.susah ? "thumb" : "none"} />
         </g>
         <Burst t={t} t0={EV.cepat} x={540} y={760} c={K.yellow} n={10} r={150} />
         <Note x={760} y={1240} />
@@ -413,7 +415,7 @@ export const Warna: React.FC<P> = ({ t }) => {
         </g>
         {/* Sari: knit kuning */}
         <g transform={`translate(540 ${1110 + Math.sin(t * 2.2) * 4}) scale(0.38)`}>
-          <Sari t={t} o={{ outfit: "knit", top: "#F4C26B" }} exp={exp} pose={t < EV.putih ? "pointL" : "pointR"} />
+          <Sari t={t} o={OUTFIT} exp={exp} pose={t < EV.putih ? "pointL" : "pointR"} />
         </g>
         <Note x={790} y={1250} />
       </Stage2>
@@ -467,7 +469,7 @@ export const Langkah: React.FC<P> = ({ t }) => {
               <Tag x={-30} y={235} text="MASIH MERAH = RAWAT!" bg={SM.rose} s={spr(t, EV.merah2, 9, 240)} rot={-3} size={24} />
             </g>
             <g transform={`translate(215 ${930 + Math.sin(t * 2.3) * 5}) scale(0.62)`}>
-              <Sari t={t} o={{ outfit: "tee", top: "#9FC6FF", print: "stripe" }} exp={t < EV.hasilnya ? "neutral" : "happy"} pose="pointR" />
+              <Sari t={t} o={OUTFIT} exp={t < EV.hasilnya ? "neutral" : "happy"} pose="pointR" />
             </g>
           </g>
         ) : null}
@@ -513,7 +515,7 @@ export const Langkah: React.FC<P> = ({ t }) => {
               <Tag x={40} y={235} text="NGGAK GATAL & KERING" bg={SM.plum} s={spr(t, EV.kering - 0.1, 9, 240)} rot={2} size={24} />
             </g>
             <g transform={`translate(190 ${960 + Math.sin(t * 2.3) * 5}) scale(0.56)`}>
-              <Sari t={t} o={{ outfit: "pajama", top: "#B6A4F4" }} exp={t < EV.gatal ? "neutral" : "relief"} pose={t < EV.dipijat ? "holdR" : "thumb"} item={t < EV.dipijat ? <g transform="scale(0.45)"><Jar c="#CDEBFF" label="PELEMBAP" /></g> : undefined} />
+              <Sari t={t} o={OUTFIT} exp={t < EV.gatal ? "neutral" : "relief"} pose={t < EV.dipijat ? "holdR" : "thumb"} item={t < EV.dipijat ? <g transform="scale(0.45)"><Jar c="#CDEBFF" label="PELEMBAP" /></g> : undefined} />
             </g>
           </g>
         ) : null}
@@ -548,7 +550,7 @@ export const Langkah: React.FC<P> = ({ t }) => {
               <Tag x={0} y={120} text="LAGI HAMIL? HINDARI" bg={K.red} s={spr(t, EV.hamil, 9, 240)} size={22} />
             </g>
             <g transform={`translate(240 ${930 + Math.sin(t * 2.3) * 5}) scale(0.62)`}>
-              <Sari t={t} o={{ outfit: "blazer", top: "#fff" }} exp={t < EV.hindari ? "smug" : "worry"} pose={t < EV.hindari ? "peace" : "stop"} />
+              <Sari t={t} o={OUTFIT} exp={t < EV.hindari ? "smug" : "worry"} pose={t < EV.hindari ? "peace" : "stop"} />
             </g>
           </g>
         ) : null}
@@ -585,7 +587,7 @@ export const Normal: React.FC<P> = ({ t }) => {
           );
         })}
         <g transform={`translate(540 ${1010 + Math.sin(t * 2) * 5}) scale(0.64)`}>
-          <Sari t={t} o={{ outfit: "hoodie", top: "#FFB3C7", print: "heart" }} exp={t < EV.punya ? "happy" : "laugh"} pose="shrug" />
+          <Sari t={t} o={OUTFIT} exp={t < EV.punya ? "happy" : "laugh"} pose="shrug" />
         </g>
         <Pill t={t} t0={EV.normal - 0.05} x={540} y={640} text="NORMAL & WAJAR" bg={K.teal} size={34} />
       </Stage2>

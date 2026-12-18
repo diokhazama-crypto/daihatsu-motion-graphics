@@ -69,6 +69,8 @@ Bandingkan jumlah komen setelah 48 jam sebelum mengubah aturan ini.
 - Video baru boleh ganti palet/ilustrasi/transisi supaya tidak monoton (contoh: `src/SunscreenEdu.tsx` tema cahaya),
   tapi **alur dan pola interaktif di atas tetap dipakai**.
 - **Bentuk harus rapi dan mulus.** Jangan mendeformasi bentuk per titik (tetes/cairan "goyang" lewat path yang berubah tiap frame) — pengguna menilai itu "peyot, kayak AI". Gerak hidup cukup lewat transform (squash & stretch, scale, rotate, flip), partikel, jejak gerak, riak, kilau.
+- **Karakter Sari** (`src/sari/Sari.tsx`): dalam **satu video pakai satu baju utama** (mis. satu baju formal/kuliah untuk "sehari") — jangan gonta-ganti baju tiap adegan.
+  Ganti baju hanya kalau cerita benar-benar butuh (mis. adegan tidur). **Video baru = baju beda** dari video sebelumnya. Ekspresi & pose tetap berubah per adegan; bando/handuk/keringat hanya kalau cocok.
 - 30 fps, 1080×1920. Zona aman TikTok: judul y≈280–600, konten y≈600–1230, caption mulai y≈1310, hindari x>940 (ikon kanan).
 
 ## Pipeline
