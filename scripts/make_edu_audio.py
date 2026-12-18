@@ -746,6 +746,98 @@ def SFX_stinger():
     return reverb(x, 0.3)
 
 
+# --------------------------------------------------------------- SFX tema air (video minum 8 gelas)
+for _k, _m in enumerate([0, 2, 4, 7, 9, 12, 14, 16]):
+    globals()[f"SFX_ding{_k + 1}"] = (lambda m=_m: reverb(bell(1046.5 * 2 ** (m / 12), 0.9, partials=((1, 1), (2.0, 0.25), (3.0, 0.08)), dec=0.28) * 0.6, 0.3))
+
+
+def SFX_glug():
+    """tegukan / tuang air: 3 gelembung rendah beresonansi"""
+    x = np.zeros(int(0.75 * SR))
+    for k in range(3):
+        d = 0.13
+        s, _ = sweep_sine(170 + k * 25, 420 + k * 40, d)
+        b = s * env(len(s), 0.004, 0.05)
+        n = svf_bp(noise(d), np.linspace(500, 1100, int(d * SR)), 6.0) * env(int(d * SR), 0.004, 0.04)
+        o = int(k * 0.2 * SR)
+        x[o: o + len(b)] += b * 0.7 + norm(n) * 0.25
+    return reverb(x, 0.2)
+
+
+def SFX_step():
+    """langkah sepatu kantor di lantai"""
+    s, _ = sweep_sine(140, 70, 0.07)
+    th = s * env(len(s), 0.001, 0.025)
+    c = flt(noise(0.03), 1500, "high") * env(int(0.03 * SR), 0.0005, 0.006) * 0.5
+    x = np.zeros(int(0.2 * SR))
+    x[: len(th)] += th
+    x[: len(c)] += c
+    return reverb(x, 0.12)
+
+
+def SFX_door():
+    """pintu berayun: derit naik-turun + klik gagang"""
+    d = 0.55
+    t = tt(d)
+    f = 520 + 260 * np.sin(np.pi * t / d) + 30 * np.sin(2 * np.pi * 23 * t)
+    cr = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 37 * t)))
+    cr = flt(cr, 2500) * np.sin(np.pi * t / d) * 0.35
+    c = _click(1800, 0.03) * 0.8
+    x = np.zeros(int(0.75 * SR))
+    x[: len(cr)] += cr
+    o = int(0.58 * SR)
+    x[o: o + len(c)] += c
+    return reverb(x, 0.2)
+
+
+def SFX_flush():
+    """siraman toilet: desir air menurun"""
+    d = 1.1
+    t = tt(d)
+    x = svf_bp(noise(d), 1800 * np.exp(-t / 0.6) + 300, 1.2)
+    return reverb(st(norm(x) * adsr(len(t), 0.05, 0.5) * 0.6, 1), 0.3)
+
+
+def SFX_drip():
+    """tetes air 'plink'"""
+    s, _ = sweep_sine(900, 2300, 0.035)
+    x = np.concatenate([s * env(len(s), 0.0008, 0.018), np.zeros(int(0.35 * SR))])
+    return reverb(x * 0.8, 0.45)
+
+
+def SFX_steam():
+    """uap mendesis"""
+    d = 1.0
+    t = tt(d)
+    x = flt(flt(noise(d), 3500, "high"), 9000) * np.sin(np.pi * t / d) ** 1.5
+    return st(norm(x) * 0.5, 1)
+
+
+def SFX_plaster():
+    """plester ditempel: sobek pendek + tepukan"""
+    r = flt(noise(0.16), 2000, "high") * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 60 * tt(0.16)))) * adsr(int(0.16 * SR), 0.01, 0.05)
+    s, _ = sweep_sine(260, 110, 0.08)
+    p = s * env(len(s), 0.001, 0.03)
+    x = np.zeros(int(0.45 * SR))
+    x[: len(r)] += r * 0.4
+    o = int(0.2 * SR)
+    x[o: o + len(p)] += p * 0.9
+    return reverb(x, 0.15)
+
+
+def SFX_temp_down():
+    s, _ = sweep_sine(1300, 280, 0.6)
+    return reverb(s * adsr(len(s), 0.02, 0.15) * 0.35, 0.2)
+
+
+def SFX_wave():
+    """banjir kecil: gelombang air bergulung"""
+    d = 1.2
+    t = tt(d)
+    x = svf_bp(noise(d), 400 + 900 * np.sin(np.pi * t / d), 1.5)
+    return reverb(st(norm(x) * np.sin(np.pi * t / d) * 0.7, 1), 0.3)
+
+
 def midi(m):
     return 440.0 * 2 ** ((m - 69) / 12)
 

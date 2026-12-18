@@ -152,7 +152,7 @@ class Finder:
 
 
 TR_SFX = {"iris": ["whoosh_up", "shimmer"], "stripes": ["swish", "whoosh"], "liquid": ["whoosh", "bubble"],
-          "flip": ["flip"], "zoom": ["whoosh_up"], "cut": [], "none": []}
+          "flip": ["flip"], "slide": ["whip", "whoosh"], "zoom": ["whoosh_up"], "cut": [], "none": []}
 
 
 def finish(name, ev, scenes_def, words, emph, sfx_list, vo_end, music, fps=60):
