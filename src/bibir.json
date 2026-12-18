@@ -1,6 +1,6 @@
 {
- "fps": 30,
- "durationInFrames": 1443,
+ "fps": 60,
+ "durationInFrames": 2886,
  "end": 48.1,
  "vo": "assets/bibir_vo_fit.wav",
  "audio": "bibir_audio.wav",

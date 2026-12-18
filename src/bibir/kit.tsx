@@ -165,7 +165,7 @@ export const ArmIK: React.FC<{ s: [number, number]; a: ArmP; sleeve: string; ski
 /** karakter utama: Chibi2 + lengan IK + angin. Koordinat lokal chibi (wajah di 0,0; mulut ±(0,115); bahu ±150,236). */
 export const Girl: React.FC<{ l: Look2; ex: Ex; L?: ArmP; R?: ArmP; sleeve?: string; behind?: boolean }> = ({ l, ex, L, R, sleeve, behind }) => {
   const sk = l.skin ?? BB.skin;
-  const sv = sleeve ?? (l.outfit === "cardigan" ? l.pattern ?? "#F7B6CE" : l.top);
+  const sv = sleeve ?? (l.outfit === "cardigan" ? l.pattern ?? "#F7B6CE" : l.outfit === "blazer" ? "#2F3A66" : l.top);
   const arms = (
     <>
       {L ? <ArmIK s={[-148, 238]} a={L} sleeve={sv} skin={sk} /> : null}
