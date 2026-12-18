@@ -1,4 +1,4 @@
-// "Mata Panda Nggak Hilang" — alur foundation/fpink: hook frame 0 + slot terkunci, kebiasaan, SALAH!, fakta, 3 jenis, 3 cara (flip), punchline, polling. 30 fps
+// "Mata Panda Nggak Hilang" — alur foundation/fpink: hook frame 0 + slot terkunci, kebiasaan, SALAH!, fakta, 3 jenis, 3 cara (flip), punchline, polling. 60 fps
 // Timeline: src/panda.json (scripts/build_panda.py). Audio: public/panda_audio.wav (make_edu_audio.py src/panda.json)
 import React from "react";
 import data from "./panda.json";

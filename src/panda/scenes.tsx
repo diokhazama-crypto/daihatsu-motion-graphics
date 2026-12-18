@@ -17,11 +17,13 @@ export { PD };
 
 // ------------------------------------------------------------------ baju per adegan
 const BASE: Look2 = { ...SARI, id: "pdsr", outfit: undefined, band: undefined, towel: false, sweat: false, mouth: "smile" };
-const PJ: Look2 = { ...BASE, id: "pdpj", top: "#AFC3F5", outfit: "pajama" };
-const R1: Look2 = { ...BASE, id: "pdr1", top: "#FFF4E6", outfit: "cardigan", tote: "#E9D7B8" };
-const R2: Look2 = { ...BASE, id: "pdr2", top: "#FFFFFF", outfit: "blazer", band: "#F4A6C0" };
-const R3: Look2 = { ...BASE, id: "pdr3", top: "#FFD36E", outfit: "blouse" };
-const SLEEVE: Record<string, [string, string]> = { pdpj: ["#AFC3F5", "#FFFFFF"], pdr1: ["#F7B6CE", "#FFF4E6"], pdr2: ["#2F3A66", "#FFFFFF"], pdr3: ["#FFD36E", "#FFFFFF"] };
+// satu baju utama untuk seluruh video (piyama); bando skincare hanya di adegan Cara
+const PJ: Look2 = { ...BASE, id: "pdpj", top: "#7C8FD6", outfit: "pajama" };
+const R1: Look2 = PJ;
+const R2: Look2 = { ...PJ, id: "pdr2", band: "#F4A6C0" };
+const R3: Look2 = PJ;
+const PJ_SL: [string, string] = ["#7C8FD6", "#FFFFFF"];
+const SLEEVE: Record<string, [string, string]> = { pdpj: PJ_SL, pdr2: PJ_SL };
 const UNDER = "#6B4A6E";
 
 const blinkAt = (t: number, k = 0) => (Math.abs(Math.sin(t * 0.85 + k)) > 0.986 ? 0.08 : 1);

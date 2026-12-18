@@ -1,6 +1,6 @@
 {
- "fps": 30,
- "durationInFrames": 1483,
+ "fps": 60,
+ "durationInFrames": 2966,
  "end": 49.44,
  "vo": "assets/panda_vo_fit.wav",
  "audio": "panda_audio.wav",
