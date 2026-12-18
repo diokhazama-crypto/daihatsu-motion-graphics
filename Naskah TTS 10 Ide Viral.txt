@@ -27,14 +27,14 @@ HOOK "Pernah nggak / Udah X, kok Y?" + janji 3 hal (no. 3 paling sering di-skip)
 Pilihan topik (yang belum pernah kita bahas):
 - Tren 2026 yang ramai dibahas: skin barrier, mata panda, kulit berjerawat/bekas jerawat.
 - Sisanya dipilih karena masalahnya kelihatan, dialami hampir semua orang, dan ada fakta
-  yang bikin kaget (komedo hidung, parfum "hilang", face mapping, stretch mark, ketombe, bibir).
+  yang bikin kaget (komedo hidung, minum 8 gelas, makeup kedaluwarsa, face mapping, stretch mark, bibir).
 Catatan: belum ada data resmi peringkat pencarian TikTok/Google Indonesia 2026. Topik dipilih
 dari artikel tren 2026 + pola video kita yang terbukti rame. Cek Google Trends (Indonesia)
 sebelum produksi kalau mau lebih yakin.
 
 Urutan saran produksi (paling berpotensi FYP dulu):
-1 Komedo hidung, 2 Parfum, 3 Mata panda, 4 Skin barrier, 5 Bibir kering,
-6 Bekas jerawat, 7 Muka berminyak, 8 Ketombe, 9 Face mapping, 10 Stretch mark.
+1 Komedo hidung, 2 Minum 8 gelas, 3 Mata panda, 4 Skin barrier, 5 Bibir kering,
+6 Bekas jerawat, 7 Muka berminyak, 8 Makeup kedaluwarsa, 9 Face mapping, 10 Stretch mark.
 
 
 B. STYLE INSTRUCTIONS (copas dulu sebelum teks, berlaku untuk semua naskah)
@@ -80,26 +80,26 @@ Hidungmu bukan rusak, dia cuma lagi kerja.
 Kamu tim satu, rajin mencet, atau tim dua, rajin pore strip? Ketik satu atau dua di komen!
 
 
-=== 2. PARFUM CEPAT HILANG (fakta) ===
-Visual hook: semprot parfum pagi, jam di pojok berputar, awan wangi menyusut jadi kecil.
+=== 2. MINUM 8 GELAS, KULIT TETAP KERING (fakta) ===
+Visual hook: 8 gelas air berjejer dicentang, tapi pipi tetap retak kering; ember bocor sebagai analogi.
 
-Pernah nggak, baru semprot parfum pagi, siangnya wanginya udah hilang? Ada tiga trik biar awet, dan yang ketiga... hampir semua orang salah.
+Udah minum delapan gelas sehari, kok kulit tetap kering dan kusam? Ada tiga fakta biar kulit beneran lembap, dan yang ketiga... paling sering di-skip.
 
-Terus kamu semprot di pergelangan, lalu digosok-gosok? Pernah juga? Ketik PERNAH.
+Terus kamu minum makin banyak, sampai bolak-balik ke toilet? Pernah? Ketik PERNAH.
 
 [short pause] Salah! [short pause]
 
-Gesekan bikin wangi bagian atasnya cepat menguap.
+Kelebihan airnya kebanyakan keluar lewat ginjal, bukan langsung ke kulit.
 
-Ternyata... sering kali parfumnya masih ada. Hidung kamu yang udah terbiasa sama wanginya, jadi nggak kecium lagi. Orang di sebelahmu masih bisa nyium.
+Ternyata... minum air itu penting buat tubuh, tapi kulit kering lebih sering karena lapisan terluarnya gampang kehilangan air. Kayak ember bocor: diisi terus, tapi lubangnya nggak ditambal.
 
-Satu: pakai lotion tanpa wangi dulu, parfum lebih awet di kulit lembap.
-Dua: semprot di leher dan belakang telinga, terus biarin kering sendiri.
-Dan tiga: jangan simpan parfum di kamar mandi atau mobil. Panas dan cahaya bikin wanginya rusak.
+Satu: tetap minum cukup, tapi nggak usah dipaksa berlebihan.
+Dua: pakai pelembap selagi kulit masih agak lembap habis cuci muka.
+Dan tiga: jangan mandi air panas lama-lama. Air panas ngikis minyak alami kulit.
 
-Jadi jangan semprot sepuluh kali, nanti satu lift ikut wangi.
+Kulitmu butuh ditambal, bukan dibanjiri.
 
-Kamu tim satu, semprot banyak, atau tim dua, semprot dikit tapi sering? Ketik satu atau dua di komen!
+Kamu tim satu, minum delapan gelas, atau tim dua, minum kalau haus aja? Ketik satu atau dua di komen!
 
 
 === 3. MATA PANDA NGGAK HILANG (perawatan + fakta) ===
@@ -214,26 +214,26 @@ Muka kinclong boleh, asal bukan kayak gorengan.
 Kamu tim satu, cuci muka berkali-kali, atau tim dua, skip pelembap? Ketik satu atau dua di komen!
 
 
-=== 8. KETOMBE BALIK TERUS (perawatan) ===
-Visual hook: bahu baju hitam penuh serpihan putih, tangan garuk kepala.
+=== 8. MAKEUP KEDALUWARSA (fakta) ===
+Visual hook: mascara kering menggumpal, kalender "1 TAHUN", ikon wadah terbuka "12M" berkedip.
 
-Udah keramas tiap hari, kok ketombe balik lagi? Ada tiga cara biar ketombe nggak betah, dan yang ketiga... paling sering di-skip.
+Mascara udah setahun, masih kamu pakai? Ada tiga tanda makeup kamu harus dibuang, dan yang ketiga... hampir semua orang nggak tahu.
 
-Terus kamu garuk-garuk dan ganti sampo biasa terus? Pernah? Ketik PERNAH.
+Terus kamu pakai sampai habis, soalnya sayang, belinya mahal? Ketik PERNAH kalau kamu juga.
 
 [short pause] Salah! [short pause]
 
-Kulit kepala malah lecet dan makin gatal.
+Makeup lama bisa jadi sarang bakteri, bikin jerawat dan mata iritasi.
 
-Ternyata... ketombe bukan karena kepala kotor. Penyebab utamanya jamur alami di kulit kepala yang makan minyak. Kalau jamurnya kebanyakan, kulit kepala jadi mengelupas.
+Ternyata... tanggal kedaluwarsa di kotak itu buat yang belum dibuka. Begitu dibuka, hitungannya beda.
 
-Satu: pakai sampo anti ketombe yang ada zinc pyrithione, ketoconazole, atau selenium sulfide.
-Dua: pijat ke kulit kepala, bukan ke rambut.
-Dan tiga: diamkan tiga sampai lima menit sebelum dibilas. Ini yang paling sering di-skip.
+Satu: cek bau, warna, dan teksturnya. Kalau berubah, buang.
+Dua: mascara dan eyeliner cair paling cepat, idealnya ganti tiap tiga bulan.
+Dan tiga: cari gambar wadah terbuka dengan angka, misalnya dua belas M. Artinya aman dua belas bulan setelah dibuka.
 
-Jangan sampai baju hitam jadi baju salju.
+Makeup boleh disayang, tapi jangan sampai jadi warisan.
 
-Kamu tim satu, keramas tiap hari, atau tim dua, dua hari sekali? Ketik satu atau dua di komen!
+Kamu tim satu, pakai sampai habis, atau tim dua, buang kalau udah bau? Ketik satu atau dua di komen!
 
 
 === 9. JERAWAT DI DAHI = ??? (fakta face mapping) ===
