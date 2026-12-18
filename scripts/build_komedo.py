@@ -133,5 +133,5 @@ EV["komenw"] = EV["komen"]
 EV["komen"] = 999.0  # matikan kilat putih Shell di akhir
 MUSIC = {"bpm": 100, "prog": [[48, 52, 55, 59], [45, 48, 52, 55], [41, 45, 48, 52], [43, 47, 50, 55]], "drums_in": 0.0,
          "lift": EV["satu"], "gate": [EV["salah"], EV["salah"] + 0.9]}
-finish(NAME, {k: round(v, 3) for k, v in EV.items()}, SC, words, EMPH, s, vo_end, MUSIC, fps=30)
+finish(NAME, {k: round(v, 3) for k, v in EV.items()}, SC, words, EMPH, s, vo_end, MUSIC, fps=60)
 print({k: EV[k] for k in EV})

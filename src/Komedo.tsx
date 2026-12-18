@@ -1,4 +1,4 @@
-// "Komedo Hidung Balik Lagi" — tema mint/aqua kamar mandi, 30 fps. Timeline: src/komedo.json (scripts/build_komedo.py)
+// "Komedo Hidung Balik Lagi" — tema mint/aqua kamar mandi, 60 fps. Timeline: src/komedo.json (scripts/build_komedo.py)
 import React from "react";
 import data from "./komedo.json";
 import { K } from "./cakey/kit";

@@ -1,6 +1,6 @@
 {
- "fps": 30,
- "durationInFrames": 1458,
+ "fps": 60,
+ "durationInFrames": 2917,
  "end": 48.61,
  "vo": "assets/komedo_vo_fit.wav",
  "audio": "komedo_audio.wav",

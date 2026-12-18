@@ -88,7 +88,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Gluta" component={Gluta} durationInFrames={gluta.durationInFrames} fps={gluta.fps} width={1080} height={1920} />
     <Composition id="Lotion" component={Lotion} durationInFrames={lotion.durationInFrames} fps={lotion.fps} width={1080} height={1920} />
     <Composition id="FPink" component={FPink} durationInFrames={fpink.durationInFrames} fps={fpink.fps} width={1080} height={1920} />
-    {/* Edukasi TikTok: "Komedo Hidung Balik Lagi" (tema mint kamar mandi, 30 fps) */}
+    {/* Edukasi TikTok: "Komedo Hidung Balik Lagi" (tema mint kamar mandi, 60 fps) */}
     <Composition id="Komedo" component={Komedo} durationInFrames={komedo.durationInFrames} fps={komedo.fps} width={1080} height={1920} />
     <Composition id="KomedoChars" component={ExprBoard} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="CharPick" component={CharPick} durationInFrames={1} fps={30} width={1080} height={2100} />

@@ -19,16 +19,16 @@ const EN = Object.fromEntries(data.scenes.map((s) => [s.id, s.e])) as Record<str
 export { KM };
 
 // ------------------------------------------------------------------ karakter + jadwal ekspresi/pose
-// identitas tetap SARI (wajah/rambut/iris); baju berganti sesuai adegan, headband hanya di kamar mandi
-const BASE: Look2 = { ...SARI, sweat: false, towel: false, band: undefined, mouth: undefined, earring: "none" };
+// identitas SARI + SATU baju utama (hoodie lilac) di semua adegan; aksesori kepala hanya di kamar mandi
+const BASE: Look2 = { ...SARI, sweat: false, towel: false, band: undefined, mouth: undefined, earring: "none", outfit: "hoodie", top: "#C9B2FF" };
 export const LOOK = {
-  mirror: { ...BASE, id: "km1", outfit: "tee", top: "#FFD66B", bandana: KM.pink, towel: true } as Look2,
-  robe: { ...BASE, id: "km2", outfit: "robe", top: "#FFC9DA", turban: "#FFFFFF" } as Look2,
-  coat: { ...BASE, id: "km3", outfit: "coat", top: "#CFEFFF", glasses: true } as Look2,
-  hoodie: { ...BASE, id: "km4", outfit: "hoodie", top: "#B9A6FF" } as Look2,
-  pajama: { ...BASE, id: "km5", outfit: "pajama", top: "#8FCBFF" } as Look2,
-  cardigan: { ...BASE, id: "km6", outfit: "cardigan", top: "#FFF4E6", clip: KM.teal } as Look2,
-  tee2: { ...BASE, id: "km7", outfit: "tee", top: "#7FDCCB" } as Look2,
+  mirror: { ...BASE, id: "km1", bandana: KM.pink } as Look2,
+  robe: { ...BASE, id: "km2", turban: "#FFFFFF" } as Look2,
+  coat: { ...BASE, id: "km3" } as Look2,
+  hoodie: { ...BASE, id: "km4" } as Look2,
+  pajama: { ...BASE, id: "km5" } as Look2,
+  cardigan: { ...BASE, id: "km6" } as Look2,
+  tee2: { ...BASE, id: "km7" } as Look2,
 };
 type Beat = [number, Expr, ArmPose | undefined];
 const poseAt = (t: number, seq: Beat[]) => {
