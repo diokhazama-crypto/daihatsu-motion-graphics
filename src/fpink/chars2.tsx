@@ -16,8 +16,10 @@ export type Look2 = {
   skin?: string;
   hair?: string;
   iris?: string;
-  hairStyle: "long" | "wavy" | "bob" | "bun" | "short" | "hijab" | "pony";
-  outfit?: "blouse" | "coat" | "blazer" | "hoodie" | "sport" | "apron" | "scrub" | "barista" | "batik";
+  hairStyle: "long" | "wavy" | "bob" | "bun" | "short" | "hijab" | "pony" | "mid";
+  clip?: string;
+  tote?: string;
+  outfit?: "blouse" | "coat" | "blazer" | "hoodie" | "sport" | "apron" | "scrub" | "barista" | "batik" | "cardigan";
   steth?: boolean;
   idcard?: boolean;
   phones?: boolean;
@@ -49,10 +51,12 @@ const BACK: Record<string, string> = {
   wavy: "M-158 -40 C-190 -190 -60 -215 0 -212 C60 -215 190 -190 158 -40 C172 40 150 90 176 150 C202 214 164 262 122 252 C100 282 70 272 60 252 L-60 252 C-70 272 -100 282 -122 252 C-164 262 -202 214 -176 150 C-150 90 -172 40 -158 -40 Z",
   bob: "M-162 -30 C-184 -196 184 -196 162 -30 L170 132 Q130 160 96 138 L-96 138 Q-130 160 -170 132 Z",
   bun: "M-152 -20 C-172 -184 172 -184 152 -20 L150 50 Q138 70 124 50 L-124 50 Q-138 70 -150 50 Z",
+  mid: "M-158 -40 C-190 -190 -60 -215 0 -212 C60 -215 190 -190 158 -40 C166 40 156 110 192 156 Q170 192 128 170 Q110 184 94 162 L-94 162 Q-110 184 -128 170 Q-170 192 -192 156 C-156 110 -166 40 -158 -40 Z",
   pony: "M-152 -20 C-172 -184 172 -184 152 -20 L150 40 Q138 60 124 40 L-124 40 Q-138 60 -150 40 Z",
   short: "M-156 -20 C-176 -190 176 -190 156 -20 C166 30 150 80 140 96 Q120 80 124 40 L-124 40 Q-120 80 -140 96 C-150 80 -166 30 -156 -20 Z",
 };
 const BANGS: Record<string, string> = {
+  mid: "M-148 -4 C-160 -196 -20 -210 50 -180 C120 -156 160 -96 148 0 C130 -50 104 -82 70 -98 C66 -70 50 -50 30 -40 C36 -66 34 -88 24 -104 C-20 -80 -80 -50 -148 -4 Z",
   pony: "M-146 -10 C-156 -190 -30 -200 30 -176 C100 -160 156 -100 146 -6 C120 -60 90 -96 52 -112 C40 -80 0 -58 -40 -52 C-20 -78 -14 -100 -14 -112 C-60 -96 -110 -60 -146 -10 Z",
   long: "M-146 -10 C-150 -150 -40 -176 20 -168 C100 -160 156 -100 146 -6 C120 -60 90 -96 52 -112 C40 -80 0 -58 -40 -52 C-20 -78 -14 -100 -14 -112 C-60 -96 -110 -60 -146 -10 Z",
   wavy: "M-146 -6 C-158 -196 -30 -206 0 -168 C30 -206 158 -196 146 -6 C122 -72 64 -110 10 -124 Q0 -104 -10 -124 C-64 -110 -122 -72 -146 -6 Z",
@@ -93,15 +97,14 @@ const Eye: React.FC<{ x: number; side: number; id: string; iris: string; wink?: 
       <circle cx={-11} cy={-12} r={10.5} fill="#fff" />
       <circle cx={11} cy={15} r={4.5} fill="#fff" />
       <circle cx={14} cy={-14} r={2.8} fill="#fff" opacity={0.9} />
-      <path transform={`scale(${side} 1)`} d="M-40 -10 Q-8 -54 34 -26 L50 -38 L42 -20 L50 -14 L38 -14 Q14 -34 -36 -4 Z" fill={INK} />
-      <path transform={`scale(${side} 1)`} d="M-30 -40 Q0 -60 34 -42" fill="none" stroke={INK} strokeWidth={2.5} opacity={0.35} strokeLinecap="round" />
-      <path d="M-24 38 Q0 48 24 38" fill="none" stroke={INK} strokeWidth={3} opacity={0.5} strokeLinecap="round" />
-      <path transform={`scale(${side} 1)`} d="M-30 -70 Q0 -84 32 -70" fill="none" stroke="#4A3036" strokeWidth={7} strokeLinecap="round" />
+      <path transform={`scale(${side} 1)`} d="M-37 -20 Q0 -56 36 -22 L47 -31 L42 -14 Q0 -44 -35 -12 Z" fill={INK} />
+      <path d="M-18 40 Q0 46 18 40" fill="none" stroke={INK} strokeWidth={2.5} opacity={0.25} strokeLinecap="round" />
+      <path transform={`scale(${side} 1)`} d="M-28 -84 Q2 -98 30 -86" fill="none" stroke="#4A3036" strokeWidth={6} strokeLinecap="round" />
     </g>
   );
 };
 
-export const Chibi2: React.FC<{ l: Look2 }> = ({ l }) => {
+export const Chibi2: React.FC<{ l: Look2; skinR?: string; sad?: number }> = ({ l, skinR, sad = 0 }) => {
   const skin = l.skin ?? "#F8D8C2";
   const hair = l.hair ?? "#3B2A2E";
   const iris = l.iris ?? "#8A5A7E";
@@ -226,6 +229,19 @@ export const Chibi2: React.FC<{ l: Look2 }> = ({ l }) => {
                 ))}
               </>
             ) : null}
+            {of === "cardigan" ? (
+              <>
+                <path d="M-36 190 Q-150 200 -198 266 L-212 330 L-52 330 L-30 214 Z M36 190 Q150 200 198 266 L212 330 L52 330 L30 214 Z" fill={l.tote ? "#F7B6CE" : "#F7B6CE"} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+                <path d="M-30 214 L-52 330 M30 214 L52 330" stroke="#fff" strokeWidth={4} opacity={0.6} />
+                {[250, 290].map((y) => (
+                  <circle key={y} cx={-44} cy={y} r={6} fill="#fff" stroke={INK} strokeWidth={3} />
+                ))}
+                <path d="M-36 190 Q0 214 36 190" fill="none" stroke={INK} strokeWidth={5} />
+              </>
+            ) : null}
+            {l.tote ? (
+              <path d="M110 200 Q140 196 168 230 L150 330 L128 330 L146 236 Q130 220 104 222 Z" fill={l.tote} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+            ) : null}
             {of === "scrub" ? (
               <>
                 <path d="M-40 192 L0 252 L40 192" fill={skin} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
@@ -308,17 +324,25 @@ export const Chibi2: React.FC<{ l: Look2 }> = ({ l }) => {
       {hs !== "hijab"
         ? [-1, 1].map((s) => (
             <g key={s}>
-              <ellipse cx={s * 134} cy={24} rx={18} ry={26} fill={sk} stroke={INK} strokeWidth={5} />
+              <ellipse cx={s * 134} cy={24} rx={18} ry={26} fill={s > 0 && skinR ? skinR : sk} stroke={INK} strokeWidth={5} />
               <path d={`M${s * 132} 14 Q${s * 142} 24 ${s * 132} 36`} fill="none" stroke={shade(skin, -0.35)} strokeWidth={4} strokeLinecap="round" />
             </g>
           ))
         : null}
       {/* wajah */}
       <path d={FACE} fill={`url(#sk${id})`} />
+      {skinR ? (
+        <>
+          <clipPath id={`rh${id}`}>
+            <rect x={0} y={-300} width={300} height={700} />
+          </clipPath>
+          <path d={FACE} fill={skinR} clipPath={`url(#rh${id})`} />
+          <path d={FACE} fill={`url(#sk${id})`} opacity={0.25} clipPath={`url(#rh${id})`} />
+        </>
+      ) : null}
       <g clipPath={`url(#fc${id})`}>
         {/* bayangan poni di dahi */}
-        {hs !== "hijab" ? <path d={BANGS[hs]} fill={shade(skin, -0.3)} opacity={0.35} transform="translate(4 16)" /> : <path d="M-150 -20 C-110 -60 110 -60 150 -20 L150 -60 L-150 -60 Z" fill={shade(skin, -0.3)} opacity={0.3} transform="translate(0 30)" />}
-        <ellipse cy={150} rx={120} ry={40} fill={shade(skin, -0.25)} opacity={0.15} />
+        {hs !== "hijab" ? <path d={BANGS[hs]} fill={shade(skin, -0.3)} opacity={0.22} transform="translate(4 14)" /> : <path d="M-150 -20 C-110 -60 110 -60 150 -20 L150 -60 L-150 -60 Z" fill={shade(skin, -0.3)} opacity={0.3} transform="translate(0 30)" />}
       </g>
       <path d={FACE} fill="none" stroke={INK} strokeWidth={6} />
       {/* blush */}
@@ -356,8 +380,9 @@ export const Chibi2: React.FC<{ l: Look2 }> = ({ l }) => {
         </g>
       ) : (
         <g>
-          <path d="M-24 106 Q0 126 24 106 Q0 116 -24 106 Z" fill="#E8446E" stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
-          <path d="M-8 112 Q0 116 8 112" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity={0.6} />
+          <path d="M-22 102 Q0 106 22 102 Q18 128 0 128 Q-18 128 -22 102 Z" fill="#C93A5E" stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
+          <path d="M-12 121 Q0 112 12 121 Q0 128 -12 121 Z" fill="#FF8FB0" />
+          
         </g>
       )}
       {/* poni / hijab depan */}
@@ -386,6 +411,14 @@ export const Chibi2: React.FC<{ l: Look2 }> = ({ l }) => {
       )}
       {l.band && hs !== "hijab" ? (
         <path d={hs === "pony" ? "M-140 -54 Q0 -120 140 -54" : "M-142 -70 Q0 -150 142 -70"} fill="none" stroke={l.band} strokeWidth={18} strokeLinecap="round" />
+      ) : null}
+      {l.clip && hs !== "hijab" ? (
+        <g transform="translate(-104 -78) rotate(-30)">
+          <rect x={-30} y={-9} width={60} height={18} rx={9} fill={l.clip} stroke={INK} strokeWidth={4} />
+          <circle cx={-14} cy={0} r={4} fill="#fff" />
+          <circle cx={2} cy={0} r={4} fill="#fff" />
+          <circle cx={18} cy={0} r={4} fill="#fff" />
+        </g>
       ) : null}
       {l.hat ? (
         <g transform="translate(-74 -134) rotate(-20) scale(0.8)">
@@ -477,6 +510,36 @@ export const LOOKS2: [string, string, string, Look2, string][] = [
   ["9. NADIA", "Mahasiswi", "budget pelajar, gaya santai", { id: "nd", hairStyle: "bob", hair: "#6A4030", top: "#FFC93C", outfit: "hoodie", phones: true, iris: "#7A4E2A", mouth: "open", earring: "none" }, "#FFF3D1"],
   ["10. SARI", "Atlet / anak gym", "pas buat topik keringat & minyak", { id: "sr", hairStyle: "pony", hair: "#2E1E24", top: "#FF6F61", outfit: "sport", band: "#FF6F61", towel: true, sweat: true, iris: "#5A3A2E", mouth: "grin", earring: "none" }, "#FFE8E2"],
 ];
+
+export const HERO: Look2 = { id: "hero", hairStyle: "mid", hair: "#5A3326", iris: "#8A4E2A", top: "#FFF4E6", outfit: "cardigan", clip: "#FFC93C", tote: "#E9D7B8", earring: "pearl" };
+export const HeroPick: React.FC = () => {
+  const [h] = useState(() => delayRender("fonts"));
+  useEffect(() => {
+    Promise.all([document.fonts.load("900 60px Montserrat"), document.fonts.load("italic 700 60px 'Playfair Display'")]).then(() => continueRender(h));
+  }, [h]);
+  return (
+    <AbsoluteFill style={{ background: "linear-gradient(165deg,#FFE4EE,#FFF7FA)" }}>
+      <svg width={1080} height={1350} viewBox="0 0 1080 1350">
+        <defs>
+          <filter id="hshadow" x="-30%" y="-30%" width="160%" height="170%">
+            <feDropShadow dx="0" dy="18" stdDeviation="18" floodColor="#6B3A5A" floodOpacity="0.22" />
+          </filter>
+        </defs>
+        <circle cx={540} cy={620} r={420} fill="#fff" opacity={0.6} />
+        <g transform="translate(540 620) scale(1.5)" filter="url(#hshadow)">
+          <Chibi2 l={HERO} />
+        </g>
+        <rect x={0} y={1120} width={1080} height={230} fill="#fff" />
+        <text x={540} y={1210} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={64} fill={INK}>
+          KARAKTER BARU
+        </text>
+        <text x={540} y={1280} textAnchor="middle" fontFamily={SERIF} fontStyle="italic" fontWeight={700} fontSize={46} fill={K.pink}>
+          cewek kerja / kuliah · cardigan + tote bag
+        </text>
+      </svg>
+    </AbsoluteFill>
+  );
+};
 
 export const LOOKS3: [string, string, string, Look2, string][] = [
   ["11. CITRA", "Pramugari", "GRWM kerja + makeup awet 12 jam", { id: "ci", hairStyle: "bun", hair: "#2A1E22", top: "#C8323C", outfit: "blazer", scarf: "#FFC93C", hat: "#C8323C", iris: "#5A3A2E", earring: "pearl" }, "#FFE5E5"],
