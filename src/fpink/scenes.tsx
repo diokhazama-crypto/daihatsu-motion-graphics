@@ -5,7 +5,7 @@ import { AbsoluteFill } from "remotion";
 import data from "../fpink.json";
 import { Card, E, K, Pill, SANS, SERIF, Spark, Stage2, Title2, ip, rnd, spr } from "../cakey/kit";
 import { Burst, CommentSticker, LockStrip, SalahScene } from "../body/common";
-import { Chibi2, HERO } from "./chars2";
+import { Chibi2, HERO_H } from "./chars2";
 
 type P = { t: number };
 const EV = data.ev as Record<string, number>;
@@ -144,7 +144,7 @@ export const Hook: React.FC<P> = ({ t }) => {
         </clipPath>
         <g clipPath="url(#hookbust)">
           <g transform={`translate(540 ${860 + bob}) scale(1.12)`}>
-            <Chibi2 l={{ ...HERO, skin: SKIN_AM }} skinR={right} />
+            <Chibi2 l={{ ...HERO_H, skin: SKIN_AM }} skinR={right} />
             {/* garis pembelah berkilau */}
             <path d="M0 -160 L0 170" stroke="#fff" strokeWidth={5} opacity={0.9} />
             <rect x={-6} y={-160 + sweep * 330} width={12} height={40} rx={6} fill="#fff" />

@@ -283,8 +283,9 @@ export const Chibi2: React.FC<{ l: Look2; skinR?: string; sad?: number }> = ({ l
             ) : null}
             {hs === "hijab" ? (
               <>
-                <path d="M-70 160 Q0 214 70 160 L84 300 Q0 320 -84 300 Z" fill={`url(#tp${id}h)`} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-                <path d="M-150 60 C-150 150 -126 200 -176 250 Q-140 272 -96 262 L-70 160 Z M150 60 C150 150 126 200 176 250 Q140 272 96 262 L70 160 Z" fill={`url(#tp${id}h)`} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+                <path d="M-150 70 C-158 170 -172 236 -156 292 Q0 336 156 292 C172 236 158 170 150 70 Z" fill={`url(#tp${id}h)`} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+                <path d="M-110 210 Q-40 262 30 300 M60 214 Q100 250 120 292" fill="none" stroke={INK} strokeWidth={3} opacity={0.22} strokeLinecap="round" />
+                <path d="M-120 240 Q-100 280 -60 300" fill="none" stroke="#fff" strokeWidth={6} opacity={0.25} strokeLinecap="round" />
               </>
             ) : null}
             {l.steth ? (
@@ -342,7 +343,7 @@ export const Chibi2: React.FC<{ l: Look2; skinR?: string; sad?: number }> = ({ l
       ) : null}
       <g clipPath={`url(#fc${id})`}>
         {/* bayangan poni di dahi */}
-        {hs !== "hijab" ? <path d={BANGS[hs]} fill={shade(skin, -0.3)} opacity={0.22} transform="translate(4 14)" /> : <path d="M-150 -20 C-110 -60 110 -60 150 -20 L150 -60 L-150 -60 Z" fill={shade(skin, -0.3)} opacity={0.3} transform="translate(0 30)" />}
+        {hs !== "hijab" ? <path d={BANGS[hs]} fill={shade(skin, -0.3)} opacity={0.22} transform="translate(4 14)" /> : <path d="M-150 30 C-130 -84 -70 -116 0 -116 C70 -116 130 -84 150 30 L150 -200 L-150 -200 Z" fill={shade(skin, -0.3)} opacity={0.28} transform="translate(0 16)" />}
       </g>
       <path d={FACE} fill="none" stroke={INK} strokeWidth={6} />
       {/* blush */}
@@ -388,10 +389,10 @@ export const Chibi2: React.FC<{ l: Look2; skinR?: string; sad?: number }> = ({ l
       {/* poni / hijab depan */}
       {hs === "hijab" ? (
         <g>
-          <path d="M-118 10 C-122 -124 122 -124 118 10 C92 -62 -92 -62 -118 10 Z" fill={`url(#tp${id}h)`} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
-          <path d="M-86 -66 Q0 -106 86 -66" fill="none" stroke="#fff" strokeWidth={8} strokeLinecap="round" opacity={0.45} />
-          <path d="M-150 80 Q-140 160 -96 196 M150 80 Q140 160 96 196" fill="none" stroke={INK} strokeWidth={3} opacity={0.25} />
-          <g transform="translate(96 176)">
+          <path fillRule="evenodd" d="M-172 150 C-184 -128 -92 -206 0 -206 C92 -206 184 -128 172 150 C150 182 118 200 0 204 C-118 200 -150 182 -172 150 Z M-128 20 C-128 -80 -68 -116 0 -116 C68 -116 128 -80 128 20 C128 112 72 168 0 168 C-72 168 -128 112 -128 20 Z" fill={`url(#tp${id}h)`} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+          <path d="M-96 -168 Q0 -200 96 -168" fill="none" stroke="#fff" strokeWidth={9} strokeLinecap="round" opacity={0.35} />
+          <path d="M-150 -60 Q-160 40 -148 140 M150 -60 Q160 40 148 140" fill="none" stroke={INK} strokeWidth={3} opacity={0.2} strokeLinecap="round" />
+          <g transform="translate(118 160)">
             <circle r={15} fill={K.yellow} stroke={INK} strokeWidth={4} />
             <circle r={6} fill="#fff" />
           </g>
@@ -512,7 +513,8 @@ export const LOOKS2: [string, string, string, Look2, string][] = [
 ];
 
 export const HERO: Look2 = { id: "hero", hairStyle: "mid", hair: "#5A3326", iris: "#8A4E2A", top: "#FFF4E6", outfit: "cardigan", clip: "#FFC93C", tote: "#E9D7B8", earring: "pearl" };
-export const HeroPick: React.FC = () => {
+export const HERO_H: Look2 = { ...HERO, id: "heroh", hairStyle: "hijab", hijab: "#93AE95" };
+export const HeroPick: React.FC<{ hijab?: boolean }> = ({ hijab }) => {
   const [h] = useState(() => delayRender("fonts"));
   useEffect(() => {
     Promise.all([document.fonts.load("900 60px Montserrat"), document.fonts.load("italic 700 60px 'Playfair Display'")]).then(() => continueRender(h));
@@ -527,19 +529,21 @@ export const HeroPick: React.FC = () => {
         </defs>
         <circle cx={540} cy={620} r={420} fill="#fff" opacity={0.6} />
         <g transform="translate(540 620) scale(1.5)" filter="url(#hshadow)">
-          <Chibi2 l={HERO} />
+          <Chibi2 l={hijab ? HERO_H : HERO} />
         </g>
         <rect x={0} y={1120} width={1080} height={230} fill="#fff" />
         <text x={540} y={1210} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={64} fill={INK}>
           KARAKTER BARU
         </text>
         <text x={540} y={1280} textAnchor="middle" fontFamily={SERIF} fontStyle="italic" fontWeight={700} fontSize={46} fill={K.pink}>
-          cewek kerja / kuliah · cardigan + tote bag
+          {hijab ? "versi hijab · pashmina sage + cardigan" : "cewek kerja / kuliah · cardigan + tote bag"}
         </text>
       </svg>
     </AbsoluteFill>
   );
 };
+
+export const HeroPickH: React.FC = () => <HeroPick hijab />;
 
 export const LOOKS3: [string, string, string, Look2, string][] = [
   ["11. CITRA", "Pramugari", "GRWM kerja + makeup awet 12 jam", { id: "ci", hairStyle: "bun", hair: "#2A1E22", top: "#C8323C", outfit: "blazer", scarf: "#FFC93C", hat: "#C8323C", iris: "#5A3A2E", earring: "pearl" }, "#FFE5E5"],
