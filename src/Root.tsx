@@ -1,3 +1,4 @@
+import { SariTest } from "./sari/Test";
 import { Composition } from "remotion";
 import { GranMaxPromo } from "./GranMaxPromo";
 import { GranMaxIklan } from "./GranMaxIklan";
@@ -16,6 +17,8 @@ import { Ketiak } from "./Ketiak";
 import { Gluta } from "./Gluta";
 import { Lotion } from "./Lotion";
 import { FPink } from "./FPink";
+import { Stretch } from "./Stretch";
+import stretch from "./stretch.json";
 import { CharPick } from "./fpink/chars";
 import { CharPick2, CharPick3, CharPick4, HeroPick, HeroPickH } from "./fpink/chars2";
 import fpink from "./fpink.json";
@@ -86,6 +89,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Gluta" component={Gluta} durationInFrames={gluta.durationInFrames} fps={gluta.fps} width={1080} height={1920} />
     <Composition id="Lotion" component={Lotion} durationInFrames={lotion.durationInFrames} fps={lotion.fps} width={1080} height={1920} />
     <Composition id="FPink" component={FPink} durationInFrames={fpink.durationInFrames} fps={fpink.fps} width={1080} height={1920} />
+    <Composition id="Stretch" component={Stretch} durationInFrames={stretch.durationInFrames} fps={stretch.fps} width={1080} height={1920} />
     <Composition id="CharPick" component={CharPick} durationInFrames={1} fps={30} width={1080} height={2100} />
     <Composition id="CharPick2" component={CharPick2} durationInFrames={1} fps={30} width={1080} height={2100} />
     <Composition id="CharPick3" component={CharPick3} durationInFrames={1} fps={30} width={1080} height={2100} />
@@ -104,5 +108,6 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
     />
-  </>
+        <Composition id="SariTest" component={SariTest} durationInFrames={1} fps={30} width={1080} height={1920} />
+    </>
 );
