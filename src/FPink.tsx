@@ -17,7 +17,7 @@ export const FPink: React.FC = () => (
         oks: ["#F2E8FF", "#FFF0F6", K.purple],
       },
       chapters: [["MASALAH", "hook"], ["KEBIASAAN", "beli"], ["PENYEBAB", "oks"]],
-      hits: [["0", 0.07, 12], ["gelap", 0.025, 5], ["oren", 0.035, 8], ["salah", 0.05, 0], ["nggak", 0.04, 10]],
+      hits: [["0", 0.07, 12], ["gelap", 0.025, 5], ["oren", 0.035, 8], ["salah", 0.05, 0], ["oksidasi", 0.02, 4], ["ternyata", 0.025, 5], ["nggak", 0.05, 12]],
       brand: ["MAKEUP 101", "FOUNDATION"],
       accent: FP.pink,
       pill: FP.pink,

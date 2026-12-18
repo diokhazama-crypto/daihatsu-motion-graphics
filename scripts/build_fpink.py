@@ -28,9 +28,25 @@ s(EV["berubah"], "riser_short", -12)
 for k, n in enumerate(("gelap", "kusam", "oren")):
     s(EV[n], "pop_hi" if k < 2 else "pop", -8 - k, 0.35)
 s(EV["terus"] - 0.1, "swish", -9)
-s(EV["dua"], "ui_bloop", -9); s(EV["tingkat"], "tick", -10); s(EV["putih"], "pop_hi", -9); s(EV["supaya"] + 0.2, "dull_thud", -10)
+B = EV["terus"] - 0.08
+s(B - 0.05, "layer_slide", -10)
+for i in range(5):
+    s(B + 0.25 + i * 0.08 + 0.17, "boing" if i == 4 else "drop", -14 - (i % 2), -0.6 + i * 0.3)
+s(EV["dua"] - 0.05, "click", -8) if False else s(EV["dua"] - 0.05, "pop_hi", -8, -0.2)
+s(EV["dua"], "ui_bloop", -10); s(EV["tingkat"], "pop_hi", -8, -0.4); s(EV["tingkat"] + 0.05, "glint", -12, -0.4)
+s(EV["putih"] - 0.05, "whip", -8); s(EV["putih"] + 0.1, "whoosh", -12, 0.3)
+s(EV["putih"] + 0.55, "dull_thud", -7, 0.3); s(EV["putih"] + 0.58, "squish", -11, 0.3); s(EV["putih"] + 0.6, "cash", -12, 0.3)
+s(EV["supaya"], "pop", -10, -0.3); s(EV["pas1"] - 0.1, "ui_bloop", -11)
 s(EV["salah"] - 0.5, "riser_short", -8); s(EV["salah"], "stamp", 0); s(EV["salah"], "bass_hit", -3); s(EV["salah"], "buzzer", -10)
-s(EV["oksidasi"], "bubble", -9); s(EV["ternyata"], "flip", -7); s(EV["nggak"], "stamp", -6); s(EV["nggak"], "bass_hit", -9)
+O = EV["fenomena"] - 0.12
+s(O + 0.15, "whoosh_up", -12); s(O + 0.55, "splash", -8); s(O + 0.58, "squish", -10)
+s(O + 0.5, "molecule", -12)
+for i in range(7):
+    s(EV["oksidasi"] + 0.4 + i * 0.09, "bubble", -13 - (i % 3), -0.5 + i * 0.16)
+s(EV["oksidasi"] + 0.3, "fizz", -12); s(EV["oksidasi"] + 0.5, "sizzle", -16)
+s(EV["ternyata"] - 0.08, "flip", -6); s(EV["ternyata"] + 0.2, "reveal", -9); s(EV["ternyata"] + 0.3, "shimmer", -12)
+s(EV["perubahan"], "pop", -11)
+s(EV["nggak"] - 0.3, "riser_short", -11); s(EV["nggak"], "stamp", -4); s(EV["nggak"], "bass_hit", -7); s(EV["nggak"] + 0.05, "impact", -11)
 MUSIC = {"bpm": 104, "prog": [[45, 48, 52, 57], [41, 45, 48, 53], [48, 52, 55, 60], [43, 47, 50, 55]], "drums_in": 0.0,
          "lift": EV["fenomena"], "gate": [EV["salah"], EV["salah"] + 0.9]}
 finish(NAME, {k: round(v, 3) for k, v in EV.items()}, SC, words, EMPH, s, vo_end, MUSIC)

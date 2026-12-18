@@ -201,7 +201,7 @@ export const Hook: React.FC<P> = ({ t }) => {
   );
 };
 
-// ================================================================== 2. KEBIASAAN: rak swatch, pilih 2 tingkat lebih terang, masuk keranjang
+// ================================================================== 2. KEBIASAAN: rak swatch 3D, tangan memilih 2 tingkat lebih terang, botol terbang ke keranjang
 const SW = ["#FAE2CF", "#F0CBAA", "#DFAC84", "#C68A60", "#A06642"];
 const Bottle: React.FC<{ c: string; s?: number; label?: string }> = ({ c, s = 1, label }) => (
   <g transform={`scale(${s})`}>
@@ -216,61 +216,121 @@ const Bottle: React.FC<{ c: string; s?: number; label?: string }> = ({ c, s = 1,
     ) : null}
   </g>
 );
+/** tangan menunjuk (telunjuk ke atas) */
+const Hand: React.FC<{ press: number }> = ({ press }) => (
+  <g transform={`scale(${1 - press * 0.12})`}>
+    <rect x={-14} y={-90} width={28} height={80} rx={14} fill={SKIN_AM} stroke={K.ink} strokeWidth={5} />
+    <path d="M-40 -20 Q-44 -40 -26 -42 L30 -42 Q46 -40 46 -22 L44 40 Q40 70 10 72 L-20 72 Q-44 68 -46 40 Z" fill={SKIN_AM} stroke={K.ink} strokeWidth={5} strokeLinejoin="round" />
+    <path d="M-20 -40 L-20 -10 M2 -40 L2 -12 M22 -40 L22 -14" stroke={K.ink} strokeWidth={4} strokeLinecap="round" opacity={0.5} />
+    <rect x={-48} y={66} width={96} height={30} rx={10} fill={FP.pink} stroke={K.ink} strokeWidth={5} />
+  </g>
+);
 export const Beli: React.FC<P> = ({ t }) => {
   const s0 = ST.beli;
-  const step = ip(t, [EV.dua - 0.1, EV.dua + 0.2], [0, 1], E.back) + ip(t, [EV.tingkat, EV.tingkat + 0.28], [0, 1], E.back);
-  const sel = 2 - step;
+  const st1 = ip(t, [EV.dua - 0.1, EV.dua + 0.22], [0, 1], E.back);
+  const st2 = ip(t, [EV.tingkat - 0.02, EV.tingkat + 0.25], [0, 1], E.back);
+  const sel = 2 - st1 - st2;
   const X = (i: number) => 220 + i * 160;
   const fly = ip(t, [EV.putih - 0.05, EV.putih + 0.6], [0, 1], E.io);
-  const land = spr(t, EV.putih + 0.55, 7, 300);
-  const bx = X(0) + (735 - X(0)) * fly;
-  const by = 760 + (-260 * Math.sin(fly * Math.PI)) + (930 - 760) * fly;
+  const landT = EV.putih + 0.55;
+  const la = Math.max(0, t - landT);
+  const squash = t > landT ? Math.sin(la * 22) * 0.16 * Math.exp(-la * 6) : 0;
+  const bpos = (f: number) => [X(0) + (735 - X(0)) * f, 760 - 210 * Math.sin(f * Math.PI) + (950 - 760) * f] as [number, number];
+  const shelfIn = spr(t, s0 - 0.1, 11, 170);
+  const tap = (t0: number) => Math.max(0, Math.sin(Math.min(1, Math.max(0, (t - t0 + 0.12) / 0.24)) * Math.PI));
+  const press = Math.max(tap(EV.dua), tap(EV.tingkat));
+  const handOut = ip(t, [EV.putih - 0.2, EV.putih + 0.1], [0, 1]);
   return (
     <AbsoluteFill>
       <Stage2>
-        {/* rak */}
-        <Card x={110} y={660} w={860} h={210} r={34} fill={K.white} />
-        <rect x={110} y={660} width={860} height={210} rx={34} fill="none" stroke={K.ink} strokeWidth={4} />
-        <rect x={130} y={834} width={820} height={14} rx={7} fill={FP.rose} />
-        {SW.map((c, i) => {
-          const p = spr(t, s0 + 0.1 + i * 0.06, 10, 230);
-          const on = Math.abs(sel - i) < 0.5;
-          return (
-            <g key={i} transform={`translate(${X(i)} 760) scale(${p * (on ? 1.08 : 1)})`}>
-              <circle r={62} fill={c} stroke={K.ink} strokeWidth={5} />
-              <ellipse cx={-20} cy={-24} rx={20} ry={13} fill="#fff" opacity={0.6} />
-              {i === 2 ? (
-                <text y={110} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={22} fill={K.ink2}>
-                  KULITMU
-                </text>
-              ) : null}
-            </g>
-          );
-        })}
-        {/* cincin pilihan bergerak ke kiri (lebih terang) */}
-        <g transform={`translate(${X(sel)} 760)`}>
-          <circle r={80} fill="none" stroke={FP.pink} strokeWidth={10} />
-          <circle r={80} fill="none" stroke={K.ink} strokeWidth={3} />
-          <g transform={`translate(0 -128) scale(${step > 0.3 ? 1 + Math.max(0, Math.sin((t - EV.dua) * 8)) * 0.15 * Math.exp(-(t - EV.dua) * 2) : 0})`}>
-            <rect x={-46} y={-30} width={92} height={60} rx={30} fill={K.ink} />
-            <text y={12} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={34} fill="#fff">
-              {`+${Math.max(1, Math.round(step))}`}
+        <defs>
+          {SW.map((c, i) => (
+            <radialGradient key={i} id={`sw${i}`} cx="35%" cy="30%" r="75%">
+              <stop offset="0" stopColor={mix(c, "#FFFFFF", 0.55)} />
+              <stop offset="0.55" stopColor={c} />
+              <stop offset="1" stopColor={mix(c, "#5A3020", 0.35)} />
+            </radialGradient>
+          ))}
+        </defs>
+        {/* sinar lembut di belakang */}
+        <g transform={`translate(540 800) rotate(${t * 10})`} opacity={0.35}>
+          {Array.from({ length: 12 }, (_, i) => (
+            <path key={i} d="M0 0 L-60 -700 L60 -700 Z" fill="#fff" transform={`rotate(${i * 30})`} />
+          ))}
+        </g>
+        {/* rak meluncur masuk sambil miring */}
+        <g transform={`translate(${(1 - shelfIn) * -900} 0) rotate(${(1 - shelfIn) * -6} 540 760)`}>
+          <Card x={110} y={650} w={860} h={230} r={34} fill={K.white} />
+          <rect x={110} y={650} width={860} height={230} rx={34} fill="none" stroke={K.ink} strokeWidth={4} />
+          <rect x={130} y={846} width={820} height={14} rx={7} fill={FP.rose} />
+          {SW.map((c, i) => {
+            const d = s0 + 0.25 + i * 0.08;
+            const p = spr(t, d, 9, 260);
+            const yy = (1 - p) * -260;
+            const sq = Math.sin(Math.max(0, t - d - 0.18) * 20) * 0.12 * Math.exp(-Math.max(0, t - d - 0.18) * 6) * (t > d + 0.18 ? 1 : 0);
+            const near = Math.max(0, 1 - Math.abs(sel - i));
+            const hop = near * Math.max(0, Math.sin((t - EV.dua) * 9)) * 10 * Math.exp(-Math.max(0, t - EV.dua) * 1.5);
+            return (
+              <g key={i}>
+                <ellipse cx={X(i)} cy={836} rx={50 * (0.6 + 0.4 * p)} ry={9} fill={K.ink} opacity={0.15 * p} />
+                <g transform={`translate(${X(i)} ${760 + yy - hop}) scale(${(1 + sq) * (1 + near * 0.1)} ${(1 - sq) * (1 + near * 0.1)})`} opacity={Math.min(1, p * 3)}>
+                  <circle r={62} fill={`url(#sw${i})`} stroke={K.ink} strokeWidth={5} />
+                  <ellipse cx={-20} cy={-26} rx={18} ry={11} fill="#fff" opacity={0.75} transform="rotate(-30)" />
+                </g>
+                {i === 2 ? (
+                  <text x={X(i)} y={876} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={22} fill={K.ink2} opacity={p}>
+                    KULITMU
+                  </text>
+                ) : null}
+              </g>
+            );
+          })}
+          {/* cincin pilihan + jejak gerak */}
+          {[3, 2, 1, 0].map((k) => {
+            const tt = t - k * 0.035;
+            const sl = 2 - ip(tt, [EV.dua - 0.1, EV.dua + 0.22], [0, 1], E.back) - ip(tt, [EV.tingkat - 0.02, EV.tingkat + 0.25], [0, 1], E.back);
+            return (
+              <g key={k} transform={`translate(${X(sl)} 760)`} opacity={k ? 0.18 / k : 1}>
+                <circle r={80} fill="none" stroke={FP.pink} strokeWidth={10} />
+                {k === 0 ? <circle r={80} fill="none" stroke={K.ink} strokeWidth={3} /> : null}
+                {k === 0 ? <circle r={92 + Math.sin(t * 6) * 4} fill="none" stroke={FP.pink} strokeWidth={3} opacity={0.4} /> : null}
+              </g>
+            );
+          })}
+        </g>
+        {/* badge +1/+2 dengan pop */}
+        {st1 > 0.05 ? (
+          <g transform={`translate(${X(sel)} ${632}) scale(${spr(t, EV.dua - 0.05, 8, 300) * (1 + spr(t, EV.tingkat, 6, 320) * 0.0)}) rotate(${Math.sin(t * 5) * 4})`}>
+            <rect x={-50} y={-32} width={100} height={64} rx={32} fill={K.ink} />
+            <text y={13} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={38} fill="#fff">
+              {st2 > 0.5 ? "+2" : "+1"}
             </text>
           </g>
-        </g>
+        ) : null}
+        <Burst t={t} t0={EV.dua} x={X(1)} y={760} n={8} c={FP.pink} r={110} />
+        <Burst t={t} t0={EV.tingkat} x={X(0)} y={760} n={10} c={K.yellow} r={120} />
+        {/* tangan mengetuk dari kanan bawah */}
+        {(() => {
+          const hin = spr(t, EV.dua - 0.45, 10, 200);
+          const op = Math.min(1, hin * 2) * (1 - handOut);
+          if (op < 0.01) return null;
+          return (
+            <g transform={`translate(${X(sel) + 70 + (1 - hin) * 260} ${895 + handOut * 60}) rotate(-28)`} opacity={op}>
+              <Hand press={press} />
+            </g>
+          );
+        })()}
         {/* panah "lebih terang" */}
         <g opacity={ip(t, [EV.dua, EV.dua + 0.2], [0, 1]) * (1 - fly)}>
-          <path d={`M${X(2) - 10} 900 L${X(0) + 10} 900`} stroke={K.ink} strokeWidth={6} strokeDasharray="14 10" strokeLinecap="round" />
-          <path d={`M${X(0) + 30} 884 L${X(0) + 6} 900 L${X(0) + 30} 916`} fill="none" stroke={K.ink} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
-          <text x={X(1)} y={944} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={24} fill={FP.pink}>
-            LEBIH TERANG
-          </text>
+          <path d={`M${X(2) - 10} 912 L${X(0) + 10} 912`} stroke={K.ink} strokeWidth={6} strokeDasharray="14 10" strokeDashoffset={-t * 60} strokeLinecap="round" />
+          <path d={`M${X(0) + 30} 896 L${X(0) + 6} 912 L${X(0) + 30} 928`} fill="none" stroke={K.ink} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+          
         </g>
-        {/* keranjang */}
-        <g transform={`translate(735 1010) scale(${spr(t, s0 + 0.35, 10, 200)}) rotate(${(land - 1) * 0 + Math.sin(Math.max(0, t - EV.putih - 0.55) * 14) * 5 * Math.exp(-Math.max(0, t - EV.putih - 0.55) * 4)})`}>
+        {/* keranjang: squash saat botol mendarat + debu */}
+        <g transform={`translate(735 1030) scale(${spr(t, s0 + 0.45, 10, 200) * (1 + squash)} ${spr(t, s0 + 0.45, 10, 200) * (1 - squash)})`}>
           <path d="M-150 -60 L-200 -110" stroke={K.ink} strokeWidth={10} strokeLinecap="round" />
-          {fly > 0.85 ? (
-            <g transform={`translate(0 ${-40 + (1 - land) * -30})`}>
+          {fly >= 1 ? (
+            <g transform={`translate(0 ${-50 - Math.sin(la * 3) * 4})`}>
               <Bottle c={SW[0]} s={0.62} label="+2" />
             </g>
           ) : null}
@@ -281,13 +341,28 @@ export const Beli: React.FC<P> = ({ t }) => {
           <circle cx={-80} cy={92} r={16} fill={K.ink} />
           <circle cx={80} cy={92} r={16} fill={K.ink} />
         </g>
-        {fly > 0 && fly < 0.85 ? (
-          <g transform={`translate(${bx} ${by}) rotate(${fly * 340})`}>
-            <Bottle c={SW[0]} s={0.62} label="+2" />
-          </g>
-        ) : null}
-        <Pill t={t} t0={EV.supaya} x={330} y={1010} text="BIAR PAS NANTI" bg={K.ink} rot={-4} size={30} />
-        <CommentSticker t={t} t0={EV.pas1 - 0.1} x={540} y={1190} text="Kamu pernah juga?" word="PERNAH" color={FP.pink} rot={2} />
+        {t > landT && la < 0.8
+          ? Array.from({ length: 8 }, (_, i) => {
+              const ang = Math.PI + (i / 7) * Math.PI;
+              const d = 60 + la * 260;
+              return <circle key={i} cx={735 + Math.cos(ang) * d * 1.4} cy={980 + Math.sin(ang) * d * 0.5} r={(1 - la / 0.8) * 16} fill="#fff" stroke={K.ink} strokeWidth={2} opacity={0.8} />;
+            })
+          : null}
+        <Burst t={t} t0={landT} x={735} y={960} n={8} c={K.yellow} r={150} />
+        {/* botol terbang + jejak */}
+        {fly > 0 && fly < 1
+          ? [4, 3, 2, 1, 0].map((k) => {
+              const f = Math.max(0, ip(t - k * 0.03, [EV.putih - 0.05, EV.putih + 0.6], [0, 1], E.io));
+              const [x, y] = bpos(f);
+              return (
+                <g key={k} transform={`translate(${x} ${y}) rotate(${f * 360})`} opacity={k ? 0.25 / k : 1}>
+                  <Bottle c={SW[0]} s={0.62} label={k ? undefined : "+2"} />
+                </g>
+              );
+            })
+          : null}
+        <Pill t={t} t0={EV.supaya} x={330} y={1030} text="BIAR PAS NANTI" bg={K.ink} rot={-4} size={30} />
+        <CommentSticker t={t} t0={EV.pas1 - 0.1} x={540} y={1200} text="Kamu pernah juga?" word="PERNAH" color={FP.pink} rot={2} />
       </Stage2>
       <Title2 t={t} t0={s0 + 0.05} kicker="TERUS..." lines={[["Beli shade"], [{ i: "2 tingkat lebih putih?" }]]} color={FP.pink} size={0.92} />
     </AbsoluteFill>
@@ -301,103 +376,200 @@ export const Salah: React.FC<P> = ({ t }) => (
   </AbsoluteFill>
 );
 
-// ================================================================== 4. "OKSIDASI?" tetes foundation dikerubungi O₂ -> balik jadi "?" -> NGGAK SELALU
-const DROP = "M0 -170 C60 -92 132 -22 132 60 C132 142 72 192 0 192 C-72 192 -132 142 -132 60 C-132 -22 -60 -92 0 -170 Z";
+// ================================================================== 4. "OKSIDASI?" tetes foundation jatuh & bergoyang, O₂ mengorbit 3D lalu menyelam -> flip jadi "?" -> NGGAK SELALU
+/** tetes air mata bergoyang: ujung di atas, w = kekuatan goyang */
+const dropPath = (t: number, w: number) => {
+  let d = "";
+  const N = 48;
+  for (let i = 0; i <= N; i++) {
+    const th = (i / N) * Math.PI * 2;
+    const sh = Math.pow(Math.abs(Math.sin(th / 2)), 1.25);
+    const wob = 1 + Math.sin(th * 3 + t * 6) * 0.025 * w + Math.sin(th * 5 - t * 4) * 0.015 * w;
+    const x = 150 * Math.sin(th) * sh * wob;
+    const y = -175 * Math.cos(th) * wob + 20;
+    d += `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)} `;
+  }
+  return d + "Z";
+};
 export const Oks: React.FC<P> = ({ t }) => {
   const s0 = ST.oks;
-  const dive = ip(t, [EV.oksidasi - 0.1, EV.oksidasi + 0.7], [0, 1], E.io);
-  const dark = ip(t, [EV.oksidasi + 0.2, EV.oksidasi + 1.2], [0, 1], E.io);
-  const flip = ip(t, [EV.ternyata - 0.05, EV.ternyata + 0.4], [0, 1], E.io);
-  const sx = Math.abs(Math.cos(flip * Math.PI));
+  const fall = ip(t, [s0 + 0.15, s0 + 0.55], [0, 1], E.in);
+  const fa = Math.max(0, t - s0 - 0.55);
+  const landed = t > s0 + 0.55;
+  const sq = landed ? Math.sin(fa * 18) * 0.2 * Math.exp(-fa * 5) : -0.15 * fall;
+  const dark = ip(t, [EV.oksidasi + 0.2, EV.oksidasi + 1.4], [0, 1], E.io);
+  const flip = ip(t, [EV.ternyata - 0.05, EV.ternyata + 0.42], [0, 1], E.io);
+  const sx = Math.cos(flip * Math.PI);
   const back = flip > 0.5;
   const stamp = spr(t, EV.nggak - 0.02, 8, 320, 1);
   const sa = Math.max(0, t - EV.nggak);
-  const shake = Math.exp(-sa * 7) * (sa > 0 ? 1 : 0);
-  const top = mix("#F6CFAE", "#E3A06A", dark);
-  const bot = mix("#E0A47C", "#B46A38", dark);
+  const shake = sa > 0 ? Math.exp(-sa * 7) : 0;
+  const push = 1 + ip(t, [s0, EV.nggak], [0, 0.06]);
+  const top = mix("#F8D6B8", "#D99058", dark);
+  const bot = mix("#E3A87E", "#A65A2A", dark);
+  // molekul: orbit 3D (z dari sin), menyelam bergiliran saat "oksidasi"
+  const mol = (i: number, tt: number) => {
+    const dv = ip(tt, [EV.oksidasi - 0.15 + i * 0.09, EV.oksidasi + 0.45 + i * 0.09], [0, 1], E.in);
+    const a = (i / 7) * Math.PI * 2 + tt * (1.1 + (i % 3) * 0.2) + dv * 2;
+    const R = 310 * (1 - dv) + 10;
+    return { x: Math.cos(a) * R, y: Math.sin(a) * R * 0.38 + Math.sin(i * 2.1) * 90 * (1 - dv), z: Math.sin(a), dv };
+  };
+  const mols = Array.from({ length: 7 }, (_, i) => ({ i, ...mol(i, t), p: spr(t, s0 + 0.5 + i * 0.07, 10, 220) }));
+  const Mol = (m: (typeof mols)[number], behind: boolean) =>
+    (m.z < 0) === behind && m.dv < 0.92 && !back ? (
+      <g key={m.i}>
+        {[3, 2, 1].map((k) => {
+          const g = mol(m.i, t - k * 0.04);
+          return <circle key={k} cx={g.x} cy={g.y} r={(18 - k * 3) * (0.8 + 0.25 * g.z)} fill="#FF8DB4" opacity={0.25 / k} />;
+        })}
+        <g transform={`translate(${m.x} ${m.y}) scale(${m.p * (0.85 + 0.3 * m.z) * (1 - m.dv * 0.5) * 1.3}) rotate(${t * 90 + m.i * 40})`} opacity={0.55 + 0.45 * (m.z + 1) / 2}>
+          <circle r={34} fill="#FF4F8B" opacity={0.18} />
+          <circle cx={-15} r={21} fill="url(#okmol)" stroke={K.ink} strokeWidth={3} />
+          <circle cx={15} r={21} fill="url(#okmol)" stroke={K.ink} strokeWidth={3} />
+          <text y={-28} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={20} fill={K.ink} transform={`rotate(${-(t * 90 + m.i * 40)} 0 -22)`}>
+            O₂
+          </text>
+        </g>
+      </g>
+    ) : null;
   return (
     <AbsoluteFill>
       <Stage2>
         <defs>
           <linearGradient id="okdrop" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={top} />
+            <stop offset={Math.max(0.05, Math.min(0.95, dark))} stopColor={mix(top, bot, 0.6)} />
             <stop offset="1" stopColor={bot} />
           </linearGradient>
           <radialGradient id="okmol" cx="35%" cy="30%" r="70%">
-            <stop offset="0" stopColor="#FFD3E3" />
+            <stop offset="0" stopColor="#FFE0EC" />
             <stop offset="1" stopColor="#E23C78" />
           </radialGradient>
           <radialGradient id="okq" cx="35%" cy="30%" r="75%">
-            <stop offset="0" stopColor="#B99BFF" />
-            <stop offset="1" stopColor="#5B2FC9" />
+            <stop offset="0" stopColor="#C9B0FF" />
+            <stop offset="1" stopColor="#4E22B8" />
+          </radialGradient>
+          <radialGradient id="okglow">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <g transform={`translate(540 860) scale(1.12)`}>
-          <circle r={270} fill="#fff" opacity={0.55} />
-          <ellipse rx={300} ry={230} fill="none" stroke={K.purple} strokeWidth={3} strokeDasharray="3 14" strokeLinecap="round" opacity={0.5} transform={`rotate(${t * 8})`} />
-          {/* molekul O₂ mengorbit lalu menyelam ke tetes */}
+        {/* sinar berputar + bokeh */}
+        <g transform={`translate(540 880) rotate(${-t * 9})`} opacity={0.4}>
+          {Array.from({ length: 14 }, (_, i) => (
+            <path key={i} d="M0 0 L-55 -760 L55 -760 Z" fill={i % 2 ? "#fff" : "#E6D8FF"} transform={`rotate(${i * (360 / 14)})`} />
+          ))}
+        </g>
+        {Array.from({ length: 10 }, (_, i) => {
+          const y = ((1150 - t * (20 + i * 4) - i * 97) % 600 + 600) % 600 + 620;
+          return <circle key={i} cx={130 + rnd(`bk${i}`) * 820} cy={y} r={10 + rnd(`bs${i}`) * 26} fill={i % 2 ? "#fff" : "#D9C6FF"} opacity={0.35} filter="url(#ksoft)" />;
+        })}
+        <clipPath id="okarea">
+          <rect x={0} y={250} width={1080} height={1100} />
+        </clipPath>
+        <g clipPath="url(#okarea)">
+        <g transform={`translate(540 880) scale(${push * 1.1})`}>
+          <circle r={290} fill="url(#okglow)" opacity={0.8} />
+          <ellipse rx={320} ry={125} fill="none" stroke={K.purple} strokeWidth={3} strokeDasharray="3 14" strokeLinecap="round" opacity={0.5 * (1 - flip)} />
+          {/* bayangan lantai */}
+          <ellipse cy={235} rx={130 * (0.5 + 0.5 * fall) * (1 + sq)} ry={18} fill={K.ink} opacity={0.12 * fall} />
+          {mols.map((m) => Mol(m, true))}
+          {/* tetes / bola ? dengan flip 3D */}
+          <g transform={`translate(0 ${(1 - fall) * -900}) scale(${Math.max(0.02, Math.abs(sx)) * (1 + sq)} ${1 - sq})`}>
+            {!back ? (
+              <g>
+                <path d={dropPath(t, landed ? 1 + Math.exp(-fa * 3) * 1.6 : 1)} fill="url(#okdrop)" stroke={K.ink} strokeWidth={7} strokeLinejoin="round" />
+                <clipPath id="okclip">
+                  <path d={dropPath(t, 1)} />
+                </clipPath>
+                <g clipPath="url(#okclip)">
+                  {/* pigmen berputar di dalam */}
+                  {Array.from({ length: 22 }, (_, i) => {
+                    const a = rnd(`pa${i}`) * 6.28 + t * (0.5 + rnd(`pv${i}`) * 0.6);
+                    const r = 30 + rnd(`pr${i}`) * 95;
+                    return <circle key={i} cx={Math.cos(a) * r} cy={70 + Math.sin(a) * r * 0.7} r={4 + rnd(`pz${i}`) * 7} fill={bot} opacity={0.3 + dark * 0.45} />;
+                  })}
+                  {/* gelembung reaksi naik */}
+                  {dark > 0.02
+                    ? Array.from({ length: 9 }, (_, i) => {
+                        const ph = (t * 0.8 + i / 9) % 1;
+                        return <circle key={i} cx={(rnd(`bb${i}`) - 0.5) * 180 + Math.sin(t * 4 + i) * 8} cy={170 - ph * 260} r={5 + (i % 3) * 4} fill="none" stroke="#fff" strokeWidth={3} opacity={(1 - ph) * dark} />;
+                      })
+                    : null}
+                  {/* kilau menyapu */}
+                  <rect x={-260 + ((t * 0.6) % 1.5) * 520} y={-220} width={50} height={460} fill="#fff" opacity={0.3} transform="rotate(20)" />
+                </g>
+                <path d="M-80 30 Q-92 -30 -42 -100" fill="none" stroke="#fff" strokeWidth={16} strokeLinecap="round" opacity={0.7} />
+                <circle cx={-30} cy={-120} r={8} fill="#fff" opacity={0.8} />
+                {/* sisi gelap saat menghadap samping (flip) */}
+                <path d={dropPath(t, 1)} fill={K.ink} opacity={flip * 0.5} />
+              </g>
+            ) : (
+              <g transform={`translate(0 ${Math.sin(t * 3) * 10})`}>
+                <circle r={155} fill="url(#okq)" stroke={K.ink} strokeWidth={7} />
+                <ellipse cx={-52} cy={-64} rx={46} ry={26} fill="#fff" opacity={0.5} transform="rotate(-30)" />
+                <text y={68} textAnchor="middle" fontFamily={SERIF} fontStyle="italic" fontWeight={700} fontSize={210} fill="#fff">
+                  ?
+                </text>
+                <circle r={155} fill={K.ink} opacity={(1 - flip) * 0.5} />
+              </g>
+            )}
+          </g>
+          {mols.map((m) => Mol(m, false))}
+          {/* riak saat tiap molekul masuk */}
           {!back
-            ? Array.from({ length: 7 }, (_, i) => {
-                const a = (i / 7) * Math.PI * 2 + t * (0.7 + (i % 3) * 0.15);
-                const r = (300 - dive * 150) * (1 + Math.sin(t * 2 + i) * 0.04);
-                const x = Math.cos(a) * r;
-                const y = Math.sin(a) * r * 0.78;
-                const p = spr(t, s0 + 0.15 + i * 0.07, 10, 220);
+            ? mols.map((m) => {
+                const te = EV.oksidasi + 0.4 + m.i * 0.09;
+                const q = (t - te) / 0.6;
+                if (q < 0 || q > 1) return null;
+                return <ellipse key={`r${m.i}`} cx={0} cy={60} rx={60 + q * 160} ry={(60 + q * 160) * 0.6} fill="none" stroke="#fff" strokeWidth={6 * (1 - q)} opacity={1 - q} />;
+              })
+            : null}
+          {/* cipratan saat mendarat */}
+          {landed && fa < 0.7
+            ? Array.from({ length: 10 }, (_, i) => {
+                const ang = -Math.PI * (0.1 + 0.8 * (i / 9));
+                const v = 300 + rnd(`sp${i}`) * 200;
+                const x = Math.cos(ang) * v * fa;
+                const y = 180 + Math.sin(ang) * v * fa + 900 * fa * fa;
+                return <circle key={i} cx={x} cy={y} r={(1 - fa / 0.7) * (8 + rnd(`ss${i}`) * 8)} fill={top} stroke={K.ink} strokeWidth={2} />;
+              })
+            : null}
+          {/* tanda tanya kecil mengorbit bola */}
+          {back
+            ? [0, 1, 2, 3].map((i) => {
+                const a = t * 1.6 + i * (Math.PI / 2);
+                const p = spr(t, EV.ternyata + 0.3 + i * 0.08, 10, 220);
                 return (
-                  <g key={i} transform={`translate(${x} ${y}) rotate(${a * 57}) scale(${p * 1.45 * (1 - dive * 0.3)})`}>
-                    <circle cx={-15} r={22} fill="url(#okmol)" stroke={K.ink} strokeWidth={3} />
-                    <circle cx={15} r={22} fill="url(#okmol)" stroke={K.ink} strokeWidth={3} />
-                    <text x={0} y={-30} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={22} fill={K.ink} transform={`rotate(${-a * 57})`}>
-                      O₂
+                  <g key={i} transform={`translate(${Math.cos(a) * 240} ${Math.sin(a) * 90}) scale(${p * (0.8 + 0.3 * Math.sin(a))})`}>
+                    <circle r={30} fill="#fff" stroke={K.ink} strokeWidth={4} />
+                    <text y={14} textAnchor="middle" fontFamily={SERIF} fontStyle="italic" fontWeight={700} fontSize={40} fill={K.purple}>
+                      ?
                     </text>
                   </g>
                 );
               })
             : null}
-          <g transform={`scale(${sx * (1 + Math.max(0, Math.sin((t - EV.oksidasi) * 10)) * 0.05 * Math.exp(-Math.max(0, t - EV.oksidasi) * 2))} 1)`}>
-            {!back ? (
-              <g>
-                <path d={DROP} fill="url(#okdrop)" stroke={K.ink} strokeWidth={7} />
-                {Array.from({ length: 14 }, (_, i) => {
-                  const x = (rnd(`pd${i}`) - 0.5) * 170;
-                  const y = 20 + rnd(`pe${i}`) * 140;
-                  return <circle key={i} cx={x} cy={y} r={5 + rnd(`pf${i}`) * 6} fill={bot} opacity={0.35 + dark * 0.4} />;
-                })}
-                <path d="M-70 10 Q-80 -40 -40 -90" fill="none" stroke="#fff" strokeWidth={14} strokeLinecap="round" opacity={0.65} />
-                {/* gelembung reaksi */}
-                {dark > 0.02
-                  ? Array.from({ length: 6 }, (_, i) => {
-                      const ph = ((t * 0.9 + i / 6) % 1);
-                      return <circle key={i} cx={(rnd(`bb${i}`) - 0.5) * 160} cy={150 - ph * 220} r={6 + i % 3 * 3} fill="#fff" opacity={(1 - ph) * 0.8 * dark} />;
-                    })
-                  : null}
-              </g>
-            ) : (
-              <g>
-                <circle r={150} fill="url(#okq)" stroke={K.ink} strokeWidth={7} />
-                <ellipse cx={-50} cy={-62} rx={44} ry={26} fill="#fff" opacity={0.45} transform="rotate(-30)" />
-                <text y={64} textAnchor="middle" fontFamily={SERIF} fontStyle="italic" fontWeight={700} fontSize={200} fill="#fff">
-                  ?
-                </text>
-              </g>
-            )}
-          </g>
         </g>
-        {/* tanda panah "makin gelap" */}
-        <g opacity={dark * (1 - flip)} transform="translate(845 800)">
+        </g>
+        <Burst t={t} t0={EV.ternyata + 0.2} x={540} y={880} n={12} c={K.purple} r={200} />
+        {/* panah "makin gelap" */}
+        <g opacity={dark * (1 - flip)} transform={`translate(880 ${790 + Math.sin(t * 3) * 6})`}>
           <circle r={24} fill={SW[0]} stroke={K.ink} strokeWidth={4} />
           <path d="M0 34 L0 82" stroke={K.ink} strokeWidth={6} strokeLinecap="round" />
           <path d="M-14 70 L0 86 L14 70" fill="none" stroke={K.ink} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
-          <circle cy={120} r={24} fill={SW[3]} stroke={K.ink} strokeWidth={4} />
+          <circle cy={120} r={24} fill={SW[4]} stroke={K.ink} strokeWidth={4} />
         </g>
         {back ? (
-          <Pill t={t} t0={EV.ternyata + 0.25} x={540} y={1100} text="ADA FAKTOR LAIN" bg={K.purple} size={32} />
+          <Pill t={t} t0={EV.ternyata + 0.25} x={540} y={1120} text="ADA FAKTOR LAIN" bg={K.purple} size={32} />
         ) : (
-          <Pill t={t} t0={EV.oksidasi - 0.05} x={540} y={1100} text="OKSIDASI" bg={K.ink} size={34} />
+          <Pill t={t} t0={EV.oksidasi - 0.05} x={540} y={1120} text="OKSIDASI" bg={K.ink} size={34} />
         )}
-        {/* stempel NGGAK SELALU! */}
+        {/* stempel NGGAK SELALU! + gelombang kejut */}
+        {sa > 0 && sa < 0.8 ? <circle cx={540} cy={990} r={80 + sa * 900} fill="none" stroke="#fff" strokeWidth={30 * (1 - sa / 0.8)} opacity={1 - sa / 0.8} /> : null}
         {stamp > 0.01 ? (
-          <g transform={`translate(${540 + Math.sin(sa * 80) * 16 * shake} ${960 + Math.cos(sa * 60) * 10 * shake}) rotate(-9) scale(${2.2 - 1.2 * stamp})`} opacity={Math.min(1, stamp * 3)}>
+          <g transform={`translate(${540 + Math.sin(sa * 80) * 16 * shake} ${990 + Math.cos(sa * 60) * 10 * shake}) rotate(-9) scale(${2.2 - 1.2 * stamp})`} opacity={Math.min(1, stamp * 3)}>
+            <path d="M-380 -40 L-330 -110 L-200 -90 L-60 -130 L80 -95 L220 -125 L370 -80 L390 30 L330 110 L180 95 L30 130 L-120 100 L-280 125 L-390 60 Z" fill={K.yellow} stroke={K.ink} strokeWidth={6} strokeLinejoin="round" />
             <rect x={-350} y={-70} width={700} height={140} rx={30} fill={K.ink} transform="translate(0 10)" />
             <rect x={-350} y={-70} width={700} height={140} rx={30} fill={FP.pink} stroke={K.ink} strokeWidth={7} />
             <rect x={-334} y={-54} width={668} height={108} rx={22} fill="none" stroke="#fff" strokeWidth={4} strokeDasharray="12 9" />
@@ -406,11 +578,12 @@ export const Oks: React.FC<P> = ({ t }) => {
             </text>
           </g>
         ) : null}
-        <Burst t={t} t0={EV.nggak} x={540} y={960} n={10} c={K.yellow} r={130} />
-        <text x={930} y={1240} textAnchor="end" fontFamily={SANS} fontWeight={700} fontSize={22} fill={K.ink2}>
+        <Burst t={t} t0={EV.nggak} x={540} y={990} n={12} c={K.yellow} r={170} />
+        <text x={930} y={1250} textAnchor="end" fontFamily={SANS} fontWeight={700} fontSize={22} fill={K.ink2}>
           *ilustrasi
         </text>
       </Stage2>
+      <div style={{ position: "absolute", inset: 0, background: "#fff", opacity: ip(t, [EV.nggak, EV.nggak + 0.03, EV.nggak + 0.15], [0, 0.6, 0]) }} />
       <Title2 t={t} t0={s0 + 0.05} kicker="KATANYA..." lines={[["Oksidasi"], [{ i: "makeup?" }]]} color={FP.pink} hl="#EADFFB" />
     </AbsoluteFill>
   );
