@@ -16,7 +16,15 @@ export type Look2 = {
   skin?: string;
   hair?: string;
   iris?: string;
-  hairStyle: "long" | "wavy" | "bob" | "bun" | "short" | "hijab";
+  hairStyle: "long" | "wavy" | "bob" | "bun" | "short" | "hijab" | "pony";
+  outfit?: "blouse" | "coat" | "blazer" | "hoodie" | "sport" | "apron";
+  steth?: boolean;
+  idcard?: boolean;
+  phones?: boolean;
+  towel?: boolean;
+  band?: string;
+  brush?: boolean;
+  sweat?: boolean;
   hijab?: string;
   top: string;
   coat?: boolean;
@@ -34,9 +42,11 @@ const BACK: Record<string, string> = {
   wavy: "M-158 -40 C-190 -190 -60 -215 0 -212 C60 -215 190 -190 158 -40 C172 40 150 90 176 150 C202 214 164 262 122 252 C100 282 70 272 60 252 L-60 252 C-70 272 -100 282 -122 252 C-164 262 -202 214 -176 150 C-150 90 -172 40 -158 -40 Z",
   bob: "M-162 -30 C-184 -196 184 -196 162 -30 L170 132 Q130 160 96 138 L-96 138 Q-130 160 -170 132 Z",
   bun: "M-152 -20 C-172 -184 172 -184 152 -20 L150 50 Q138 70 124 50 L-124 50 Q-138 70 -150 50 Z",
+  pony: "M-152 -20 C-172 -184 172 -184 152 -20 L150 40 Q138 60 124 40 L-124 40 Q-138 60 -150 40 Z",
   short: "M-156 -20 C-176 -190 176 -190 156 -20 C166 30 150 80 140 96 Q120 80 124 40 L-124 40 Q-120 80 -140 96 C-150 80 -166 30 -156 -20 Z",
 };
 const BANGS: Record<string, string> = {
+  pony: "M-146 -10 C-156 -190 -30 -200 30 -176 C100 -160 156 -100 146 -6 C120 -60 90 -96 52 -112 C40 -80 0 -58 -40 -52 C-20 -78 -14 -100 -14 -112 C-60 -96 -110 -60 -146 -10 Z",
   long: "M-146 -10 C-150 -150 -40 -176 20 -168 C100 -160 156 -100 146 -6 C120 -60 90 -96 52 -112 C40 -80 0 -58 -40 -52 C-20 -78 -14 -100 -14 -112 C-60 -96 -110 -60 -146 -10 Z",
   wavy: "M-146 -6 C-158 -196 -30 -206 0 -168 C30 -206 158 -196 146 -6 C122 -72 64 -110 10 -124 Q0 -104 -10 -124 C-64 -110 -122 -72 -146 -6 Z",
   bob: "M-144 -14 C-156 -210 156 -210 144 -14 L144 -30 Q100 -24 70 -34 Q36 -24 0 -34 Q-36 -24 -70 -34 Q-100 -24 -144 -30 Z",
@@ -124,6 +134,13 @@ export const Chibi2: React.FC<{ l: Look2 }> = ({ l }) => {
       ) : (
         <>
           <path d={BACK[hs]} fill={`url(#hr${id})`} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+          {hs === "pony" ? (
+            <g>
+              <path d="M90 -150 C190 -170 236 -60 214 60 C204 120 170 170 150 190 C176 120 186 40 150 -40 C136 -80 110 -110 90 -150 Z" fill={`url(#hr${id})`} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+              <path d="M160 -100 C196 -60 204 10 190 80" fill="none" stroke="#fff" strokeWidth={7} strokeLinecap="round" opacity={0.2} />
+              <ellipse cx={104} cy={-146} rx={22} ry={16} fill={l.band ?? K.pink} stroke={INK} strokeWidth={5} transform="rotate(-30 104 -146)" />
+            </g>
+          ) : null}
           {hs === "bun" ? (
             <g>
               <circle cy={-206} r={58} fill={`url(#hr${id})`} stroke={INK} strokeWidth={6} />
@@ -144,23 +161,99 @@ export const Chibi2: React.FC<{ l: Look2 }> = ({ l }) => {
       {/* leher + badan */}
       <path d="M-36 128 L-36 196 L36 196 L36 128 Z" fill={sk} stroke={INK} strokeWidth={5} />
       <path d="M-36 150 Q0 172 36 150 L36 128 L-36 128 Z" fill={shade(skin, -0.3)} opacity={0.35} />
-      {hs === "hijab" ? (
-        <path d="M-70 160 Q0 210 70 160 L84 300 L-84 300 Z" fill={shade(l.hijab!, -0.08)} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-      ) : (
-        <>
-          <path d="M-36 190 Q-150 200 -198 266 L-212 330 L212 330 L198 266 Q150 200 36 190 Q0 214 -36 190 Z" fill={`url(#tp${id})`} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
-          {l.coat ? (
-            <>
-              <path d="M-36 190 Q-150 200 -198 266 L-212 330 L-46 330 L-20 220 Z M36 190 Q150 200 198 266 L212 330 L46 330 L20 220 Z" fill="#FFFFFF" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
-              <path d="M-20 220 L-60 250 L-36 190 M20 220 L60 250 L36 190" fill="#F2F2F8" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-              <rect x={-150} y={272} width={56} height={10} rx={5} fill={K.pink} />
-            </>
-          ) : (
-            <path d="M-44 192 L0 228 L-30 262 L-84 212 Z M44 192 L0 228 L30 262 L84 212 Z" fill="#fff" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-          )}
-          <path d="M-130 250 Q-120 290 -126 330 M130 250 Q120 290 126 330" fill="none" stroke={INK} strokeWidth={3} opacity={0.25} />
-        </>
-      )}
+      {(() => {
+        const of = l.outfit ?? (l.coat ? "coat" : "blouse");
+        const top = of === "sport" ? skin : undefined;
+        return (
+          <g>
+            <path d="M-36 190 Q-150 200 -198 266 L-212 330 L212 330 L198 266 Q150 200 36 190 Q0 214 -36 190 Z" fill={top ?? `url(#tp${id})`} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+            {of === "coat" ? (
+              <>
+                <path d="M-36 190 Q-150 200 -198 266 L-212 330 L-46 330 L-20 220 Z M36 190 Q150 200 198 266 L212 330 L46 330 L20 220 Z" fill="#FFFFFF" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+                <path d="M-20 220 L-60 250 L-36 190 M20 220 L60 250 L36 190" fill="#F2F2F8" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+                <rect x={-150} y={272} width={56} height={10} rx={5} fill={K.pink} />
+              </>
+            ) : null}
+            {of === "blazer" ? (
+              <>
+                <path d="M-30 196 L0 250 L30 196 Q0 214 -30 196 Z" fill="#fff" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+                <path d="M-36 190 Q-150 200 -198 266 L-212 330 L-30 330 L-8 254 L-44 214 Z M36 190 Q150 200 198 266 L212 330 L30 330 L8 254 L44 214 Z" fill="#2F3A66" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+                <path d="M-44 214 L-70 236 L-36 190 M44 214 L70 236 L36 190" fill="#3D4A80" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+                <circle cx={-20} cy={300} r={6} fill={K.yellow} stroke={INK} strokeWidth={2} />
+              </>
+            ) : null}
+            {of === "hoodie" ? (
+              <>
+                <path d="M-100 196 Q0 270 100 196 Q110 214 96 226 Q0 290 -96 226 Q-110 214 -100 196 Z" fill={shade(l.top, -0.12)} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+                <path d="M-18 238 L-22 300 M18 238 L22 300" stroke="#fff" strokeWidth={5} strokeLinecap="round" />
+                <circle cx={-22} cy={304} r={6} fill="#fff" stroke={INK} strokeWidth={2} />
+                <circle cx={22} cy={304} r={6} fill="#fff" stroke={INK} strokeWidth={2} />
+              </>
+            ) : null}
+            {of === "sport" ? (
+              <>
+                <path d="M-74 206 Q-60 250 -96 330 L96 330 Q60 250 74 206 Q0 250 -74 206 Z" fill={`url(#tp${id})`} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+                <path d="M-74 206 L-60 196 M74 206 L60 196" stroke={INK} strokeWidth={5} />
+                <path d="M-60 270 L60 270" stroke="#fff" strokeWidth={6} opacity={0.7} />
+              </>
+            ) : null}
+            {of === "apron" ? (
+              <>
+                <path d="M-44 192 L0 228 L-30 262 L-84 212 Z M44 192 L0 228 L30 262 L84 212 Z" fill="#fff" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+                <path d="M-80 250 L80 250 L92 330 L-92 330 Z" fill="#FFE1EC" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+                <path d="M-80 250 L-40 196 M80 250 L40 196" stroke="#FFE1EC" strokeWidth={10} />
+                <path d="M-80 250 L-40 196 M80 250 L40 196" stroke={INK} strokeWidth={2} opacity={0.5} />
+                <rect x={-60} y={278} width={120} height={52} rx={10} fill="#FFC4D8" stroke={INK} strokeWidth={4} />
+                {[-36, -12, 12, 36].map((x, i) => (
+                  <g key={x}>
+                    <rect x={x - 5} y={250} width={10} height={36} rx={4} fill={[K.ink, K.purple, "#C98654", K.pink][i]} />
+                    <path d={`M${x - 7} 252 Q${x} 230 ${x + 7} 252 Z`} fill={["#F2C6A2", "#FFB3CE", "#E8B590", "#fff"][i]} stroke={INK} strokeWidth={2} />
+                  </g>
+                ))}
+              </>
+            ) : null}
+            {of === "blouse" ? (
+              <path d="M-44 192 L0 228 L-30 262 L-84 212 Z M44 192 L0 228 L30 262 L84 212 Z" fill="#fff" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+            ) : null}
+            {hs === "hijab" ? (
+              <>
+                <path d="M-70 160 Q0 214 70 160 L84 300 Q0 320 -84 300 Z" fill={`url(#tp${id}h)`} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+                <path d="M-150 60 C-150 150 -126 200 -176 250 Q-140 272 -96 262 L-70 160 Z M150 60 C150 150 126 200 176 250 Q140 272 96 262 L70 160 Z" fill={`url(#tp${id}h)`} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+              </>
+            ) : null}
+            {l.steth ? (
+              <g fill="none" strokeLinecap="round">
+                <path d="M-58 200 Q-80 270 -30 300 Q10 316 40 290" stroke="#5A6378" strokeWidth={9} />
+                <path d="M58 200 Q70 240 56 270" stroke="#5A6378" strokeWidth={9} />
+                <circle cx={46} cy={290} r={17} fill="#D9DEE8" stroke={INK} strokeWidth={5} />
+                <circle cx={46} cy={290} r={7} fill="#fff" />
+              </g>
+            ) : null}
+            {l.idcard ? (
+              <g>
+                <path d="M-40 200 L-8 286 M40 200 L8 286" stroke="#3D7BFF" strokeWidth={7} strokeLinecap="round" />
+                <rect x={-38} y={282} width={76} height={56} rx={8} fill="#fff" stroke={INK} strokeWidth={4} />
+                <rect x={-38} y={282} width={76} height={14} rx={6} fill="#3D7BFF" />
+                <circle cx={-16} cy={316} r={9} fill="#F2C6A2" />
+                <path d="M2 310 L26 310 M2 322 L20 322" stroke={K.ink2} strokeWidth={4} strokeLinecap="round" />
+              </g>
+            ) : null}
+            {l.phones ? (
+              <g>
+                <path d="M-112 204 Q0 284 112 204" fill="none" stroke={INK} strokeWidth={18} strokeLinecap="round" />
+                <path d="M-112 204 Q0 284 112 204" fill="none" stroke="#4B4F6B" strokeWidth={10} strokeLinecap="round" />
+                {[-1, 1].map((sg) => (
+                  <ellipse key={sg} cx={sg * 116} cy={206} rx={26} ry={34} fill={K.pink} stroke={INK} strokeWidth={5} transform={`rotate(${sg * -20} ${sg * 116} 206)`} />
+                ))}
+              </g>
+            ) : null}
+            {l.towel ? (
+              <path d="M-170 236 Q-120 196 -60 204 L-56 236 Q-110 236 -134 330 L-196 330 Q-196 270 -170 236 Z" fill="#fff" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+            ) : null}
+            <path d="M-130 250 Q-120 290 -126 330 M130 250 Q120 290 126 330" fill="none" stroke={INK} strokeWidth={3} opacity={0.2} />
+          </g>
+        );
+      })()}
       {/* telinga */}
       {hs !== "hijab"
         ? [-1, 1].map((s) => (
@@ -241,6 +334,25 @@ export const Chibi2: React.FC<{ l: Look2 }> = ({ l }) => {
           ) : null}
         </g>
       )}
+      {l.band && hs !== "hijab" ? (
+        <path d={hs === "pony" ? "M-140 -54 Q0 -120 140 -54" : "M-142 -70 Q0 -150 142 -70"} fill="none" stroke={l.band} strokeWidth={18} strokeLinecap="round" />
+      ) : null}
+      {l.sweat
+        ? [[-118, -20], [124, 0], [-100, 40]].map(([x, y], i) => (
+            <path key={i} transform={`translate(${x} ${y}) scale(${0.9 - i * 0.15})`} d="M0 -18 C8 -6 14 2 14 9 C14 17 7 22 0 22 C-7 22 -14 17 -14 9 C-14 2 -8 -6 0 -18 Z" fill="#BFE6FF" stroke={INK} strokeWidth={3} />
+          ))
+        : null}
+      {l.brush ? (
+        <g transform="translate(190 150) rotate(18)">
+          <rect x={-9} y={-150} width={18} height={150} rx={8} fill={K.ink} />
+          <rect x={-11} y={-164} width={22} height={22} rx={4} fill="#D9DEE8" stroke={INK} strokeWidth={3} />
+          <path d="M-22 -164 Q-24 -220 0 -236 Q24 -220 22 -164 Z" fill="#FFB3CE" stroke={INK} strokeWidth={4} />
+          <path d="M-8 -180 Q-10 -214 0 -224" stroke="#fff" strokeWidth={4} opacity={0.6} fill="none" />
+          <rect x={-30} y={-14} width={60} height={46} rx={20} fill={sk} stroke={INK} strokeWidth={5} />
+          <path d="M-14 -12 L-14 30 M2 -12 L2 30 M16 -12 L16 28" stroke={INK} strokeWidth={3} opacity={0.45} />
+          <path d="M-30 4 Q-44 -6 -36 -22 Q-24 -26 -16 -10" fill={sk} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+        </g>
+      ) : null}
       {/* anting */}
       {hs !== "hijab" && l.earring !== "none"
         ? [-1, 1].map((s) =>
@@ -266,7 +378,17 @@ export const LOOKS: [string, string, string, Look2, string][] = [
   ["5. SASA", "Bob poni rata · Gen-Z", "energik, audiens muda", { id: "sa", hairStyle: "bob", hair: "#2D1B4E", top: "#FF8FB5", iris: "#4E3A8A", freckles: true, wink: true, earring: "star", mouth: "grin" }, "#E9E4FF"],
 ];
 
-export const CharPick2: React.FC = () => {
+export const LOOKS2: [string, string, string, Look2, string][] = [
+  ["6. dr. RINA", "Dokter kulit berhijab", "paling dipercaya buat edukasi", { id: "ri", hairStyle: "hijab", hijab: "#4FC3B0", top: "#CDEFE8", outfit: "coat", steth: true, iris: "#6A4A3A" }, "#DDF6EF"],
+  ["7. MBAK LALA", "Makeup artist (MUA)", "pas buat tutorial & teknik", { id: "la", hairStyle: "wavy", hair: "#6B2B3A", top: "#2B1D3A", outfit: "apron", band: K.pink, brush: true, iris: "#7A3A4E", mouth: "grin" }, "#FFE3EE"],
+  ["8. MIA", "Karyawan kantoran", "relate: makeup awet 9 jam", { id: "mi", hairStyle: "long", hair: "#1F1A22", top: "#fff", outfit: "blazer", idcard: true, iris: "#4E3A5E" }, "#E6ECFF"],
+  ["9. NADIA", "Mahasiswi", "budget pelajar, gaya santai", { id: "nd", hairStyle: "bob", hair: "#6A4030", top: "#FFC93C", outfit: "hoodie", phones: true, iris: "#7A4E2A", mouth: "open", earring: "none" }, "#FFF3D1"],
+  ["10. SARI", "Atlet / anak gym", "pas buat topik keringat & minyak", { id: "sr", hairStyle: "pony", hair: "#2E1E24", top: "#FF6F61", outfit: "sport", band: "#FF6F61", towel: true, sweat: true, iris: "#5A3A2E", mouth: "grin", earring: "none" }, "#FFE8E2"],
+];
+
+export const CharPick3: React.FC = () => <Picker list={LOOKS2} />;
+export const CharPick2: React.FC = () => <Picker list={LOOKS} />;
+const Picker: React.FC<{ list: typeof LOOKS }> = ({ list }) => {
   const [h] = useState(() => delayRender("fonts"));
   useEffect(() => {
     Promise.all([document.fonts.load("900 60px Montserrat"), document.fonts.load("800 60px Montserrat"), document.fonts.load("italic 700 60px 'Playfair Display'")]).then(() => continueRender(h));
@@ -286,7 +408,7 @@ export const CharPick2: React.FC = () => {
         <text x={540} y={190} textAnchor="middle" fontFamily={SERIF} fontStyle="italic" fontWeight={700} fontSize={56} fill={K.pink}>
           versi Claude
         </text>
-        {LOOKS.map(([name, style, note, look, bg], i) => {
+        {list.map(([name, style, note, look, bg], i) => {
           const [x, y] = pos[i];
           return (
             <g key={name} transform={`translate(${x} ${y})`}>
@@ -297,7 +419,7 @@ export const CharPick2: React.FC = () => {
                 <rect x={-235} y={-300} width={470} height={400} rx={36} />
               </clipPath>
               <g clipPath={`url(#cp2${i})`}>
-                <g transform="translate(0 -96) scale(0.7)" filter="url(#cshadow)">
+                <g transform="translate(0 -118) scale(0.6)" filter="url(#cshadow)">
                   <Chibi2 l={look} />
                 </g>
               </g>
