@@ -114,5 +114,5 @@ s(EV["atau"], "vs_hit", -5); s(EV["dua2"], "pluck_3", -6, 0.4); s(EV["haus"], "s
 s(EV["ketik2"], "pop_hi", -9); s(EV["komen"], "stinger", -5); s(EV["komen"] + 0.2, "save_chime", -8)
 MUSIC = {"bpm": 106, "prog": [[50, 54, 57, 61], [47, 50, 54, 57], [43, 47, 50, 54], [45, 49, 52, 57]], "drums_in": 0.0,
          "lift": EV["satu"], "gate": [EV["salah"], EV["salah"] + 0.9]}
-finish(NAME, {k: round(v, 3) for k, v in EV.items()}, SC, words, EMPH, s, vo_end, MUSIC, fps=30)
+finish(NAME, {k: round(v, 3) for k, v in EV.items()}, SC, words, EMPH, s, vo_end, MUSIC, fps=60)
 print({k: EV[k] for k in ("kok", "kering", "ketiga", "terus", "toilet", "pernah", "salah", "kelebihan", "ternyata", "kayak", "satu", "dua", "tiga", "kulitmu", "kamu", "komen")})

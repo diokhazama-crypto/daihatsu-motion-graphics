@@ -3,18 +3,18 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { E, K, SANS, SERIF, Stage2, Title2, ip, spr } from "../cakey/kit";
 import { Burst, CommentSticker, Poll } from "../body/common";
-import { Mira, Outfit, P, ik } from "./mira";
+import { DRESS, Mira, Outfit, P, ik } from "./mira";
 import { AQ, Check, Cross, Drop, Glass, Jar, Plaster, Ring, Shower, Tag, Thermo } from "./props";
 import { Bubble, EV, MN, ST, poseAt, win } from "./scenesA";
 
 type Pp = { t: number };
 const INK = K.ink;
 const OF: Record<string, Outfit> = {
-  s1: { kind: "shirt", top: "#FFB3C7", bottom: "#5A6378", bottomKind: "skirt" },
-  s2: { kind: "robe", top: "#FFE3EE", second: "#FF8FB5" },
-  s3: { kind: "robe", top: "#E3F4FF", second: "#7FC8E8" },
-  punch: { kind: "tee", top: "#7FDCC4", second: "#1E9BE0", bottom: "#24406B", bottomKind: "pants" },
-  cta: { kind: "tee", top: "#FFD36E", second: "#1E9BE0", bottom: "#24406B", bottomKind: "pants" },
+  s1: DRESS,
+  s2: DRESS,
+  s3: { kind: "robe", top: "#E3F4FF", second: "#7FC8E8" }, // mandi: kimono + handuk (cerita butuh)
+  punch: DRESS,
+  cta: DRESS,
 };
 
 // ------------------------------------------------------------------ kartu langkah terkunci -> flip

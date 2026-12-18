@@ -4,7 +4,7 @@ import { AbsoluteFill } from "remotion";
 import data from "../minum.json";
 import { E, K, SANS, SERIF, Spark, Stage2, Title2, ip, rnd, spr } from "../cakey/kit";
 import { Burst, CommentSticker, LockStrip, SalahScene } from "../body/common";
-import { Mira, Outfit, P, Pose, ik, mixPose } from "./mira";
+import { DRESS, Mira, Outfit, P, Pose, ik, mixPose } from "./mira";
 import { AQ, BUCKET_HOLES, Bucket, Check, Cross, Drop, Door, Glass, Kidneys, Plaster, Tag, Tumbler } from "./props";
 
 type Pp = { t: number };
@@ -43,11 +43,11 @@ export const Bubble: React.FC<{ x: number; y: number; s: number; text: string; c
 };
 
 const OF: Record<string, Outfit> = {
-  hook: { kind: "shirt", top: "#BFE3FF", bottom: "#2F3A66", bottomKind: "skirt", shoe: "#2B1D3A" },
-  minum: { kind: "shirt", top: "#FFD36E", bottom: "#3B4A7A", bottomKind: "pants", shoe: "#7A4A33" },
-  ginjal: { kind: "blazer", top: "#FFFFFF", second: "#2F7F9F", bottom: "#24406B", bottomKind: "pants" },
-  lapis: { kind: "cardigan", top: "#FFF4E6", second: "#7FDCC4", bottom: "#C07A4A", bottomKind: "skirt" },
-  ember: { kind: "hoodie", top: "#C9B5FF", bottom: "#3D4A80", bottomKind: "pants", shoe: "#fff" },
+  hook: DRESS,
+  minum: DRESS,
+  ginjal: DRESS,
+  lapis: DRESS,
+  ember: DRESS,
 };
 
 // ================================================================== 1. HOOK: 8 gelas dicentang, pipi tetap retak (frame 0)

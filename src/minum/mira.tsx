@@ -15,12 +15,15 @@ export const shade = (c: string, p: number) => {
 export type Hand = "open" | "fist" | "point" | "thumb" | "hold" | "wave";
 /** a = sudut bahu (0 = lurus ke bawah, 90 = mendatar keluar, 180 = ke atas, negatif = menyilang ke dalam); b = tekuk siku (positif = ke atas/keluar) */
 export type Pose = { a: number; b: number; hand?: Hand };
+/** baju utama Sari untuk seluruh video minum */
+export const DRESS: Outfit = { kind: "dress", top: "#FF8A7A", bottomKind: "dress", shoe: "#FFFFFF" };
+
 export type Outfit = {
-  kind: "shirt" | "blazer" | "cardigan" | "robe" | "hoodie" | "tee";
+  kind: "shirt" | "blazer" | "cardigan" | "robe" | "hoodie" | "tee" | "dress";
   top: string;
   second?: string;
   bottom?: string;
-  bottomKind?: "skirt" | "pants";
+  bottomKind?: "skirt" | "pants" | "dress";
   shoe?: string;
 };
 
@@ -215,6 +218,19 @@ const Torso: React.FC<{ o: Outfit; id: string; skin: string }> = ({ o, id, skin 
           <path d="M-80 340 L80 340 L96 410 L-96 410 Z" fill={shade(o.top, -0.08)} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
         </g>
       ) : null}
+      {k === "dress" ? (
+        <g>
+          {/* kerah bulat putih + kancing + pita pinggang */}
+          <path d="M-36 184 Q-40 226 -2 222 Q0 200 0 196 Q0 200 2 222 Q40 226 36 184 Q0 204 -36 184 Z" fill="#FFFFFF" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+          {[246, 282].map((y) => (
+            <circle key={y} cx={0} cy={y} r={5.5} fill="#fff" stroke={INK} strokeWidth={2.5} />
+          ))}
+          <path d="M-122 330 L122 330 L118 360 L-118 360 Z" fill={shade(o.top, -0.22)} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+          <path d="M64 345 l-26 -16 l0 32 Z M64 345 l26 -16 l0 32 Z" fill={shade(o.top, -0.3)} stroke={INK} strokeWidth={3.5} strokeLinejoin="round" />
+          <circle cx={64} cy={345} r={7} fill={shade(o.top, -0.36)} stroke={INK} strokeWidth={3} />
+          <path d="M-128 244 Q-118 290 -116 322" stroke="#fff" strokeWidth={6} opacity={0.22} fill="none" strokeLinecap="round" />
+        </g>
+      ) : null}
       {k === "tee" ? (
         <g>
           <path d="M-34 186 Q0 214 34 186" fill="none" stroke={INK} strokeWidth={5} />
@@ -225,7 +241,7 @@ const Torso: React.FC<{ o: Outfit; id: string; skin: string }> = ({ o, id, skin 
           </g>
         </g>
       ) : null}
-      {o.bottomKind ? <rect x={-114} y={398} width={228} height={18} rx={6} fill={shade(o.bottom ?? INK, -0.25)} stroke={INK} strokeWidth={4} /> : null}
+      {o.bottomKind && o.bottomKind !== "dress" ? <rect x={-114} y={398} width={228} height={18} rx={6} fill={shade(o.bottom ?? INK, -0.25)} stroke={INK} strokeWidth={4} /> : null}
     </g>
   );
 };
@@ -256,7 +272,14 @@ const Legs: React.FC<{ o: Outfit; walk: number; skin: string; still: boolean }> 
     <g>
       {leg(-1, sw)}
       {leg(1, -sw)}
-      {o.bottomKind === "skirt" ? (
+      {o.bottomKind === "dress" ? (
+        <g>
+          <path d="M-116 400 L116 400 L150 552 Q0 572 -150 552 Z" fill={shade(o.top, -0.06)} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+          <path d="M-40 412 L-52 556 M40 412 L52 556" stroke={INK} strokeWidth={3} opacity={0.22} />
+          <path d="M-146 536 Q0 556 146 536" stroke="#fff" strokeWidth={5} opacity={0.5} fill="none" />
+          <path d="M-96 430 Q-104 490 -110 540" stroke="#fff" strokeWidth={6} opacity={0.18} fill="none" strokeLinecap="round" />
+        </g>
+      ) : o.bottomKind === "skirt" ? (
         <g>
           <path d="M-114 404 L114 404 L134 548 Q0 562 -134 548 Z" fill={bot} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
           <path d="M40 470 L46 550" stroke={INK} strokeWidth={3} opacity={0.35} />

@@ -1,6 +1,6 @@
 {
- "fps": 30,
- "durationInFrames": 1422,
+ "fps": 60,
+ "durationInFrames": 2843,
  "end": 47.39,
  "vo": "assets/minum_vo_fit.wav",
  "audio": "minum_audio.wav",
