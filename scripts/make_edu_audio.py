@@ -573,6 +573,105 @@ def SFX_meter():
     return reverb(s * adsr(len(s), 0.02, 0.1) * 0.35, 0.2)
 
 
+
+# ---------------------------------------------------------------- SFX video komedo
+def SFX_squeeze():
+    """jari mencet: tekanan kulit basah + 'plip' kecil"""
+    d = 0.28
+    t = tt(d)
+    fc = 900 - 500 * (t / d)
+    x = svf_bp(noise(d), fc, 6.0) * adsr(len(t), 0.04, 0.1)
+    s, _ = sweep_sine(260, 120, d)
+    x = norm(x, 0.45) + s * env(len(s), 0.02, 0.08) * 0.35
+    p = _pop(1400, 600, 0.05) * 0.5
+    return np.concatenate([x, p, np.zeros(int(0.05 * SR))])
+
+
+def SFX_sticker():
+    """strip ditempel: tap lembut + gesekan pendek"""
+    a = _pop(320, 140, 0.07) * 0.8
+    b = flt(noise(0.18), 1800, "high") * adsr(int(0.18 * SR), 0.01, 0.12) * 0.25
+    return np.concatenate([a, b])
+
+
+def SFX_peel():
+    """pore strip ditarik 'srek': robekan berderak yang makin terang"""
+    d = 0.55
+    t = tt(d)
+    x = np.zeros(len(t))
+    k = 0
+    pos = 0.0
+    while pos < d - 0.02:
+        gap = 0.004 + 0.012 * (1 - pos / d) * rng.uniform(0.3, 1.0)
+        n = int(rng.uniform(0.002, 0.006) * SR)
+        c = flt(rng.standard_normal(n), rng.uniform(1500, 5000), "high") * env(n, 0.0002, 0.002)
+        o = int(pos * SR)
+        x[o: o + n] += c[: len(x) - o] * rng.uniform(0.4, 1.0)
+        pos += gap
+        k += 1
+    rip = svf_bp(noise(d), 1200 + 3800 * (t / d), 1.5) * adsr(len(t), 0.03, 0.12) * 0.5
+    x = norm(x + rip, 0.9) * np.interp(t, [0, 0.05, d - 0.08, d], [0.3, 1, 1, 0])
+    return st(np.concatenate([x, np.zeros(int(0.05 * SR))]), 1)
+
+
+def SFX_stretch():
+    """pori melar: karet ditarik (sinus turun bergetar)"""
+    d = 0.6
+    t = tt(d)
+    f = 340 * (0.55 ** (t / d)) * (1 + 0.04 * np.sin(2 * np.pi * 18 * t))
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * adsr(len(t), 0.05, 0.15)
+    return reverb(x * 0.5 + flt(noise(d), 700) * adsr(len(t), 0.05, 0.2) * 0.15, 0.2)
+
+
+def SFX_swell_red():
+    """kemerahan menyebar: dengung rendah membengkak"""
+    d = 0.9
+    t = tt(d)
+    s, _ = sweep_sine(90, 140, d)
+    x = s * np.interp(t, [0, 0.5, d], [0, 1, 0]) * 0.6 + flt(noise(d), 300) * np.interp(t, [0, 0.4, d], [0, 0.4, 0])
+    return reverb(x, 0.3)
+
+
+def SFX_fill():
+    """cairan mengisi tabung: gluk naik bertahap"""
+    d = 0.85
+    x = np.zeros(int(d * SR))
+    for k in range(8):
+        f0 = 260 + k * 70
+        s, _ = sweep_sine(f0, f0 * 1.6, 0.06)
+        b = s * env(len(s), 0.002, 0.03) * (0.5 + 0.06 * k)
+        o = int(k * 0.09 * SR)
+        x[o: o + len(b)] += b[: len(x) - o]
+    x += flt(noise(d), 900) * adsr(len(x), 0.05, 0.3) * 0.12
+    return reverb(x, 0.3)
+
+
+def SFX_jar_open():
+    """tutup jar diputar (gerit) lalu 'pop' vakum"""
+    d = 0.4
+    x = np.zeros(int(d * SR))
+    for k in range(9):
+        c = _click(rng.uniform(1800, 2600), 0.01) * rng.uniform(0.3, 0.6)
+        o = int(k * 0.04 * SR)
+        x[o: o + len(c)] += c[: len(x) - o]
+    p = _pop(900, 250, 0.08) * 1.0
+    return reverb(np.concatenate([x, p, np.zeros(int(0.1 * SR))]), 0.2)
+
+
+def SFX_helmet():
+    """helm proyek mendarat: 'tonk' plastik keras"""
+    a = bell(420, 0.5, partials=((1, 1), (2.3, 0.5), (3.9, 0.25)), dec=0.08)
+    b = _pop(260, 110, 0.06) * 0.7
+    return reverb(ov(a * 0.7, b), 0.2)
+
+
+def SFX_hammer():
+    """ketok palu kecil (kartun)"""
+    a = bell(1250, 0.3, partials=((1, 1), (2.7, 0.4)), dec=0.05) * 0.6
+    b = _click(4000, 0.008)
+    return reverb(ov(a, b), 0.25)
+
+
 # =============================================================== musik latar
 BPM = MU["bpm"]
 BEAT = 60 / BPM

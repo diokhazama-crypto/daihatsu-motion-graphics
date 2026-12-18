@@ -17,7 +17,9 @@ import { Gluta } from "./Gluta";
 import { Lotion } from "./Lotion";
 import { FPink } from "./FPink";
 import { CharPick } from "./fpink/chars";
-import { CharPick2, CharPick3, CharPick4, HeroPick, HeroPickH } from "./fpink/chars2";
+import { CharPick2, CharPick3, CharPick4, ExprBoard, HeroPick, HeroPickH } from "./fpink/chars2";
+import { Komedo } from "./Komedo";
+import komedo from "./komedo.json";
 import fpink from "./fpink.json";
 import lotion from "./lotion.json";
 import gluta from "./gluta.json";
@@ -86,6 +88,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Gluta" component={Gluta} durationInFrames={gluta.durationInFrames} fps={gluta.fps} width={1080} height={1920} />
     <Composition id="Lotion" component={Lotion} durationInFrames={lotion.durationInFrames} fps={lotion.fps} width={1080} height={1920} />
     <Composition id="FPink" component={FPink} durationInFrames={fpink.durationInFrames} fps={fpink.fps} width={1080} height={1920} />
+    {/* Edukasi TikTok: "Komedo Hidung Balik Lagi" (tema mint kamar mandi, 30 fps) */}
+    <Composition id="Komedo" component={Komedo} durationInFrames={komedo.durationInFrames} fps={komedo.fps} width={1080} height={1920} />
+    <Composition id="KomedoChars" component={ExprBoard} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="CharPick" component={CharPick} durationInFrames={1} fps={30} width={1080} height={2100} />
     <Composition id="CharPick2" component={CharPick2} durationInFrames={1} fps={30} width={1080} height={2100} />
     <Composition id="CharPick3" component={CharPick3} durationInFrames={1} fps={30} width={1080} height={2100} />
