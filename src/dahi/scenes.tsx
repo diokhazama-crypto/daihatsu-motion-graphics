@@ -87,6 +87,46 @@ export const FaceMap: React.FC<{ t: number; zones?: Partial<Record<Zone, number>
   </g>
 );
 
+
+// ------------------------------------------------------------------ Sari besar (koordinat wajah Sari: pusat 0,0; poni s/d y≈-60; pipi ±86,80; dagu y≈150)
+const SP: Record<Zone, [number, number][]> = {
+  dahi: [[78, -64], [108, -34], [-96, -24], [-44, -30]],
+  pipi: [[-96, 50], [-70, 92], [100, 44], [80, 96]],
+  dagu: [[-20, 150], [26, 146], [-84, 118], [88, 116]],
+};
+const SZ: Record<Zone, string> = {
+  dahi: "M-130 -6 Q-120 -70 -40 -56 Q20 -110 80 -100 Q130 -70 132 -8 Q60 -24 0 -22 Q-60 -24 -130 -6 Z",
+  pipi: "M-134 20 Q-140 90 -96 124 Q-56 100 -60 40 Q-96 10 -134 20 Z M134 20 Q140 90 96 124 Q56 100 60 40 Q96 10 134 20 Z",
+  dagu: "M-104 100 Q-60 168 0 170 Q60 168 104 100 Q60 130 0 132 Q-60 130 -104 100 Z",
+};
+const BigSari: React.FC<{ t: number; x?: number; y?: number; s?: number; exp: string; pose: string; item?: React.ReactNode; zones?: Partial<Record<Zone, number>>; pimples?: Partial<Record<Zone, number>>; clipY?: number; id: string }> = ({
+  t, x = 540, y = 868, s = 1.26, exp, pose, item, zones = {}, pimples = {}, clipY = 1125, id,
+}) => (
+  <g>
+    <clipPath id={`bs${id}`}>
+      <rect x={0} y={560} width={1080} height={clipY - 560} />
+    </clipPath>
+    <g clipPath={`url(#bs${id})`}>
+      <g transform={`translate(${x} ${y + Math.sin(t * 2) * 4}) scale(${s}) rotate(${Math.sin(t * 1.5) * 1.5})`}>
+        <Sari t={t} o={OUTFIT} exp={exp} pose={pose} item={item} />
+        {(Object.keys(SZ) as Zone[]).map((z) => {
+          const p = zones[z] ?? 0;
+          if (p <= 0.01) return null;
+          return (
+            <g key={z} opacity={Math.min(1, p)}>
+              <path d={SZ[z]} fill={ZONES[z].c} opacity={0.28 + 0.1 * Math.sin(t * 5)} />
+              <path d={SZ[z]} fill="none" stroke={shade(ZONES[z].c, -0.2)} strokeWidth={3.5} strokeDasharray="10 8" strokeDashoffset={-t * 30} />
+            </g>
+          );
+        })}
+        {(Object.keys(SP) as Zone[]).flatMap((z) =>
+          SP[z].map(([px, py], i) => <Pimple key={z + i} x={px} y={py} s={0.85 * ip(pimples[z] ?? 0, [i * 0.2, i * 0.2 + 0.4], [0, 1]) * (1 + 0.06 * Math.sin(t * 6 + i))} />),
+        )}
+      </g>
+    </g>
+  </g>
+);
+
 const Label: React.FC<{ x: number; y: number; s: number; text: string; c: string; strike?: number; lx?: number; ly?: number }> = ({ x, y, s, text, c, strike = 0, lx, ly }) => {
   if (s <= 0.01) return null;
   const w = text.length * 19 + 40;
@@ -208,7 +248,7 @@ const Title: React.FC<{ t: number; t0: number; kicker: string; a: string; b: str
 
 const bob = (t: number, k = 1) => Math.sin(t * 2.2 * k) * 5;
 
-// ================================================================== 1. HOOK
+// ================================================================== 1. HOOK — wajah Sari besar, jerawat di dahinya
 export const Hook: React.FC<P> = ({ t }) => {
   const hot = ip(t, [EV.ketiga - 0.1, EV.ketiga + 0.15], [0, 1]);
   const z = spr(t, EV.dahi0 - 0.1, 9, 220);
@@ -216,32 +256,21 @@ export const Hook: React.FC<P> = ({ t }) => {
   return (
     <AbsoluteFill>
       <Stage2>
-        {/* peta wajah di kanan */}
-        <g transform={`translate(700 ${860 + bob(t)}) scale(${spr(t, -1, 11, 200) * 1.05})`}>
-          <circle r={220} fill="#fff" opacity={0.7} />
-          <FaceMap t={t} id="hkf" zones={{ dahi: 1, pipi: z, dagu: z }} pimples={{ dahi: 1 }} />
-          <Label x={0} y={-238} s={spr(t, -1, 10, 220)} text="DAHI = PENCERNAAN?" c={ZONES.dahi.c} lx={0} ly={-140} strike={0} />
-          <Label x={-170} y={190} s={spr(t, EV.cerna + 0.15, 10, 220)} text="PIPI = PARU?" c={ZONES.pipi.c} lx={-96} ly={40} />
-          <Label x={150} y={240} s={spr(t, EV.cerna + 0.35, 10, 220)} text="DAGU = ?" c={ZONES.dagu.c} lx={20} ly={140} />
-        </g>
-        {/* perut cemberut ditandai ? */}
-        <g transform={`translate(920 ${640 + bob(t, 1.3)}) rotate(${Math.sin(t * 3) * 6}) scale(${spr(t, EV.cerna - 0.1, 9, 240) * 0.62})`}>
-          <Stomach />
+        <circle cx={540} cy={860} r={300} fill="#fff" opacity={0.55} />
+        <BigSari t={t} id="hk" exp={exp} pose={t < EV.ada ? "pointR" : "chin"} zones={{ dahi: 1, pipi: z * 0.8, dagu: z * 0.8 }} pimples={{ dahi: 1 }} />
+        {/* label menunjuk ke wajah */}
+        <Label x={230} y={720} s={spr(t, -1, 10, 220)} text="DAHI = PENCERNAAN?" c={ZONES.dahi.c} lx={450} ly={790} />
+        <Label x={190} y={930} s={spr(t, EV.cerna + 0.15, 10, 220)} text="PIPI = PARU?" c={ZONES.pipi.c} lx={430} ly={950} />
+        <Label x={850} y={1040} s={spr(t, EV.cerna + 0.35, 10, 220)} text="DAGU = ?" c={ZONES.dagu.c} lx={600} ly={1050} />
+        {/* perut cemberut kecil */}
+        <g transform={`translate(860 ${730 + Math.sin(t * 2.8) * 6}) rotate(${Math.sin(t * 3) * 6}) scale(${spr(t, EV.cerna - 0.1, 9, 240) * 0.55})`}>
+          <circle r={110} fill="#fff" stroke={INK} strokeWidth={5} />
+          <Stomach s={1} />
           <text x={70} y={-50} fontFamily={SERIF} fontStyle="italic" fontWeight={700} fontSize={90} fill={DH.coral} stroke={INK} strokeWidth={3}>
             ?
           </text>
         </g>
-        {/* Sari: kemeja kuliah, nunjuk jerawat di dahinya */}
-        <clipPath id="dhk">
-          <rect x={0} y={560} width={1080} height={560} />
-        </clipPath>
-        <g clipPath="url(#dhk)">
-          <g transform={`translate(250 ${890 + bob(t)}) scale(0.8) rotate(${Math.sin(t * 1.6) * 2})`}>
-            <Sari t={t} o={OUTFIT} exp={exp} pose={t < EV.ada ? "point" : "chin"} />
-            <Pimple x={34} y={-92} s={1.3 * (1 + 0.12 * Math.sin(t * 6))} />
-          </g>
-        </g>
-        <Burst t={t} t0={EV.masalah} x={920} y={640} c={DH.sun} n={9} r={120} />
+        <Burst t={t} t0={EV.masalah} x={860} y={720} c={DH.sun} n={9} r={110} />
         <LockStrip t={t} hot={hot} color={DH.teal} title="3 FAKTA" sub={["soal letak jerawat", "no. 3 paling banyak yang nggak tahu"]} />
         <CommentSticker t={t} t0={EV.ketiga + 0.3} x={560} y={1078} text="Tebak fakta no. 3?" word="" line2="tulis tebakanmu di komen" color={DH.teal} tail="down" />
       </Stage2>
@@ -250,42 +279,42 @@ export const Hook: React.FC<P> = ({ t }) => {
   );
 };
 
-// ================================================================== 2. DIET KETAT
+// ================================================================== 2. DIET KETAT — objek besar di tengah (tanpa karakter)
 export const Diet: React.FC<P> = ({ t }) => {
   const s0 = ST.diet;
   const cross = ip(t, [EV.ketat - 0.05, EV.ketat + 0.3], [0, 1], E.io);
   const kg = ip(t, [EV.diet, EV.dahi1 + 0.4], [58.4, 56.9]);
-  const exp = t < EV.ketat ? "proud" : t < EV.pernah - 0.05 ? "sad" : "shy";
+  const swap = ip(t, [EV.diet - 0.1, EV.diet + 0.4], [0, 1], E.io);
   return (
     <AbsoluteFill>
       <Stage2>
-        {/* piring salad */}
-        <g transform={`translate(640 ${800 + bob(t)}) scale(${spr(t, s0 + 0.1, 10, 220)})`}>
-          <Plate t={t} s={1.15} />
-          <Tag x={0} y={-110} text="DIET KETAT" bg={DH.teal} s={spr(t, EV.diet, 9, 260)} rot={-3} />
-        </g>
-        {/* gorengan dicoret */}
-        <g transform={`translate(860 ${1010 + bob(t, 1.2)}) scale(${spr(t, EV.diet + 0.2, 10, 220) * 0.9})`}>
+        <circle cx={540} cy={860} r={290} fill="#fff" opacity={0.5} stroke="#E9DFF2" strokeWidth={3} strokeDasharray="10 12" />
+        {/* gorengan keluar (dicoret), salad masuk */}
+        <g transform={`translate(${540 - swap * 330} ${820 - swap * 120}) scale(${1.9 - swap * 1.1})`}>
           <Gorengan />
           <g opacity={cross > 0 ? 1 : 0}>
-            <path d={`M-90 -50 L${-90 + 180 * cross} ${-50 + 120 * cross}`} stroke={K.red} strokeWidth={16} strokeLinecap="round" />
-            <path d={`M90 -50 L${90 - 180 * cross} ${-50 + 120 * cross}`} stroke={K.red} strokeWidth={16} strokeLinecap="round" />
+            <path d={`M-90 -60 L${-90 + 180 * cross} ${-60 + 130 * cross}`} stroke={K.red} strokeWidth={18} strokeLinecap="round" />
+            <path d={`M90 -60 L${90 - 180 * cross} ${-60 + 130 * cross}`} stroke={K.red} strokeWidth={18} strokeLinecap="round" />
           </g>
         </g>
-        {/* timbangan */}
-        <g transform={`translate(560 ${1030 + bob(t, 0.8)}) scale(${spr(t, EV.diet + 0.35, 10, 220) * 0.85})`}>
+        <g transform={`translate(${560 + (1 - swap) * 420} ${880}) scale(${0.6 + swap * 1.3}) rotate(${(1 - swap) * 20})`} opacity={Math.min(1, swap * 2)}>
+          <Plate t={t} />
+          {/* garpu menancap */}
+          <g transform="translate(110 -70) rotate(28)">
+            <path d="M0 40 L0 -60" stroke="#9AA7B8" strokeWidth={10} strokeLinecap="round" />
+            <path d="M-14 -60 L-14 -96 M0 -60 L0 -100 M14 -60 L14 -96 M-14 -60 Q0 -46 14 -60" fill="none" stroke="#9AA7B8" strokeWidth={6} strokeLinecap="round" />
+          </g>
+        </g>
+        <g transform={`translate(830 ${1090 + Math.sin(t * 2) * 5}) scale(${spr(t, EV.ketat + 0.2, 10, 220) * 0.85})`}>
           <Scale v={kg} />
+          <path d="M-60 -60 L-60 -96 M-74 -82 L-60 -100 L-46 -82" fill="none" stroke={DH.teal} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" transform="rotate(180 -60 -78)" />
         </g>
-        {/* Sari kaos rumah, pegang garpu (versi piring) */}
-        <g transform={`translate(230 ${920 + bob(t)}) scale(0.72) rotate(${Math.sin(t * 1.7) * 3})`}>
-          <Sari t={t} o={OUTFIT} exp={exp} pose={t < EV.pernah - 0.05 ? "holdR" : "mouth"}
-            item={t < EV.pernah - 0.05 ? <g transform="rotate(-20)"><path d="M0 40 L0 -60" stroke="#9AA7B8" strokeWidth={10} strokeLinecap="round" /><path d="M-14 -60 L-14 -96 M0 -60 L0 -100 M14 -60 L14 -96 M-14 -60 Q0 -46 14 -60" fill="none" stroke="#9AA7B8" strokeWidth={6} strokeLinecap="round" /><circle cx={0} cy={-104} r={14} fill="#7BCB5A" stroke={INK} strokeWidth={3} /></g> : undefined} />
-          <Pimple x={34} y={-92} s={1.2} />
-        </g>
-        <Burst t={t} t0={EV.ketat} x={860} y={1000} c={K.red} n={9} r={110} />
+        <Tag x={700} y={660} text="DIET KETAT" bg={DH.teal} s={spr(t, EV.diet, 9, 260)} rot={-3} />
+        <Tag x={300} y={1100} text={"GARA-GARA JERAWAT"} bg={DH.coral} s={spr(t, EV.gara, 9, 260)} rot={3} size={22} />
+        <Burst t={t} t0={EV.ketat} x={300} y={760} c={K.red} n={9} r={110} />
         <CommentSticker t={t} t0={EV.pernah - 0.05} x={560} y={1220} text="Kamu pernah percaya juga?" word="PERNAH" color={DH.teal} rot={2} />
       </Stage2>
-      <Title t={t} t0={s0 + 0.05} kicker="KEBIASAAN" a="Langsung" b="diet ketat" />
+      <Title t={t} t0={s0 + 0.05} kicker="TERUS…" a="Langsung" b="diet ketat?" />
     </AbsoluteFill>
   );
 };
@@ -305,7 +334,7 @@ export const Peta: React.FC<P> = ({ t }) => {
   return (
     <AbsoluteFill>
       <Stage2>
-        <g transform={`translate(540 ${850 + bob(t)})`}>
+        <g transform={`translate(540 ${895 + bob(t)}) scale(1.16)`}>
           {/* kertas "peta wajah" robek jadi dua */}
           {[-1, 1].map((sg) => (
             <g key={sg} transform={`translate(${sg * tear * 60} ${tear * 30}) rotate(${sg * tear * 9})`}>
@@ -341,9 +370,6 @@ export const Peta: React.FC<P> = ({ t }) => {
             </text>
           </Magnifier>
         </g>
-        <g transform={`translate(170 ${1040 + bob(t)}) scale(0.5)`}>
-          <Sari t={t} o={OUTFIT} exp={t < EV.belum ? "shock" : "disgust"} pose="shrug" />
-        </g>
       </Stage2>
       <Title t={t} t0={s0 + 0.05} kicker="FAKTANYA" a="Peta wajah" b="belum terbukti" />
     </AbsoluteFill>
@@ -363,18 +389,18 @@ export const Ternyata: React.FC<P> = ({ t }) => {
   return (
     <AbsoluteFill>
       <Stage2>
-        <g transform={`translate(540 ${860 + bob(t)})`}>
-          <g transform="scale(0.85)">
+        <g transform={`translate(540 ${880 + bob(t)})`}>
+          <g transform="scale(1.5)">
             <FaceMap t={t} id="tnf" pimples={{ dahi: ip(t, [EV.letak2, EV.letak2 + 0.6], [0, 1]), pipi: ip(t, [EV.letak2 + 0.3, EV.letak2 + 0.9], [0, 1]), dagu: ip(t, [EV.letak2 + 0.5, EV.letak2 + 1.1], [0, 1]) }} />
           </g>
           {HABITS.map((h, i) => {
             const p = spr(t, EV.kebiasaan + i * 0.16, 9, 240);
             const ang = (h.a * Math.PI) / 180;
-            const x = Math.cos(ang) * h.r * 1.25, y = Math.sin(ang) * h.r * 0.72;
+            const x = Math.cos(ang) * h.r * 1.45, y = Math.sin(ang) * h.r * 0.95;
             return (
               <g key={i} opacity={Math.min(1, p * 2)}>
                 <path d={`M${x * 0.42} ${y * 0.42} L${x * 0.82} ${y * 0.82}`} stroke={INK} strokeWidth={4} strokeDasharray="8 7" />
-                <g transform={`translate(${x} ${y + Math.sin(t * 2.5 + i) * 6}) scale(${p})`}>
+                <g transform={`translate(${x} ${y + Math.sin(t * 2.5 + i) * 6}) scale(${p * 1.2})`}>
                   <circle r={70} fill="#fff" stroke={INK} strokeWidth={5} />
                   {h.k === "poni" ? <g transform="scale(0.5)"><Jar c="#FFCF7A" label="POMADE" /></g> : null}
                   {h.k === "hp" ? <Phone s={0.5} /> : null}
@@ -386,22 +412,18 @@ export const Ternyata: React.FC<P> = ({ t }) => {
           })}
         </g>
         {/* organ dalam dicoret */}
-        <g transform={`translate(540 1090) scale(${spr(t, EV.bukan - 0.15, 9, 240) * 0.56})`}>
+        <g transform={`translate(540 1110) scale(${spr(t, EV.bukan - 0.15, 9, 240) * 0.5})`}>
           <NoSign p={no}>
             <Stomach s={0.7} />
           </NoSign>
         </g>
-        <Tag x={540} y={640} text="KEBIASAAN SEHARI-HARI" bg={DH.teal} s={spr(t, EV.sehari - 0.1, 9, 240)} size={26} />
-        <g transform={`translate(150 ${1090 + bob(t)}) scale(0.42)`}>
-          <Sari t={t} o={OUTFIT} exp={t < EV.kebiasaan ? "think" : "happy"} pose={t < EV.kebiasaan ? "chin" : "point"} />
-        </g>
+        <Tag x={540} y={630} text="KEBIASAAN SEHARI-HARI" bg={DH.teal} s={spr(t, EV.sehari - 0.1, 9, 240)} size={26} />
       </Stage2>
       <Title t={t} t0={s0 + 0.05} kicker="TERNYATA" a="Letaknya nunjukin" b="kebiasaanmu" />
     </AbsoluteFill>
   );
 };
 
-// ================================================================== 6. 3 LANGKAH
 const HormoneWave: React.FC<{ t: number; p: number }> = ({ t, p }) => {
   const pts = Array.from({ length: 41 }, (_, i) => {
     const x = -200 + i * 10;
@@ -425,130 +447,111 @@ const HormoneWave: React.FC<{ t: number; p: number }> = ({ t, p }) => {
   );
 };
 
+// ================================================================== 6. 3 FAKTA — Sari besar memeragakan tiap fakta
 export const Langkah: React.FC<P> = ({ t }) => {
   const s0 = ST.langkah, e = EN.langkah;
   const o = [EV.satu, EV.dua, EV.tiga];
-  const w1 = span(t, s0 + 0.1, o[1] - 0.1), w2 = span(t, o[1] - 0.05, o[2] - 0.1), w3 = span(t, o[2] - 0.05, e + 0.5);
-  const bangs = ip(t, [EV.poni - 0.2, EV.poni + 0.4], [0, 1], E.out);
-  const drip = (k: number) => ip(t, [EV.minyak + k * 0.35, EV.minyak + k * 0.35 + 0.9], [0, 1], E.in);
-  const germ = (t0: number) => spr(t, t0, 9, 260);
+  const step = t < o[1] - 0.1 ? 0 : t < o[2] - 0.1 ? 1 : 2;
+  const w = [span(t, s0 + 0.1, o[1] - 0.1), span(t, o[1] - 0.05, o[2] - 0.1), span(t, o[2] - 0.05, e + 0.5)];
+  const drip = (k: number) => ip(t, [EV.minyak + k * 0.35, EV.minyak + k * 0.35 + 1], [0, 1], E.in);
+  const TT: [string, string, string][] = [["FAKTA 1 · DAHI", "Poni & produk", "rambut nempel"], ["FAKTA 2 · PIPI", "HP, bantal,", "masker kotor"], ["FAKTA 3 · DAGU", "Rahang & dagu:", "hormon"]];
+  const phone = <g transform="rotate(10) scale(0.42)"><Phone glow={0.5 + 0.5 * Math.sin(t * 4)} /></g>;
   return (
     <AbsoluteFill>
       <Stage2>
-        {/* 1: poni + minyak rambut */}
-        {w1 > 0.01 ? (
-          <g opacity={w1}>
-            <StepHead t={t} t0={EV.satu + 0.05} n={1} text="DAHI: PONI & PRODUK RAMBUT" color={ZONES.dahi.c} />
-            <g transform={`translate(640 ${880 + bob(t)}) scale(1.0)`}>
-              <FaceMap t={t} id="l1f" bangs={bangs} zones={{ dahi: ip(t, [EV.nempel, EV.nempel + 0.3], [0, 1]) }} pimples={{ dahi: ip(t, [EV.nempel, EV.nempel + 0.8], [0, 1]) }} />
-              {/* tetes minyak bening menetes dari poni */}
-              {[[-60, -80], [10, -84], [70, -78]].map(([x, y], k) => {
-                const d = drip(k);
-                if (d <= 0) return null;
-                return (
-                  <g key={k} transform={`translate(${x} ${y + d * 50}) scale(${0.6 + 0.4 * Math.min(1, d * 3)} ${1 + d * 0.2})`} opacity={1 - ip(d, [0.85, 1], [0, 1])}>
-                    <path d="M0 -16 Q12 0 10 8 Q8 18 0 18 Q-8 18 -10 8 Q-12 0 0 -16 Z" fill="#FFE59A" stroke={shade("#FFC93C", -0.3)} strokeWidth={2.5} />
-                    <circle cx={-3} cy={6} r={3} fill="#fff" opacity={0.9} />
-                  </g>
-                );
-              })}
-            </g>
-            <g transform={`translate(860 ${700 + bob(t, 1.3)}) rotate(12) scale(${spr(t, EV.minyak - 0.15, 9, 240) * 0.6})`}>
-              <Jar c="#FFCF7A" label="POMADE" open={ip(t, [EV.minyak, EV.minyak + 0.4], [0, 1])} />
-            </g>
-            <g transform={`translate(190 ${960 + bob(t)}) scale(0.56)`}>
-              <Sari t={t} o={OUTFIT} exp={t < EV.nempel ? "think" : "shock"} pose={t < EV.nempel ? "chin" : "facepalm"} />
-            </g>
-          </g>
-        ) : null}
-        {/* 2: HP, sarung bantal, masker */}
-        {w2 > 0.01 ? (
-          <g opacity={w2}>
-            <StepHead t={t} t0={EV.dua + 0.05} n={2} text="PIPI: HP, BANTAL, MASKER" color={ZONES.pipi.c} />
-            <g transform={`translate(560 ${900 + bob(t)}) scale(0.95)`}>
-              <FaceMap t={t} id="l2f" zones={{ pipi: 1 }} pimples={{ pipi: ip(t, [EV.diganti - 0.3, EV.diganti + 0.6], [0, 1]) }} />
-            </g>
-            {[
-              { k: "hp", x: 220, y: 760, t0: EV.layar },
-              { k: "bantal", x: 860, y: 760, t0: EV.sarung },
-              { k: "masker", x: 860, y: 1030, t0: EV.masker },
-            ].map((it, i) => {
-              const p = spr(t, it.t0 - 0.1, 9, 240);
+        <circle cx={540} cy={870} r={300} fill="#fff" opacity={0.5} />
+        {/* 1: dahi — poni, minyak rambut menetes ke dahi */}
+        {w[0] > 0.01 ? (
+          <g opacity={w[0]}>
+            <BigSari t={t} id="l1" exp={t < EV.nempel ? "think" : "shock"} pose={t < EV.produk ? "pointR" : "facepalm"} zones={{ dahi: ip(t, [EV.nempel - 0.2, EV.nempel + 0.2], [0, 1]) }} pimples={{ dahi: ip(t, [EV.nempel, EV.nempel + 0.8], [0, 1]) }} />
+            {[[440, 800], [560, 790], [650, 800]].map(([x, y], k) => {
+              const d = drip(k);
+              if (d <= 0 || d >= 1) return null;
               return (
-                <g key={i} transform={`translate(${it.x} ${it.y + Math.sin(t * 2.4 + i) * 6}) rotate(${Math.sin(t * 2 + i) * 5}) scale(${p})`}>
-                  {it.k === "hp" ? <Phone s={0.9} glow={0.5 + 0.5 * Math.sin(t * 4)} /> : null}
-                  {it.k === "bantal" ? <Pillow s={0.72} /> : null}
-                  {it.k === "masker" ? <Mask s={0.8} /> : null}
-                  {[0, 1, 2].map((g) => (
-                    <Germ key={g} t={t} i={i * 3 + g} x={-40 + g * 40} y={-20 + (g % 2) * 34} s={germ(it.t0 + 0.2 + g * 0.1) * 0.8} />
-                  ))}
+                <g key={k} transform={`translate(${x} ${y + d * 60}) scale(${0.8 + 0.4 * Math.min(1, d * 3)} ${1 + d * 0.2})`} opacity={1 - ip(d, [0.85, 1], [0, 1])}>
+                  <path d="M0 -16 Q12 0 10 8 Q8 18 0 18 Q-8 18 -10 8 Q-12 0 0 -16 Z" fill="#FFE59A" stroke="#C99A2E" strokeWidth={2.5} />
+                  <circle cx={-3} cy={6} r={3} fill="#fff" />
                 </g>
               );
             })}
-            {/* kuman pindah ke pipi */}
-            {[0, 1, 2, 3].map((g) => {
-              const a = ip(t, [EV.diganti - 0.6 + g * 0.1, EV.diganti + 0.1 + g * 0.1], [0, 1], E.io);
-              if (a <= 0 || a >= 1) return null;
-              const sx = g % 2 ? 860 : 220, sy = 760, ex = g % 2 ? 650 : 470, ey = 930;
-              return <Germ key={g} t={t} i={g + 10} x={sx + (ex - sx) * a} y={sy + (ey - sy) * a - Math.sin(a * Math.PI) * 80} s={0.6} />;
-            })}
-            <Tag x={540} y={1060} text="JARANG DIGANTI" bg={K.red} s={spr(t, EV.diganti, 9, 260)} size={24} rot={-3} />
-            <g transform={`translate(170 ${1060 + bob(t)}) scale(0.42)`}>
-              <Sari t={t} o={OUTFIT} exp={t < EV.diganti ? "neutral" : "disgust"} pose="holdR" item={<g transform="scale(0.55)"><Phone /></g>} />
+            <g transform={`translate(860 ${760 + bob(t, 1.3)}) rotate(12) scale(${spr(t, EV.minyak - 0.15, 9, 240) * 0.55})`}>
+              <Jar c="#FFCF7A" label="POMADE" open={ip(t, [EV.minyak, EV.minyak + 0.4], [0, 1])} />
             </g>
+            <Tag x={250} y={1010} text="PONI + MINYAK RAMBUT" bg={ZONES.dahi.c} fg={INK} s={spr(t, EV.poni, 9, 260)} size={24} rot={-2} />
           </g>
         ) : null}
-        {/* 3: dagu & rahang — hormon */}
-        {w3 > 0.01 ? (
-          <g opacity={w3}>
-            <StepHead t={t} t0={EV.tiga + 0.05} n={3} text="DAGU & RAHANG: HORMON" color={ZONES.dagu.c} />
-            <g transform={`translate(300 ${850 + bob(t)}) scale(0.78)`}>
-              <FaceMap t={t} id="l3f" zones={{ dagu: spr(t, EV.dagu - 0.1, 9, 240) }} pimples={{ dagu: ip(t, [EV.rahang - 0.1, EV.rahang + 0.7], [0, 1]) }} />
-            </g>
-            <g transform={`translate(780 ${770 + bob(t, 1.2)}) scale(${spr(t, EV.hormon - 0.15, 9, 240) * 0.62})`}>
+        {/* 2: pipi — HP, sarung bantal, masker */}
+        {w[1] > 0.01 ? (
+          <g opacity={w[1]}>
+            <BigSari t={t} id="l2" exp={t < EV.diganti ? "neutral" : "disgust"} pose="holdR" item={t < EV.sarung ? phone : undefined} zones={{ pipi: ip(t, [EV.pipi - 0.1, EV.pipi + 0.3], [0, 1]) }} pimples={{ pipi: ip(t, [EV.diganti - 0.3, EV.diganti + 0.6], [0, 1]) }} />
+            {[
+              { k: "bantal", x: 200, y: 760, t0: EV.sarung },
+              { k: "masker", x: 880, y: 760, t0: EV.masker },
+            ].map((it, i) => {
+              const p = spr(t, it.t0 - 0.1, 9, 240);
+              return (
+                <g key={i} transform={`translate(${it.x} ${it.y + Math.sin(t * 2.4 + i) * 6}) rotate(${Math.sin(t * 2 + i) * 5}) scale(${p * 0.55})`}>
+                  <circle r={150} fill="#fff" stroke={INK} strokeWidth={6} />
+                  {it.k === "bantal" ? <Pillow s={0.85} /> : <Mask s={1} />}
+                  {[0, 1, 2].map((g) => <Germ key={g} t={t} i={i * 3 + g} x={-50 + g * 50} y={-30 + (g % 2) * 50} s={spr(t, it.t0 + 0.2 + g * 0.1, 9, 260)} />)}
+                </g>
+              );
+            })}
+            {[0, 1, 2, 3].map((g) => {
+              const a = ip(t, [EV.diganti - 0.5 + g * 0.1, EV.diganti + 0.2 + g * 0.1], [0, 1], E.io);
+              if (a <= 0 || a >= 1) return null;
+              const sx = g % 2 ? 880 : 200, ex = g % 2 ? 660 : 420;
+              return <Germ key={g} t={t} i={g + 10} x={sx + (ex - sx) * a} y={760 + 220 * a - Math.sin(a * Math.PI) * 80} s={0.7} />;
+            })}
+            <Tag x={540} y={1060} text="JARANG DIGANTI" bg={K.red} s={spr(t, EV.diganti, 9, 260)} size={24} rot={-3} />
+          </g>
+        ) : null}
+        {/* 3: dagu & rahang — hormon menjelang haid */}
+        {w[2] > 0.01 ? (
+          <g opacity={w[2]}>
+            <BigSari t={t} id="l3" exp={t < EV.haid ? "pain" : "relief"} pose={t < EV.haid ? "chin" : "cheeks"} zones={{ dagu: spr(t, EV.dagu - 0.1, 9, 240) }} pimples={{ dagu: ip(t, [EV.rahang - 0.1, EV.rahang + 0.7], [0, 1]) }} />
+            <g transform={`translate(830 ${700 + bob(t, 1.2)}) scale(${spr(t, EV.hormon - 0.15, 9, 240) * 0.48})`}>
               <HormoneWave t={t} p={ip(t, [EV.hormon, EV.haid + 0.3], [0, 1], E.io)} />
             </g>
-            <g transform={`translate(860 ${985 + bob(t, 0.9)}) rotate(5) scale(${spr(t, EV.haid - 0.2, 9, 240) * 0.5})`}>
+            <g transform={`translate(200 ${740 + bob(t, 0.9)}) rotate(-5) scale(${spr(t, EV.haid - 0.2, 9, 240) * 0.5})`}>
               <Calendar title="HAID" n={ip(t, [EV.haid, EV.haid + 0.6], [0, 5]) | 0} days={14} c="#E8536A" />
-            </g>
-            <g transform={`translate(600 ${1005 + bob(t)}) scale(0.36)`}>
-              <Sari t={t} o={OUTFIT} exp={t < EV.haid ? "pain" : "relief"} pose={t < EV.haid ? "cheeks" : "thumb"} />
             </g>
           </g>
         ) : null}
         <StepStrip t={t} t0={s0} opens={o} labels={["RAMBUT", "BARANG", "HORMON"]} color={DH.teal} title="3 FAKTA" end={e} />
       </Stage2>
-      <Title t={t} t0={s0 + 0.05} kicker="LETAK = PENYEBAB" a="Cek letak" b="jerawatmu" />
+      <Title key={step} t={t} t0={step === 0 ? s0 + 0.05 : o[step] - 0.1} kicker={TT[step][0]} a={TT[step][1]} b={TT[step][2]} />
     </AbsoluteFill>
   );
 };
 
-// ================================================================== 7. PUNCHLINE
+// ================================================================== 7. PUNCHLINE — Sari besar peluk bantal berkuman
 export const Punch: React.FC<P> = ({ t }) => {
   const s0 = ST.punch;
-  const flip = ip(t, [EV.cek - 0.1, EV.cek + 0.3], [0, 1], E.io);
+  const pil = spr(t, EV.cek - 0.15, 9, 240);
   return (
     <AbsoluteFill>
       <Stage2>
-        <g transform={`translate(300 ${820 + bob(t)}) scale(${spr(t, s0 + 0.05, 9, 240)})`} opacity={1 - flip * 0.45}>
-          <circle r={150} fill="#fff" stroke={INK} strokeWidth={5} />
-          <Stomach s={1.25} mood="happy" />
-          <Tag x={0} y={190} text="PERUT AMAN" bg={DH.teal} s={spr(t, EV.perut, 9, 260)} size={24} />
+        <circle cx={540} cy={860} r={300} fill="#fff" opacity={0.55} />
+        <BigSari t={t} id="pn" exp={t < EV.cek ? "smug" : "laugh"} pose={t < EV.cek ? "pointL" : "none"} pimples={{ pipi: 1 }} clipY={1240} />
+        {/* perut tersenyum kecil */}
+        <g transform={`translate(200 ${720 + Math.sin(t * 2.4) * 6}) scale(${spr(t, s0 + 0.05, 9, 240) * 0.55})`} opacity={1 - pil * 0.4}>
+          <circle r={110} fill="#fff" stroke={INK} strokeWidth={5} />
+          <Stomach s={1} mood="happy" />
         </g>
-        <g transform={`translate(760 ${840 + bob(t, 1.2)}) scale(${spr(t, EV.cek - 0.15, 9, 240)}) rotate(${-4 + Math.sin(t * 2) * 3})`}>
-          <Pillow s={1.1} />
+        <Tag x={200} y={830} text="PERUT AMAN" bg={DH.teal} s={spr(t, EV.perut, 9, 260)} size={22} />
+        {/* bantal dipeluk di depan badan */}
+        <g transform={`translate(540 ${1120 - pil * 40}) rotate(${-3 + Math.sin(t * 2) * 2}) scale(${pil * 1.05})`}>
+          <Pillow />
           {[0, 1, 2, 3, 4].map((g) => (
             <Germ key={g} t={t} i={g} x={-100 + g * 50} y={-20 + (g % 2) * 40} s={spr(t, EV.bantalmu - 0.1 + g * 0.08, 9, 260) * 0.9} />
           ))}
-          <g transform={`translate(110 -110) scale(0.45)`}>
-            <Magnifier id="pnm" r={100}>
-              <rect x={-110} y={-110} width={220} height={220} fill="#FFE3A8" />
-              <Germ t={t} i={9} x={0} y={0} s={2} />
-            </Magnifier>
-          </g>
         </g>
-        <g transform={`translate(540 ${1070 + bob(t)}) scale(0.5)`}>
-          <Sari t={t} o={OUTFIT} exp={t < EV.cek ? "smug" : "laugh"} pose={t < EV.cek ? "pointL" : "pointR"} />
+        <g transform={`translate(870 ${1000 + Math.sin(t * 1.7) * 6}) scale(${spr(t, EV.bantalmu, 9, 240) * 0.45})`}>
+          <Magnifier id="pnm" r={100}>
+            <rect x={-110} y={-110} width={220} height={220} fill="#FFE3A8" />
+            <Germ t={t} i={9} x={0} y={0} s={2} />
+          </Magnifier>
         </g>
       </Stage2>
       <Title t={t} t0={s0 + 0.05} kicker="JADI" a="Jangan salahkan perut," b="cek sarung bantal!" />

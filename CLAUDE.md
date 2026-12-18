@@ -71,6 +71,12 @@ Bandingkan jumlah komen setelah 48 jam sebelum mengubah aturan ini.
 - **Bentuk harus rapi dan mulus.** Jangan mendeformasi bentuk per titik (tetes/cairan "goyang" lewat path yang berubah tiap frame) — pengguna menilai itu "peyot, kayak AI". Gerak hidup cukup lewat transform (squash & stretch, scale, rotate, flip), partikel, jejak gerak, riak, kilau.
 - **Karakter Sari** (`src/sari/Sari.tsx`): dalam **satu video pakai satu baju utama** (mis. satu baju formal/kuliah untuk "sehari") — jangan gonta-ganti baju tiap adegan.
   Ganti baju hanya kalau cerita benar-benar butuh (mis. adegan tidur). **Video baru = baju beda** dari video sebelumnya. Ekspresi & pose tetap berubah per adegan; bando/handuk/keringat hanya kalau cocok.
+- **Gaya = video GPT "Foundation-Pink" (acuan utama, 6,3k tayangan), hanya karakternya Sari.** Komposisi per adegan:
+  - **Hook**: Sari setengah badan BESAR di tengah (kepala ±40% lebar layar, x≈540), masalah digambar langsung di wajah/badannya, label menunjuk ke wajah, slot 1-2-3 di bawah.
+  - **Kebiasaan keliru**: objek kebiasaannya besar di tengah (mis. deret shade + keranjang), tanpa karakter.
+  - **Penyebab / "ternyata" / analogi**: close-up detail TANPA karakter (tetes + partikel oksidasi, bola "?", potongan lapisan kulit dengan sel & kelenjar, sinar pantul, pantai pasir kering vs basah).
+  - **Langkah 1-2-3**: Sari setengah badan BESAR sedang melakukan langkahnya (pegang cermin, swatch di rahang), prop kecil di sampingnya; judul atas berganti "LANGKAH n" + kalimat langkah; pelacak 3 langkah tetap di bawah.
+  - **Jangan** Sari kecil di pojok dengan produk besar di samping — pengguna menilai itu salah.
 - 60 fps (permintaan pengguna sejak 19 Des; `finish(..., fps=60)`), 1080×1920. Zona aman TikTok: judul y≈280–600, konten y≈600–1230, caption mulai y≈1310, hindari x>940 (ikon kanan).
 
 ## Pipeline
