@@ -1,6 +1,6 @@
 {
- "fps": 30,
- "durationInFrames": 1472,
+ "fps": 60,
+ "durationInFrames": 2945,
  "end": 49.08,
  "vo": "assets/kadaluarsa_vo_fit.wav",
  "audio": "kadaluarsa_audio.wav",

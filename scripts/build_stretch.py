@@ -81,4 +81,4 @@ s(EV["kamu"], "ui_bloop", -9); s(EV["tim1"], "pluck_1", -6, -0.4); s(EV["atau"],
 s(EV["komen"], "stinger", -5); s(EV["komen"] + 0.2, "save_chime", -8)
 MUSIC = {"bpm": 98, "prog": [[45, 48, 52, 57], [41, 45, 48, 53], [48, 52, 55, 60], [43, 47, 50, 55]], "drums_in": 0.0,
          "lift": EV["satu"], "gate": [EV["salah"], EV["salah"] + 0.9]}
-finish(NAME, {k: round(v, 3) for k, v in EV.items()} | {"komenx": 999.0}, SC, words, EMPH, s, vo_end, MUSIC, fps=30)
+finish(NAME, {k: round(v, 3) for k, v in EV.items()} | {"komenx": 999.0}, SC, words, EMPH, s, vo_end, MUSIC, fps=60)

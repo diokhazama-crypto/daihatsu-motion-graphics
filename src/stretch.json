@@ -1,6 +1,6 @@
 {
- "fps": 30,
- "durationInFrames": 1472,
+ "fps": 60,
+ "durationInFrames": 2945,
  "end": 49.08,
  "vo": "assets/stretch_vo_fit.wav",
  "audio": "stretch_audio.wav",

@@ -1,6 +1,6 @@
 {
- "fps": 30,
- "durationInFrames": 1372,
+ "fps": 60,
+ "durationInFrames": 2744,
  "end": 45.74,
  "vo": "assets/dahi_vo_fit.wav",
  "audio": "dahi_audio.wav",
