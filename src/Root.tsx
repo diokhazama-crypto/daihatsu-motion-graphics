@@ -17,7 +17,7 @@ import { Gluta } from "./Gluta";
 import { Lotion } from "./Lotion";
 import { FPink } from "./FPink";
 import { CharPick } from "./fpink/chars";
-import { CharPick2, CharPick3 } from "./fpink/chars2";
+import { CharPick2, CharPick3, CharPick4 } from "./fpink/chars2";
 import fpink from "./fpink.json";
 import lotion from "./lotion.json";
 import gluta from "./gluta.json";
@@ -89,6 +89,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="CharPick" component={CharPick} durationInFrames={1} fps={30} width={1080} height={2100} />
     <Composition id="CharPick2" component={CharPick2} durationInFrames={1} fps={30} width={1080} height={2100} />
     <Composition id="CharPick3" component={CharPick3} durationInFrames={1} fps={30} width={1080} height={2100} />
+    <Composition id="CharPick4" component={CharPick4} durationInFrames={1} fps={30} width={1080} height={2100} />
     <Composition id="AcneFix" component={AcneFix} durationInFrames={acne.durationInFrames} fps={acne.fps} width={1080} height={1920} />
     {/* Edukasi TikTok: "Rambut Rontok Tiap Keramas?" (60 fps) */}
     <Composition id="HairFall" component={HairFall} durationInFrames={hair.durationInFrames} fps={hair.fps} width={1080} height={1920} />
