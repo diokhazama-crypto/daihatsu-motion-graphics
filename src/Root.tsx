@@ -18,6 +18,8 @@ import { Gluta } from "./Gluta";
 import { Lotion } from "./Lotion";
 import { FPink } from "./FPink";
 import { Stretch } from "./Stretch";
+import { Dahi } from "./Dahi";
+import dahi from "./dahi.json";
 import stretch from "./stretch.json";
 import { CharPick } from "./fpink/chars";
 import { CharPick2, CharPick3, CharPick4, HeroPick, HeroPickH } from "./fpink/chars2";
@@ -90,6 +92,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Lotion" component={Lotion} durationInFrames={lotion.durationInFrames} fps={lotion.fps} width={1080} height={1920} />
     <Composition id="FPink" component={FPink} durationInFrames={fpink.durationInFrames} fps={fpink.fps} width={1080} height={1920} />
     <Composition id="Stretch" component={Stretch} durationInFrames={stretch.durationInFrames} fps={stretch.fps} width={1080} height={1920} />
+    <Composition id="Dahi" component={Dahi} durationInFrames={dahi.durationInFrames} fps={dahi.fps} width={1080} height={1920} />
     <Composition id="CharPick" component={CharPick} durationInFrames={1} fps={30} width={1080} height={2100} />
     <Composition id="CharPick2" component={CharPick2} durationInFrames={1} fps={30} width={1080} height={2100} />
     <Composition id="CharPick3" component={CharPick3} durationInFrames={1} fps={30} width={1080} height={2100} />

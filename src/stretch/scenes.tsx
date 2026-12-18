@@ -55,21 +55,29 @@ const ThighPanel: React.FC<{ x: number; y: number; w?: number; h?: number; id: s
       <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={44} />
     </clipPath>
     <g clipPath={`url(#${id})`}>
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="#FBE9F0" />
-      {/* paha: bentuk lonjong besar dengan gradasi */}
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="#F3E9FF" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <circle key={i} cx={-w / 2 + 30 + (i % 4) * (w / 4)} cy={-h / 2 + 40 + Math.floor(i / 4) * (h / 3)} r={5} fill="#E0D0F7" />
+      ))}
       <defs>
-        <radialGradient id={`${id}g`} cx="40%" cy="35%" r="80%">
-          <stop offset="0" stopColor={shade(skin, 0.35)} />
-          <stop offset="0.7" stopColor={skin} />
-          <stop offset="1" stopColor={shade(skin, -0.15)} />
-        </radialGradient>
+        <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor={shade(skin, -0.12)} />
+          <stop offset="0.35" stopColor={shade(skin, 0.18)} />
+          <stop offset="0.8" stopColor={skin} />
+          <stop offset="1" stopColor={shade(skin, -0.18)} />
+        </linearGradient>
       </defs>
-      <path d={`M${-w / 2 - 20} ${-h / 2 - 20} L${w / 2 - 40} ${-h / 2 - 20} Q${w / 2 + 30} 0 ${w / 2 - 10} ${h / 2 + 20} L${-w / 2 - 20} ${h / 2 + 20} Z`} fill={`url(#${id}g)`} stroke={INK} strokeWidth={5} />
-      <path d={`M${w / 2 - 70} ${-h / 2 + 30} Q${w / 2 - 20} 0 ${w / 2 - 50} ${h / 2 - 30}`} fill="none" stroke="#fff" strokeWidth={14} strokeLinecap="round" opacity={0.35} />
-      {/* celana pendek di atas */}
-      <path d={`M${-w / 2 - 20} ${-h / 2 - 20} L${w / 2} ${-h / 2 - 20} L${w / 2 - 30} ${-h / 2 + 56} Q0 ${-h / 2 + 76} ${-w / 2 - 20} ${-h / 2 + 50} Z`} fill="#7FB8FF" stroke={INK} strokeWidth={5} />
-      <path d={`M${-w / 2 - 10} ${-h / 2 + 40} Q0 ${-h / 2 + 64} ${w / 2 - 30} ${-h / 2 + 44}`} fill="none" stroke="#fff" strokeWidth={4} strokeDasharray="10 8" opacity={0.8} />
+      {/* paha: atas lebar, mengecil ke lutut */}
+      <path d={`M${-w * 0.42} ${-h / 2 - 10} C${-w * 0.46} ${-h * 0.05} ${-w * 0.36} ${h * 0.3} ${-w * 0.24} ${h / 2 + 10} L${w * 0.26} ${h / 2 + 10} C${w * 0.3} ${h * 0.32} ${w * 0.44} ${h * 0.02} ${w * 0.4} ${-h / 2 - 10} Z`} fill={`url(#${id}g)`} stroke={INK} strokeWidth={5} />
+      {/* lutut */}
+      <path d={`M${-w * 0.12} ${h / 2 - 34} Q0 ${h / 2 - 50} ${w * 0.14} ${h / 2 - 34}`} fill="none" stroke={shade(skin, -0.25)} strokeWidth={4} strokeLinecap="round" />
+      <path d={`M${w * 0.28} ${-h * 0.3} C${w * 0.34} ${-h * 0.1} ${w * 0.3} ${h * 0.12} ${w * 0.2} ${h * 0.32}`} fill="none" stroke="#fff" strokeWidth={10} strokeLinecap="round" opacity={0.35} />
+      {/* celana pendek */}
+      <path d={`M${-w * 0.47} ${-h / 2 - 10} L${w * 0.45} ${-h / 2 - 10} L${w * 0.43} ${-h / 2 + 62} Q0 ${-h / 2 + 80} ${-w * 0.45} ${-h / 2 + 58} Z`} fill="#7FB8FF" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      <path d={`M${-w * 0.42} ${-h / 2 + 46} Q0 ${-h / 2 + 64} ${w * 0.4} ${-h / 2 + 50}`} fill="none" stroke="#fff" strokeWidth={4} strokeDasharray="10 8" opacity={0.8} />
+      <g transform="scale(0.78 1)">
       {children}
+      </g>
     </g>
     <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={44} fill="none" stroke={INK} strokeWidth={6} />
   </g>
@@ -239,7 +247,7 @@ export const Regang: React.FC<P> = ({ t }) => {
   const fadeM = ip(t, [EV.dipudarkan, EV.dipudarkan + 1], [0, 1], E.io);
   const meter = ip(t, [EV.dipudarkan, EV.susah + 0.3], [0, 0.72], E.io);
   const stop = spr(t, EV.total1 - 0.1, 8, 300);
-  const W = 620 + str * 200;
+  const W = 560 + str * 160;
   const exp = t < EV.meregang ? "think" : t < EV.dipudarkan ? "pain" : t < EV.susah ? "relief" : "worry";
   return (
     <AbsoluteFill>
@@ -293,7 +301,7 @@ export const Regang: React.FC<P> = ({ t }) => {
           ))}
           {/* panah regang */}
           {[-1, 1].map((sg) => (
-            <g key={`a${sg}`} transform={`translate(${sg * (W / 2 + 70)} -160)`} opacity={ip(t, [EV.meregang - 0.2, EV.meregang], [0, 1]) * (1 - snap * 0.6)}>
+            <g key={`a${sg}`} transform={`translate(${sg * (W / 2 - 30)} -160)`} opacity={ip(t, [EV.meregang - 0.2, EV.meregang], [0, 1]) * (1 - snap * 0.6)}>
               <path d={`M${-sg * 40} 0 L${sg * 30} 0`} stroke={INK} strokeWidth={10} strokeLinecap="round" />
               <path d={`M${sg * 10} -18 L${sg * 34} 0 L${sg * 10} 18`} fill="none" stroke={INK} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
             </g>
@@ -338,8 +346,8 @@ export const Regang: React.FC<P> = ({ t }) => {
 // ================================================================== 5. TERNYATA: WARNA = UMUR
 export const Warna: React.FC<P> = ({ t }) => {
   const s0 = ST.warna;
-  const pa = spr(t, EV.merah - 0.1, 10, 200);
-  const pb = spr(t, EV.putih - 0.1, 10, 200);
+  const pa = spr(t, EV.warnanya + 0.05, 10, 200);
+  const pb = spr(t, EV.umurnya + 0.1, 10, 200);
   const clk = ip(t, [EV.umurnya - 0.2, EV.lama + 0.4], [0, 1], E.io);
   const ok = spr(t, EV.gampang, 9, 260);
   const mag = (t - s0) * 0.9;
@@ -349,7 +357,7 @@ export const Warna: React.FC<P> = ({ t }) => {
     <AbsoluteFill>
       <Stage2>
         {/* garis waktu */}
-        <g transform="translate(540 650)" opacity={ip(t, [s0 + 0.2, s0 + 0.5], [0, 1])}>
+        <g transform="translate(540 640)" opacity={ip(t, [s0 + 0.2, s0 + 0.5], [0, 1])}>
           <rect x={-380} y={-10} width={760} height={20} rx={10} fill="#fff" stroke={INK} strokeWidth={4} />
           <rect x={-376} y={-6} width={752 * clk} height={12} rx={6} fill={mix(SM.rose, "#C9C2D6", clk)} />
           <text x={-380} y={-24} fontFamily={SANS} fontWeight={900} fontSize={22} fill={SM.rose}>
@@ -364,14 +372,15 @@ export const Warna: React.FC<P> = ({ t }) => {
           </g>
         </g>
         {/* panel BARU */}
-        <g transform={`translate(300 870) scale(${pa}) rotate(${(1 - pa) * -10})`}>
+        <g transform={`translate(290 900) scale(${pa}) rotate(${(1 - pa) * -10})`}>
           <ThighPanel x={0} y={0} w={380} h={360} id="wnA">
             <g transform="translate(0 40)">
               <Marks age={0} n={5} w={280} seed="wa" />
             </g>
           </ThighPanel>
-          <Tag x={0} y={-205} text="MERAH / UNGU" bg={SM.rose} s={1} />
-          <g transform={`translate(110 150) scale(${ok}) rotate(-6)`}>
+          <Tag x={0} y={-205} text="MERAH / UNGU" bg={SM.rose} s={spr(t, EV.merah - 0.1, 9, 260)} />
+          <Tag x={-90} y={-130} text="BARU" bg={K.yellow} fg={INK} size={24} s={spr(t, EV.baru - 0.05, 9, 260)} rot={-6} />
+          <g transform={`translate(0 222) scale(${ok}) rotate(-3)`}>
             <rect x={-130} y={-30} width={260} height={60} rx={30} fill={K.teal} stroke={INK} strokeWidth={4} />
             <text y={10} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={24} fill="#fff">
               ✓ GAMPANG DIRAWAT
@@ -379,14 +388,14 @@ export const Warna: React.FC<P> = ({ t }) => {
           </g>
         </g>
         {/* panel LAMA */}
-        <g transform={`translate(780 870) scale(${pb}) rotate(${(1 - pb) * 10})`}>
-          <ThighPanel x={0} y={0} w={380} h={360} id="wnB" skin="#EFC6AA">
+        <g transform={`translate(770 900) scale(${pb}) rotate(${(1 - pb) * 10})`}>
+          <g opacity={ip(t, [EV.putih - 0.3, EV.putih], [0.55, 1])}><ThighPanel x={0} y={0} w={380} h={360} id="wnB" skin="#EFC6AA">
             <g transform="translate(0 40)">
               <Marks age={1} n={5} w={280} seed="wb" />
             </g>
-          </ThighPanel>
-          <Tag x={0} y={-205} text="PUTIH" bg="#8D86A0" s={1} />
-          <g transform={`translate(-90 150) scale(${spr(t, EV.lama, 9, 260)}) rotate(5)`}>
+          </ThighPanel></g>
+          <Tag x={0} y={-205} text="PUTIH" bg="#8D86A0" s={spr(t, EV.putih - 0.1, 9, 260)} />
+          <g transform={`translate(0 222) scale(${spr(t, EV.lama, 9, 260)}) rotate(3)`}>
             <rect x={-110} y={-30} width={220} height={60} rx={30} fill="#fff" stroke={INK} strokeWidth={4} />
             <text y={10} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={24} fill={INK}>
               UDAH LAMA
