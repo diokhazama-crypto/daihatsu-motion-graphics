@@ -1,10 +1,10 @@
-// Karakter "Mira" (video minum): cewek bob kantoran. Kepala = Chibi2 (src/fpink/chars2.tsx) + badan penuh sendiri,
+// Karakter video minum: SARI (kuncir kuda, src/fpink/chars2.tsx) dengan baju per adegan. Kepala = Chibi2 (src/fpink/chars2.tsx) + badan penuh sendiri,
 // lengan 2 ruas berpose (sudut bahu & siku), tangan beberapa bentuk, kaki berjalan. Semua gerak lewat transform (tanpa deformasi titik).
 import React from "react";
-import { Chibi2, Ex, Look2 } from "../fpink/chars2";
+import { Chibi2, Ex, Look2, SARI } from "../fpink/chars2";
 
 const INK = "#2B1D3A";
-export const SKIN_M = "#F7D3BC";
+export const SKIN_M = "#F8D8C2"; // = kulit bawaan Sari
 const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 export const shade = (c: string, p: number) => {
   const to = p < 0 ? [40, 20, 30] : [255, 255, 255];
@@ -300,7 +300,7 @@ export type MiraProps = {
 };
 
 export const Mira: React.FC<MiraProps> = ({ t, id, outfit, ex = {}, armL = P.down, armR = P.down, propL, propR, legs = "stand", walk = 0, tilt = 0, band, turban, sweat, noBlink }) => {
-  const look: Look2 = { id: `mi${id}`, skin: SKIN_M, hairStyle: "bob", hair: "#2A1A24", iris: "#5A3A2E", top: outfit.top, band, earring: "pearl", sweat };
+  const look: Look2 = { ...SARI, id: `mi${id}`, skin: SKIN_M, top: outfit.top, outfit: undefined, towel: false, band, sweat, mouth: undefined };
   const ph = (t * 0.83 + id.length * 0.37) % 3.1;
   const blink = noBlink ? 0 : ph < 0.12 ? Math.sin((ph / 0.12) * Math.PI) : 0;
   const e: Ex = { ...ex, blink: Math.max(ex.blink ?? 0, blink) };
