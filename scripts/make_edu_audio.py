@@ -746,6 +746,156 @@ def SFX_stinger():
     return reverb(x, 0.3)
 
 
+# --------------------------------------------------------------- SFX tambahan (video mata panda)
+def SFX_alarm():
+    """weker dua lonceng: palu bergetar cepat"""
+    d = 0.75
+    x = np.zeros(int(d * SR))
+    for k in range(int(d / 0.036)):
+        f = 2350 if k % 2 else 2950
+        b = bell(f, 0.12, partials=((1, 1), (2.4, 0.35), (4.1, 0.15)), dec=0.04)
+        o = int(k * 0.036 * SR)
+        x[o: o + len(b)] += b[: len(x) - o] * 0.35
+    return reverb(st(x * adsr(len(x), 0.005, 0.2), 1), 0.25)
+
+
+def SFX_ff():
+    """tombol fast-forward: dua tik cepat + desir naik"""
+    x = ov(whoosh(0.3, 1200, 7000, 0.7) * 0.5, _click(3500, 0.012) * 0.8)
+    c = st(_click(4200, 0.012) * 0.8)
+    o = int(0.07 * SR)
+    x[o: o + len(c)] += c
+    return reverb(x, 0.15)
+
+
+def SFX_pillow():
+    """kepala jatuh ke bantal: thump empuk + desah kain"""
+    s, _ = sweep_sine(120, 55, 0.35)
+    th = s * env(len(s), 0.004, 0.09)
+    cl = flt(flt(noise(0.35), 300, "high"), 2200) * adsr(int(0.35 * SR), 0.03, 0.2) * 0.35
+    return reverb(ov(th, cl), 0.15)
+
+
+def SFX_snore():
+    """dengkur lembut lucu: napas berdesir + dengung rendah"""
+    d = 0.75
+    t = tt(d)
+    n = flt(flt(noise(d), 200, "high"), 1400) * np.sin(np.pi * t / d) ** 2
+    f = 95 + 15 * np.sin(2 * np.pi * 3 * t)
+    buzz = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.15
+    buzz = flt(buzz, 700) * np.sin(np.pi * t / d) ** 3
+    return reverb(st(n * 0.6 + buzz, 1), 0.2)
+
+
+def SFX_zzz():
+    """Zzz kartun: tiga nada turun lembut"""
+    x = np.zeros(int(0.7 * SR))
+    for k, f in enumerate([1568, 1318.5, 1046.5]):
+        b = bell(f, 0.4, partials=((1, 1), (2, 0.1)), dec=0.12) * 0.3
+        o = int(k * 0.11 * SR)
+        x[o: o + len(b)] += b[: len(x) - o]
+    return reverb(x, 0.35)
+
+
+def SFX_blink():
+    """kedip/bangun: tik kecil naik"""
+    return reverb(np.concatenate([_pop(700, 1500, 0.05), np.zeros(int(0.2 * SR))]) * 0.7, 0.2)
+
+
+def SFX_yawn():
+    """menguap (sintesis, bukan suara manusia): desir formant turun"""
+    d = 0.9
+    t = tt(d)
+    fc = 900 * (0.45) ** (t / d)
+    x = svf_bp(noise(d), fc + 300, 4.0) * np.sin(np.pi * t / d) ** 1.5
+    return reverb(st(norm(x) * 0.5, 1), 0.3)
+
+
+def SFX_puzzle():
+    """kepingan puzzle mengunci: klik kayu + thock"""
+    c = flt(flt(noise(0.02), 800, "high"), 4000) * env(int(0.02 * SR), 0.0003, 0.004)
+    t = tt(0.12)
+    r = np.sin(2 * np.pi * 480 * t) * np.exp(-t / 0.025) * 0.6 + np.sin(2 * np.pi * 1210 * t) * np.exp(-t / 0.012) * 0.3
+    x = np.zeros(int(0.25 * SR))
+    x[: len(c)] += c
+    o = int(0.015 * SR)
+    x[o: o + len(r)] += r
+    return reverb(x, 0.15)
+
+
+def SFX_pulse():
+    """denyut pembuluh darah: lub-dub lembut"""
+    x = np.zeros(int(0.7 * SR))
+    for o, f, a in ((0, 70, 1.0), (0.18, 60, 0.7)):
+        s, _ = sweep_sine(f * 1.6, f, 0.2)
+        b = s * env(len(s), 0.004, 0.06) * a
+        i = int(o * SR)
+        x[i: i + len(b)] += b
+    return reverb(x, 0.15)
+
+
+def SFX_lamp():
+    """lampu menyala: klik sakelar + dengung hangat"""
+    c = _click(2800, 0.015)
+    t = tt(0.7)
+    h = (np.sin(2 * np.pi * 220 * t) + 0.4 * np.sin(2 * np.pi * 440 * t)) * adsr(len(t), 0.05, 0.4) * 0.12
+    x = np.zeros(len(t))
+    x[: len(c)] += c
+    return reverb(x + h, 0.3)
+
+
+def SFX_ice():
+    """es batu berdenting di kantong kompres"""
+    x = np.zeros(int(0.6 * SR))
+    for k in range(4):
+        f = rng.uniform(2600, 4200)
+        b = bell(f, 0.3, partials=((1, 1), (2.7, 0.3), (5.1, 0.12)), dec=0.06) * rng.uniform(0.25, 0.45)
+        o = int((k * 0.06 + rng.uniform(0, 0.02)) * SR)
+        x[o: o + len(b)] += b[: len(x) - o]
+    sl = flt(noise(0.15), 2500, "high") * env(int(0.15 * SR), 0.002, 0.04) * 0.2
+    x[: len(sl)] += sl
+    return reverb(x, 0.25)
+
+
+def SFX_frost():
+    """uap dingin: desis tinggi berkilau"""
+    d = 1.0
+    t = tt(d)
+    n = flt(noise(d), 5000, "high") * np.sin(np.pi * t / d) ** 2 * 0.25
+    return reverb(ov(st(n, 1), SFX_shimmer()[: int(d * SR)] * 0.5), 0.3)
+
+
+def SFX_squeeze():
+    """tube ditekan: desis krim + plop kecil"""
+    d = 0.4
+    t = tt(d)
+    fc = 600 + 1200 * (t / d)
+    x = svf_bp(noise(d), fc, 6.0) * adsr(len(t), 0.03, 0.12)
+    x = norm(x, 0.5)
+    p = _pop(500, 220, 0.06) * 0.5
+    o = int(0.3 * SR)
+    x[o: o + len(p)] += p[: len(x) - o]
+    return reverb(x, 0.15)
+
+
+def SFX_dab():
+    """tepuk jari (dab) krim: tap lembut basah"""
+    s, _ = sweep_sine(420, 200, 0.05)
+    x = s * env(len(s), 0.001, 0.015) * 0.6
+    n = flt(flt(noise(0.05), 900, "high"), 4000) * env(int(0.05 * SR), 0.001, 0.01) * 0.4
+    x[: len(n)] += n
+    return np.concatenate([x, np.zeros(int(0.1 * SR))])
+
+
+def SFX_squeak():
+    """mainan panda berdecit"""
+    d = 0.22
+    t = tt(d)
+    f = 1500 + 700 * np.sin(np.pi * t / d)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / d) * 0.6
+    return reverb(x, 0.2)
+
+
 def midi(m):
     return 440.0 * 2 ** ((m - 69) / 12)
 
