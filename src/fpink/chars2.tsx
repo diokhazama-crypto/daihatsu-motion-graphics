@@ -19,7 +19,7 @@ export type Look2 = {
   hairStyle: "long" | "wavy" | "bob" | "bun" | "short" | "hijab" | "pony" | "mid";
   clip?: string;
   tote?: string;
-  outfit?: "blouse" | "coat" | "blazer" | "hoodie" | "sport" | "apron" | "scrub" | "barista" | "batik" | "cardigan";
+  outfit?: "blouse" | "coat" | "blazer" | "hoodie" | "sport" | "apron" | "scrub" | "barista" | "batik" | "cardigan" | "pajama" | "tee";
   steth?: boolean;
   idcard?: boolean;
   phones?: boolean;
@@ -42,6 +42,23 @@ export type Look2 = {
   mouth?: "smile" | "open" | "grin";
   wink?: boolean;
   earring?: "pearl" | "star" | "none";
+  pattern?: string; // motif kecil di baju (piyama/kaos)
+  sunhat?: string; // topi jerami lebar, warna pita
+  eyemask?: string; // penutup mata tidur di dahi
+};
+
+/** ekspresi opsional (video bibir dst.): semua bentuk tetap, gerak hanya lewat transform/opacity */
+export type Ex = {
+  eyes?: "open" | "happy" | "shock" | "closed" | "side" | "half" | "teary" | "spiral";
+  look?: [number, number];
+  brow?: "normal" | "up" | "angry" | "worry";
+  mouth?: "smile" | "open" | "grin" | "lick" | "pout" | "frown" | "o" | "flat" | "wavy" | "laugh" | "smirk";
+  lips?: number; // bibir kering/pecah 0-1
+  gloss?: number; // bibir mengilap (lip balm) 0-1
+  blush?: number; // rona malu 0-1
+  tongue?: number; // posisi lidah saat menjilat (-1..1)
+  t?: number; // waktu (untuk angin, kedip)
+  wind?: number; // kekuatan angin 0-1
 };
 
 const FACE = "M-136 0 C-136 -104 -80 -152 0 -152 C80 -152 136 -104 136 0 C136 94 74 164 0 164 C-74 164 -136 94 -136 0 Z";
@@ -65,7 +82,74 @@ const BANGS: Record<string, string> = {
   short: "M-148 -4 C-156 -160 -10 -184 60 -160 C130 -136 160 -80 148 0 C126 -50 96 -86 60 -102 C20 -72 -40 -66 -90 -60 C-60 -80 -46 -100 -40 -116 C-90 -96 -126 -60 -148 -4 Z",
 };
 
-const Eye: React.FC<{ x: number; side: number; id: string; iris: string; wink?: boolean }> = ({ x, side, id, iris, wink }) => {
+const BROW: Record<string, string> = {
+  normal: "M-28 -84 Q2 -98 30 -86",
+  up: "M-28 -96 Q2 -114 30 -100",
+  angry: "M-28 -96 Q4 -88 30 -72",
+  worry: "M-28 -76 Q0 -92 30 -100",
+};
+const Eye: React.FC<{ x: number; side: number; id: string; iris: string; wink?: boolean; ex?: Ex; skin?: string }> = ({ x, side, id, iris, wink, ex, skin = "#F8D8C2" }) => {
+  const mode = ex?.eyes ?? "open";
+  const brow = BROW[ex?.brow ?? "normal"];
+  const bc = "#4A3036";
+  const blink = ex?.t !== undefined && mode !== "closed" && mode !== "happy" ? (Math.abs(Math.sin(ex.t * 0.85 + x * 0.001)) > 0.992 ? 0.12 : 1) : 1;
+  if (ex && (mode === "happy" || mode === "closed" || mode === "spiral" || blink < 0.5))
+    return (
+      <g transform={`translate(${x} 30)`}>
+        {mode === "spiral" ? (
+          <g fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" transform={`rotate(${(ex.t ?? 0) * 240 * side})`}>
+            <path d="M0 0 m-4 0 a4 4 0 1 1 8 0 a10 10 0 1 1 -18 0 a16 16 0 1 1 30 0 a22 22 0 1 1 -42 2" />
+          </g>
+        ) : mode === "happy" ? (
+          <path d="M-30 10 Q0 -26 30 10" fill="none" stroke={INK} strokeWidth={9} strokeLinecap="round" />
+        ) : (
+          <path d="M-32 0 Q0 20 32 0" fill="none" stroke={INK} strokeWidth={8} strokeLinecap="round" />
+        )}
+        {mode !== "spiral" ? <path d="M24 0 L38 -10 M28 6 L42 2" stroke={INK} strokeWidth={5} strokeLinecap="round" transform={`scale(${side} 1)`} /> : null}
+        <path d={brow} fill="none" stroke={bc} strokeWidth={7} strokeLinecap="round" transform={`translate(0 -2) scale(${side} 1)`} />
+      </g>
+    );
+  if (ex && mode !== "open") {
+    const [lx, ly] = ex.look ?? (mode === "side" ? [side < 0 ? -12 : -12, 4] : [0, 0]);
+    const shock = mode === "shock";
+    const half = mode === "half";
+    const cid = `ec${id}${side}x`;
+    return (
+      <g transform={`translate(${x} 28)`}>
+        <defs>
+          <clipPath id={cid}>
+            <ellipse rx={33} ry={41} />
+          </clipPath>
+        </defs>
+        <ellipse rx={33} ry={41} fill="#fff" />
+        <g clipPath={`url(#${cid})`}>
+          {shock ? (
+            <g transform={`translate(${lx} ${ly})`}>
+              <circle r={13} fill={`url(#ig${id})`} />
+              <circle r={6} fill="#170C1C" />
+              <circle cx={-4} cy={-5} r={3.5} fill="#fff" />
+            </g>
+          ) : (
+            <g transform={`translate(${lx} ${ly})`}>
+              <ellipse cy={5} rx={27} ry={34} fill={`url(#ig${id})`} />
+              <ellipse cy={7} rx={12} ry={16} fill="#170C1C" />
+              <circle cx={-11} cy={-12} r={10.5} fill="#fff" />
+              <circle cx={11} cy={15} r={4.5} fill="#fff" />
+            </g>
+          )}
+          {half ? <rect x={-40} y={-50} width={80} height={44} fill={shade(skin, -0.06)} /> : null}
+          {mode === "teary" ? <path d="M-30 22 Q0 34 30 22 L30 44 L-30 44 Z" fill="#BFE6FF" opacity={0.85} /> : null}
+        </g>
+        {half ? (
+          <path transform={`scale(${side} 1)`} d="M-37 -6 Q0 -16 36 -6 L46 -12 L42 2 Q0 -6 -35 2 Z" fill={INK} />
+        ) : (
+          <path transform={`scale(${side} 1)`} d={shock ? "M-37 -26 Q0 -62 36 -28 L47 -37 L42 -20 Q0 -50 -35 -18 Z" : "M-37 -20 Q0 -56 36 -22 L47 -31 L42 -14 Q0 -44 -35 -12 Z"} fill={INK} />
+        )}
+        {mode === "teary" ? <circle cx={-12} cy={-8} r={7} fill="#fff" /> : null}
+        <path transform={`translate(0 ${shock ? -8 : 0}) scale(${side} 1)`} d={brow} fill="none" stroke={bc} strokeWidth={6} strokeLinecap="round" />
+      </g>
+    );
+  }
   if (wink)
     return (
       <g transform={`translate(${x} 30)`}>
@@ -75,6 +159,7 @@ const Eye: React.FC<{ x: number; side: number; id: string; iris: string; wink?: 
       </g>
     );
   const cid = `ec${id}${side}`;
+  const [lx, ly] = ex?.look ?? [0, 0];
   return (
     <g transform={`translate(${x} 28)`}>
       <defs>
@@ -90,21 +175,70 @@ const Eye: React.FC<{ x: number; side: number; id: string; iris: string; wink?: 
       <ellipse rx={33} ry={41} fill="#fff" />
       <g clipPath={`url(#${cid})`}>
         <ellipse cy={-30} rx={40} ry={18} fill="#E9DCEF" opacity={0.8} />
-        <ellipse cy={5} rx={27} ry={34} fill={`url(#ig${id})`} />
-        <ellipse cy={7} rx={12} ry={16} fill="#170C1C" />
-        <path d="M-20 22 Q0 40 20 22 Q0 32 -20 22 Z" fill={shade(iris, 0.6)} opacity={0.7} />
+        <g transform={`translate(${lx} ${ly})`}>
+          <ellipse cy={5} rx={27} ry={34} fill={`url(#ig${id})`} />
+          <ellipse cy={7} rx={12} ry={16} fill="#170C1C" />
+          <path d="M-20 22 Q0 40 20 22 Q0 32 -20 22 Z" fill={shade(iris, 0.6)} opacity={0.7} />
+        </g>
       </g>
-      <circle cx={-11} cy={-12} r={10.5} fill="#fff" />
-      <circle cx={11} cy={15} r={4.5} fill="#fff" />
-      <circle cx={14} cy={-14} r={2.8} fill="#fff" opacity={0.9} />
+      <g transform={`translate(${lx * 0.6} ${ly * 0.6})`}>
+        <circle cx={-11} cy={-12} r={10.5} fill="#fff" />
+        <circle cx={11} cy={15} r={4.5} fill="#fff" />
+        <circle cx={14} cy={-14} r={2.8} fill="#fff" opacity={0.9} />
+      </g>
       <path transform={`scale(${side} 1)`} d="M-37 -20 Q0 -56 36 -22 L47 -31 L42 -14 Q0 -44 -35 -12 Z" fill={INK} />
       <path d="M-18 40 Q0 46 18 40" fill="none" stroke={INK} strokeWidth={2.5} opacity={0.25} strokeLinecap="round" />
-      <path transform={`scale(${side} 1)`} d="M-28 -84 Q2 -98 30 -86" fill="none" stroke="#4A3036" strokeWidth={6} strokeLinecap="round" />
+      <path transform={`scale(${side} 1)`} d={brow} fill="none" stroke="#4A3036" strokeWidth={6} strokeLinecap="round" />
     </g>
   );
 };
 
-export const Chibi2: React.FC<{ l: Look2; skinR?: string; sad?: number }> = ({ l, skinR, sad = 0 }) => {
+const MouthX: React.FC<{ m: string; tongue: number }> = ({ m, tongue }) => {
+  const lip = "#C93A5E";
+  if (m === "lick")
+    return (
+      <g>
+        <path d="M-26 104 Q0 98 26 104 Q22 132 0 134 Q-22 132 -26 104 Z" fill="#8E2440" stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
+        <g transform={`translate(${tongue * 16} ${-2 - Math.abs(tongue) * 4}) rotate(${tongue * 24} 0 112)`}>
+          <path d="M-14 112 Q-16 90 0 88 Q16 90 14 112 Z" fill="#FF7E9C" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+          <path d="M0 92 L0 106" stroke="#D9486C" strokeWidth={3} strokeLinecap="round" />
+          <ellipse cx={-5} cy={95} rx={3} ry={5} fill="#fff" opacity={0.6} />
+        </g>
+      </g>
+    );
+  if (m === "pout")
+    return (
+      <g>
+        <path d="M-14 112 Q-16 100 -4 102 Q0 98 4 102 Q16 100 14 112 Q12 124 0 124 Q-12 124 -14 112 Z" fill={lip} stroke={INK} strokeWidth={4.5} strokeLinejoin="round" />
+        <path d="M-10 112 Q0 116 10 112" fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" />
+        <ellipse cx={-4} cy={118} rx={4} ry={2.5} fill="#fff" opacity={0.6} />
+      </g>
+    );
+  if (m === "frown") return <path d="M-22 122 Q0 102 22 122" fill="none" stroke={INK} strokeWidth={6} strokeLinecap="round" />;
+  if (m === "flat") return <path d="M-18 114 Q0 116 18 112" fill="none" stroke={INK} strokeWidth={6} strokeLinecap="round" />;
+  if (m === "wavy") return <path d="M-26 114 Q-19 104 -13 114 T0 114 T13 114 T26 114" fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />;
+  if (m === "smirk") return <path d="M-20 112 Q4 122 24 102" fill="none" stroke={INK} strokeWidth={6} strokeLinecap="round" />;
+  if (m === "o")
+    return (
+      <g>
+        <ellipse cy={118} rx={15} ry={19} fill="#8E2440" stroke={INK} strokeWidth={4.5} />
+        <ellipse cy={128} rx={8} ry={6} fill="#FF8FB0" />
+      </g>
+    );
+  // laugh
+  return (
+    <g>
+      <path d="M-34 100 Q0 94 34 100 Q30 150 0 152 Q-30 150 -34 100 Z" fill="#8E2440" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      <path d="M-28 102 Q0 98 28 102 L26 111 Q0 108 -26 111 Z" fill="#fff" />
+      <path d="M-18 142 Q0 124 18 142 Q0 152 -18 142 Z" fill="#FF7E9C" />
+    </g>
+  );
+};
+
+export const Chibi2: React.FC<{ l: Look2; skinR?: string; sad?: number; ex?: Ex }> = ({ l, skinR, sad = 0, ex }) => {
+  const wt = ex?.t ?? 0;
+  const wk = ex?.wind ?? 0;
+  const gust = wk * (Math.sin(wt * 2.3) * 0.6 + Math.sin(wt * 5.1 + 1) * 0.25 + 0.5);
   const skin = l.skin ?? "#F8D8C2";
   const hair = l.hair ?? "#3B2A2E";
   const iris = l.iris ?? "#8A5A7E";
@@ -150,7 +284,16 @@ export const Chibi2: React.FC<{ l: Look2; skinR?: string; sad?: number }> = ({ l
         <path d="M-158 40 C-170 -128 -86 -190 0 -190 C86 -190 170 -128 158 40 C156 124 132 176 186 234 L206 300 L-206 300 L-186 234 C-132 176 -156 124 -158 40 Z" fill={`url(#tp${id}h)`} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
       ) : (
         <>
-          <path d={BACK[hs]} fill={`url(#hr${id})`} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+          <g transform={`rotate(${gust * 3.5} 0 -150) skewX(${gust * -3})`}>
+            <path d={BACK[hs]} fill={`url(#hr${id})`} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+          </g>
+          {wk > 0 && (hs === "long" || hs === "mid" || hs === "wavy")
+            ? [[-1, 0], [1, 1.3], [1, 2.6]].map(([sd, ph], i) => (
+                <g key={i} transform={`translate(${sd * 150} ${-20 + i * 30}) rotate(${(sd < 0 ? 20 : 0) + gust * (18 + i * 6) * Math.sin(wt * 3 + ph) + gust * 14})`}>
+                  <path d={`M0 0 C${sd * 30} 40 ${sd * 10} 90 ${sd * 46} 140 C${sd * 20} 110 ${sd * -6} 60 0 0 Z`} fill={`url(#hr${id})`} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+                </g>
+              ))
+            : null}
           {hs === "pony" ? (
             <g>
               <path d="M90 -150 C190 -170 236 -60 214 60 C204 120 170 170 150 190 C176 120 186 40 150 -40 C136 -80 110 -110 90 -150 Z" fill={`url(#hr${id})`} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
@@ -229,9 +372,35 @@ export const Chibi2: React.FC<{ l: Look2; skinR?: string; sad?: number }> = ({ l
                 ))}
               </>
             ) : null}
+            {of === "pajama" ? (
+              <>
+                {(l.pattern ? [[-150, 290], [-96, 250], [120, 260], [160, 306], [-40, 310], [70, 312]] : []).map(([x, y], i) => (
+                  <path key={i} transform={`translate(${x} ${y}) scale(0.7)`} d="M0 -14 L4 -4 L14 -4 L6 3 L9 13 L0 7 L-9 13 L-6 3 L-14 -4 L-4 -4 Z" fill={l.pattern} opacity={0.9} />
+                ))}
+                <path d="M-44 192 L0 232 L-26 268 L-90 214 Z M44 192 L0 232 L26 268 L90 214 Z" fill={shade(l.top, 0.55)} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+                <path d="M-88 216 L-26 266 M88 216 L26 266" stroke={l.pattern ?? "#fff"} strokeWidth={5} strokeLinecap="round" />
+                {[262, 300].map((y) => (
+                  <circle key={y} cx={0} cy={y} r={7} fill="#fff" stroke={INK} strokeWidth={3} />
+                ))}
+                <rect x={60} y={276} width={56} height={44} rx={8} fill={shade(l.top, 0.3)} stroke={INK} strokeWidth={4} />
+              </>
+            ) : null}
+            {of === "tee" ? (
+              <>
+                <path d="M-40 192 Q0 224 40 192" fill="none" stroke={shade(l.top, -0.25)} strokeWidth={9} strokeLinecap="round" />
+                <path d="M0 296 C-22 272 -44 290 0 322 C44 290 22 272 0 296 Z" fill={l.pattern ?? "#fff"} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+                <path d="M-150 250 Q-140 280 -146 320 M150 250 Q140 280 146 320" stroke={shade(l.top, -0.2)} strokeWidth={5} fill="none" opacity={0.6} />
+              </>
+            ) : null}
             {of === "cardigan" ? (
               <>
-                <path d="M-36 190 Q-150 200 -198 266 L-212 330 L-52 330 L-30 214 Z M36 190 Q150 200 198 266 L212 330 L52 330 L30 214 Z" fill={l.tote ? "#F7B6CE" : "#F7B6CE"} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+                <g transform={`rotate(${gust * -5} -40 196)`}>
+                  <path d="M-36 190 Q-150 200 -198 266 L-212 330 L-52 330 L-30 214 Z" fill={l.pattern ?? "#F7B6CE"} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+                </g>
+                <g transform={`rotate(${gust * 6} 40 196)`}>
+                  <path d="M36 190 Q150 200 198 266 L212 330 L52 330 L30 214 Z" fill={l.pattern ?? "#F7B6CE"} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+                </g>
+                <path d="M-36 190 Q-150 200 -198 266 L-212 330 L-52 330 L-30 214 Z M36 190 Q150 200 198 266 L212 330 L52 330 L30 214 Z" fill="none" stroke="none" />
                 <path d="M-30 214 L-52 330 M30 214 L52 330" stroke="#fff" strokeWidth={4} opacity={0.6} />
                 {[250, 290].map((y) => (
                   <circle key={y} cx={-44} cy={y} r={6} fill="#fff" stroke={INK} strokeWidth={3} />
@@ -353,8 +522,17 @@ export const Chibi2: React.FC<{ l: Look2; skinR?: string; sad?: number }> = ({ l
         <path key={s} d={`M${s * 96} 74 l-6 10 M${s * 84} 74 l-6 10`} stroke="#FF6F99" strokeWidth={3} strokeLinecap="round" opacity={0.6} />
       ))}
       {l.freckles ? [[-78, 58], [-66, 66], [-90, 68], [74, 60], [88, 68], [66, 70]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={3.5} fill="#B5683F" opacity={0.7} />) : null}
-      <Eye x={-56} side={-1} id={id} iris={iris} wink={l.wink} />
-      <Eye x={56} side={1} id={id} iris={iris} />
+      <Eye x={-56} side={-1} id={id} iris={iris} wink={l.wink} ex={ex} skin={skin} />
+      <Eye x={56} side={1} id={id} iris={iris} ex={ex} skin={skin} />
+      {ex?.blush ? (
+        <g opacity={ex.blush}>
+          <ellipse cx={-86} cy={84} rx={46} ry={26} fill="#FF6F99" opacity={0.45} />
+          <ellipse cx={86} cy={84} rx={46} ry={26} fill="#FF6F99" opacity={0.45} />
+          {[-1, 1].map((sd) => (
+            <path key={sd} d={`M${sd * 110} 70 l-8 16 M${sd * 94} 70 l-8 16 M${sd * 78} 70 l-8 16`} stroke="#E0456E" strokeWidth={4} strokeLinecap="round" />
+          ))}
+        </g>
+      ) : null}
       {l.glasses ? (
         <g fill="none" stroke={INK} strokeWidth={6}>
           <circle cx={-56} cy={30} r={52} fill="#fff" fillOpacity={0.12} />
@@ -368,13 +546,15 @@ export const Chibi2: React.FC<{ l: Look2; skinR?: string; sad?: number }> = ({ l
       <path d="M-2 72 Q6 82 -1 86" fill="none" stroke={shade(skin, -0.45)} strokeWidth={4} strokeLinecap="round" />
       <ellipse cx={4} cy={66} rx={4} ry={8} fill="#fff" opacity={0.5} />
       {/* mulut */}
-      {l.mouth === "open" ? (
+      {ex?.mouth && !["smile", "open", "grin"].includes(ex.mouth) ? (
+        <MouthX m={ex.mouth} tongue={ex.tongue ?? 0} />
+      ) : (ex?.mouth ?? l.mouth) === "open" ? (
         <g>
           <path d="M-30 102 Q0 98 30 102 Q28 144 0 144 Q-28 144 -30 102 Z" fill="#B8324F" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
           <path d="M-24 104 Q0 102 24 104 L22 112 Q0 110 -22 112 Z" fill="#fff" />
           <path d="M-16 136 Q0 122 16 136 Q0 144 -16 136 Z" fill="#FF8FB0" />
         </g>
-      ) : l.mouth === "grin" ? (
+      ) : (ex?.mouth ?? l.mouth) === "grin" ? (
         <g>
           <path d="M-30 104 Q0 132 30 104 Q0 114 -30 104 Z" fill="#B8324F" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
           <path d="M-22 108 Q0 114 22 108 L18 114 Q0 118 -18 114 Z" fill="#fff" />
@@ -386,6 +566,18 @@ export const Chibi2: React.FC<{ l: Look2; skinR?: string; sad?: number }> = ({ l
           
         </g>
       )}
+      {ex?.lips && !["flat", "wavy", "frown", "smirk", "lick", "laugh"].includes(ex.mouth ?? "") ? (
+        <g opacity={Math.min(1, ex.lips)} fill="none" stroke="#7A1E35" strokeWidth={2.4} strokeLinecap="round">
+          <path d="M-14 106 L-12 114 M-4 104 L-5 112 M8 105 L9 112 M-10 118 L-8 126 M2 119 L1 127 M12 117 L13 124" />
+          <path d="M-18 104 l-6 -5 l5 -2 M16 125 l7 3 l-4 4" stroke="#F4D7CF" strokeWidth={3} />
+        </g>
+      ) : null}
+      {ex?.gloss ? (
+        <g opacity={ex.gloss}>
+          <ellipse cx={-6} cy={120} rx={9} ry={3.5} fill="#fff" opacity={0.85} />
+          <ellipse cx={10} cy={106} rx={5} ry={2.2} fill="#fff" opacity={0.7} />
+        </g>
+      ) : null}
       {/* poni / hijab depan */}
       {hs === "hijab" ? (
         <g>
@@ -412,6 +604,13 @@ export const Chibi2: React.FC<{ l: Look2; skinR?: string; sad?: number }> = ({ l
       )}
       {l.band && hs !== "hijab" ? (
         <path d={hs === "pony" ? "M-140 -54 Q0 -120 140 -54" : "M-142 -70 Q0 -150 142 -70"} fill="none" stroke={l.band} strokeWidth={18} strokeLinecap="round" />
+      ) : null}
+      {l.eyemask ? (
+        <g transform="translate(0 -96) rotate(-4)">
+          <path d="M-120 -6 Q-60 -40 0 -16 Q60 -40 120 -6 Q110 34 60 34 Q20 34 0 16 Q-20 34 -60 34 Q-110 34 -120 -6 Z" fill={l.eyemask} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+          <path d="M-90 6 Q-60 20 -30 6 M30 6 Q60 20 90 6" fill="none" stroke={INK} strokeWidth={4} strokeLinecap="round" />
+          <path d="M-84 -4 Q-60 -20 -30 -12" fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" opacity={0.5} />
+        </g>
       ) : null}
       {l.clip && hs !== "hijab" ? (
         <g transform="translate(-104 -78) rotate(-30)">
@@ -477,6 +676,19 @@ export const Chibi2: React.FC<{ l: Look2; skinR?: string; sad?: number }> = ({ l
           <rect x={-30} y={-14} width={60} height={46} rx={20} fill={sk} stroke={INK} strokeWidth={5} />
           <path d="M-14 -12 L-14 30 M2 -12 L2 30 M16 -12 L16 28" stroke={INK} strokeWidth={3} opacity={0.45} />
           <path d="M-30 4 Q-44 -6 -36 -22 Q-24 -26 -16 -10" fill={sk} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+        </g>
+      ) : null}
+      {l.sunhat ? (
+        <g transform={`translate(0 -118) rotate(${-6 + gust * 4})`}>
+          <ellipse cx={0} cy={6} rx={262} ry={58} fill="#E9C77E" stroke={INK} strokeWidth={6} />
+          <ellipse cx={0} cy={2} rx={236} ry={44} fill="none" stroke="#C9A158" strokeWidth={3} strokeDasharray="10 8" />
+          <path d="M-126 0 C-130 -100 -60 -132 0 -132 C60 -132 130 -100 126 0 Q0 22 -126 0 Z" fill="#F2D896" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+          <path d="M-124 -14 Q0 8 124 -14 L122 -44 Q0 -24 -122 -44 Z" fill={l.sunhat} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+          <g transform={`translate(110 -24) rotate(${gust * 20})`}>
+            <path d="M0 0 C30 10 50 40 44 74 L30 70 C34 44 20 20 0 8 Z" fill={l.sunhat} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+          </g>
+          <path d="M-90 -100 Q-40 -122 10 -120" fill="none" stroke="#fff" strokeWidth={8} strokeLinecap="round" opacity={0.45} />
+          <path d="M-70 -60 L-60 -110 M-30 -60 L-24 -124 M10 -60 L10 -128 M50 -60 L46 -120 M88 -62 L80 -104" stroke="#C9A158" strokeWidth={3} opacity={0.7} />
         </g>
       ) : null}
       {/* anting */}

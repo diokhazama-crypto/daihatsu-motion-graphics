@@ -746,6 +746,135 @@ def SFX_stinger():
     return reverb(x, 0.3)
 
 
+# --------------------------------------------------------------- SFX tambahan (video bibir)
+def SFX_lick():
+    """jilatan basah: formant naik + gelembung kecil"""
+    d = 0.32
+    t = tt(d)
+    fc = 500 * (2600 / 500) ** ((t / d) ** 0.8)
+    x = svf_bp(noise(d), fc, 6.0) * np.sin(np.pi * t / d) ** 1.5
+    x = norm(x, 0.7)
+    b = SFX_bubble() * 0.35
+    o = int(0.2 * SR)
+    x[o: o + len(b)] += b[: len(x) - o]
+    return reverb(np.concatenate([x, np.zeros(int(0.1 * SR))]), 0.15)
+
+
+def SFX_pinch():
+    s, _ = sweep_sine(1800, 2600, 0.05)
+    x = _click(3500, 0.01) * 0.6
+    y = np.zeros(int(0.12 * SR))
+    y[: len(x)] += x
+    y[int(0.01 * SR): int(0.01 * SR) + len(s)] += s * env(len(s), 0.002, 0.02) * 0.35
+    return y
+
+
+def SFX_peel():
+    """kulit tipis terkelupas: robekan kering berderak"""
+    d = 0.42
+    x = np.zeros(int(d * SR))
+    for k in range(70):
+        o = int((k / 70) ** 0.8 * (d - 0.02) * SR)
+        c = flt(noise(0.003), rng.uniform(2500, 6000), "high") * rng.uniform(0.3, 1.0)
+        x[o: o + len(c)] += c
+    n = flt(flt(noise(d), 1500, "high"), 7000) * np.linspace(0.2, 1, len(x)) * 0.25
+    x = (x + n) * adsr(len(x), 0.01, 0.06)
+    return reverb(x, 0.12)
+
+
+def SFX_blush():
+    d = 0.45
+    t = tt(d)
+    f = 520 * (1250 / 520) ** (t / d) * (1 + 0.03 * np.sin(2 * np.pi * 18 * t))
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(t), 0.02, 0.18) * 0.6
+    return reverb(x, 0.3)
+
+
+def SFX_gasp():
+    d = 0.3
+    t = tt(d)
+    fc = 900 + 1800 * (t / d)
+    x = svf_bp(noise(d), fc, 2.5) * adsr(len(t), 0.03, 0.12)
+    return reverb(norm(x, 0.6), 0.2)
+
+
+def SFX_drip():
+    s, _ = sweep_sine(700, 2600, 0.04)
+    x = np.concatenate([s * env(len(s), 0.001, 0.02), np.zeros(int(0.45 * SR))])
+    return reverb(x, 0.55)
+
+
+def SFX_steam():
+    d = 1.1
+    t = tt(d)
+    x = flt(flt(noise(d), 2500, "high"), 9000) * np.sin(np.pi * np.minimum(1, t / d)) ** 0.7
+    x = x * (0.8 + 0.2 * np.sin(2 * np.pi * 5 * t))
+    return reverb(st(x * 0.6, 1), 0.3)
+
+
+def SFX_chomp():
+    s, _ = sweep_sine(260, 90, 0.08)
+    x = s * env(len(s), 0.002, 0.03) * 0.7
+    n = flt(flt(noise(0.07), 1200, "high"), 5000) * env(int(0.07 * SR), 0.001, 0.02) * 0.5
+    return reverb(np.concatenate([ov(x, n)[:, 0], np.zeros(int(0.08 * SR))]), 0.1)
+
+
+def SFX_devil():
+    """jingle nakal: dua nada tritone turun"""
+    x = np.zeros(int(1.0 * SR))
+    for k, f in enumerate([370.0, 261.6]):
+        t = tt(0.35)
+        v = np.sin(2 * np.pi * f * t * (1 + 0.01 * np.sin(2 * np.pi * 7 * t)))
+        v = np.tanh(v * 2.5) * env(len(t), 0.01, 0.2) * 0.4
+        o = int(k * 0.2 * SR)
+        x[o: o + len(v)] += v
+    return reverb(flt(x, 3000), 0.3)
+
+
+def SFX_cap_pop():
+    p = _pop(1100, 300, 0.06)
+    s = flt(noise(0.06), 3000, "high") * env(int(0.06 * SR), 0.001, 0.015) * 0.3
+    x = np.zeros(int(0.35 * SR))
+    x[: len(p)] += p
+    x[: len(s)] += s
+    return reverb(x, 0.2)
+
+
+def SFX_twist():
+    x = np.zeros(int(0.4 * SR))
+    for k in range(7):
+        c = _click(rng.uniform(2500, 4000), 0.008) * (0.5 + 0.1 * k)
+        o = int(k * 0.045 * SR)
+        x[o: o + len(c)] += c
+    return x
+
+
+def SFX_night():
+    x = np.zeros(int(2.0 * SR))
+    for k, f in enumerate([1568, 1318.5, 1046.5, 1174.7, 784]):
+        b = bell(f, 1.4, dec=0.5) * 0.25
+        o = int(k * 0.12 * SR)
+        x[o: o + len(b)] += b[: len(x) - o]
+    return reverb(st(x, 1), 0.5)
+
+
+def SFX_snore():
+    d = 1.0
+    t = tt(d)
+    x = flt(noise(d), 700) * (0.6 + 0.4 * np.sin(2 * np.pi * 28 * t)) * np.sin(np.pi * t / d) ** 2
+    return reverb(norm(x, 0.5), 0.2)
+
+
+def SFX_giggle():
+    x = np.zeros(int(0.6 * SR))
+    for k, f in enumerate([760, 880, 820]):
+        t = tt(0.09)
+        v = np.sin(2 * np.pi * f * t * (1 + 0.04 * np.sin(2 * np.pi * 30 * t))) * np.sin(np.pi * t / 0.09) * 0.5
+        o = int(k * 0.12 * SR)
+        x[o: o + len(v)] += v
+    return reverb(x, 0.25)
+
+
 def midi(m):
     return 440.0 * 2 ** ((m - 69) / 12)
 

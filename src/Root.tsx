@@ -24,6 +24,8 @@ import gluta from "./gluta.json";
 import ketiak from "./ketiak.json";
 import hair from "./hair.json";
 import { SunscreenEdu } from "./SunscreenEdu";
+import { Bibir } from "./Bibir";
+import bibir from "./bibir.json";
 import sun from "./sun.json";
 
 export const RemotionRoot: React.FC = () => (
@@ -104,5 +106,7 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
     />
+      {/* Edukasi TikTok: "Bibir Kering Makin Pecah-Pecah" (tema peach/coral, 30 fps) */}
+    <Composition id="Bibir" component={Bibir} durationInFrames={bibir.durationInFrames} fps={bibir.fps} width={1080} height={1920} />
   </>
 );

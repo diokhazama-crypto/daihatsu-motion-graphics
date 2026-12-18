@@ -46,9 +46,9 @@ def key(s):
     return re.sub(r"[^\w–-]", "", s).lower()
 
 
-def compress(name, words, salah_on, tempo=1.05):
+def compress(name, words, salah_on, tempo=1.05, src=None):
     """salah_on: onset "Salah!" (dtk) dari envelope energi. Mengembalikan (VO_END, words yang sudah diremap)."""
-    src = os.path.join(ROOT, "assets", f"{name}_vo.wav")
+    src = src or os.path.join(ROOT, "assets", f"{name}_vo.wav")
     out = os.path.join(ROOT, "assets", f"{name}_vo_fit.wav")
     for w in words:
         if key(w["w"]) == "salah":
