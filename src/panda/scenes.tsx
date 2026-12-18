@@ -1,10 +1,10 @@
-// "Mata Panda Nggak Hilang" — adegan. Tema lavender malam -> pagi cerah. Karakter: cewek berhijab (HERO_H), baju & pose beda tiap adegan.
+// "Mata Panda Nggak Hilang" — adegan. Tema lavender malam -> pagi cerah. Karakter: Sari (kuncir kuda, tanpa hijab), baju & pose beda tiap adegan.
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import data from "../panda.json";
 import { Card, E, K, SANS, SERIF, Spark, Stage2, Title2, ip, rnd, spr } from "../cakey/kit";
 import { Burst, CommentSticker, LockStrip, Poll, SalahScene } from "../body/common";
-import { Arm2, Chibi2, Expr, HERO_H, HandPose, Look2, ik } from "../fpink/chars2";
+import { Arm2, Chibi2, Expr, HandPose, Look2, SARI, ik } from "../fpink/chars2";
 import {
   AlarmClock, Blanket, ColdMist, EyeZoom, Gauge, HandMirror, INK, IcePack, Label, Magnifier, Mug, Note, PD, Panda, Pillow, Puzzle, Q, SunTube,
   WallClock, Window, Zzz, mix,
@@ -16,10 +16,11 @@ const ST = Object.fromEntries(data.scenes.map((s) => [s.id, s.s])) as Record<str
 export { PD };
 
 // ------------------------------------------------------------------ baju per adegan
-const PJ: Look2 = { ...HERO_H, id: "pdpj", hijab: "#C9B8F2", top: "#AFC3F5", outfit: "pajama", tote: undefined };
-const R1: Look2 = { ...HERO_H, id: "pdr1" };
-const R2: Look2 = { ...HERO_H, id: "pdr2", hijab: "#E9A6BD", outfit: "blazer", top: "#FFFFFF", tote: undefined };
-const R3: Look2 = { ...HERO_H, id: "pdr3", hijab: "#86C3B4", outfit: "blouse", top: "#FFD36E", tote: undefined };
+const BASE: Look2 = { ...SARI, id: "pdsr", outfit: undefined, band: undefined, towel: false, sweat: false, mouth: "smile" };
+const PJ: Look2 = { ...BASE, id: "pdpj", top: "#AFC3F5", outfit: "pajama" };
+const R1: Look2 = { ...BASE, id: "pdr1", top: "#FFF4E6", outfit: "cardigan", tote: "#E9D7B8" };
+const R2: Look2 = { ...BASE, id: "pdr2", top: "#FFFFFF", outfit: "blazer", band: "#F4A6C0" };
+const R3: Look2 = { ...BASE, id: "pdr3", top: "#FFD36E", outfit: "blouse" };
 const SLEEVE: Record<string, [string, string]> = { pdpj: ["#AFC3F5", "#FFFFFF"], pdr1: ["#F7B6CE", "#FFF4E6"], pdr2: ["#2F3A66", "#FFFFFF"], pdr3: ["#FFD36E", "#FFFFFF"] };
 const UNDER = "#6B4A6E";
 
