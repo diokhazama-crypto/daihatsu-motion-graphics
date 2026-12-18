@@ -68,6 +68,7 @@ Bandingkan jumlah komen setelah 48 jam sebelum mengubah aturan ini.
 - Video cakey: tema cerah (krem, pink, kuning), kartu putih bergaris tinta, font Montserrat + Playfair italic.
 - Video baru boleh ganti palet/ilustrasi/transisi supaya tidak monoton (contoh: `src/SunscreenEdu.tsx` tema cahaya),
   tapi **alur dan pola interaktif di atas tetap dipakai**.
+- **Bentuk harus rapi dan mulus.** Jangan mendeformasi bentuk per titik (tetes/cairan "goyang" lewat path yang berubah tiap frame) — pengguna menilai itu "peyot, kayak AI". Gerak hidup cukup lewat transform (squash & stretch, scale, rotate, flip), partikel, jejak gerak, riak, kilau.
 - 30 fps, 1080×1920. Zona aman TikTok: judul y≈280–600, konten y≈600–1230, caption mulai y≈1310, hindari x>940 (ikon kanan).
 
 ## Pipeline

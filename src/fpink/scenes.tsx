@@ -377,20 +377,8 @@ export const Salah: React.FC<P> = ({ t }) => (
 );
 
 // ================================================================== 4. "OKSIDASI?" tetes foundation jatuh & bergoyang, O₂ mengorbit 3D lalu menyelam -> flip jadi "?" -> NGGAK SELALU
-/** tetes air mata bergoyang: ujung di atas, w = kekuatan goyang */
-const dropPath = (t: number, w: number) => {
-  let d = "";
-  const N = 48;
-  for (let i = 0; i <= N; i++) {
-    const th = (i / N) * Math.PI * 2;
-    const sh = Math.pow(Math.abs(Math.sin(th / 2)), 1.25);
-    const wob = 1 + Math.sin(th * 3 + t * 6) * 0.025 * w + Math.sin(th * 5 - t * 4) * 0.015 * w;
-    const x = 150 * Math.sin(th) * sh * wob;
-    const y = -175 * Math.cos(th) * wob + 20;
-    d += `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)} `;
-  }
-  return d + "Z";
-};
+/** tetes foundation: bentuk rapi & mulus (jangan dideformasi per titik; goyang cukup lewat squash transform) */
+const DROP = "M0 -170 C60 -92 132 -22 132 60 C132 142 72 192 0 192 C-72 192 -132 142 -132 60 C-132 -22 -60 -92 0 -170 Z";
 export const Oks: React.FC<P> = ({ t }) => {
   const s0 = ST.oks;
   const fall = ip(t, [s0 + 0.15, s0 + 0.55], [0, 1], E.in);
@@ -478,9 +466,9 @@ export const Oks: React.FC<P> = ({ t }) => {
           <g transform={`translate(0 ${(1 - fall) * -900}) scale(${Math.max(0.02, Math.abs(sx)) * (1 + sq)} ${1 - sq})`}>
             {!back ? (
               <g>
-                <path d={dropPath(t, landed ? 1 + Math.exp(-fa * 3) * 1.6 : 1)} fill="url(#okdrop)" stroke={K.ink} strokeWidth={7} strokeLinejoin="round" />
+                <path d={DROP} fill="url(#okdrop)" stroke={K.ink} strokeWidth={7} strokeLinejoin="round" />
                 <clipPath id="okclip">
-                  <path d={dropPath(t, 1)} />
+                  <path d={DROP} />
                 </clipPath>
                 <g clipPath="url(#okclip)">
                   {/* pigmen berputar di dalam */}
@@ -502,7 +490,7 @@ export const Oks: React.FC<P> = ({ t }) => {
                 <path d="M-80 30 Q-92 -30 -42 -100" fill="none" stroke="#fff" strokeWidth={16} strokeLinecap="round" opacity={0.7} />
                 <circle cx={-30} cy={-120} r={8} fill="#fff" opacity={0.8} />
                 {/* sisi gelap saat menghadap samping (flip) */}
-                <path d={dropPath(t, 1)} fill={K.ink} opacity={flip * 0.5} />
+                <path d={DROP} fill={K.ink} opacity={flip * 0.5} />
               </g>
             ) : (
               <g transform={`translate(0 ${Math.sin(t * 3) * 10})`}>
