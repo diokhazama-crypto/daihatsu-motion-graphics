@@ -7,6 +7,7 @@ import { Glow } from "./glow/Glow";
 import { Skincare, skincareMeta } from "./skincare/Skincare";
 import { Karakter } from "./karakter/Karakter";
 import { Baju } from "./karakter/Baju";
+import { Gigi, gigiMeta } from "./gigi/Gigi";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 
@@ -40,5 +41,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Skincare" component={Skincare} {...skincareMeta} width={1080} height={1920} />
     <Composition id="Karakter" component={Karakter} durationInFrames={1} fps={60} width={1080} height={2410} />
     <Composition id="Baju" component={Baju} durationInFrames={1} fps={60} width={1080} height={2050} />
+    {/* Edukasi gigi bolong 10 dtk; render 720p: --scale=0.6666666666666666 --gl=swangle */}
+    <Composition id="Gigi" component={Gigi} {...gigiMeta} width={1080} height={1920} />
   </>
 );

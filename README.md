@@ -13,6 +13,7 @@ Potongan, zoom, flash dan teks semuanya dikunci ke ketukan lagu.
 | `Komedo` | edukasi 2.5D (three.js): kenapa komedo hitam | 10 detik |
 | `Glow` | karakter 3D (VRM): 3 langkah cegah komedo | 12 detik |
 | `Skincare` | karakter 3D bicara, ikut suara video acuan: skincare hemat | 47 detik |
+| `Gigi` | gigi 3D potongan + karakter: kenapa gigi bolong (`python3 scripts/build_gigi_audio.py`, render 720p `--scale=0.6666666666666666 --gl=swangle`) | 10 detik |
 | `Karakter` | gambar katalog: 3 karakter stok VRoid + contoh modifikasi | gambar |
 
 Render Glow: `scripts/ambil_karakter.sh && python3 scripts/build_glow_audio.py && npx remotion render Glow out/glow.mp4 --gl=swangle --crf=17`
