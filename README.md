@@ -9,6 +9,13 @@ Potongan, zoom, flash dan teks semuanya dikunci ke ketukan lagu.
 |----|-----|--------|
 | `GranMaxPromo` | v1-v2: jedag jedug TikTok, sinkron lagu MP3 | 60 detik |
 | `GranMaxIklan` | v3: iklan profesional, pakai lagu MP3 yang sama, potongan tiap bar | 60 detik |
+| `FoundationKartun` | cerita kartun 2D (Rara & Oyen) mengikuti narasi, 720×1280 30 fps | 32 detik |
+
+Render `FoundationKartun` (audio narasi disimpan sebagai `public/narasi_foundation.m4a`, tidak di-commit):
+
+```bash
+npx remotion render FoundationKartun out/foundation_kartun.mp4 --crf=18
+```
 
 Render versi 3:
 
