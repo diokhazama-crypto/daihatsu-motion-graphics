@@ -8,3 +8,5 @@ assets/
 public/animasi_audio.wav
 public/komedo_audio.wav
 __pycache__/
+public/vrm/
+public/glow_audio.wav

@@ -11,6 +11,10 @@ Potongan, zoom, flash dan teks semuanya dikunci ke ketukan lagu.
 | `GranMaxIklan` | v3: iklan profesional, pakai lagu MP3 yang sama, potongan tiap bar | 60 detik |
 | `GranMaxAnimasi` | v4: animasi kartun bercerita, 60 fps, semua gambar + musik dari kode | 45 detik |
 | `Komedo` | edukasi 2.5D (three.js): kenapa komedo hitam | 10 detik |
+| `Glow` | karakter 3D (VRM): 3 langkah cegah komedo | 12 detik |
+
+Render Glow: `scripts/ambil_karakter.sh && python3 scripts/build_glow_audio.py && npx remotion render Glow out/glow.mp4 --gl=swangle --crf=17`
+Karakter: "AvatarSample_A" oleh VRoid Project (lisensi VRoid Hub: boleh komersial & modifikasi, kredit tidak wajib).
 
 Render Komedo: `python3 scripts/build_komedo_audio.py && npx remotion render Komedo out/komedo.mp4 --gl=swangle --crf=17`
 
