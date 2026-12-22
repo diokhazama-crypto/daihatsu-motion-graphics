@@ -44,7 +44,6 @@ export const Glow: React.FC = () => {
       <canvas ref={fg} style={{ ...full, filter: "blur(9px)" }} />
       <div style={{ ...full, background: "radial-gradient(ellipse at 90% 6%, rgba(255,236,196,.4), transparent 42%), linear-gradient(180deg, rgba(255,255,255,.32), transparent 22%)", mixBlendMode: "screen" }} />
       <Teks t={t} />
-      <div style={{ ...full, background: "#fff", opacity: 0.55 * (1 - ss(t, 0, 0.35)) * (f > 2 ? 1 : 0) }} />
     </AbsoluteFill>
   );
 };
