@@ -9,6 +9,17 @@ Potongan, zoom, flash dan teks semuanya dikunci ke ketukan lagu.
 |----|-----|--------|
 | `GranMaxPromo` | v1-v2: jedag jedug TikTok, sinkron lagu MP3 | 60 detik |
 | `GranMaxIklan` | v3: iklan profesional, pakai lagu MP3 yang sama, potongan tiap bar | 60 detik |
+| `GranMaxAnimasi` | v4: animasi kartun bercerita, 60 fps, semua gambar + musik dari kode | 45 detik |
+
+Render versi 4 (tidak butuh klip video):
+
+```bash
+python3 scripts/build_animasi.py      # naskah -> src/animasi/data.json + public/animasi_audio.wav
+npx remotion render GranMaxAnimasi out/granmax_animasi.mp4 --crf=18
+```
+
+Narasi opsional: taruh `assets/voice/1.mp3` ... `9.mp3` (satu per kalimat `NASKAH`), jalankan ulang dua perintah
+di atas. Durasi adegan mengikuti suara dan musik otomatis mengecil.
 
 Render versi 3:
 

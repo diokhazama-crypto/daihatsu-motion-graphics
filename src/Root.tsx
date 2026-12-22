@@ -1,6 +1,7 @@
 import { Composition } from "remotion";
 import { GranMaxPromo } from "./GranMaxPromo";
 import { GranMaxIklan } from "./GranMaxIklan";
+import { GranMaxAnimasi, animasiMeta } from "./animasi/GranMaxAnimasi";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 
@@ -24,5 +25,7 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
     />
+    {/* Versi 4: animasi kartun bercerita, semua gambar dari kode */}
+    <Composition id="GranMaxAnimasi" component={GranMaxAnimasi} {...animasiMeta} width={1080} height={1920} />
   </>
 );
