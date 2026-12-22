@@ -1,3 +1,4 @@
+import { Ayla, aylaMeta } from "./ayla/Ayla";
 import { Composition } from "remotion";
 import { GranMaxPromo } from "./GranMaxPromo";
 import { GranMaxIklan } from "./GranMaxIklan";
@@ -45,5 +46,7 @@ export const RemotionRoot: React.FC = () => (
     {/* Edukasi gigi bolong 10 dtk; render 720p: --scale=0.6666666666666666 --gl=swangle */}
     <Composition id="Gigi" component={Gigi} {...gigiMeta} width={1080} height={1920} />
     <Composition id="Makeup" component={Makeup} {...makeupMeta} width={1080} height={1920} />
+    {/* Mobil Ayla 3D dari kode, berputar 360 derajat */}
+    <Composition id="Ayla" component={Ayla} {...aylaMeta} width={1080} height={1920} />
   </>
 );
