@@ -22,11 +22,11 @@ export const KATALOG: Gaya[] = [
 ];
 const rgb = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
 const ramp = (l: number, c: RGB): RGB => c.map((q) => (l < 0.5 ? q * (0.25 + 1.5 * l) : q + (255 - q) * (l - 0.5) * 1.35)) as RGB;
-const ubahWarna = (m: unknown, f: (r: number, g: number, b: number, n: number) => RGB | null) => {
+export const ubahWarna = (m: unknown, f: (r: number, g: number, b: number, n: number) => RGB | null) => {
   const q = m as Record<string, THREE.Texture | null>; const done = new Map<unknown, THREE.Texture>();
   for (const k of ["map", "shadeMultiplyTexture"]) { const t = q[k]; if (!t?.image) continue; let n = done.get(t.image); if (!n) { const im = t.image as HTMLImageElement, c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d", { willReadFrequently: true })!; g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), a = d.data; let s = 0, w = 0; for (let i = 0; i < a.length; i += 64) if (a[i + 3] > 128) { s += a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11; w++; } const avg = s / Math.max(1, w) / 255; for (let i = 0; i < a.length; i += 4) { const r = f(a[i], a[i + 1], a[i + 2], avg); if (r) { a[i] = r[0]; a[i + 1] = r[1]; a[i + 2] = r[2]; } } g.putImageData(d, 0, 0); n = t.clone(); n.image = c; n.needsUpdate = true; done.set(im, n); } q[k] = n; }
 };
-const lum = (r: number, g: number, b: number) => (r * 0.3 + g * 0.59 + b * 0.11) / 255;
+export const lum = (r: number, g: number, b: number) => (r * 0.3 + g * 0.59 + b * 0.11) / 255;
 export const dandani = (vrm: VRM, s: Gaya) => {
   vrm.materials?.forEach((m) => { const n = m.name; const o = m as unknown as { shadeColorFactor?: THREE.Color; color?: THREE.Color; outlineColorFactor?: THREE.Color };
     if (s.hair && /HAIR|FaceBrow/.test(n)) { const c = rgb(s.hair); ubahWarna(m, (r, g, b, a) => ramp(Math.min(1, 0.5 + (lum(r, g, b) - a) * 1.1), c)); o.color?.set("#fff"); o.shadeColorFactor?.set(s.hair).lerp(new THREE.Color("#fff"), 0.55); }

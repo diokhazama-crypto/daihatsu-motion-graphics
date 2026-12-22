@@ -1,3 +1,4 @@
+import { Foundation, foundationMeta } from "./foundation/Foundation";
 import { Ayla, aylaMeta } from "./ayla/Ayla";
 import { Composition } from "remotion";
 import { GranMaxPromo } from "./GranMaxPromo";
@@ -48,5 +49,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Makeup" component={Makeup} {...makeupMeta} width={1080} height={1920} />
     {/* Mobil Ayla 3D dari kode, berputar 360 derajat */}
     <Composition id="Ayla" component={Ayla} {...aylaMeta} width={1080} height={1920} />
+    {/* Kenapa foundation menggelap, 82 dtk: suara asli + dunia 3D. python3 scripts/build_foundation.py dulu, render --gl=swangle */}
+    <Composition id="Foundation" component={Foundation} {...foundationMeta} width={1080} height={1920} />
   </>
 );

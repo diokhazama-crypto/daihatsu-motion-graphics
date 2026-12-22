@@ -16,6 +16,7 @@ Potongan, zoom, flash dan teks semuanya dikunci ke ketukan lagu.
 | `Gigi` | gigi 3D potongan + karakter: kenapa gigi bolong (`python3 scripts/build_gigi_audio.py`, render 720p `--scale=0.6666666666666666 --gl=swangle`) | 10 detik |
 | `Makeup` | wajah sebelum dan sesudah makeup, riasan dilukis di tekstur wajah (`python3 scripts/build_makeup_audio.py`, render sama seperti Gigi) | 10 detik |
 | `Ayla` | mobil Daihatsu Ayla 3D dari kode (`src/ayla/mobil.ts`), berputar 360° (tanpa audio, render sama seperti Gigi) | 8 detik |
+| `Foundation` | kenapa foundation menggelap: karakter VRoid, potongan kulit, pantai, dan botol 3D dengan suara asli (`python3 scripts/build_foundation.py`, butuh `assets/foundation_ref.mp4`; render 1080×1920 30 fps dengan `--gl=swangle`) | 82,6 detik |
 | `Karakter` | gambar katalog: 3 karakter stok VRoid + contoh modifikasi | gambar |
 
 Render Glow: `scripts/ambil_karakter.sh && python3 scripts/build_glow_audio.py && npx remotion render Glow out/glow.mp4 --gl=swangle --crf=17`
