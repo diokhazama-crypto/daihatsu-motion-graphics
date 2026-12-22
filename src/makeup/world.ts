@@ -1,0 +1,74 @@
+import * as THREE from "three";
+import { random } from "remotion";
+import { Hand, V3, flower, mir, ss, starShape, std } from "../glow/world";
+import { muatKarakter } from "../karakter/rig";
+
+export const FPS = 30;
+export const B = { dasar: 1.7, blush: 3.0, mata: 4.3, bibir: 5.7, banding: 7.0, end: 10 };
+export const bell = (t: number, a: number, b: number, e = 0.25) => ss(t, a, a + e) * (1 - ss(t, b - e, b));
+/** posisi garis pembatas 0..1: kiri = sebelum, kanan = sesudah */
+export const garis = (t: number) => { const K = [[0, 0.5], [0.5, 0.56], [1.1, 0.44], [1.35, 0.46], [1.75, 1.06], [6.95, -0.06], [7.75, 0.74], [8.5, 0.27], [9.05, 0.5], [10, 0.5]]; if (t >= 1.75 && t < 6.95) return 1.06; if (t < 1.75) { let i = 0; while (i < 3 && t > K[i + 1][0]) i++; return K[i][1] + (K[i + 1][1] - K[i][1]) * ss(t, K[i][0], K[i + 1][0]); } let i = 5; while (i < K.length - 2 && t > K[i + 1][0]) i++; return K[i][1] + (K[i + 1][1] - K[i][1]) * ss(t, K[i][0], K[i + 1][0]); };
+type Rias = { dasar: number; blushL: number; blushR: number; mataL: number; mataR: number; bibir: number };
+const NOL: Rias = { dasar: 0, blushL: 0, blushR: 0, mataL: 0, mataR: 0, bibir: 0 }, PENUH: Rias = { dasar: 1, blushL: 1, blushR: 1, mataL: 1, mataR: 1, bibir: 1 };
+const riasAt = (t: number): Rias => (t < B.dasar || t >= B.banding - 0.1 ? PENUH : { dasar: ss(t, B.dasar + 0.3, B.blush - 0.15), blushL: ss(t, B.blush + 0.2, B.blush + 0.65), blushR: ss(t, B.blush + 0.7, B.blush + 1.15), mataL: ss(t, B.mata + 0.2, B.mata + 0.7), mataR: ss(t, B.mata + 0.75, B.mata + 1.2), bibir: ss(t, B.bibir + 0.25, B.bibir + 1.0) });
+
+export const createWorld = async (cv: HTMLCanvasElement) => {
+  const r = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(1080, 1920, false); const sc = new THREE.Scene(); sc.add(new THREE.AmbientLight("#ffeef2", 1.05)); const key = new THREE.DirectionalLight("#fff3ee", 1.8); key.position.set(1.2, 1.5, 2.6); sc.add(key); const cam = new THREE.PerspectiveCamera(26, 9 / 16, 0.05, 40);
+  const { vrm, bone, HEAD, arm, angin } = await muatKarakter("vrm/a.vrm", sc); const E = vrm.expressionManager!; const look = new THREE.Object3D(); sc.add(look); if (vrm.lookAt) vrm.lookAt.target = look;
+
+  // ---------------------------------------------------- lukisan wajah (koordinat 0..1 pada peta wajah)
+  type M = THREE.Material & { map: THREE.Texture; shadeMultiplyTexture: THREE.Texture | null; opacity: number; color?: THREE.Color; litFactor?: THREE.Color }; const mats = vrm.materials as unknown as M[]; const cari = (q: RegExp) => mats.filter((m) => q.test(m.name));
+  const kulit = cari(/_Face_00_SKIN/), garisM = cari(/FaceEyeline/), alis = cari(/FaceBrow/); const asli = kulit[0].map; const src = asli.image as CanvasImageSource; const N = 2048;
+  const kanvas = () => { const c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d")!; const t = asli.clone(); t.source = new THREE.Source(c); t.anisotropy = 8; t.needsUpdate = true; return { g, t }; };
+  const bulat = (g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, c: string, a: number, rot = 0, keras = 0) => { if (a <= 0) return; g.save(); g.globalAlpha *= a; g.translate(x * N, y * N); g.rotate(rot); g.scale(rx * N, ry * N); const q = g.createRadialGradient(0, 0, keras, 0, 0, 1); q.addColorStop(0, c); q.addColorStop(1, c + "00"); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); };
+  const NODA = [[0.335, 0.672, 0.0085], [0.392, 0.705, 0.007], [0.655, 0.69, 0.009], [0.61, 0.725, 0.0065], [0.525, 0.8, 0.0075], [0.455, 0.43, 0.007], [0.56, 0.455, 0.006], [0.69, 0.645, 0.006]];
+  const bibirAtas = (g: CanvasRenderingContext2D) => { const p = (x: number, y: number) => [(0.5 + x) * N, (0.7555 + y) * N] as const; g.beginPath(); g.moveTo(...p(-0.043, 0)); g.quadraticCurveTo(...p(-0.024, -0.013), ...p(-0.0095, -0.0165)); g.quadraticCurveTo(...p(-0.003, -0.0165), ...p(0, -0.0125)); g.quadraticCurveTo(...p(0.003, -0.0165), ...p(0.0095, -0.0165)); g.quadraticCurveTo(...p(0.024, -0.013), ...p(0.043, 0)); g.quadraticCurveTo(...p(0.026, 0.0225), ...p(0, 0.0235)); g.quadraticCurveTo(...p(-0.026, 0.0225), ...p(-0.043, 0)); g.closePath(); };
+  const lukis = (g: CanvasRenderingContext2D, s: Rias) => {
+    g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, N, N); g.drawImage(src, 0, 0, N, N); const k = 1 - s.dasar;
+    [0.36, 0.64].forEach((x) => bulat(g, x, 0.665, 0.085, 0.075, "#FDF0DC", 0.95, 0, 0.45)); // hapus rona bawaan
+    if (k > 0) { bulat(g, 0.5, 0.62, 0.3, 0.27, "#D9A97E", 0.34 * k, 0, 0.35); bulat(g, 0.5, 0.655, 0.05, 0.04, "#E0705E", 0.42 * k); [-1, 1].forEach((q) => { bulat(g, 0.5 + q * 0.15, 0.604, 0.066, 0.02, "#7A5468", 0.72 * k, q * 0.1, 0.2); bulat(g, 0.5 + q * 0.15, 0.668, 0.06, 0.045, "#E58A72", 0.36 * k); }); NODA.forEach(([x, y, q]) => { bulat(g, x, y, q * 2.1, q * 2.1, "#E0675A", 0.5 * k); bulat(g, x, y, q, q, "#CC3F3F", 0.6 * k, 0, 0.3); bulat(g, x - q * 0.25, y - q * 0.3, q * 0.4, q * 0.4, "#FFE3D2", 0.8 * k); }); for (let i = 0; i < 26; i++) { const x = 0.5 + (random(`f${i}`) - 0.5) * 0.3, y = 0.632 + random(`g${i}`) * 0.045; bulat(g, x, y, 0.003, 0.003, "#A5694A", 0.5 * k, 0, 0.3); } }
+    if (s.dasar > 0) { bulat(g, 0.5, 0.63, 0.29, 0.25, "#FFF1E2", 0.45 * s.dasar, 0, 0.45); bulat(g, 0.5, 0.63, 0.012, 0.055, "#FFFFFF", 0.75 * s.dasar); }
+    ([[-1, s.blushL], [1, s.blushR]] as const).forEach(([q, a]) => { bulat(g, 0.5 + q * 0.152, 0.652, 0.08, 0.047, "#FF7F98", 0.5 * a, q * -0.35, 0.05); bulat(g, 0.5 + q * 0.17, 0.622, 0.04, 0.013, "#FFFFFF", 0.7 * a, q * -0.4); });
+    ([[-1, s.mataL], [1, s.mataR]] as const).forEach(([q, a]) => { if (a <= 0) return; const x = 0.5 + q * 0.15; bulat(g, x + q * 0.006, 0.512, 0.08, 0.05, "#E07A9C", 0.95 * a, q * -0.12, 0.4); bulat(g, x + q * 0.034, 0.52, 0.05, 0.036, "#8E3566", 0.95 * a, q * -0.35, 0.2); bulat(g, x - q * 0.028, 0.527, 0.024, 0.015, "#FFE9D0", 0.95 * a); bulat(g, x + q * 0.02, 0.597, 0.045, 0.009, "#C46A8E", 0.55 * a);
+      g.save(); g.globalAlpha = a; g.strokeStyle = "#3A1826"; g.lineCap = "round"; g.lineJoin = "round"; g.fillStyle = "#3A1826"; g.beginPath(); const P = (u: number, v: number) => [(x + q * u) * N, v * N] as const; g.moveTo(...P(0.03, 0.524)); g.quadraticCurveTo(...P(0.055, 0.53), ...P(0.082, 0.513)); g.quadraticCurveTo(...P(0.066, 0.543), ...P(0.05, 0.549)); g.closePath(); g.fill(); g.restore(); for (let i = 0; i < 16; i++) bulat(g, x + (random(`k${i}${q}`) - 0.5) * 0.1, 0.508 + random(`l${i}`) * 0.02, 0.0028, 0.0028, "#FFFFFF", 0.95 * a, 0, 0.2); });
+    // bibir: alami tipis -> lipstik
+    g.save(); bibirAtas(g); g.globalAlpha = 0.5 * (1 - s.bibir); g.fillStyle = "#E3A08F"; g.fill(); if (s.bibir > 0) { const x0 = (0.455 + 0.09 * s.bibir) * N; g.save(); g.beginPath(); g.rect(0, 0, x0, N); g.clip(); bibirAtas(g); g.globalAlpha = 1; g.fillStyle = "#D92F58"; g.fill(); g.restore(); bulat(g, 0.5, 0.7705, 0.018, 0.0042, "#FFC9D6", 0.95 * s.bibir); }
+    g.globalAlpha = 0.9; g.strokeStyle = s.bibir > 0.5 ? "#7A1430" : "#8A4A40"; g.lineWidth = 5; g.lineCap = "round"; g.beginPath(); g.moveTo(0.459 * N, 0.7545 * N); g.quadraticCurveTo(0.5 * N, 0.7585 * N, 0.541 * N, 0.7545 * N); g.stroke(); g.restore();
+  };
+  const TB = kanvas(), TA = kanvas(); lukis(TB.g, NOL); lukis(TA.g, PENUH); let kunci = "";
+  const aslinya = [...garisM, ...alis].map((m) => ({ m, c: (m.color ?? m.litFactor)?.clone() })); [...garisM, ...alis].forEach((m) => { m.transparent = true; });
+  const pakai = (t: THREE.Texture, a: number) => { kulit.forEach((m) => { m.map = t; if (m.shadeMultiplyTexture) m.shadeMultiplyTexture = t; }); aslinya.forEach(({ m, c }) => { m.opacity = 0.62 + 0.38 * a; if (c) (m.color ?? m.litFactor)!.copy(c).multiplyScalar(1 - 0.42 * a); }); };
+
+  // ---------------------------------------------------- alat rias: ujung di (0,0,0), gagang ke +y
+  const G = (c: string, k = 0.3, e = 0.32) => std(c, k, { emissive: c, emissiveIntensity: e }); const gold = std("#F0C48A", 0.25, { metalness: 0.35, emissive: "#F0B878", emissiveIntensity: 0.4 });
+  const mesh = (g: THREE.BufferGeometry, m: THREE.Material, p: V3, to: THREE.Object3D) => { const x = new THREE.Mesh(g, m); x.position.set(...p); to.add(x); return x; }; const putar = (p: number[][]) => new THREE.LatheGeometry(new THREE.SplineCurve(p.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(40), 40); const grp = () => { const g = new THREE.Group(); sc.add(g); return g; };
+  const spons = grp(); mesh(putar([[0, 0], [0.016, 0.004], [0.0225, 0.02], [0.018, 0.04], [0.008, 0.056], [0, 0.062]]), G("#FF7FA6", 0.75), [0, 0, 0], spons);
+  const kuas = (w: number, c: string, h: string) => { const g = grp(); mesh(putar([[0, 0], [w * 0.7, w * 0.35], [w, w * 1.1], [w * 0.62, w * 2.1], [w * 0.5, w * 2.3]]), G(c, 0.9), [0, 0, 0], g); mesh(new THREE.CylinderGeometry(w * 0.48, w * 0.52, w * 1.3, 28), gold, [0, w * 2.9, 0], g); mesh(new THREE.CapsuleGeometry(w * 0.42, 0.085, 8, 24), G(h, 0.25), [0, w * 3.5 + 0.045, 0], g); return g; };
+  const kBlush = kuas(0.0165, "#FFB3C4", "#FFFFFF"), kMata = kuas(0.0068, "#C46A8E", "#FFB9CB");
+  const lip = grp(); { const g = new THREE.CylinderGeometry(0.0078, 0.0078, 0.026, 32, 6), a = g.attributes.position; for (let i = 0; i < a.count; i++) if (a.getY(i) < 0) a.setY(i, a.getY(i) + (a.getX(i) + 0.0078) * 0.55 * (-a.getY(i) / 0.013)); g.computeVertexNormals(); mesh(g, G("#D92F58", 0.35), [0, 0.013, 0], lip); mesh(new THREE.CylinderGeometry(0.0092, 0.0092, 0.018, 32), gold, [0, 0.034, 0], lip); mesh(new THREE.CylinderGeometry(0.0118, 0.0118, 0.042, 32), G("#5A2447", 0.2), [0, 0.063, 0], lip); }
+  const titik = (x: number, y: number, z: number) => new THREE.Vector3(x, y - HEAD.y, z); // y = tinggi pada model
+  const kilau = Array.from({ length: 18 }, (_, i) => mesh(starShape(), new THREE.MeshBasicMaterial({ color: ["#fff", "#FFE9A8", "#FFD0E0"][i % 3], side: THREE.DoubleSide }), [0, 0, 0], sc));
+
+  const turun: Hand = { p: [0.17, -0.42, 0.06], f: [-0.2, -0.9, 0.2], n: [-0.8, 0, -0.4], c: 0.3 }; const BL = [0.9, 2.9, 6.4, 7.45, 9.35];
+  const pose = (t: number) => {
+    const tutup = bell(t, B.mata + 0.05, B.bibir - 0.05, 0.22); const set = (n: string, v: number) => E.setValue(n, v); const senang = t < B.dasar ? 0.3 : t < 6.8 ? 0.08 : 0.08 + 0.3 * ss(t, 6.8, 7.3); set("happy", senang * (1 - tutup)); set("relaxed", 0); set("blink", Math.min(1, Math.max(tutup * 0.62, ...BL.map((b) => Math.max(0, 1 - Math.abs(t - b) / 0.1)))));
+    bone("hips").rotation.set(0, Math.sin(t * 0.9) * 0.03, 0); bone("spine").rotation.set(0.02 + Math.sin(t * 2) * 0.006, 0, 0); bone("neck").rotation.set(0, 0, 0); bone("head").rotation.set(0.0 - 0.03 * bell(t, B.mata, B.bibir), Math.sin(t * 0.85) * 0.05, Math.sin(t * 1.15) * 0.025);
+    vrm.scene.updateMatrixWorld(true); const hp = bone("head").getWorldPosition(new THREE.Vector3()); const u = ss(t, 8.65, 9.4); const m = (a: V3, b: V3) => a.map((q, i) => q + (b[i] - q) * u) as V3; const H: Hand = { p: m(turun.p, flower.p), f: m(turun.f, flower.f), n: m(turun.n, flower.n), c: turun.c + (flower.c - turun.c) * u }; arm("left", H, hp); arm("right", mir(H), hp);
+    const d = 1.47 - 0.05 * ss(t, 1.6, 2.4) + 0.06 * ss(t, 8.7, 9.4) - 0.07 * bell(t, B.mata, B.bibir, 0.4), a = 0.05 * Math.sin(t * 0.5), y = HEAD.y + 0.022; cam.position.set(HEAD.x + Math.sin(a) * d, y, HEAD.z + Math.cos(a) * d); cam.lookAt(HEAD.x, y, HEAD.z); cam.updateMatrixWorld(); look.position.copy(cam.position); look.updateMatrixWorld(); angin(0.025 * (1 + 0.6 * Math.sin(t * 1.9)));
+  };
+  let sim = -1; const step = (f: number) => { if (f < sim || sim < 0) { sim = 0; pose(0); vrm.update(0); vrm.springBoneManager?.reset(); for (let i = 0; i < 60; i++) { pose(0); vrm.update(1 / 60); } } while (sim < f) { sim++; for (const q of [0.5, 0]) { pose((sim - q) / FPS); vrm.update(1 / 60); } } };
+  const hc = new THREE.Matrix4(); const alat = (g: THREE.Object3D, t: number, a: number, b: number, p: THREE.Vector3, rz: number, rx: number, s = 1) => { const k = ss(t, a, a + 0.22) * (1 - ss(t, b - 0.2, b)); g.visible = k > 0.001; if (!g.visible) return; const w = p.clone().applyMatrix4(hc); w.x += (1 - k) * 0.12; w.y -= (1 - k) * 0.1; w.z += (1 - k) * 0.05; g.position.copy(w); g.rotation.set(rx, 0, rz); g.scale.setScalar(s * (0.6 + 0.4 * k)); };
+  const draw = (f: number) => {
+    const t = f / FPS; step(f); vrm.scene.updateMatrixWorld(true); hc.compose(vrm.humanoid.getRawBoneNode("head")!.getWorldPosition(new THREE.Vector3()), bone("head").getWorldQuaternion(new THREE.Quaternion()).multiply(vrm.scene.quaternion.clone().invert()), new THREE.Vector3(1, 1, 1));
+    const s = riasAt(t), sm = (s.mataL + s.mataR) / 2; const kerja = t >= B.dasar && t < B.banding - 0.1; const kk = kerja ? JSON.stringify(s) : "penuh"; if (kk !== kunci) { lukis(TA.g, s); TA.t.needsUpdate = true; kunci = kk; }
+    const dab = Math.abs(Math.sin(t * 11)); const q1 = (t - B.dasar - 0.2) / 0.95; alat(spons, t, B.dasar + 0.02, B.blush - 0.02, titik(Math.sin(q1 * 5.2) * 0.045, 1.4 - 0.032 * Math.cos(q1 * 6), 0.106 + dab * 0.012), -2.2, -0.35, 0.95);
+    const x2 = -1 + 2 * ss(t, B.blush + 0.6, B.blush + 0.75); alat(kBlush, t, B.blush + 0.02, B.mata - 0.02, titik(x2 * 0.046 + Math.cos(t * 13) * 0.007, 1.386 + Math.sin(t * 13) * 0.006, 0.112), -2.2, -0.35);
+    const x3 = -1 + 2 * ss(t, B.mata + 0.65, B.mata + 0.82); alat(kMata, t, B.mata + 0.02, B.bibir - 0.02, titik(x3 * 0.045 + Math.sin(t * 11) * 0.014, 1.422, 0.105), -2.15, -0.35, 1.25); const q4 = ss(t, B.bibir + 0.25, B.bibir + 1.0); alat(lip, t, B.bibir + 0.02, B.banding - 0.12, titik(-0.012 + 0.024 * q4, 1.3585, 0.112), -2.5, -0.3, 1.1);
+    const on = Math.max(ss(t, 7.2, 7.7), kerja ? 0 : 0.5 * (1 - ss(t, 1.3, 1.6))); kilau.forEach((m, i) => { const per = 0.9 + random(`p${i}`) * 0.5, q = t + random(`q${i}`) * per, u = (q % per) / per, n = Math.floor(q / per); const a = random(`a${i}${n}`) * 6.28, d = 0.12 + random(`b${i}${n}`) * 0.05; m.position.set(HEAD.x + Math.abs(Math.cos(a)) * d, HEAD.y + 0.05 + Math.sin(a) * d * 1.35, HEAD.z + 0.12); m.quaternion.copy(cam.quaternion); m.rotateZ(u); m.scale.setScalar(Math.max(1e-4, 0.012 * (0.5 + random(`c${i}`)) * Math.sin(u * Math.PI) ** 2 * on)); });
+    const g = garis(t); const px = Math.round(Math.max(0, Math.min(1, g)) * 1080); r.setScissorTest(false); r.clear(); r.setScissorTest(true);
+    // kiri: tanpa makeup (atau proses rias), kanan: sudah makeup
+    if (px > 0) { r.setScissor(0, 0, px, 1920); if (kerja) pakai(TA.t, sm); else pakai(TB.t, 0); r.render(sc, cam); } if (px < 1080) { r.setScissor(px, 0, 1080 - px, 1920); if (kerja) pakai(TA.t, sm); else pakai(TA.t, 1); if (!(kerja && px > 0 && px < 1080 && t < 2)) r.render(sc, cam); else { lukis(TA.g, PENUH); TA.t.needsUpdate = true; pakai(TA.t, 1); r.render(sc, cam); kunci = ""; } }
+    r.setScissorTest(false);
+  };
+  return { draw };
+};
