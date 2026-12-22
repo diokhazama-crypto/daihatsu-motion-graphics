@@ -19,6 +19,7 @@ import { Lotion } from "./Lotion";
 import { FPink } from "./FPink";
 import { Stretch } from "./Stretch";
 import { Dahi } from "./Dahi";
+import { Sari3D } from "./Sari3D";
 import { Kadaluarsa } from "./Kadaluarsa";
 import { Bekas } from "./Bekas";
 import bekas from "./bekas.json";
@@ -96,6 +97,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Lotion" component={Lotion} durationInFrames={lotion.durationInFrames} fps={lotion.fps} width={1080} height={1920} />
     <Composition id="FPink" component={FPink} durationInFrames={fpink.durationInFrames} fps={fpink.fps} width={1080} height={1920} />
     <Composition id="Stretch" component={Stretch} durationInFrames={stretch.durationInFrames} fps={stretch.fps} width={1080} height={1920} />
+    <Composition id="Sari3D" component={Sari3D} durationInFrames={300} fps={30} width={720} height={1280} />
     <Composition id="Dahi" component={Dahi} durationInFrames={dahi.durationInFrames} fps={dahi.fps} width={1080} height={1920} />
     <Composition id="Kadaluarsa" component={Kadaluarsa} durationInFrames={kadaluarsa.durationInFrames} fps={kadaluarsa.fps} width={1080} height={1920} />
     <Composition id="Bekas" component={Bekas} durationInFrames={bekas.durationInFrames} fps={bekas.fps} width={1080} height={1920} />
