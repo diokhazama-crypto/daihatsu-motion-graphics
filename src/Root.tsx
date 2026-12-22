@@ -51,5 +51,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Ayla" component={Ayla} {...aylaMeta} width={1080} height={1920} />
     {/* Kenapa foundation menggelap, 82 dtk: suara asli + dunia 3D. python3 scripts/build_foundation.py dulu, render --gl=swangle */}
     <Composition id="Foundation" component={Foundation} {...foundationMeta} width={1080} height={1920} />
+    {/* 60 fps utuh, dan frame sela saja (untuk disisipkan di antara hasil render 30 fps) */}
+    <Composition id="Foundation60" component={Foundation} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={foundationMeta.durationInFrames * 2} width={1080} height={1920} />
+    <Composition id="FoundationSela" component={Foundation} defaultProps={{ geser: 0.5 }} {...foundationMeta} width={1080} height={1920} />
   </>
 );
