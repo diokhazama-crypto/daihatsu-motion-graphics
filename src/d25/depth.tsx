@@ -99,13 +99,13 @@ export const Chip: React.FC<{ x: number; y: number; text: string; s: number; bg?
 };
 
 /** kartu 3 slot (gaya acuan: putih bergaris tinta). open = waktu tiap slot terbalik terbuka */
-export const Slots: React.FC<{ t: number; t0?: number; hot?: number; open?: number[] }> = ({ t, t0 = -9, hot = -1, open: op = [999, 999, 999] }) => {
+export const Slots: React.FC<{ t: number; t0?: number; hot?: number; open?: number[]; title?: string; sub?: string; names?: string[][] }> = ({ t, t0 = -9, hot = -1, open: op = [999, 999, 999], title = "3 PENYEBAB", sub = "Kenapa gelap?", names }) => {
   const p = spr(t, t0, 14, 150);
-  const N = [["Oksidasi", "nggak selalu"], ["Minyak", "kulit"], ["Cahaya", "berubah"]];
+  const N = names ?? [["Oksidasi", "nggak selalu"], ["Minyak", "kulit"], ["Cahaya", "berubah"]];
   return (
     <div style={{ position: "absolute", left: 60, width: 880, top: 1118, height: 150, transform: `translateY(${(1 - p) * 90}px)`, opacity: cl(p * 1.4), boxSizing: "border-box", borderRadius: 36, background: "#fff", border: `5px solid ${C.plum}`, boxShadow: "0 9px 0 rgba(240,67,127,.35), 0 30px 46px rgba(110,30,70,.2)", display: "flex", alignItems: "center", padding: "0 20px", gap: 14, perspective: 900 }}>
       <div style={{ width: 222, textAlign: "center", fontFamily: SANS, fontWeight: 900, color: C.pink, fontSize: 31, lineHeight: 1.05 }}>
-        3 PENYEBAB<div style={{ color: C.plum, fontSize: 21, marginTop: 6, fontWeight: 700 }}>Kenapa gelap?</div>
+        {title}<div style={{ color: C.plum, fontSize: 21, marginTop: 6, fontWeight: 700 }}>{sub}</div>
       </div>
       {N.map(([n, d], i) => {
         const o = ip(t, [op[i], op[i] + 0.5], [0, 1], E.back);

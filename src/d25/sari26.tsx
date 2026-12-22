@@ -23,12 +23,12 @@ const Eye: React.FC<{ s: 1 | -1; o: number; lx: number; ly: number }> = ({ s, o,
 const HAIR_F = "M0 -152 C28 -122 58 -106 88 -90 C116 -74 134 -44 137 -8 C139 4 142 14 147 26 C151 6 158 -8 164 -20 L169 -26 C166 -134 108 -206 0 -203 Z";
 const HAIR_E = "M0 -152 C28 -122 58 -106 88 -90 C116 -74 134 -44 137 -8 C139 4 142 14 147 26 C151 6 158 -8 162 -22";
 
-export const Sari26: React.FC<{ t: number; yaw?: number; pitch?: number; split?: number; mood?: number; id?: string; look?: [number, number]; seam?: number; hand?: React.ReactNode }> = ({
-  t, yaw = 0, pitch = 0, split = 200, mood = 1, id = "a", look = [0, 0], seam = 1,
+export const Sari26: React.FC<{ t: number; yaw?: number; pitch?: number; split?: number; mood?: number; id?: string; look?: [number, number]; seam?: number; tint?: [string, string, number]; neck?: string; omg?: number; shut?: number; jaw?: React.ReactNode }> = ({
+  t, yaw = 0, pitch = 0, split = 200, mood = 1, id = "a", look = [0, 0], seam = 1, tint, neck, omg = 0, shut = 0, jaw,
 }) => {
   const at = (d: number, x = 0, y = 0) => `translate(${(x + yaw * d).toFixed(2)} ${(y + pitch * d * 0.6).toFixed(2)})`;
   const ph = (t + 1.1) % 3.2;
-  const blink = ph < 0.17 ? 1 - Math.sin((ph / 0.17) * Math.PI) : 1;
+  const blink = Math.min(1 - shut * 0.62, ph < 0.17 ? 1 - Math.sin((ph / 0.17) * Math.PI) : 1);
   const sw = Math.sin(t * 1.4) * 7 - yaw * 10;
   const br = Math.sin(t * 2.1) * 2;
   const w = Math.max(0, -mood), g = Math.max(0, mood);
@@ -45,6 +45,7 @@ export const Sari26: React.FC<{ t: number; yaw?: number; pitch?: number; split?:
         <radialGradient id="s6bl"><stop offset="0" stopColor="#FF6E8E" stopOpacity="0.55" /><stop offset="1" stopColor="#FF6E8E" stopOpacity="0" /></radialGradient>
         <radialGradient id="s6p" cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#fff" /><stop offset="0.55" stopColor="#F3E2DA" /><stop offset="1" stopColor="#A87E72" /></radialGradient>
         <filter id="s6bb" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9" /></filter>
+        {tint ? <linearGradient id={`s6t${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={tint[1]} /><stop offset="0.35" stopColor={tint[0]} /><stop offset="1" stopColor={tint[1]} /></linearGradient> : null}
         <clipPath id={`s6c${id}`}><path d={FACE} /></clipPath>
         <clipPath id={`s6x${id}`}><rect x={split} y={-240} width={700} height={900} /></clipPath>
       </defs>
@@ -52,7 +53,7 @@ export const Sari26: React.FC<{ t: number; yaw?: number; pitch?: number; split?:
       <g transform={at(-7)}><path d={`M0 -203 C108 -206 168 -134 170 -26 C173 110 ${184 + sw * 0.4} 230 ${192 + sw} 470 L${-192 + sw} 470 C${-184 + sw * 0.4} 230 -173 110 -170 -26 C-168 -134 -108 -206 0 -203 Z`} fill="url(#s6b)" stroke={INK} strokeWidth={6} /></g>
       {/* badan */}
       <g transform={at(-5, 0, br)}>
-        <path d="M-44 130 L-44 214 L44 214 L44 130 Z" fill={split < -20 ? "#A4633F" : "#F2B79C"} stroke={INK} strokeWidth={5} /><path d="M-42 140 H42 V170 Q0 200 -42 176 Z" fill="#8E3F3A" opacity={0.32} />
+        <path d="M-44 130 L-44 214 L0 256 L44 214 L44 130 Z" fill={neck ?? (split < -20 ? "#A4633F" : "#F2B79C")} stroke={INK} strokeWidth={5} /><path d="M-42 140 H42 V170 Q0 200 -42 176 Z" fill="#8E3F3A" opacity={neck ? 0.14 : 0.32} />
         <path d="M-50 196 C-130 206 -196 226 -214 300 L-226 520 L226 520 L214 300 C196 226 130 206 50 196 L0 250 Z" fill="url(#s6s)" stroke={INK} strokeWidth={6} />
         <path d="M0 250 V520" stroke="#8E78C4" strokeWidth={4} />{[290, 350, 410].map((y) => <circle key={y} cy={y} r={7.5} fill="#fff" stroke="#8E78C4" strokeWidth={3} />)}
         <path d="M-46 186 L-92 224 L-58 276 L0 250 Z" fill="#fff" stroke={INK} strokeWidth={5} /><path d="M46 186 L92 224 L58 276 L0 250 Z" fill="#F4EEFD" stroke={INK} strokeWidth={5} />
@@ -66,6 +67,7 @@ export const Sari26: React.FC<{ t: number; yaw?: number; pitch?: number; split?:
         <path d={FACE} fill="url(#s6f)" />
         <g clipPath={`url(#s6c${id})`}>
           <g clipPath={`url(#s6x${id})`}><path d={FACE} fill="url(#s6d)" /></g>
+          {tint ? <rect x={-150} y={170 - 340 * tint[2]} width={300} height={340} fill={`url(#s6t${id})`} /> : null}
           <path d="M-150 60 C-140 -70 -60 -104 0 -126 C60 -104 140 -70 150 60 L150 -200 L-150 -200 Z" fill="#7A3330" opacity={0.16} filter="url(#s6bb)" />
           <path d="M133 -12 C133 84 76 158 0 158 C60 130 104 70 104 -20 Z" fill="#8E3F3A" opacity={0.1} filter="url(#s6bb)" />
           <g transform={at(8)}>{[-1, 1].map((s) => <g key={s} transform={`translate(${s * 86} 41)`}><circle r={36} fill="url(#s6bl)" />{[[-9, -3], [1, 3], [9, -4]].map(([x, y]) => <circle key={x} cx={x} cy={y} r={2} fill="#D9486A" />)}</g>)}<circle cx={-104} cy={-16} r={3.6} fill="#5A2B2E" /></g>
@@ -82,9 +84,10 @@ export const Sari26: React.FC<{ t: number; yaw?: number; pitch?: number; split?:
       ))}
       <path transform={at(17, 0, 27)} d="M2 -10 C-8 2 -9 9 6 7" fill="none" stroke="#A85A50" strokeWidth={3.2} strokeLinecap="round" />
       <g transform={at(13, 0, 80)}>
-        {g > 0.12 ? <path d={`M-27 ${-7 * g} C-14 ${-3 * g} 14 ${-3 * g} 27 ${-7 * g} C21 ${19 * g} -21 ${19 * g} -27 ${-7 * g} Z`} fill="#E24F68" stroke={INK} strokeWidth={3.6} />
+        {omg > 0.05 ? <ellipse cy={6} rx={11 + 2 * omg} ry={4 + 14 * omg} fill="#7A2036" stroke={INK} strokeWidth={4} /> : g > 0.12 ? <path d={`M-27 ${-7 * g} C-14 ${-3 * g} 14 ${-3 * g} 27 ${-7 * g} C21 ${19 * g} -21 ${19 * g} -27 ${-7 * g} Z`} fill="#E24F68" stroke={INK} strokeWidth={3.6} />
           : <path d={`M-16 ${6 * w} Q0 ${-9 * w} 16 ${6 * w}`} fill="none" stroke={INK} strokeWidth={4.5} strokeLinecap="round" />}
       </g>
+      {jaw ? <g transform={at(10)}>{jaw}</g> : null}
       {/* poni belah tengah */}
       <g transform={at(3)}>
         {[-1, 1].map((s) => (

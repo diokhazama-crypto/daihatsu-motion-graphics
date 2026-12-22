@@ -8,9 +8,9 @@ import { Sari26 } from "./sari26";
 
 type P = { t: number };
 const BG = "linear-gradient(180deg,#FFF3F2,#FFF7F4 45%,#FDEBEE)";
-const Stage: React.FC<{ children: React.ReactNode }> = ({ children }) => <AbsoluteFill style={{ background: BG, overflow: "hidden" }}>{children}</AbsoluteFill>;
-const Orb: React.FC<{ r: number; f: string }> = ({ r, f }) => <g><circle r={r} fill={f} /><ellipse cx={-r * 0.36} cy={-r * 0.44} rx={r * 0.26} ry={r * 0.15} fill="#fff" opacity={0.9} transform={`rotate(-35 ${-r * 0.36} ${-r * 0.44})`} /></g>;
-const Blur: React.FC = () => <Svg><defs><filter id="rb" x="-60%" y="-100%" width="220%" height="300%"><feGaussianBlur stdDeviation="14" /></filter></defs></Svg>;
+export const Stage: React.FC<{ children: React.ReactNode }> = ({ children }) => <AbsoluteFill style={{ background: BG, overflow: "hidden" }}>{children}</AbsoluteFill>;
+export const Orb: React.FC<{ r: number; f: string }> = ({ r, f }) => <g><circle r={r} fill={f} /><ellipse cx={-r * 0.36} cy={-r * 0.44} rx={r * 0.26} ry={r * 0.15} fill="#fff" opacity={0.9} transform={`rotate(-35 ${-r * 0.36} ${-r * 0.44})`} /></g>;
+export const Blur: React.FC = () => <Svg><defs><filter id="rb" x="-60%" y="-100%" width="220%" height="300%"><feGaussianBlur stdDeviation="14" /></filter></defs></Svg>;
 
 // ---------------------------------------------------------------- 01 HOOK
 const Clock: React.FC<{ h: number }> = ({ h }) => (
@@ -50,7 +50,7 @@ export const Hook: React.FC<P> = ({ t }) => {
       <Title2 t={t} t0={-0.6} kicker="BARU 2 JAM" lines={[["Foundation-nya"], [{ i: "berubah warna?" }]]} color={C.pink} hl="#FFE3A0" />
       <Chip x={296} y={640} text="PAGI" s={lab(0)} bg={C.plum} size={32} /><Chip x={724} y={640} text="2 JAM KEMUDIAN" s={lab(1)} bg={C.pink} size={32} />
       {([["gelap", "GELAP", 790, [92, -50]], ["kusam", "KUSAM", 890, [104, 20]], ["oren", "ORANYE", 990, [72, 92]]] as const).map(([k, tx, y, q]) => <Chip key={k} x={868} y={y} text={tx} s={g(k)} bg={C.pink} line={pt(q[0], q[1])} />)}
-      <Ask t={t} t0={EV.jam + 0.3} t1={EV.tiba + 0.1} y={1486} text="Kamu pernah juga? Ketik" word="PERNAH" />
+      <Ask t={t} t0={EV.jam + 0.3} t1={EV.tiba + 0.1} y={1520} text="Kamu pernah juga? Ketik" word="PERNAH" />
       <Slots t={t} t0={-1} hot={t < 2.4 ? 2 : -1} />
     </Stage>
   );
@@ -98,7 +98,7 @@ export const Beli: React.FC<P> = ({ t }) => {
       <Title2 t={t} t0={ST.beli - 0.05} kicker="TERUS..." lines={[["Beli shade"], [{ i: "2 tingkat lebih putih?" }]]} color={C.pink} hl="#FFE3A0" size={0.92} />
       <Chip {...(() => { const q = proj(cam, ((pick - 2) / 2) * 335, -290, 0); return { x: q.X, y: Math.max(626, q.Y) }; })()} text={pick > 1.5 ? "SHADE KAMU" : pick > 0.5 ? "+1" : "+2"} s={spr(t, ST.beli + 0.2, 12, 200)} bg={C.plum} size={38} />
       <Chip x={244} y={1010} text="BIAR PAS NANTI" s={spr(t, EV.tingkat + 0.1, 12, 190)} bg={C.plum} size={31} />
-      <Ask t={t} t0={ST.beli + 0.7} t1={99} y={1486} text="Setuju? Ketik" word="YA / NGGAK" />
+      <Ask t={t} t0={ST.beli + 0.7} t1={99} y={1520} text="Setuju? Ketik" word="YA / NGGAK" />
     </Stage>
   );
 };
@@ -296,7 +296,6 @@ export const Pasir: React.FC<P> = ({ t }) => {
       <Chip x={288} y={1196} text="Kering = terang" s={dl * (1 - ez(t, end - 0.2, end))} size={32} />
       <Chip x={706} y={1196} text={wet > 0.5 ? "Basah = gelap" : "Bila basah?"} s={dr * (1 - ez(t, end - 0.2, end)) * (1 + 0.15 * Math.sin(Math.PI * cl((t - EV.gelap3 + 0.1) / 0.4)))} size={32} bg={wet > 0.5 ? C.pink : C.plum} />
       <Ask t={t} t0={ST.pasir + 0.5} t1={EV.air - 0.3} y={668} text="Mana yang lebih gelap?" word="TEBAK" />
-      <Ask t={t} t0={end + 0.5} t1={99} y={632} text="Kamu pernah? Ketik" word="PERNAH" />
       {t > end - 0.1 ? <Slots t={t} t0={end - 0.1} open={[end + 0.15, end + 0.35, end + 0.55]} /> : <Note />}
     </Stage>
   );

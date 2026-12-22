@@ -1,15 +1,15 @@
-"""Potong VO video acuan (bersih, tanpa musik) jadi naskah ±30 dtk -> assets/d25_vo.wav + scripts/d25_words.json
+"""Potong VO video acuan (bersih, tanpa musik) jadi naskah versi lengkap (tanpa bagian produk bermerek) -> assets/d25_vo.wav + scripts/d25_words.json
 python3 scripts/prep_d25.py <video.mp4> <words.json hasil whisper dari video yang sama>"""
 import json, subprocess, sys
 import numpy as np
 SR = 24000
-a = np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", "-i", sys.argv[1], "-t", "48", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout, np.float32)
+a = np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", "-i", sys.argv[1], "-t", "84", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout, np.float32)
 W = json.load(open(sys.argv[2]))
 def quiet(t, r=0.16):  # titik paling sepi di sekitar t
     h = SR // 200
     c = [(float((a[int((t + d) * SR):int((t + d) * SR) + h * 3] ** 2).mean()), t + d) for d in np.arange(-r, r, 0.005) if t + d > 0]
     return min(c)[1]
-SEG = [(0, 9.25), (9.55, 12.02), (13.75, 15.2), (19.1, 23.45), (23.6, 37.9), (40.35, 43.95)]
+SEG = [(0, 9.25), (9.55, 12.02), (13.75, 15.2), (19.1, 23.45), (23.6, 37.9), (40.35, 43.95), (44.12, 59.4), (65.5, 74.95), (75.6, 83.0)]
 out, words, off = [], [], 0.0
 for s, e in SEG:
     s2 = 0 if s == 0 else quiet(s); e2 = quiet(e)
