@@ -136,7 +136,7 @@ export const Cream: React.FC<{ t: number; seed?: string }> = ({ t, seed = "c" })
   </>
 );
 export const Halo: React.FC<{ t: number; r?: number; z?: number; y?: number }> = ({ t, r = 330, z = 260, y = 0 }) => (
-  <L z={z} y={y} sharp><circle r={r * 1.3} fill="#FFE3EC" opacity={0.6} /><circle r={r * 1.16} fill="none" stroke="#EFA3BC" strokeWidth={5} strokeDasharray="5 17" strokeLinecap="round" transform={`rotate(${t * 9})`} /></L>
+  <L z={z} y={y} sharp><circle r={r * 1.16} fill="none" stroke="#EFA3BC" strokeWidth={5} strokeDasharray="5 17" strokeLinecap="round" transform={`rotate(${t * 9})`} /></L>
 );
 /** stiker ajakan komen (gaya acuan) */
 export const Ask: React.FC<{ t: number; t0: number; t1: number; y: number; text: string; word: string }> = ({ t, t0, t1, y, text, word }) => {

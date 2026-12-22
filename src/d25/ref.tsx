@@ -28,8 +28,8 @@ export const Hook: React.FC<P> = ({ t }) => {
   const split = t < EV.tiba ? back * 150 : 150 - dark * 250 + rest * 100;
   const mood = t < EV.wajah ? 0.75 : t < EV.tiba ? 0.75 + back * 0.25 : 1 - 1.7 * dark;
   const yaw = Math.sin(t * 0.8 - 0.4) * 0.85;
-  const cam: Cam = { x: -46 + 92 * p + Math.sin(t * 0.7) * 14, y: -yaw * 6, z: 120 - 90 * ez(t, 0, 2.4) + 80 * ez(t, EV.tiba, EV.oren), ap: 18, roll: -0.8 + 1.4 * p };
-  const S = 1.17, Y = 46;
+  const cam: Cam = { x: -34 + 60 * p + Math.sin(t * 0.7) * 14, y: -yaw * 6, z: 90 - 70 * ez(t, 0, 2.4) + 36 * ez(t, EV.tiba, EV.oren), ap: 9, roll: -0.8 + 1.4 * p };
+  const S = 1.36, Y = 20;
   const pt = (x: number, y: number) => { const q = proj(cam, x * S, y * S + Y, 0); return [q.X, q.Y] as [number, number]; };
   const g = (k: string) => spr(t, EV[k] - 0.05, 12, 190);
   const lab = (k: number) => cl(spr(t, -0.3 + k * 0.1, 12, 180) - ez(t, EV.wajah - 0.2, EV.wajah + 0.1) + (t > EV.berubah ? spr(t, EV.berubah + k * 0.12, 12, 180) : 0), 0, 1.1);
@@ -40,9 +40,8 @@ export const Hook: React.FC<P> = ({ t }) => {
       <World cam={cam}>
         <Cream t={t} seed="hk" />
         <Halo t={t} y={40} r={350} z={300} />
-        <L z={60} y={360}><ellipse rx={330} ry={300} cy={-160} cx={40} fill="#8E2F55" opacity={0.2} filter="url(#rb)" /></L>
         <L z={0} y={Y} s={S}><Sari26 t={t} yaw={yaw} pitch={Math.sin(t * 0.95) * 0.5} split={split} mood={mood} look={[yaw * 4, dark * 3]} /></L>
-        <L z={-150} x={-338} y={-10 + Math.sin(t * 1.6) * 8} s={0.84} rot={-5 + Math.sin(t) * 2}><Clock h={12 + 2 * ez(t, 0, EV.jam + 0.7) - 2 * back + 2 * dark} /></L>
+        <L z={-150} x={-352} y={0 + Math.sin(t * 1.6) * 8} s={0.72} rot={-5 + Math.sin(t) * 2}><Clock h={12 + 2 * ez(t, 0, EV.jam + 0.7) - 2 * back + 2 * dark} /></L>
         <L z={-420} x={330} y={-300} rot={t * 20} o={0.8}><path d="M0 -40 L9 -9 L40 0 L9 9 L0 40 L-9 9 L-40 0 L-9 -9 Z" fill="#FF9DBE" /></L>
       </World>
       {/* di bawah kartu: kembali ke krem */}
