@@ -4,25 +4,25 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { VRM, VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
 
-type V3 = [number, number, number];
-const v3 = (a: V3) => new THREE.Vector3(...a);
+export type V3 = [number, number, number];
+export const v3 = (a: V3) => new THREE.Vector3(...a);
 export const FPS = 60;
 export const ss = (t: number, a: number, b: number) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
-const lerp = THREE.MathUtils.lerp;
+export const lerp = THREE.MathUtils.lerp;
 export const B = { cuci: 2.3, lembap: 4.9, spf: 7.4, akhir: 9.8, end: 12 }; // awal tiap babak (detik)
 
 // ---------------------------------------------------------------- pose tangan
 // p: pergelangan relatif ke tulang kepala; f: arah jari; n: arah telapak; c: tekukan jari. x>0 = tangan kiri tokoh
-type Hand = { p: V3; f: V3; n: V3; c: number };
+export type Hand = { p: V3; f: V3; n: V3; c: number };
 type Pose = { t: number; L: Hand; R: Hand };
-const mir = (h: Hand): Hand => ({ p: [-h.p[0], h.p[1], h.p[2]], f: [-h.f[0], h.f[1], h.f[2]], n: [-h.n[0], h.n[1], h.n[2]], c: h.c });
-const clasp: Hand = { p: [0.075, -0.4, 0.17], f: [-0.75, -0.45, 0.35], n: [-0.3, -0.2, -1], c: 0.35 };
-const cheek: Hand = { p: [0.094, -0.088, 0.078], f: [-0.14, 1, 0.1], n: [-0.9, 0, -0.42], c: 0.16 };
-const rest: Hand = { p: [0.12, -0.36, 0.17], f: [-0.8, 0.1, 0.4], n: [-0.2, 0.1, -1], c: 0.35 };
-const dab: Hand = { p: [0.08, -0.082, 0.112], f: [-0.3, 0.95, -0.02], n: [-0.75, 0, -0.65], c: 0.3 };
-const show: Hand = { p: [0.165, -0.2, 0.2], f: [0.2, 0.45, 0.75], n: [-0.35, 0.85, -0.1], c: 0.18 };
-const sunUp: Hand = { p: [0.178, 0.0, 0.19], f: [0.22, 0.97, 0.05], n: [-0.1, 0.1, 1], c: 0.12 };
-const flower: Hand = { p: [0.052, -0.115, 0.095], f: [0.62, 0.78, -0.05], n: [-0.62, 0.62, -0.3], c: 0.14 };
+export const mir = (h: Hand): Hand => ({ p: [-h.p[0], h.p[1], h.p[2]], f: [-h.f[0], h.f[1], h.f[2]], n: [-h.n[0], h.n[1], h.n[2]], c: h.c });
+export const clasp: Hand = { p: [0.075, -0.4, 0.17], f: [-0.75, -0.45, 0.35], n: [-0.3, -0.2, -1], c: 0.35 };
+export const cheek: Hand = { p: [0.094, -0.088, 0.078], f: [-0.14, 1, 0.1], n: [-0.9, 0, -0.42], c: 0.16 };
+export const rest: Hand = { p: [0.12, -0.36, 0.17], f: [-0.8, 0.1, 0.4], n: [-0.2, 0.1, -1], c: 0.35 };
+export const dab: Hand = { p: [0.08, -0.082, 0.112], f: [-0.3, 0.95, -0.02], n: [-0.75, 0, -0.65], c: 0.3 };
+export const show: Hand = { p: [0.165, -0.2, 0.2], f: [0.2, 0.45, 0.75], n: [-0.35, 0.85, -0.1], c: 0.18 };
+export const sunUp: Hand = { p: [0.178, 0.0, 0.19], f: [0.22, 0.97, 0.05], n: [-0.1, 0.1, 1], c: 0.12 };
+export const flower: Hand = { p: [0.052, -0.115, 0.095], f: [0.62, 0.78, -0.05], n: [-0.62, 0.62, -0.3], c: 0.14 };
 const POSES: Pose[] = [
   { t: 0, L: clasp, R: mir(clasp) }, { t: B.cuci - 0.25, L: clasp, R: mir(clasp) },
   { t: B.cuci + 0.4, L: cheek, R: mir(cheek) }, { t: B.lembap - 0.25, L: cheek, R: mir(cheek) },
@@ -44,19 +44,19 @@ const handAt = (t: number, k: "L" | "R"): Hand => {
 };
 
 // ---------------------------------------------------------------- bahan
-const fresnel = (inner: string, edge: string, a0: number, a1: number, p = 2.4) => new THREE.ShaderMaterial({
+export const fresnel = (inner: string, edge: string, a0: number, a1: number, p = 2.4) => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, uniforms: { i: { value: new THREE.Color(inner) }, e: { value: new THREE.Color(edge) }, k: { value: 1 } },
   vertexShader: "varying vec3 n;varying vec3 v;void main(){vec4 m=modelViewMatrix*instance0()*vec4(position,1.);n=normalize(normalMatrix*mat3(instance0())*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}".replace("void main", "\n#ifdef USE_INSTANCING\nmat4 instance0(){return instanceMatrix;}\n#else\nmat4 instance0(){return mat4(1.);}\n#endif\nvoid main"),
   fragmentShader: `varying vec3 n;varying vec3 v;uniform vec3 i,e;uniform float k;void main(){float f=pow(1.-max(dot(normalize(n),normalize(v)),0.),${p.toFixed(1)});vec3 r=.5+.5*cos(6.28*(f*.9+vec3(0.,.33,.67)));vec3 c=mix(i,mix(e,r,.22),f);float s=pow(max(dot(normalize(n),normalize(vec3(-.45,.7,.6))),0.),60.);gl_FragColor=vec4(c+s,clamp((mix(${a0.toFixed(2)},${a1.toFixed(2)},f)+s)*k,0.,1.));\n#include <colorspace_fragment>\n}`,
 });
-const std = (c: string, r = 0.5, o: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o });
-const lights = (s: THREE.Scene, k = 1) => { s.add(new THREE.HemisphereLight("#fff6fb", "#f3b7c4", 2.0 * k)); const d = new THREE.DirectionalLight("#ffe2bd", 2.4 * k); d.position.set(2, 3, 2.5); s.add(d); };
-const label = (a: string, b: string, c: string) => { const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 256; const g = cv.getContext("2d")!; g.fillStyle = c; g.textAlign = "center"; g.font = "italic 700 92px 'Playfair Display'"; g.fillText(a, 512, 120); g.font = "700 38px Montserrat"; g.fillText(b, 512, 186); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return new THREE.MeshBasicMaterial({ map: t, transparent: true }); };
+export const std = (c: string, r = 0.5, o: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o });
+export const lights = (s: THREE.Scene, k = 1) => { s.add(new THREE.HemisphereLight("#fff6fb", "#f3b7c4", 2.0 * k)); const d = new THREE.DirectionalLight("#ffe2bd", 2.4 * k); d.position.set(2, 3, 2.5); s.add(d); };
+export const label = (a: string, b: string, c: string) => { const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 256; const g = cv.getContext("2d")!; g.fillStyle = c; g.textAlign = "center"; g.font = "italic 700 92px 'Playfair Display'"; g.fillText(a, 512, 120); g.font = "700 38px Montserrat"; g.fillText(b, 512, 186); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return new THREE.MeshBasicMaterial({ map: t, transparent: true }); };
 
-const starShape = () => { const s = new THREE.Shape(); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2, n = a + Math.PI / 2; if (!i) s.moveTo(1, 0); s.quadraticCurveTo(0.08 * Math.cos(a + Math.PI / 4), 0.08 * Math.sin(a + Math.PI / 4), Math.cos(n), Math.sin(n)); } return new THREE.ShapeGeometry(s, 10); };
+export const starShape = () => { const s = new THREE.Shape(); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2, n = a + Math.PI / 2; if (!i) s.moveTo(1, 0); s.quadraticCurveTo(0.08 * Math.cos(a + Math.PI / 4), 0.08 * Math.sin(a + Math.PI / 4), Math.cos(n), Math.sin(n)); } return new THREE.ShapeGeometry(s, 10); };
 
 // bunga: instanced; kelopak = bola pipih
-const flowers = (scene: THREE.Scene, list: { p: V3; s: number; c: string }[], stem = true) => {
+export const flowers = (scene: THREE.Scene, list: { p: V3; s: number; c: string }[], stem = true) => {
   const pg = new THREE.SphereGeometry(1, 14, 10); pg.scale(0.5, 0.13, 0.36); pg.translate(0.52, 0, 0);
   const pm = new THREE.InstancedMesh(pg, std("#fff", 0.6), list.length * 6), cm = new THREE.InstancedMesh(new THREE.SphereGeometry(0.24, 12, 10), std("#FFD35C", 0.5), list.length), sm = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.045, 0.05, 1, 6).translate(0, -0.5, 0), std("#8CC48A", 0.7), list.length);
   scene.add(pm, cm); if (stem) scene.add(sm); const o = new THREE.Object3D(), q = new THREE.Object3D(); q.add(o); const col = new THREE.Color();
@@ -69,7 +69,7 @@ const flowers = (scene: THREE.Scene, list: { p: V3; s: number; c: string }[], st
     [pm, cm, sm].forEach((m) => (m.instanceMatrix.needsUpdate = true));
   };
 };
-const PINKS = ["#FFB3CC", "#FFFFFF", "#FFD9E6", "#D9C6FF", "#FFE3B8", "#FF8FB3"];
+export const PINKS = ["#FFB3CC", "#FFFFFF", "#FFD9E6", "#D9C6FF", "#FFE3B8", "#FF8FB3"];
 
 export const createWorld = async (cv: { bg: HTMLCanvasElement; ch: HTMLCanvasElement; fg: HTMLCanvasElement }) => {
   const mk = (c: HTMLCanvasElement, w: number, h: number) => { const r = new THREE.WebGLRenderer({ canvas: c, alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(w, h, false); return r; };

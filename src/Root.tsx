@@ -4,6 +4,7 @@ import { GranMaxIklan } from "./GranMaxIklan";
 import { GranMaxAnimasi, animasiMeta } from "./animasi/GranMaxAnimasi";
 import { Komedo } from "./komedo/Komedo";
 import { Glow } from "./glow/Glow";
+import { Skincare, skincareMeta } from "./skincare/Skincare";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 
@@ -33,5 +34,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Komedo" component={Komedo} durationInFrames={600} fps={60} width={1080} height={1920} />
     {/* Karakter 3D (VRM): jalankan scripts/ambil_karakter.sh dulu, render dengan --gl=swangle */}
     <Composition id="Glow" component={Glow} durationInFrames={720} fps={60} width={1080} height={1920} />
+    {/* Cerita skincare 47 dtk: suara asli + karakter 3D bicara. Render dengan --gl=swangle */}
+    <Composition id="Skincare" component={Skincare} {...skincareMeta} width={1080} height={1920} />
   </>
 );
