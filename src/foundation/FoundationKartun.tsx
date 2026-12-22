@@ -1,11 +1,12 @@
 import React from "react";
 import { AbsoluteFill, Audio, Img, interpolateColors, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import "@fontsource/archivo-black";
-import { Defs, Girl, Cat, Bottle, Spark, Oil, S, Limb, SKIN, INK, k, pop, R, range, rr, el } from "./parts";
-import { Layer, C, Room, Vanity, Street, Shop, Class, SkinCells, Beach, SHADES } from "./bg";
+import { Defs, Girl, Cat, Bottle, Spark, Oil, S, Stick, k, pop, R, range, rr, el } from "./parts";
+import { Layer, C, Room, Vanity, Street, Shop, Board, Table, SkinCells, Beach, SHADES } from "./bg";
 
 const FONT = "'Archivo Black', sans-serif";
-const OK = "#f8d5b0", DARK = "#cf9a6c", DULL = "#c4a48e", ORANGE = "#ef9444", GHOST = "#fffdfb";
+const INK = "#241722";
+const OK = "#fbe3cb", DARK = "#c79873", DULL = "#c0ada2", ORANGE = "#e39a52", GHOST = "#ffffff";
 const mix = (t: number, a: string, b: string) => interpolateColors(t, [0, 1], [a, b]);
 const cam = (s: number, a: number, b: number, f: C, t: C): C => ({ x: k(s, a, b, f.x, t.x), y: k(s, a, b, f.y, t.y), z: k(s, a, b, f.z, t.z) });
 
@@ -16,151 +17,127 @@ const T: React.FC<{ x: number; y: number; size: number; c?: string; children: Re
 /* ---------- ADEGAN (s = detik global) ---------- */
 type Sc = React.FC<{ s: number }>;
 
-const Sponge = <S d="M-15 -34Q0 -52 15 -34L17 -8Q0 2 -17 -8z" f="#f48aa4" />;
-const Mirror = <g transform="rotate(16)"><path d="M0 0V-34" stroke={INK} strokeWidth={19} strokeLinecap="round" /><path d="M0 0V-34" stroke="#f05a7e" strokeWidth={11} strokeLinecap="round" /><S d={el(0, -76, 42, 48)} f="#f05a7e" /><ellipse cy={-76} rx={31} ry={37} fill="#bfe3ea" /><path d="M-14 -62L10 -94" stroke="#fff" strokeWidth={8} strokeLinecap="round" /></g>;
 
-const S1: Sc = ({ s }) => { // dandan, jam berputar
-  const c = cam(s, 0, 1.6, { x: 372, y: 610, z: 1.02 }, { x: 390, y: 585, z: 1.14 });
-  const dab = Math.abs(Math.sin(s * 9)) * 16;
-  return <><Room c={c} s={s} h={7 + k(s, 0.6, 1.5, 0, 2)} />
-    <Layer c={c}><Vanity x={556} y={945} /><Cat x={96} y={1000} z={0.85} s={s} lx={0.9} ly={-0.4} turn={0.8} />
-      <Girl x={318} y={975} z={1.12} s={s} turn={0.5} lx={0.8} ly={0} eye="open" mouth="smile" hr={[86 + dab, -276 - dab * 0.3]} held={Sponge} hl={[-84, -130]} />
-      <g opacity={k(s, 0.55, 0.75)}><T x={545} y={148} size={44} c="#ffd23f" z={pop(s, 0.75)}>2 JAM</T></g></Layer></>;
+const Sponge = <S d="M-13 -34Q0 -48 13 -34L15 -8Q0 0 -15 -8z" f="#d98a94" />;
+const Mirror = <g transform="rotate(14)"><path d="M0 4V-34" stroke="#6d3f28" strokeWidth={11} strokeLinecap="round" /><S d={el(0, -70, 38, 44)} f="#a0623a" /><ellipse cy={-70} rx={29} ry={35} fill="#7fb0b8" /><path d="M-12 -58L10 -88" stroke="#fff" strokeWidth={6} strokeLinecap="round" opacity=".6" /></g>;
+
+const S1: Sc = ({ s }) => {
+  const c = cam(s, 0, 1.6, { x: 366, y: 640, z: 1 }, { x: 380, y: 620, z: 1.1 }), dab = Math.abs(Math.sin(s * 9)) * 12;
+  return <><Room c={c} s={s} h={7 + k(s, 0.5, 1.5, 0, 2)} /><Layer c={c}><Vanity x={570} y={950} />
+    <Girl x={300} y={972} z={0.98} s={s} face={OK} lx={0.4} mouth="smile" hr={[100 + dab, -372]} held={Sponge} />
+    <Cat x={112} y={1008} z={0.72} s={s} pose="sit" turn={0.8} lx={0.9} ly={-0.6} /></Layer></>;
 };
-const S2: Sc = ({ s }) => { // close-up cerah
-  const c = cam(s, 1.6, 4.5, { x: 350, y: 620, z: 1 }, { x: 350, y: 600, z: 1.13 });
-  const grin = s > 3.15;
-  return <><Room c={{ ...c, z: c.z * 1.35, y: c.y - 60 }} s={s} h={9} />
-    <Layer c={c}><circle cx={350} cy={560} r={440} fill="url(#glow)" opacity={k(s, 3, 3.4, 0, 0.75)} />
-      <Girl x={350} y={1370} z={2.35} s={s} eye={grin ? "happy" : "open"} mouth={grin ? "grin" : "smile"} tilt={Math.sin(s * 2.4) * 4} face={OK} hl={grin ? [-92, -232] : [-70, -120]} hr={grin ? [92, -232] : [70, -120]} />
-      {range(9).map((i) => { const a = i * 0.7 + 0.2, p = ((s - 3.1) * 1.1 + i * 0.23) % 1; return s > 3.1 && <Spark key={i} x={350 + Math.cos(a) * (300 + p * 30)} y={520 + Math.sin(a) * (330 + p * 30)} r={Math.sin(p * Math.PI) * R("z" + i, 24, 48)} />; })}</Layer></>;
+const S2: Sc = ({ s }) => {
+  const c = cam(s, 1.6, 4.5, { x: 350, y: 640, z: 1 }, { x: 356, y: 620, z: 1.1 }), g = s > 3.12;
+  return <><Room c={{ x: 330, y: 560, z: 1.3 * c.z }} s={s} h={9} /><Layer c={c}><Girl x={330} y={1400} z={1.95} s={s} face={OK} eye={g ? "happy" : "open"} mouth={g ? "grin" : "smile"} tilt={Math.sin(s * 2.4) * 3} hr={g ? "cheek" : "hip"} />
+    {g && range(6).map((i) => { const a = -2.6 + i * 0.75, q = ((s - 3.1) * 0.9 + i * 0.21) % 1; return <Spark key={i} x={340 + Math.cos(a) * 285} y={600 + Math.sin(a) * 280} r={Math.sin(q * Math.PI) * R("z" + i, 16, 30)} o={0.9} />; })}</Layer></>;
 };
-const S3: Sc = ({ s }) => { // jalan, tiba-tiba berubah
-  const stop = s > 5.0, x = k(s, 4.5, 5.0, 210, 350, (v) => v);
-  const c = cam(s, 5.0, 5.7, { x: x + 10, y: 650, z: 1.08 }, { x: 352, y: 640, z: 1.42 });
-  const f = mix(k(s, 5.0, 5.85), OK, DARK);
-  return <><Street c={c} s={s} /><Layer c={c}><Cat x={x - 190} y={985 - (stop ? 0 : Math.abs(Math.sin(s * 11)) * 16)} z={0.8} s={s} eye={stop ? "wide" : "happy"} mouth={stop ? "o" : "smile"} lx={0.8} ly={-0.6} turn={0.6} />
-    <Girl x={x} y={970} z={1.15} s={s} legs={stop ? "stand" : "walk"} face={f} eye={stop ? "wide" : "happy"} mouth={stop ? "o" : "grin"} turn={stop ? 0 : 0.5} sweat={stop ? 1 : 0} hl={stop ? [-96, -250] : [-86, -140 + Math.sin(s * 11) * 26]} hr={stop ? [96, -250] : [86, -140 - Math.sin(s * 11) * 26]} />
-    {stop && range(6).map((i) => { const a = -Math.PI / 2 + (i - 2.5) * 0.36, q = k(s, 5, 5.25, 150, 205); return <path key={i} d={`M${x + Math.cos(a) * q} ${610 + Math.sin(a) * q}L${x + Math.cos(a) * (q + 34)} ${610 + Math.sin(a) * (q + 34)}`} stroke="#ffe27a" strokeWidth={9} strokeLinecap="round" opacity={k(s, 5.4, 5.8, 1, 0)} />; })}</Layer></>;
+const S3: Sc = ({ s }) => {
+  const st = s > 5.0, x = k(s, 4.5, 5.0, 190, 330, (v) => v), c = cam(s, 5.05, 6.05, { x: 360, y: 640, z: 1 }, { x: 366, y: 600, z: 1.2 });
+  return <><Street c={c} s={s} /><Layer c={c}><Girl x={x} y={966} z={0.98} s={s} legs={st ? "stand" : "walk"} face={mix(k(s, 5.05, 5.8), OK, DARK)} eye={st ? "wide" : "happy"} mouth={st ? "o" : "smile"} ticks={st ? k(s, 5.05, 5.15) * k(s, 5.6, 5.8, 1, 0) : 0} sweat={st ? 1 : 0}
+      hl={st ? "cheek" : [-70 + Math.sin(s * 11) * 34, -170]} hr={st ? "cheek" : [70 - Math.sin(s * 11) * 34, -170]} />
+    <Cat x={x + 235} y={992} z={0.86} s={s} pose={st ? "stand" : "walk"} flip={!st} eye={st ? "wide" : "open"} mouth={st ? "o" : "smile"} lx={st ? -0.9 : 0.4} ly={-0.6} turn={st ? -0.5 : 0.5} /></Layer></>;
 };
-const S4: Sc = ({ s }) => { // kusam
-  const c = cam(s, 6.05, 6.8, { x: 350, y: 640, z: 1.12 }, { x: 350, y: 640, z: 1.24 });
-  return <><Street c={{ ...c, z: 1.7, y: 560 }} s={s} /><rect width={720} height={1280} fill="#5a4a70" opacity=".3" /><Layer c={c}><Girl x={350} y={1370} z={2.35} s={s} face={DULL} dull={1} eye="worry" mouth="wave" ly={-0.3} sweat={1} tilt={-4} hr={[60, -110]} /></Layer></>;
+const S4: Sc = ({ s }) => {
+  const c = cam(s, 6.05, 6.8, { x: 350, y: 640, z: 1 }, { x: 354, y: 630, z: 1.07 });
+  return <><Street c={{ x: 400, y: 560, z: 1.45 * c.z }} s={s} /><Layer c={c}><Girl x={330} y={1400} z={1.95} s={s} face={DULL} dull={1} eye="worry" mouth="sad" ly={0.3} sweat={1} tilt={5} /></Layer></>;
 };
-const S5: Sc = ({ s }) => { // keorenan = warna kucing
-  const c = cam(s, 6.8, 7.7, { x: 350, y: 660, z: 1.05 }, { x: 364, y: 690, z: 1.22 }), lk = s > 7.25;
-  return <><Street c={c} s={s} /><Layer c={c}>
-    <Girl x={236} y={1010} z={1.42} s={s} face={mix(k(s, 6.85, 7.3), DULL, ORANGE)} eye={lk ? "wide" : "worry"} mouth={lk ? "wave" : "sad"} turn={lk ? 0.9 : 0} lx={lk ? 1 : 0} ly={0.4} sweat={1} />
-    <Cat x={522} y={1016} z={1.42} s={s} eye={lk ? "wide" : "happy"} mouth={lk ? "flat" : "smile"} turn={lk ? -0.9 : 0} lx={lk ? -1 : 0} ly={-0.4} />
-    {lk && <T x={418} y={590} size={96} c="#ffd23f" z={pop(s, 7.25)} r={6}>=</T>}</Layer></>;
+const S5: Sc = ({ s }) => {
+  const c = cam(s, 6.8, 7.7, { x: 360, y: 640, z: 1.08 }, { x: 366, y: 680, z: 1.22 }), lk = s > 7.22;
+  return <><Street c={c} s={s} /><Layer c={c}><Girl x={226} y={972} z={1.02} s={s} face={mix(k(s, 6.85, 7.2), DULL, ORANGE)} eye={lk ? "wide" : "worry"} mouth={lk ? "wave" : "sad"} lx={lk ? 1 : 0} ly={lk ? 0.7 : 0} tilt={lk ? 7 : 0} hr={lk ? [96, -250] : "hip"} />
+    <Cat x={470} y={990} z={1.02} s={s} pose="stand" eye={lk ? "wide" : "open"} mouth={lk ? "flat" : "smile"} turn={lk ? -0.7 : 0} lx={lk ? -1 : 0} ly={-0.8} tilt={lk ? -6 : 0} /></Layer></>;
 };
-const S6: Sc = ({ s }) => { // toko
-  const c = cam(s, 7.7, 8.9, { x: 350, y: 640, z: 1.04 }, { x: 370, y: 610, z: 1.16 }), x = k(s, 7.7, 8.25, 40, 290, (v) => v), w = s < 8.25;
-  return <><Shop c={c} s={s} /><Layer c={c}><Cat x={x - 175} y={1000 - (w ? Math.abs(Math.sin(s * 11)) * 16 : 0)} z={0.8} s={s} lx={0.7} ly={-0.8} turn={0.5} />
-    <Girl x={x} y={985} z={1.15} s={s} legs={w ? "walk" : "stand"} face={ORANGE} eye={w ? "angry" : "open"} mouth={w ? "flat" : "smirk"} turn={0.8} lx={0.9} ly={-0.6} hr={w ? [86, -150] : [k(s, 8.25, 8.6, 86, 132), k(s, 8.25, 8.6, -150, -300)]} /></Layer></>;
+const S6: Sc = ({ s }) => {
+  const w = s < 8.25, x = k(s, 7.7, 8.25, 20, 250, (v) => v), c = cam(s, 7.7, 8.9, { x: 360, y: 640, z: 1 }, { x: 366, y: 610, z: 1.12 }), q = k(s, 8.28, 8.55);
+  return <><Shop c={c} s={s} /><Layer c={c}><Girl x={x} y={976} z={0.98} s={s} legs={w ? "walk" : "stand"} face={ORANGE} eye={w ? "angry" : "open"} mouth={w ? "flat" : "smirk"} hl={w ? [-70 + Math.sin(s * 11) * 34, -170] : "hip"} hr={w ? [70 - Math.sin(s * 11) * 34, -170] : [70 + q * 110, -170 - q * 150]} ly={-0.5} lx={0.5} />
+    {!w && <Cat x={490} y={1006} z={0.84} s={s} pose="stand" eye="open" mouth="flat" turn={-0.5} lx={-0.9} ly={-0.8} />}</Layer></>;
 };
-const S7: Sc = ({ s }) => { // geser 2 tingkat lebih putih
-  const c = cam(s, 8.9, 10.2, { x: 360, y: 620, z: 1.0 }, { x: 330, y: 610, z: 1.1 });
-  const px = (i: number) => 96 + i * 132;
-  const step = k(s, 9.05, 9.35) + k(s, 9.4, 9.65), hx = px(2) - step * 132, grab = k(s, 9.68, 9.85), lift = k(s, 9.85, 10.15, 0, 70);
-  return <Layer c={c}><rect x={-100} y={-100} width={920} height={1500} fill="#c9768f" /><rect x={-100} y={-100} width={920} height={1500} fill="url(#down)" />
-    <S d={rr(-60, 250, 840, 26, 5)} f="#ffe3ea" />{range(9).map((i) => <Bottle key={i} x={20 + i * 88} y={250} z={1.3} c={["#f48aa4", "#ffd9a0", "#a8d8e0", "#c9a4e0"][i % 4]} />)}
-    {range(6).map((i) => <g key={i}><ellipse cx={px(i)} cy={722} rx={60} ry={10} fill="url(#shadow)" /><Bottle x={px(i)} y={720 - (i === 0 ? lift : 0)} z={1.85} c={SHADES[i]} /></g>)}
-    <S d={rr(-60, 720, 840, 34, 6)} f="#ffe3ea" /><rect x={-60} y={754} width={840} height={60} fill="#2b0f45" opacity=".18" />
-    {range(6).map((i) => <g key={i}><S d={rr(px(i) - 42, 770, 84, 46, 8)} f={i === 2 ? "#ffd23f" : "#fff"} w={3} /><text x={px(i)} y={803} textAnchor="middle" fontFamily={FONT} fontSize={28} fill={INK}>{["01", "02", "03", "04", "05", "06"][i]}</text></g>)}
-    <T x={px(2)} y={420} size={30} z={pop(s, 8.95)}>warnamu</T>
-    <Limb a={[hx + 130, 1330]} m={[hx + 70, 1000]} b={[hx + 26, 700 - lift]} w={66} />
-    <g transform={`translate(${hx} ${660 - lift})`}><S d={el(24, 20, 44, 40)} f={SKIN} />{range(3).map((i) => <Limb key={i} a={[14, 2 + i * 22]} m={[-20, -8 + i * 22]} b={[-20 - grab * 22 + (1 - grab) * 14, 0 + i * 22]} w={20} />)}</g>
-    {step > 0.4 && <T x={px(1) - 30} y={330} size={82} c="#ffd23f" r={-6} z={pop(s, 9.2)}>+{step > 1.4 ? 2 : 1}</T>}</Layer>;
+const S7: Sc = ({ s }) => { // POV meja: tangan loncat 2 tingkat ke yang paling putih
+  const c = cam(s, 8.9, 10.2, { x: 360, y: 640, z: 1 }, { x: 340, y: 620, z: 1.09 }), px = (i: number) => 128 + i * 118;
+  const st = k(s, 9.02, 9.3) + k(s, 9.38, 9.64), hop = Math.sin(Math.min(1, st % 1) * Math.PI) * 40, hx = px(2) - st * 118, g = k(s, 9.66, 9.82), up = k(s, 9.84, 10.15, 0, 120);
+  return <Layer c={c}><Table /><g><ellipse cx={360} cy={640} rx={420} ry={150} fill="#3a1c22" opacity=".12" /></g>
+    {range(5).map((i) => <g key={i}><path d={`M${px(i) - 40} 640l-60 46h80l62 -46z`} fill="#3a1c22" opacity=".24" /><Bottle x={px(i)} y={640 + (i === 0 ? up : 0)} z={1.5 + (i === 0 ? up / 500 : 0)} c={SHADES[i]} r={i === 0 ? -g * 8 : 0} /></g>)}
+    {([[hx + 50 - g * 14, 672 - hop + up, hx + 260], [hx - 120 + g * 82, 880 - g * 200 + up, hx - 210]] as number[][]).map(([x, y, bx], i) => <g key={i}><Stick p={[[bx, 1420], [x, y]]} w={36} /><circle cx={x} cy={y} r={31} fill="#1e151f" /><circle cx={x - 9} cy={y - 10} r={8} fill="#6b5270" /></g>)}</Layer>;
 };
-const S8: Sc = ({ s }) => { // SALAH!
-  const z = pop(s, 10.22, 0.3), sh = k(s, 10.3, 10.8, 1, 0) * Math.sin(s * 70) * 7;
-  return <g><rect width={720} height={1280} fill="#d81f5e" /><g transform={`translate(360 700) rotate(${s * 14})`}>{range(14).map((i) => <path key={i} d="M0 0L-110 -1200H110z" fill="#ff5f8d" opacity=".55" transform={`rotate(${i * 25.7})`} />)}</g>
-    <circle cx={360} cy={700} r={480} fill="url(#glow)" opacity=".5" />
-    <Girl x={330 + sh} y={1230} z={1.85} s={s} face={GHOST} eye="wide" mouth="wave" hl={[-94, -240]} hr={[94, -240]} sweat={1} held={<Bottle z={0.55} y={4} c={GHOST} r={14} />} />
-    <Cat x={600} y={1235} z={1.05} s={s} eye="happy" mouth="grin" tilt={Math.sin(s * 24) * 7} />
-    <T x={360 - sh} y={300} size={142} r={-6} z={z}>SALAH!</T></g>;
+const S8: Sc = ({ s }) => {
+  const c = cam(s, 10.17, 10.5, { x: 360, y: 640, z: 1.12 }, { x: 360, y: 640, z: 1 }), sh = k(s, 10.2, 10.6, 1, 0) * Math.sin(s * 70) * 7;
+  return <><Street c={{ x: 400, y: 560, z: 1.45 * c.z }} s={s} /><Layer c={c}><Girl x={280 + sh} y={1330} z={1.72} s={s} face={GHOST} eye="wide" mouth="wave" sweat={1} ticks={1} lx={-0.2} hl="cheek" hr={[92, -200]} held={<Bottle z={0.6} y={6} c={GHOST} r={10} />} />
+    <Cat x={600} y={1330} z={1.3} s={s} pose="sit" eye="happy" mouth="grin" turn={-0.5} tilt={Math.sin(s * 22) * 5} /></Layer></>;
 };
-const Drop: React.FC<{ x: number; y: number; z: number; c: string }> = ({ x, y, z, c }) => <S d="M0 -80C16 -44 52 -22 52 16C52 48 28 64 0 64C-28 64 -52 48 -52 16C-52 -22 -16 -44 0 -80z" f={c} sh="ball" t={`translate(${x} ${y}) scale(${z})`} />;
-const S9: Sc = ({ s }) => { // Pak guru Oyen
-  const no = s > 13.35, c = no ? cam(s, 13.35, 15, { x: 372, y: 590, z: 1.14 }, { x: 360, y: 560, z: 1.24 }) : cam(s, 11.1, 13.35, { x: 360, y: 640, z: 1.02 }, { x: 360, y: 610, z: 1.1 });
-  const br = k(s, 12.5, 13.1), o = (i: number) => k(s, 11.7 + i * 0.13, 12.4 + i * 0.13);
-  const Stick = <g transform="rotate(-28)"><path d="M0 14V-150" stroke={INK} strokeWidth={13} strokeLinecap="round" /><path d="M0 14V-150" stroke="#ffd9a0" strokeWidth={6} strokeLinecap="round" /></g>;
-  return <><Class c={c}>
-    <g><Drop x={200} y={400} z={1.15} c={OK} /><T x={200} y={556} size={26} w={0}>foundation</T>
-      <path d="M296 400h120m-26 -22l26 22l-26 22" stroke="#fff" strokeWidth={9} fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={220} strokeDashoffset={220 - 220 * k(s, 12.2, 12.6)} />
-      {range(5).map((i) => { const q = o(i), a = i * 1.26 + s; return <g key={i} opacity={q} transform={`translate(${200 + Math.cos(a) * (180 - q * 78)} ${395 + Math.sin(a) * (170 - q * 70)})`}><circle r={24} fill="#8fd6ea" stroke="#fff" strokeWidth={3} /><text y={8} textAnchor="middle" fontFamily={FONT} fontSize={20} fill={INK}>O₂</text></g>; })}
-      <g opacity={k(s, 12.45, 12.7)}><Drop x={520} y={400} z={1.15 * pop(s, 12.45)} c={mix(br, OK, DARK)} /><T x={520} y={556} size={26} w={0}>oksidasi</T></g>
-      {no && <g transform={`translate(360 420) rotate(-8) scale(${k(s, 13.35, 13.55, 2.2, 1)})`} opacity={k(s, 13.35, 13.45)}><S d={rr(-250, -58, 500, 112, 18)} f="#e8315f" /><T x={0} y={20} size={52}>NGGAK SELALU!</T></g>}</g></Class>
-    <Layer c={c}><Cat x={170} y={990} z={1.25} s={s} glasses eye={no ? "angry" : "open"} mouth={no ? "smirk" : "smile"} turn={0.4} lx={0.4} paw={no ? [94, -150] : [100, -120 + Math.sin(s * 7) * 6]} held={Stick} />
-      <Girl x={520} y={1010} z={0.98} s={s} face={ORANGE} legs="sit" eye={no ? "wide" : "open"} mouth={no ? "o" : "flat"} turn={-0.7} lx={-0.9} ly={-0.5} tilt={no ? 0 : 8} hl={no ? [-70, -120] : [-46, -222]} hr={[50, -105]} /></Layer></>;
+const Drop: React.FC<{ x: number; y: number; z: number; c: string }> = ({ x, y, z, c }) => <S d="M0 -80C16 -44 52 -22 52 16C52 48 28 64 0 64C-28 64 -52 48 -52 16C-52 -22 -16 -44 0 -80z" f={c} sh="pearlbox" t={`translate(${x} ${y}) scale(${z})`} />;
+const S9: Sc = ({ s }) => {
+  const n = s > 13.15, c = n ? cam(s, 13.15, 15, { x: 364, y: 600, z: 1.2 }, { x: 360, y: 590, z: 1.28 }) : cam(s, 11.1, 13.15, { x: 360, y: 640, z: 1 }, { x: 360, y: 625, z: 1.09 });
+  const Rod = <g transform={`rotate(${n ? 16 : -8 + Math.sin(s * 6) * 4})`}><path d="M0 14V-150" stroke="#5a3328" strokeWidth={9} strokeLinecap="round" /><path d="M0 14V-150" stroke="#cf9a5c" strokeWidth={5} strokeLinecap="round" /></g>;
+  const x1 = k(s, 13.2, 13.4), x2 = k(s, 13.4, 13.6);
+  return <><Street c={c} s={s} /><Layer c={c}><Board>
+      <Drop x={220} y={500} z={1} c={OK} />{range(5).map((i) => { const q = k(s, 11.6 + i * 0.12, 12.3 + i * 0.12), a = i * 1.26 + s * 0.8; return <g key={i} opacity={q * 0.95} transform={`translate(${220 + Math.cos(a) * (150 - q * 60)} ${500 + Math.sin(a) * (150 - q * 56)})`}><circle r={19} fill="#86b8c4" stroke="#dcebe6" strokeWidth={2} /><text y={6} textAnchor="middle" fontFamily={FONT} fontSize={15} fill="#24343c">O₂</text></g>; })}
+      <path d="M322 500q36 -12 76 0m-18 -17l20 17l-22 16" stroke="#e8e4d4" strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={150} strokeDashoffset={150 - 150 * k(s, 12.1, 12.5)} />
+      <g opacity={k(s, 12.4, 12.65)}><Drop x={490} y={500} z={1} c={mix(k(s, 12.5, 13), OK, DARK)} /></g>
+      <g stroke="#d8564e" strokeWidth={17} strokeLinecap="round" fill="none" opacity={n ? 0.92 : 0}><path d="M180 400Q340 480 540 610" strokeDasharray={430} strokeDashoffset={430 - 430 * x1} /><path d="M540 392Q360 500 180 616" strokeDasharray={430} strokeDashoffset={430 - 430 * x2} opacity={x2 > 0 ? 1 : 0} /></g></Board>
+    <Cat x={190} y={1000} z={0.98} s={s} pose="sit" glasses eye={n ? "angry" : "open"} mouth={n ? "flat" : "smile"} turn={0.5} lx={0.4} ly={-0.2} tilt={n ? Math.sin(s * 9) * 4 : 0} paw={[86, -132]} held={Rod} />
+    <Girl x={530} y={1004} z={0.72} s={s} legs="sit" face={ORANGE} turn={-0.8} lx={-0.4} ly={-0.4} eye={n ? "wide" : "open"} mouth={n ? "o" : "flat"} hl={[-52, -186]} hr={[62, -170]} /></Layer></>;
 };
-const S10: Sc = ({ s }) => { // kaca pembesar ke pipi
-  const c = cam(s, 15.7, 16.55, { x: 360, y: 640, z: 1.03 }, { x: 462, y: 742, z: 2.6 });
-  const mx = k(s, 15, 15.7, 760, 462), my = k(s, 15, 15.7, 900, 742);
-  return <><Room c={{ ...c, z: c.z * 1.35, y: c.y - 60 }} s={s} h={9} /><Layer c={c}><Girl x={350} y={1370} z={2.35} s={0.4} face={OK} eye="open" mouth="smile" lx={k(s, 15, 15.6, 0, 0.9)} ly={0.4} hl={[-70, -120]} />
-    <g transform={`translate(${mx} ${my})`}><path d="M70 74L190 210" stroke={INK} strokeWidth={42} strokeLinecap="round" /><path d="M70 74L190 210" stroke="#8c5fa8" strokeWidth={30} strokeLinecap="round" />
-      <circle r={92} fill="#ffc9a8" /><clipPath id="lens"><circle r={92} /></clipPath><g clipPath="url(#lens)">{range(44).map((i) => <circle key={i} cx={R("m" + i, -90, 90)} cy={R("n" + i, -90, 90)} r={R("o" + i, 3, 7)} fill="#c26d62" opacity=".6" />)}{range(6).map((i) => <circle key={i} cx={R("mm" + i, -60, 60)} cy={R("nn" + i, -60, 60)} r={11 * pop(s, 15.6 + i * 0.08)} fill="url(#gold)" stroke="#8a4a12" strokeWidth={2} />)}</g>
-      <circle r={92} fill="url(#ball)" opacity=".5" /><circle r={92} fill="none" stroke={INK} strokeWidth={22} /><circle r={92} fill="none" stroke="#ffd25e" strokeWidth={13} /></g></Layer></>;
+const S10: Sc = ({ s }) => {
+  const mx = k(s, 15, 15.6, 720, 292), my = k(s, 15, 15.6, 1000, 700), c = cam(s, 15.75, 16.55, { x: 356, y: 640, z: 1 }, { x: 292, y: 700, z: 3 });
+  return <><Room c={{ x: 330, y: 560, z: 1.3 * (1 + (c.z - 1) * 0.5) }} s={s} h={9} /><Layer c={c}><Girl x={330} y={1400} z={1.95} s={s} still face={OK} eye="open" mouth="smile" lx={-0.9} ly={0.6} />
+    <g transform={`translate(${mx} ${my})`}><path d="M56 60L128 150" stroke="#5a3328" strokeWidth={26} strokeLinecap="round" /><path d="M56 60L128 150" stroke="#a86a3f" strokeWidth={20} strokeLinecap="round" /><Stick p={[[330, 640], [250, 380], [132, 156]]} w={25} /><circle cx={130} cy={154} r={24} fill="#1e151f" />
+      <clipPath id="lens"><circle r={74} /></clipPath><circle r={74} fill="#efc3a6" /><g clipPath="url(#lens)">{range(38).map((i) => <circle key={i} cx={R("m" + i, -72, 72)} cy={R("n" + i, -72, 72)} r={R("o" + i, 2, 5)} fill="#a8605a" opacity=".5" />)}{range(7).map((i) => <circle key={i} cx={R("mm" + i, -52, 52)} cy={R("nn" + i, -52, 52)} r={8 * pop(s, 15.55 + i * 0.07)} fill="url(#gold)" stroke="#8a5222" strokeWidth={1} />)}</g>
+      <circle r={74} fill="url(#pearl)" opacity=".7" /><path d="M-48 -28Q-34 -54 -8 -58" stroke="#fff" strokeWidth={7} strokeLinecap="round" fill="none" opacity=".7" /><circle r={78} fill="none" stroke="#5a3328" strokeWidth={14} /><circle r={78} fill="none" stroke="#c08048" strokeWidth={9} /></g></Layer></>;
 };
-const SkyIn: React.FC = () => <><rect x={-300} y={-200} width={1320} height={900} fill="#fde3cf" /><rect x={-300} y={-200} width={1320} height={900} fill="url(#glow)" opacity=".4" /></>;
-const S11: Sc = ({ s }) => { // kelenjar minyak
-  const c = cam(s, 16.55, 18.8, { x: 360, y: 760, z: 1.24 }, { x: 360, y: 610, z: 1.02 }), top = 560;
-  const n = 6;
-  return <Layer c={c}><SkyIn /><SkinCells s={s} top={top} />
-    <S d={`M300 ${top - 6}Q318 ${top + 40} 316 ${top + 150}Q300 ${top + 210} 220 ${top + 240}C140 ${top + 280} 170 ${top + 430} 360 ${top + 430}C550 ${top + 430} 580 ${top + 280} 500 ${top + 240}Q420 ${top + 210} 404 ${top + 150}Q402 ${top + 40} 420 ${top - 6}z`} f="#8c2f58" w={6} />
-    {range(11).map((i) => <circle key={i} cx={360 + Math.cos(i * 2.4) * (26 + i * 11)} cy={top + 325 + Math.sin(i * 2.4) * (14 + i * 5) + Math.sin(s * 3 + i) * 3} r={R("g" + i, 20, 34)} fill="url(#gold)" stroke="#8a4a12" strokeWidth={3} />)}
-    {range(n).map((i) => { const st = 16.7 + i * 0.26, q = k(s, st, st + 0.75), sd = i % 2 ? 1 : -1, sp = k(s, st + 0.6, st + 1.05), tx = 360 + sd * (70 + Math.floor(i / 2) * 112);
-      const y = k(q, 0, 1, top + 320, top - 70, (v) => v); return s > st && <Oil key={i} x={360 + (tx - 360) * sp} y={y - Math.sin(sp * Math.PI) * 90 + sp * 16} z={0.66 + sp * 0.24} s={s} seed={i + 2} r={sd * (1 - sp) * 6} />; })}
-    <g opacity={k(s, 17.8, 17.95)}><T x={360} y={330} size={98} c="#ffd23f" r={-4} z={pop(s, 17.85)}>SEBUM</T></g></Layer>;
+const Air: React.FC<{ s: number }> = ({ s }) => <><rect x={-300} y={-300} width={1320} height={1300} fill="#dcb692" /><circle cx={470} cy={260} r={640} fill="url(#glow)" opacity=".7" />{range(16).map((i) => <circle key={i} cx={R("ai" + i, 0, 720) + Math.sin(s + i) * 12} cy={R("aj" + i, 60, 760) - ((s * 14) % 60)} r={R("ak" + i, 2, 6)} fill="#fff4d0" opacity=".5" />)}</>;
+const S11: Sc = ({ s }) => {
+  const top = 590, c = cam(s, 16.55, 18.8, { x: 360, y: 800, z: 1.22 }, { x: 360, y: 640, z: 1 });
+  return <Layer c={c}><Air s={s} /><SkinCells s={s} top={top} />
+    <S d={`M312 ${top - 4}Q330 ${top + 30} 328 ${top + 130}Q322 ${top + 190} 252 ${top + 226}C176 ${top + 270} 196 ${top + 400} 360 ${top + 404}C524 ${top + 400} 544 ${top + 270} 468 ${top + 226}Q398 ${top + 190} 392 ${top + 130}Q390 ${top + 30} 408 ${top - 4}z`} f="#7a3450" sh="pearlbox" />
+    {range(17).map((i) => <circle key={i} cx={360 + Math.cos(i * 2.4) * (12 + i * 6.6)} cy={top + 312 + Math.sin(i * 2.4) * (10 + i * 3.4) + Math.sin(s * 3 + i) * 3} r={R("g" + i, 17, 27)} fill="url(#gold)" stroke="#8a5222" strokeWidth={2} />)}
+    {range(5).map((i) => { const st = 16.6 + i * 0.3, q = k(s, st, st + 0.7, 0, 1, (v) => v), sp = k(s, st + 0.62, st + 1.05), tx = [170, 550, 60, 660, 360][i];
+      return s > st && <Oil key={i} x={360 + (tx - 360) * sp} y={top + 290 - q * 336 - Math.sin(sp * Math.PI) * 84 + sp * 6} z={0.6 + sp * 0.26} s={s} seed={i} r={Math.sin(s * 4 + i) * 5} mouth={i % 2 ? "smile" : "grin"} />; })}</Layer>;
 };
-const Grains: React.FC<{ s: number; top: number; mixed: number; dark: number; rows?: number }> = ({ s, top, mixed, dark, rows = 4 }) => <g>
-  {mixed > 0 && <path d={`M-300 ${top + 4}V${top - 116 * mixed + Math.sin(s * 3) * 4}Q60 ${top - 130 * mixed} 360 ${top - 116 * mixed}T1020 ${top - 118 * mixed}V${top + 4}z`} fill="#ffc63b" opacity=".85" />}
-  {range(rows).map((r) => range(20).map((i) => { const x = -200 + i * 58 + (r % 2) * 29, y = top - 22 - r * 30 + Math.sin(s * 4 + i * 1.3 + r) * 5 * mixed; return <g key={`${r}${i}`}><circle cx={x + Math.cos(s * 3 + i) * 6 * mixed} cy={y} r={27} fill={mix(dark, ["#f8d5b0", "#f2c497", "#fbe0c2"][(i + r) % 3], ["#a86d42", "#94592f", "#b87c50"][(i + r) % 3])} stroke="#7a4632" strokeWidth={3} /><circle cx={x - 8} cy={y - 9} r={7} fill="#fff" opacity={0.6 - dark * 0.35} /></g>; }))}</g>;
-const S12: Sc = ({ s }) => { // campur
-  const c = cam(s, 18.8, 21.35, { x: 360, y: 600, z: 1.04 }, { x: 360, y: 650, z: 1.2 }), top = 800, m = k(s, 19.6, 20.6);
-  return <Layer c={c}><SkyIn /><SkinCells s={s} top={top} /><Grains s={s} top={top} mixed={m} dark={m * 0.35} />
-    {range(5).map((i) => { const st = 18.95 + i * 0.13, f = k(s, st, st + 0.65, -80, 610, (v) => v * v), sink = k(s, 19.75 + i * 0.1, 20.7 + i * 0.08); return <Oil key={i} x={92 + i * 134 + Math.sin(s * 3 + i) * 10 * sink} y={f + sink * 130} z={0.98 - sink * 0.25} s={s} seed={i + 2} eye={sink > 0.05 ? "wide" : "happy"} mouth={sink > 0.05 ? "o" : "grin"} r={Math.sin(s * 5 + i) * 8} />; })}
-    {m > 0 && range(8).map((i) => <circle key={i} cx={R("bb" + i, 40, 680)} cy={690 - ((s * 60 + i * 37) % 120)} r={R("bc" + i, 6, 15) * m} fill="url(#gold)" stroke="#8a4a12" strokeWidth={2} />)}
-    <T x={360} y={330} size={44} z={pop(s, 20.35)}>lapisan foundation</T></Layer>;
+const Grains: React.FC<{ s: number; top: number; mixed: number; dark: number }> = ({ s, top, mixed, dark }) => <g>
+  <rect x={-300} y={top - 100} width={1320} height={106} fill={mix(dark, "#d9b48e", "#7d5136")} />
+  {range(4).map((r) => range(24).map((i) => { const x = -200 + i * 47 + (r % 2) * 23, y = top - 14 - r * 27 + Math.sin(s * 3.4 + i * 1.3 + r) * 4 * mixed; return <g key={`${r}${i}`}><circle cx={x + Math.cos(s * 2.6 + i) * 5 * mixed} cy={y} r={R(`gr${r}${i}`, 20, 27)} fill={mix(dark, ["#f0d3b2", "#e6c096", "#f5dfc6"][(i + r) % 3], ["#97663f", "#845334", "#a57450"][(i + r) % 3])} stroke="#6d4430" strokeWidth={1.6} /><circle cx={x + 5} cy={y - 8} r={6} fill="#fff" opacity={0.42 - dark * 0.26} /></g>; }))}
+  {mixed > 0 && <path d={`M-300 ${top + 4}V${top - 122 * mixed + Math.sin(s * 3) * 4}Q60 ${top - 136 * mixed} 360 ${top - 120 * mixed}T1020 ${top - 122 * mixed}V${top + 4}z`} fill="#e2a83c" opacity=".34" />}</g>;
+const S12: Sc = ({ s }) => {
+  const top = 830, c = cam(s, 18.8, 21.35, { x: 360, y: 640, z: 1 }, { x: 360, y: 670, z: 1.14 }), m = k(s, 19.6, 20.6);
+  return <Layer c={c}><Air s={s} /><SkinCells s={s} top={top} />
+    <Grains s={s} top={top} mixed={m} dark={m * 0.3} />
+    {range(4).map((i) => { const st = 18.85 + i * 0.14, f = k(s, st, st + 0.6, -80, 668, (v) => v * v), sink = k(s, 19.7 + i * 0.1, 20.8 + i * 0.1), sq = s > st + 0.6 ? Math.sin(Math.min(1, (s - st - 0.6) * 4) * Math.PI) * 12 : 0; return <Oil key={i} x={102 + i * 172 + Math.sin(s * 3 + i) * 8 * sink} y={f + sink * 84 + sq} z={1.02 - sink * 0.2} s={s} seed={i} eye={sink > 0.05 ? "wide" : "happy"} mouth={sink > 0.05 ? "o" : "grin"} r={Math.sin(s * 4 + i) * 6} />; })}</Layer>;
 };
-const S13: Sc = ({ s }) => { // pantulan cahaya
-  const c = cam(s, 21.35, 23.8, { x: 340, y: 600, z: 1.12 }, { x: 360, y: 620, z: 1.0 }), top = 800, d = k(s, 22.7, 23.4);
-  return <Layer c={c}><rect x={-300} y={-200} width={1320} height={1100} fill="url(#sky)" /><circle cx={130} cy={210} r={360} fill="url(#glow)" />
-    <g transform="translate(130 210)"><g transform={`rotate(${s * 24})`}>{range(12).map((i) => <path key={i} d="M-13 -94L0 -134L13 -94z" fill="#ffc63b" stroke="#c9771a" strokeWidth={3} transform={`rotate(${i * 30})`} />)}</g><S d={el(0, 0, 84)} f="#ffd85a" sh="ball" st="#c9771a" /><path d="M-32 -6q10 -13 20 0M12 -6q10 -13 20 0M-18 20Q0 40 18 20" stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" /></g>
-    <SkinCells s={s} top={top} /><Grains s={s} top={top} mixed={1} dark={0.35 + d * 0.65} />
-    {range(5).map((i) => { const hx = 200 + i * 84, hy = 672, q = k(s, 21.5 + i * 0.09, 21.95 + i * 0.09, 0, 1, (v) => v), b = k(s, 21.95 + i * 0.09, 22.4 + i * 0.09, 0, 1, (v) => v), keep = i % 2 ? 1 : 1 - d, len = 1 - d * 0.5; const sx = 190 + i * 12, sy = 280; const ex = hx + 150 * b * len, ey = hy - 330 * b * len;
-      return q > 0 && <g key={i} strokeLinecap="round" fill="none"><path d={`M${sx} ${sy}L${sx + (hx - sx) * q} ${sy + (hy - sy) * q}`} stroke="#c9771a" strokeWidth={15} /><path d={`M${sx} ${sy}L${sx + (hx - sx) * q} ${sy + (hy - sy) * q}`} stroke="#ffd23f" strokeWidth={9} strokeDasharray="26 14" strokeDashoffset={-s * 130} />
-        {b > 0 && <g opacity={keep * (1 - d * 0.35)}><path d={`M${hx} ${hy}L${ex} ${ey}`} stroke="#fff" strokeWidth={13 - d * 5} /><path d={`M${ex - 24} ${ey + 12}L${ex + 3} ${ey - 8}L${ex + 9} ${ey + 26}`} stroke="#fff" strokeWidth={11 - d * 4} strokeLinejoin="round" /></g>}</g>; })}
-    <T x={478} y={210} size={d > 0.3 ? 32 : 36} z={pop(s, 22.4)} c="#fff">{d > 0.3 ? "pantulan berkurang" : "pantulan cahaya"}</T></Layer>;
+const S13: Sc = ({ s }) => {
+  const top = 830, c = cam(s, 21.35, 23.8, { x: 350, y: 640, z: 1.08 }, { x: 360, y: 640, z: 1 }), d = k(s, 22.7, 23.4);
+  return <Layer c={c}><rect x={-300} y={-300} width={1320} height={1300} fill="url(#sky)" /><circle cx={150} cy={230} r={420} fill="url(#glow)" opacity=".85" /><circle cx={150} cy={230} r={76} fill="#f6d778" /><circle cx={150} cy={230} r={76} fill="url(#pearlbox)" opacity=".5" />
+    <g transform="translate(163 236) scale(1.05)"><path d="M-30 -4q9 -12 18 0M12 -4q9 -12 18 0" stroke="#5a3328" strokeWidth={4.5} fill="none" strokeLinecap="round" /><path d="M-10 20Q2 32 14 20" stroke="#5a3328" strokeWidth={4.5} fill="none" strokeLinecap="round" /><ellipse cx={-34} cy={14} rx={10} ry={6} fill="#e8805a" opacity=".4" /><ellipse cx={42} cy={14} rx={10} ry={6} fill="#e8805a" opacity=".4" /></g>
+    {range(5).map((i) => { const hx = 230 + i * 84, hy = 716, q = k(s, 21.45 + i * 0.08, 21.9 + i * 0.08, 0, 1, (v) => v), b = k(s, 21.9 + i * 0.08, 22.35 + i * 0.08, 0, 1, (v) => v), keep = i % 2 ? 1 - d * 0.55 : 1 - d, sx = 190 + i * 13, sy = 318 - i * 9, L = b * (1 - d * 0.55), ex = hx + 190 * L, ey = hy - 400 * L;
+      return q > 0 && <g key={i} strokeLinecap="round"><path d={`M${sx} ${sy}L${sx + (hx - sx) * q} ${sy + (hy - sy) * q}`} stroke="#ffe9a4" strokeWidth={17} opacity=".3" /><path d={`M${sx} ${sy}L${sx + (hx - sx) * q} ${sy + (hy - sy) * q}`} stroke="#fff0b8" strokeWidth={6} opacity=".85" strokeDasharray="34 16" strokeDashoffset={-s * 130} />
+        {b > 0 && <g opacity={keep} stroke="#fffbe8" fill="none"><path d={`M${hx} ${hy}L${ex} ${ey}`} strokeWidth={17} opacity=".25" /><path d={`M${hx} ${hy}L${ex} ${ey}`} strokeWidth={6} /><path d={`M${ex - 20} ${ey + 14}L${ex} ${ey}L${ex + 4} ${ey + 25}`} strokeWidth={6} strokeLinejoin="round" /></g>}</g>; })}
+    <SkinCells s={s} top={top} /><Grains s={s} top={top} mixed={1} dark={0.3 + d * 0.7} /></Layer>;
 };
-const S14: Sc = ({ s }) => { // wajah menggelap di cermin
-  const c = cam(s, 23.8, 25.45, { x: 330, y: 640, z: 1.0 }, { x: 330, y: 600, z: 1.14 }), d = k(s, 24.2, 25.1), w = s > 24.9;
-  return <><Room c={{ ...c, z: c.z * 1.35, y: c.y - 60 }} s={s} h={11} /><Layer c={c}><Girl x={320} y={1300} z={2.1} s={s} face={mix(d, OK, DARK)} shine={d} turn={0.4} lx={0.9} ly={0.2} eye={w ? "wide" : "worry"} mouth={w ? "o" : "flat"} hr={[128, -178]} held={Mirror} hl={w ? [-92, -236] : [-70, -120]} /></Layer></>;
+const S14: Sc = ({ s }) => {
+  const c = cam(s, 23.8, 25.45, { x: 350, y: 640, z: 1 }, { x: 356, y: 620, z: 1.12 }), d = k(s, 24.1, 25), w = s > 24.95;
+  return <><Room c={{ x: 330, y: 560, z: 1.3 * c.z }} s={s} h={11} /><Layer c={c}><Girl x={300} y={1370} z={1.8} s={s} face={mix(d, OK, DARK)} shine={d} lx={0.8} ly={0.2} eye={w ? "wide" : "worry"} mouth={w ? "o" : "flat"} ticks={w ? 1 : 0} hr={[150, -300]} held={Mirror} hl={w ? "cheek" : "hip"} /></Layer></>;
 };
-const S15: Sc = ({ s }) => { // pantai
-  const c = cam(s, 25.45, 27.55, { x: 360, y: 590, z: 1.0 }, { x: 350, y: 660, z: 1.16 });
-  return <><Beach c={c} s={s} /><Layer c={c}><Girl x={270} y={1000} z={1.15} s={s} legs="sit" face={OK} eye={s > 26.6 ? "happy" : "open"} mouth="smile" lx={0.6} ly={-0.5} turn={0.4} hl={[-60, -96]} hr={[62, -96]} /><Cat x={490} y={1004} z={1.0} s={s} eye={s > 26.2 ? "shut" : "open"} mouth="smile" lx={-0.5} ly={-0.4} tilt={-5} /></Layer></>;
+const S15: Sc = ({ s }) => {
+  const c = cam(s, 25.45, 27.55, { x: 360, y: 620, z: 1 }, { x: 356, y: 650, z: 1.14 });
+  return <><Beach c={c} s={s} /><Layer c={c}><Girl x={262} y={980} z={0.98} s={s} legs="sit" face={OK} eye={s > 26.7 ? "shut" : "open"} mouth="smile" ly={-0.5} hl={[-60, -186]} hr={[14, -176]} /><Cat x={468} y={986} z={1.02} s={s} pose="sit" eye="open" mouth="smile" turn={-0.3} lx={-0.6} ly={-0.6} tilt={-4} /></Layer></>;
 };
-const S16: Sc = ({ s }) => { // ombak dari atas -> pasir basah
-  const c = cam(s, 27.55, 30.15, { x: 360, y: 640, z: 1.02 }, { x: 360, y: 610, z: 1.14 });
-  const edge = s < 28.65 ? k(s, 27.6, 28.55, -80, 835) : k(s, 28.65, 29.7, 835, 60), wet = k(s, 27.6, 28.55, -80, 825);
-  const line = (y: number, a: number, ph: number) => `M-100 -200V${y}` + range(9).map((i) => `Q${-50 + i * 100} ${y + (i % 2 ? -a : a) + Math.sin(s * 3 + i + ph) * 10} ${(i + 1) * 100 - 100} ${y}`).join("") + "V-200z";
-  const toe = k(s, 28.0, 28.35);
-  return <Layer c={c}><rect x={-100} y={-100} width={920} height={1500} fill="#f3c98c" />
-    {range(150).map((i) => <circle key={i} cx={R("sa" + i, -80, 800)} cy={R("sb" + i, -80, 1380)} r={R("sc" + i, 2, 6)} fill={["#d99f62", "#fff0c9", "#c98a50"][i % 3]} opacity=".8" />)}
-    <path d={line(wet + 16, 28, 2)} fill="#7a4526" opacity=".72" /><path d={line(wet + 16, 28, 2)} fill="none" stroke="#5c3018" strokeOpacity=".35" strokeWidth={10} />
-    {s > 28.65 && range(7).map((i) => <ellipse key={i} cx={R("gl" + i, 60, 660)} cy={R("gm" + i, 120, 700)} rx={R("gn" + i, 30, 80)} ry={7} fill="#fff" opacity={0.28 * k(s, 29, 29.6)} />)}
-    <path d={line(edge, 34, 0)} fill="#fff" opacity=".9" /><path d={line(edge - 34, 30, 0.6)} fill="#5fc3cf" /><path d={line(edge - 150, 30, 1.5)} fill="#3a9fb5" opacity=".75" /><path d={line(edge - 300, 30, 2.5)} fill="#2b7f9e" opacity=".7" />
-    {range(14).map((i) => <circle key={i} cx={R("fo" + i, 0, 720)} cy={edge - R("fp" + i, 20, 120)} r={R("fq" + i, 5, 13)} fill="#fff" opacity=".7" />)}
-    <g>{[-1, 1].map((sd) => <g key={sd} transform={`translate(${360 + sd * 74} ${905 - toe * 14}) rotate(${sd * 7})`}><Limb a={[0, 480]} m={[sd * 6, 300]} b={[0, 90]} w={62} /><S d="M-44 60C-50 0 -40 -34 0 -36C40 -34 50 0 44 60C40 110 -40 110 -44 60z" f={SKIN} w={5} />{range(5).map((i) => <S key={i} d={el(-34 + i * 17, -34 - [0, 10, 13, 9, 0][i] - (toe > 0 && toe < 1 ? 5 : 0), 10, 13)} f={SKIN} w={4} />)}</g>)}</g>
-    {s > 29.3 && <g><T x={184} y={690} size={42} c="#ffd23f" z={pop(s, 29.35)}>basah</T><T x={572} y={872} size={38} z={pop(s, 29.5)}>kering</T></g>}</Layer>;
+const S16: Sc = ({ s }) => {
+  const c = cam(s, 27.55, 30.15, { x: 360, y: 640, z: 1 }, { x: 360, y: 620, z: 1.1 });
+  const e = s < 28.65 ? k(s, 27.6, 28.55, -80, 830) : k(s, 28.65, 29.7, 830, 120), wet = k(s, 27.6, 28.55, -80, 825);
+  const L = (y: number, a: number, ph: number) => `M-100 -200V${y}` + range(9).map((i) => `Q${-50 + i * 100} ${y + (i % 2 ? -a : a) * R("wa" + i, 0.5, 1.4) + Math.sin(s * 3 + i + ph) * 9} ${i * 100} ${y}`).join("") + "V-200z";
+  return <Layer c={c}><rect x={-100} y={-100} width={920} height={1500} fill="#d3a36a" />
+    {range(240).map((i) => <path key={i} d={`M${R("sa" + i, -80, 800)} ${R("sb" + i, -80, 1380)}l${R("sc" + i, 2, 9)} ${R("sd" + i, -3, 3)}`} stroke={["#9b6a42", "#f3d7a2", "#8a5a3a"][i % 3]} strokeWidth={R("se" + i, 2, 4)} strokeLinecap="round" opacity=".55" />)}
+    <path d={L(wet + 14, 26, 2)} fill="#5e3527" opacity=".66" />
+    {s > 28.65 && range(9).map((i) => <ellipse key={i} cx={R("gl" + i, 40, 680)} cy={R("gm" + i, 160, 740)} rx={R("gn" + i, 40, 110)} ry={9} fill="#f6c79a" opacity={0.16 * k(s, 29, 29.6)} />)}
+    <path d={L(e, 30, 0)} fill="#f6e7d6" opacity=".88" /><path d={L(e - 26, 28, 0.6)} fill="#6fa3a6" /><path d={L(e - 60, 22, 1)} fill="none" stroke="#e8efe4" strokeWidth={5} opacity=".5" /><path d={L(e - 160, 26, 1.5)} fill="#47808e" opacity=".75" /><path d={L(e - 330, 26, 2.5)} fill="#355f7b" opacity=".75" />
+    {range(20).map((i) => <circle key={i} cx={R("fo" + i, 0, 720)} cy={e - R("fp" + i, 10, 110)} r={R("fq" + i, 3, 9)} fill="#fff8ea" opacity=".6" />)}
+    {[-1, 1].map((sd) => <g key={sd} transform={`translate(${360 + sd * 74} ${950 - (Math.sin(s * 7 + sd) > 0.6 ? 5 : 0)}) rotate(${sd * 9})`}><ellipse cx={-20} cy={18} rx={62} ry={74} fill="#3a1c22" opacity=".22" /><path d="M-46 62C-56 -14 -50 -70 0 -74C50 -70 56 -14 46 62C40 92 -40 92 -46 62z" fill="#33213f" stroke="#1e151f" strokeWidth={4} /><path d="M-46 62C-56 -14 -50 -70 0 -74C50 -70 56 -14 46 62C40 92 -40 92 -46 62z" fill="url(#pearlbox)" opacity=".6" /><path d="M-26 -8Q0 8 26 -8M-28 12Q0 28 28 12" stroke="#c9b3cf" strokeWidth={5} fill="none" strokeLinecap="round" /><ellipse cy={52} rx={28} ry={22} fill="#1e151f" /><Stick p={[[-sd * 20, 440], [0, 54]]} w={34} /></g>)}
+    <rect x={-100} y={-100} width={920} height={1500} fill="#c0607a" opacity=".1" /></Layer>;
 };
-const S17: Sc = ({ s }) => { // kan? + kucing basah
-  const c = cam(s, 30.15, 32.1, { x: 360, y: 640, z: 1.08 }, { x: 384, y: 700, z: 1.3 }), lk = s > 30.95;
-  return <><Beach c={c} s={s} /><Layer c={c}><Girl x={240} y={1000} z={1.3} s={s} face={OK} eye={lk ? "open" : "happy"} mouth={lk ? "smirk" : "grin"} turn={lk ? 0.9 : 0} lx={1} ly={0.4} hl={[-84, -130]} hr={lk ? [78, -118] : [100, -262 + Math.sin(s * 9) * 6]} tilt={lk ? 5 : -3} />
-    <Cat x={520} y={1010} z={1.3} s={s} wet={1} eye="half" mouth="flat" lx={-0.2} ly={0.2} tilt={lk ? 0 : Math.sin(s * 55) * 5} />
-    {range(9).map((i) => { const q = (s * 1.5 + i * 0.13) % 1, a = i * 0.7; return lk ? <path key={i} transform={`translate(${430 + i * 23} ${800 + q * 190})`} opacity={i % 2 ? 1 - q : 0} d="M0 -14q-10 17 0 19q11 -2 0 -19z" fill="#8fe0f5" stroke="#3b8fb5" strokeWidth={2} /> : <circle key={i} cx={520 + Math.cos(a) * (120 + q * 90)} cy={810 + Math.sin(a) * (100 + q * 80)} r={9 * (1 - q)} fill="#8fe0f5" stroke="#3b8fb5" strokeWidth={2} />; })}</Layer></>;
+const S17: Sc = ({ s }) => {
+  const c = cam(s, 30.15, 32.1, { x: 360, y: 640, z: 1.02 }, { x: 376, y: 680, z: 1.2 }), lk = s > 30.9;
+  return <><Beach c={c} s={s} /><Layer c={c}><Girl x={240} y={984} z={1.02} s={s} face={OK} eye={lk ? "open" : "happy"} mouth={lk ? "smirk" : s < 30.5 ? "grin" : "smile"} lx={lk ? 0.9 : 0} ly={lk ? 0.9 : 0} tilt={lk ? 6 : 0} hr={lk ? "hip" : [128, -330 + Math.sin(s * 9) * 6]} />
+    <Cat x={478} y={996} z={1.02} s={s} pose="stand" wet={1} eye="half" mouth="flat" turn={-0.1} ly={0.3} tilt={lk ? 0 : Math.sin(s * 52) * 7} />
+    {range(10).map((i) => { const q = (s * 1.4 + i * 0.13) % 1, a = i * 0.7; return lk ? <path key={i} transform={`translate(${400 + i * 24} ${850 + q * 130})`} opacity={i % 2 ? 1 - q : 0} d="M0 -11q-8 14 0 16q9 -2 0 -16z" fill="#a4dcea" stroke="#4b8aa3" strokeWidth={1.4} /> : <circle key={i} cx={450 + Math.cos(a) * (110 + q * 90)} cy={830 + Math.sin(a) * (95 + q * 70)} r={7 * (1 - q)} fill="#a4dcea" stroke="#4b8aa3" strokeWidth={1.4} />; })}</Layer></>;
 };
 
 const SHOTS: [number, Sc][] = [[0, S1], [1.6, S2], [4.5, S3], [6.05, S4], [6.8, S5], [7.7, S6], [8.9, S7], [10.17, S8], [11.1, S9], [15, S10], [16.55, S11], [18.8, S12], [21.35, S13], [23.8, S14], [25.45, S15], [27.55, S16], [30.15, S17]];
@@ -168,7 +145,7 @@ const SHOTS: [number, Sc][] = [[0, S1], [1.6, S2], [4.5, S3], [6.05, S4], [6.8, 
 /** [mulai, teks, kuning?] - waktu diambil dari teks per kata di video asal */
 const CAPS: [number, string, 1?][] = [
   [0, "Pernah nggak?", 1], [0.55, "Baru 2 jam pakai"], [1.55, "foundation,"], [2.5, "wajah yang tadinya"], [3.12, "cerah", 1], [3.55, "dan warnanya pas,", 1],
-  [4.5, "tiba-tiba berubah"], [5.35, "jadi lebih gelap,", 1], [6.1, "kusam,", 1], [6.75, "bahkan keorenan.", 1], [7.7, "Terus, kamu beli"], [8.5, "foundation"], [8.9, "2 tingkat"], [9.3, "lebih putih.", 1], [10.17, ""],
+  [4.5, "tiba-tiba berubah"], [5.35, "jadi lebih gelap,", 1], [6.1, "kusam,", 1], [6.75, "bahkan keorenan.", 1], [7.7, "Terus, kamu beli"], [8.5, "foundation"], [8.9, "2 tingkat"], [9.3, "lebih putih.", 1], [10.17, "SALAH!", 1],
   [11.1, "Tapi ternyata"], [11.95, "perubahan warna"], [12.75, "foundation"], [13.12, "nggak selalu", 1], [13.75, "disebabkan oleh"], [14.35, "oksidasi.", 1],
   [15.1, "Kulit kita"], [15.75, "secara alami"], [16.5, "menghasilkan"], [16.98, "minyak", 1], [17.35, "yang disebut"], [17.8, "sebum.", 1],
   [18.9, "Ketika minyak ini", 1], [19.55, "bercampur dengan"], [20.18, "lapisan foundation,"], [21.3, "cara pigmen"], [21.75, "memantulkan cahaya", 1], [22.75, "bisa berubah,"],
@@ -186,7 +163,7 @@ export const FoundationKartun: React.FC = () => {
       <svg width={720} height={1280} viewBox="0 0 720 1280" style={{ position: "absolute" }}><Defs /><Shot s={s} /><rect width={720} height={1280} fill="url(#vig)" /></svg>
       <Img src={staticFile("grain.png")} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", opacity: 0.05 }} />
       <svg width={720} height={1280} viewBox="0 0 720 1280" style={{ position: "absolute" }}>
-        <T x={360} y={1088} size={46} c={cap[2] ? "#ffc933" : "#fff"} z={k(s, cap[0], cap[0] + 0.1, 0.9, 1)}>{cap[1]}</T>
+        <T x={360} y={1062} size={cap[1] === "SALAH!" ? 66 : 43} c={cap[2] ? "#fdc63c" : "#fff"} z={k(s, cap[0], cap[0] + 0.1, 0.9, 1)}>{cap[1]}</T>
       </svg>
     </AbsoluteFill>
   );
