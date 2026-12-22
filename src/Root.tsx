@@ -2,6 +2,7 @@ import { Composition } from "remotion";
 import { GranMaxPromo } from "./GranMaxPromo";
 import { GranMaxIklan } from "./GranMaxIklan";
 import { GranMaxAnimasi, animasiMeta } from "./animasi/GranMaxAnimasi";
+import { Komedo } from "./komedo/Komedo";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 
@@ -27,5 +28,7 @@ export const RemotionRoot: React.FC = () => (
     />
     {/* Versi 4: animasi kartun bercerita, semua gambar dari kode */}
     <Composition id="GranMaxAnimasi" component={GranMaxAnimasi} {...animasiMeta} width={1080} height={1920} />
+    {/* Edukasi 2.5D: komedo (three.js), render dengan --gl=swangle */}
+    <Composition id="Komedo" component={Komedo} durationInFrames={600} fps={60} width={1080} height={1920} />
   </>
 );

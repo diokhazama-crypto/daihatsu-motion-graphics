@@ -6,3 +6,5 @@ public/iklan_music.wav
 assets/
 .DS_Store
 public/animasi_audio.wav
+public/komedo_audio.wav
+__pycache__/
