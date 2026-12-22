@@ -6,6 +6,7 @@ import { Komedo } from "./komedo/Komedo";
 import { Glow } from "./glow/Glow";
 import { Skincare, skincareMeta } from "./skincare/Skincare";
 import { Karakter } from "./karakter/Karakter";
+import { Baju } from "./karakter/Baju";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 
@@ -38,5 +39,6 @@ export const RemotionRoot: React.FC = () => (
     {/* Cerita skincare 47 dtk: suara asli + karakter 3D bicara. Render dengan --gl=swangle */}
     <Composition id="Skincare" component={Skincare} {...skincareMeta} width={1080} height={1920} />
     <Composition id="Karakter" component={Karakter} durationInFrames={1} fps={60} width={1080} height={2410} />
+    <Composition id="Baju" component={Baju} durationInFrames={1} fps={60} width={1080} height={2050} />
   </>
 );
