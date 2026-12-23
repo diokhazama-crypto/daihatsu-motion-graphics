@@ -65,3 +65,12 @@ node blender/overlay.js frames                            # tempel teks + bikin 
 - `blender/lib.py`: mobil, pohon, toko, koin, pompa, kamera, cahaya
 - `blender/frames.py`: isi tiap adegan
 - `blender/overlay.js`: teks dan perkiraan waktu
+
+### Video 30 detik
+
+```bash
+.venv/bin/python blender/anim.py render 1,2,3,4,5,6,7,8,9 720 8   # gerakan 3D, bisa dilanjut kalau berhenti
+.venv/bin/python scripts/make_ayla_audio.py out/ayla.wav          # musik 120 BPM + efek suara
+node blender/compose.js render out/jpg                            # teks animasi + transisi
+ffmpeg -r 30 -i out/jpg/%04d.jpg -i out/ayla.wav -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest out/ayla30.mp4
+```

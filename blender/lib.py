@@ -12,6 +12,7 @@ def lin(h):
     return tuple(c/12.92 if c <= .04045 else ((c+.055)/1.055)**2.4 for c in v)
 
 _m = {}
+WHEELS = {}
 def mat(col, rough=.55, metal=0, coat=0, emit=0, glass=0):
     k = (col, rough, metal, coat, emit, glass)
     if k in _m: return _m[k]
@@ -24,7 +25,7 @@ def mat(col, rough=.55, metal=0, coat=0, emit=0, glass=0):
     _m[k] = m; return m
 
 def reset():
-    bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear()
+    bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear(); WHEELS.clear()
 
 def link(name, me, m=None, parent=None, smooth=None):
     o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
@@ -220,7 +221,8 @@ def car(loc=(0, 0, 0), rot=0, scale=1, color='red', parent=None, steer=0, plate=
         hull([(x, sg*y, z) for x in (.60, .74) for y in (.80, .97) for z in (1.0, 1.12)], paint, G, .03); box((.07, .2, .05), (.68, sg*.78, 1.0), blk, G, .01)
         # roda
         for wx in (FW, RW):
-            W = empty((wx, sg*.70, R), (steer if wx > 0 else 0)+(0 if sg > 0 else 180), 1, G)
+            W = empty((0, 0, 0), 0, 1, empty((wx, sg*.70, R), (steer if wx > 0 else 0)+(0 if sg > 0 else 180), 1, G))
+            WHEELS.setdefault(G.name, []).append((W, sg))
             cyl(R, .2, (0, -.08, 0), mat('#15171C', .8), W, .035, (-90, 0, 0), 64)
             cyl(.225, .012, (0, .118, 0), mat('#2A2F38', .5), W, .003, (-90, 0, 0), 64)
             cyl(.05, .03, (0, .118, 0), chrome, W, .008, (-90, 0, 0))
@@ -245,6 +247,10 @@ def car(loc=(0, 0, 0), rot=0, scale=1, color='red', parent=None, steer=0, plate=
         hull([(x, sg*(y+d), z) for x, y, z in ((-1.78, .735, .98), (-1.12, .755, .98), (-1.42, .565, 1.43), (-1.24, .59, 1.43)) for d in (-.06, .014)], paint, G, .006)
         pil((-.17, -.07, .752, .97), (-.22, -.13, .592, 1.44), blk, sg)
     return G
+
+def drive(G, dist):
+    """putar roda sesuai jarak tempuh"""
+    for W, sg in WHEELS[G.name]: W.rotation_euler[1] = sg*dist/(.315*G.scale[0])
 
 def ring(r0, r1, y, n):
     vs = [(r*math.cos(2*math.pi*i/n), y, r*math.sin(2*math.pi*i/n)) for i in range(n) for r in (r0, r1)]
@@ -341,14 +347,17 @@ def stage(col, sun=(50, 0, 32), power=2.7, fill=.55, warm='#FFF1DC'):
 def camera(target, dist, az, el, lens=70, dof=None):
     s = bpy.context.scene; c = bpy.data.cameras.new('c'); c.lens = lens; c.sensor_fit = 'VERTICAL'; c.sensor_height = 36; c.clip_end = 500
     o = bpy.data.objects.new('c', c); s.collection.objects.link(o); s.camera = o
-    a, e = math.radians(az), math.radians(el); t = Vector(target)
-    o.location = t+Vector((math.sin(a)*math.cos(e), -math.cos(a)*math.cos(e), math.sin(e)))*dist
-    o.rotation_euler = (t-o.location).to_track_quat('-Z', 'Y').to_euler()
+    aim(o, target, dist, az, el)
     if dof: c.dof.use_dof = True; c.dof.focus_distance = dist; c.dof.aperture_fstop = dof
     return o
 
+def aim(o, target, dist, az, el):
+    a, e = math.radians(az), math.radians(el); t = Vector(target)
+    o.location = t+Vector((math.sin(a)*math.cos(e), -math.cos(a)*math.cos(e), math.sin(e)))*dist
+    o.rotation_euler = (t-o.location).to_track_quat('-Z', 'Y').to_euler()
+
 def render(path, w=1080, h=1920, spp=64):
-    s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = spp; s.cycles.use_denoising = True; s.cycles.max_bounces = 6
+    s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = spp; s.cycles.use_denoising = True; s.cycles.max_bounces = 6 if not s.render.use_persistent_data else 4
     s.cycles.use_adaptive_sampling = True; s.render.resolution_x = w; s.render.resolution_y = h; s.render.resolution_percentage = 100
     s.view_settings.view_transform = 'Standard'; s.view_settings.look = 'None'; s.render.filepath = path; s.render.image_settings.file_format = 'PNG'
     bpy.ops.render.render(write_still=True)
