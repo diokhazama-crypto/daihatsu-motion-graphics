@@ -10,7 +10,7 @@ h1{font-size:84px;font-weight:900;letter-spacing:-.035em;line-height:1}h2{font-s
 .r{display:grid;gap:18px;margin-top:40px}.r5{grid-template-columns:repeat(5,1fr)}.r2{grid-template-columns:1fr 1fr}figure div{background:#EEF0F4;border-radius:14px;overflow:hidden}figure img{width:100%;display:block}figcaption{text-align:center;font-size:23px;margin-top:12px}
 ul{display:flex;gap:44px;list-style:none;padding:0;margin-top:44px;justify-content:center}li{text-align:center;font-size:22px}li i{display:block;width:92px;height:92px;border-radius:50%;margin:0 auto 12px;border:2px solid #D5DAE5}li span{display:block;color:#4A5B86;font-size:20px}</style>
 <h1>Dio, versi kartun 3D</h1><h2>Seri Sales Dio Daihatsu</h2><img class=b src="${b('badan')}"><div class=n><p>Depan<p>Serong<p>Samping<p>Belakang</div>
-<div class="r r5">${k('wajah', 'Wajah')}${k('wajah34', 'Tertawa')}${k('depan', 'Kemeja depan')}${k('samping', 'Motif samping')}${k('belakang', 'Kemeja belakang')}</div>
+<div class="r r5">${k('wajah', 'Wajah')}${k('wajah34', 'Tertawa')}${k('depan', 'Baju depan')}${k('samping', 'Baju samping')}${k('belakang', 'Baju belakang')}</div>
 <div class="r r2">${k('sepatu', 'Sepatu')}${k('sepatu2', 'Sepatu samping')}</div>
-<ul>${w('#173A85', 'Navy', 'Kemeja')}${w('#D9C9B2', 'Krem', 'Celana')}${w('#fff', 'Putih', 'Lis')}${w('#E02430', 'Merah', 'Lis sepatu')}${w('#A86F3E', 'Cokelat', 'Sol')}</ul>`;
+<ul>${w('#1E3A8A', 'Navy', 'Baju')}${w('#D9C9B2', 'Krem', 'Celana')}${w('#fff', 'Putih', 'Lis')}${w('#E02430', 'Merah', 'Lis sepatu')}${w('#A86F3E', 'Cokelat', 'Sol')}</ul>`;
 (async () => { const br = await chromium.launch(), p = await br.newPage({viewport: {width: 1600, height: 2000}}); await p.setContent(html); await p.evaluate(() => document.fonts.ready); await p.screenshot({path: path.join(dir, 'character_sheet.png'), fullPage: true}); await br.close(); })();

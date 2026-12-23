@@ -84,9 +84,9 @@ node blender/overlay_gaya.js frames_gaya
 
 1 Sinematik, 2 Tanah liat, 3 Komik, 4 Neon malam, 5 Miniatur. Hasil: `gaya1..5.png` dan `semua_gaya.png`.
 
-### Dio menurut character sheet
+### Dio: character sheet
 
-`blender/dio.py` berisi wajah, rambut, kemeja, celana, sepatu dan kartu nama Dio (dipakai otomatis oleh `Tokoh('dio')`).
+`blender/dio.py` berisi kepala, rambut dan sepatu Dio; wajah, baju polo dan kartu nama ada di `blender/tokoh.py`.
 
 ```
 python blender/lembar_dio.py frames_dio badan,wajah,wajah34,depan,samping,belakang,sepatu,sepatu2 1.4 40
