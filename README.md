@@ -51,3 +51,17 @@ Preview interaktif: `npm run studio`.
   di `build_timeline.py` dan `prep_music.py`.
 
 Lagu yang dipakai: 130 BPM, ketukan pertama di 0.105 dtk, "jedug" terkuat di awal tiap bar.
+
+## Versi Ayla irit (frame 3D Blender)
+
+9 frame kunci 1080×1920 untuk video "BBM mahal, nggak bisa hemat?". Hasilnya ada di `frames/`.
+
+```bash
+uv venv -p 3.13 .venv && uv pip install -p .venv/bin/python bpy
+.venv/bin/python blender/frames.py frames 1,2,3 1080 48   # folder, nomor frame, lebar, sampel
+node blender/overlay.js frames                            # tempel teks + bikin storyboard.png (butuh playwright)
+```
+
+- `blender/lib.py`: mobil, pohon, toko, koin, pompa, kamera, cahaya
+- `blender/frames.py`: isi tiap adegan
+- `blender/overlay.js`: teks dan perkiraan waktu

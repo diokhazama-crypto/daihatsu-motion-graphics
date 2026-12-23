@@ -5,3 +5,7 @@ public/music.wav
 public/iklan_music.wav
 assets/
 .DS_Store
+
+frames/raw*.png
+__pycache__/
+.venv/
