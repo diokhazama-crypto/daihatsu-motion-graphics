@@ -51,3 +51,17 @@ Preview interaktif: `npm run studio`.
   di `build_timeline.py` dan `prep_music.py`.
 
 Lagu yang dipakai: 130 BPM, ketukan pertama di 0.105 dtk, "jedug" terkuat di awal tiap bar.
+
+## Seri Sales (3D Blender, 10 detik, tahap frame)
+
+5 adegan x 2 detik dengan tokoh 3D Dio, Pak Hendra (SPV), dan Pak Rahmat. Hasilnya di `frames_sales/`.
+
+```bash
+uv venv -p 3.13 .venv && uv pip install -p .venv/bin/python bpy
+.venv/bin/python blender/seri_sales.py frames_sales 1,2,3,4,5 1080 40   # folder, adegan, lebar, sampel
+node blender/overlay_sales.js frames_sales                              # teks + storyboard.png
+```
+
+- `blender/tokoh.py`: tokoh (pose tangan/kaki, mata, mulut, alis)
+- `blender/seri_sales.py`: isi tiap adegan
+- `blender/lib.py`: mobil, koin, kamera (dari versi Ayla irit)
