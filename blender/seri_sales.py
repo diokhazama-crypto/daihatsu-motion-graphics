@@ -3,7 +3,7 @@ Frame diam : python seri_sales.py <folder> 1,2,3,4,5 [lebar] [sampel]           
 Animasi    : python seri_sales.py anim <folder> 1,2,3,4,5 [lebar] [sampel] [langkah]  -> s1/0000.png ... (bisa dilanjut)
 Tiap adegan membangun objek lalu mengembalikan pose(t), t = detik lokal. Ketukan musik tiap 0,5 detik."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from tokoh import *
+from latar import *
 
 def kotak(w, h, d, r, m, parent=None, loc=(0, 0, 0), rot=(0, 0, 0), bevel=.03):
     """papan bersudut bulat, tegak menghadap -Y, pusat di loc"""
@@ -107,10 +107,12 @@ def f1():
     A = dict(SANTAI, ki=(-.27, -.12, .68), siku_ki=(-1, .25, .1), ka=(.27, -.12, .68), siku_ka=(1, .25, .1), kacamata=True, mulut='senyum', alis=0, naik=0, kepala_rot=(4, 0, -10))
     B = dict(ka=(.50, -.42, 1.10), siku_ka=(.8, 0, -1), bentuk_ka='jempol', jempol_ka=(0, 0, 1), ki=(-.27, -.12, .68), siku_ki=(-1, .25, .1), kacamata=True, mulut='tawa', alis=-.2, naik=3,
              condong=(-3, 3, 0), kepala_rot=(0, 5, 8), kaki_ki=(-.15, 0, 0), kaki_ka=(.18, -.1, 0), arah_ka=(0, 0, 22), arah_ki=(0, 0, -14))
-    U = [(coin(p, r, None, q, .1), p, w) for p, r, q, w in (((-1.9, .6, 3.55), .30, (72, 18, 20), .1), ((1.75, -.3, 3.35), .34, (75, -15, -25), .35), ((-2.0, -.6, 1.7), .24, (60, 30, 30), .6), ((.95, 1.2, 4.3), .22, (70, 20, -30), .8))]
+    U = [(coin(p, r, None, q, .1), p, w) for p, r, q, w in (((-1.9, .6, 3.55), .30, (72, 18, 20), .1), ((1.75, -.3, 3.35), .34, (75, -15, -25), .35), ((-2.0, -.6, 1.7), .24, (60, 30, 30), .6), ((-.95, 1.2, 4.45), .22, (70, 20, -30), .8))]
     T = [(coin(p, .34, None, q, .1), p[2]) for p, q in (((1.55, -1.6, .02), (0, 0, 20)), ((1.6, -1.62, .13), (0, 0, -15)), ((1.52, -1.58, .24), (0, 0, 40)))]
     cam = camera((0, 0, 2.62), 15.2, 0, 9, 60); h = math.radians(-38)
+    gerak = l1()
     def pose(t):
+        gerak(t)
         d = 11*(1-out(seg(t, 0, .85))); c.location = (.2-d*Co(h), 2.6-d*S(h), 0); drive(c, -d); c.rotation_euler[1] = math.radians(2.6*S(pi*seg(t, .45, .3))-1.2*S(pi*seg(t, .75, .3)))
         u = pegas((t-.80)/.55) if t > .80 else -.12*S(pi/2*seg(t, .55, .25)); k = campur(A, B, u); k['gepeng'] = 1-.05*S(pi*seg(t, .62, .28))+.035*S(pi*seg(t, .90, .25))+.012*S(2*pi*t); D.pose(**k)
         for G, p, w in U: G.location = (p[0], p[1], p[2]+3.4*(1-out(seg(t, w-.25, .7)))-.16*t+.12); G.rotation_euler[2] = 1.1*(t-1.5)+w*3*(1-seg(t, w, .9))
@@ -128,7 +130,9 @@ def f2():
                           ('P', (-1.72, -1.5, 1.62), .72, (0, -9, 8), .82), ('P', (1.72, -1.6, 1.36), .72, (0, 9, -8), .9), ('P', (-1.55, -2.1, .62), .72, (0, 7, 8), .95))]
     W = (.25, .50, .75, 1.0, 1.25, 1.375, 1.5)
     N = empty((1.28, 1.2, 5.0), 0, 1); kotak(1.02, .62, .22, .3, mat('red', .6), N, bevel=.06); n = text('1', .36, (0, -.115, -.13), mat('white'), N, depth=.012, bevel=.002); cam = camera((0, 0, 3.0), 16.2, 0, 8, 60)
+    gerak = l2()
     def pose(t):
+        gerak(t)
         u = back(seg(t, -.1, .42)); H.location.z = 2.62-1.6*(1-u); H.scale = (.98*max(.05, u),)*3; H.rotation_euler[2] = math.radians(-9+30*(1-out(seg(t, 0, .5))))
         for (G, s, p), a in zip(C_, W): pop(G, t, a-.03, .28, s); q = max(0, t-a); G.location = (p[0], p[1], p[2]+.05*S(2.6*q)); 
         i = sum(t >= a for a in W); n.data.body = ('1', '3', '9', '24', '48', '71', '86', '99+')[i]; b = max(S(pi*seg(t, a, .16)) for a in W); N.scale = (max(.001, back(seg(t, .12, .28)))*(1+.2*b),)*3
@@ -153,7 +157,9 @@ def f3():
     J = [Vector(p) for p in ((-.52, -.11, .24), (-.24, -.11, .06), (.0, -.11, -.04), (.46, -.11, -.28))]; g = selang(J, [.028]*4, mat('red', .4), K); g.data.bevel_factor_mapping_end = 'SPLINE'
     m = empty((.48, 0, -.29), 0, 1, K); hull([(.14, y, -.09) for y in (-.13, -.09)]+[(-.12, y, -.07) for y in (-.13, -.09)]+[(0, y, .13) for y in (-.13, -.09)], mat('red', .4), m, .01)
     cam = camera((0, 0, 2.85), 15.8, 0, 8, 60)
+    gerak = l3()
     def pose(t):
+        gerak(t)
         if t < .25: k = campur(HA, HB, -.10*S(pi/2*seg(t, .05, .2)))
         elif t < .95: k = campur(HA, HB, pegas((t-.25)/.5))
         elif t < 1.25: k = campur(HB, HC, io(seg(t, .95, .28)))
@@ -183,8 +189,10 @@ def f4():
     B2 = dict(B, kaki_ka=(.27, .22, .16), kaki_ki=(-.24, .10, .02), arah_ka=(55, 0, 16), arah_ki=(38, 0, -16), kepala_rot=(-6, 5, 0))
     L_ = dict(J, ki=B['ki'], ka=B['ka'], siku_ki=B['siku_ki'], siku_ka=B['siku_ka'], jempol_ki=(1, 0, 0), jempol_ka=(-1, 0, 0), condong=(4, 0, 0))
     G = chat('Jadi ambil, Mas!', (1.0, -2.0, .22), 2.75, True, (0, 3, -6), .74)
-    K1 = konfeti(120, (0, -.2, 3.3), (2.8, 2.2, 3.2), 4, hindar=((0, 2.1, .95, 1.3), (0, 4.1, 1.9, .75), (.6, .5, 1.2, .4), (-.7, 6.1, 2.6, 1.35))); K2 = konfeti(26, (0, -.8, .02), (2.2, 1.6, .01), 8); cam = camera((0, 0, 2.85), 15.8, 0, 8, 60)
+    K1 = konfeti(120, (0, -.2, 3.3), (2.8, 2.2, 3.2), 4, hindar=((0, 2.1, .95, 1.3), (0, 4.1, 1.9, .75), (.6, .5, 1.2, .4), (-.7, 6.1, 2.6, 1.35), (1.65, 2.1, .6, .65))); K2 = konfeti(26, (0, -.8, .02), (2.2, 1.6, .01), 8); cam = camera((0, 0, 2.85), 15.8, 0, 8, 60)
+    gerak = l4()
     def pose(t):
+        gerak(t, campur, pegas, seg, back)
         pop(G, t, .02, .3, .74); R.rotation_euler[1] = .22*t
         for i, (o, z, r) in enumerate(X):
             a = .36+.055*i; u = seg(t, a, .42); o.location.z = z+4.5*(1-pantul(u)); q = S(pi*seg(t, a+.20, .14)); b = S(pi*seg(t, 1.0+.05*i, .24))+S(pi*seg(t, 1.5+.05*i, .24)); o.scale = (1+.10*q+.08*b, 1-.14*q+.08*b, 1); o.location.z += .10*b
@@ -212,7 +220,9 @@ def f5():
     Y = kunci((0, -1.52, 1.56), (0, 0, 0), .78)
     N = [(balon(p, col, s), p, i) for i, (p, col, s) in enumerate((((-2.05, 1.9, 3.75), 'red', 1), ((-1.5, 2.3, 4.3), 'yellow', .95), ((2.0, 1.9, 3.8), 'blue', 1), ((1.45, 2.3, 4.3), 'orange', .9)))]
     K1 = konfeti(60, (0, -.4, 3.6), (2.7, 1.6, 2.0), 3, .075, ((-1.0, 1.6, .75, 1.35), (1.0, 1.7, .75, 1.45), (0, 1.5, .5, 1), (0, 6.0, 9, 1.0))); K2 = konfeti(24, (0, -1.2, .02), (2.2, 1.4, .01), 5, .075); cam = camera((0, 0, 2.75), 15.4, 0, 8, 60)
+    gerak = l5()
     def pose(t):
+        gerak(t)
         s = 1.2*max(.001, pegas((t-.10)/.5)); Z.scale = (s, s, s)
         for G, p, i in N: u = out(seg(t, .05+.07*i, .9)); G.location = (p[0]+.05*S(2*t+i*1.7), p[1], p[2]-4.2*(1-u)+.06*S(2.3*t+i)); G.rotation_euler[1] = .05*S(2*t+i)
         u = pegas((t-.18)/.45); v = pegas((t-.45)/.45); w = pegas((t-.98)/.45)
@@ -224,7 +234,7 @@ def f5():
         aim(cam, (0, 0, 2.75), lerp(16.3, 15.2, out(t/2.2)), lerp(-4, 2, io(t/2.2)), 8)
     return pose
 
-DIAM = {'1': 1.6, '2': 1.85, '3': 1.8, '4': .72, '5': 1.6}
+DIAM = {'1': 1.6, '2': 1.85, '3': 1.8, '4': 1.36, '5': 1.6}
 FPS = 60; PANJANG = 132          # 2 detik + 0,2 detik untuk transisi
 if __name__ == '__main__':
     A = sys.argv[1:]; anim = A[0] == 'anim'; A = A[1:] if anim else A
