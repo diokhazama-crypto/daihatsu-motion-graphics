@@ -74,3 +74,6 @@ node blender/overlay.js frames                            # tempel teks + bikin 
 node blender/compose.js render out/jpg                            # teks animasi + transisi
 ffmpeg -r 30 -i out/jpg/%04d.jpg -i out/ayla.wav -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest out/ayla30.mp4
 ```
+
+Narasi: suara Supertonic 3 (sid 1, lang `id`, lewat sherpa-onnx) ada di `voiceover/`. Pasang dengan
+`python scripts/mix_vo.py out/ayla.wav voiceover out/mix.wav`, lalu ganti audio videonya dengan `out/mix.wav`.
