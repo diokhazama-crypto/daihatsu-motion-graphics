@@ -102,7 +102,7 @@ class Tokoh:
                 w = lambda z: .62*max(0, 1-((z-.60)/.40))**1.3
                 s.patch(lambda z: (sg*(pi/2-.12-w(z)), sg*(pi/2+.12+w(z))), .612, 1.0, biru, .004)
                 s.patch(lambda z: (sg*(pi/2-w(z)*.62), sg*(pi/2+w(z)*.62)), .612, .92, muda, .008)
-            s.tulis('DAIHATSU', .040, -.172, 1.03, mat('white', .5))
+            s.tulis('DAIHATSU', .030, -.180, 1.03, mat('white', .5))
             # tali + kartu nama
             tali = mat('#7FD0F2', .5)
             for sg in (1, -1):
@@ -189,7 +189,8 @@ class Tokoh:
     def wajah(s, mata='buka', mulut='senyum', alis=0, naik=0, lirik=(0, 0), kacamata=False, pipi=1, keringat=0):
         H, a = s.kpl, s.sementara; hit = mat('#17130F', .3, 0, .4); put = mat('#FFFFFF', .22, 0, .5); X = 21
         for sg in (1, -1):
-            if mata in ('buka', 'lebar', 'sipit'):
+            if kacamata: pass
+            elif mata in ('buka', 'lebar', 'sipit'):
                 rx, ry = {'buka': (10.2, 13), 'lebar': (12, 15.5), 'sipit': (10.6, 8.2)}[mata]
                 a.append(tempel(oval(rx+1.1, ry+1.1), sg*X, 4, hit, H, .001, .004)); a.append(tempel(oval(rx, ry), sg*X, 4, put, H, .004, .012))
                 pr = 5.2 if mata == 'lebar' else 6.6; lx, ly = lirik
@@ -197,7 +198,7 @@ class Tokoh:
             elif mata == 'senang': a.append(garis([(sg*X-9, 0), (sg*X-5, 6.5), (sg*X, 8.6), (sg*X+5, 6.5), (sg*X+9, 0)], .0135, hit, H))
             elif mata == 'rapat': a.append(garis([(sg*X-sg*8, 4), (sg*X+sg*7, 9.5)], .013, hit, H)); a.append(garis([(sg*X-sg*8, 4), (sg*X+sg*7, -1.5)], .013, hit, H))
             y = (23 if mata != 'lebar' else 27)+naik
-            if not kacamata or 1: a.append(garis([(sg*(X-10), y-1.5-alis*5.5), (sg*(X-1), y+2-alis*.5), (sg*(X+10), y-1+alis*3.5)], .0155 if s.gaya != 'hendra' else .024, mat(s.g['rambut'], .5), H, .010, .45))
+            a.append(garis([(sg*(X-10), y-1.5-alis*5.5), (sg*(X-1), y+2-alis*.5), (sg*(X+10), y-1+alis*3.5)], .0155 if s.gaya != 'hendra' else .024, mat(s.g['rambut'], .5), H, .010, .45))
             if pipi: a.append(tempel(oval(6.8, 4.2), sg*36, -15, mat('#F28D80' if s.gaya != 'rahmat' else '#B8694C', .7), H, .0015))
         if kacamata:
             f = mat('#0A0C12', .06, 0, 1)
