@@ -86,7 +86,7 @@ node blender/overlay_gaya.js frames_gaya
 
 ### Dio: character sheet
 
-`blender/dio.py` berisi kepala, rambut dan sepatu Dio; wajah, baju polo dan kartu nama ada di `blender/tokoh.py`.
+`blender/dio.py` berisi wajah, rambut, kemeja, kartu nama dan sepatu Dio (dipakai otomatis oleh `Tokoh('dio')`).
 
 ```
 python blender/lembar_dio.py frames_dio badan,wajah,wajah34,depan,samping,belakang,sepatu,sepatu2 1.4 40
