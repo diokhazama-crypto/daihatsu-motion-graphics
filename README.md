@@ -74,3 +74,12 @@ python3 scripts/make_sales_audio.py out/sales.wav                       # musik 
 node blender/compose_sales.js out/sales out/sales_jpg                   # teks animasi + transisi
 ffmpeg -r 60 -i out/sales_jpg/%04d.jpg -i out/sales.wav -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -c:a aac -b:a 256k -t 10 -movflags +faststart out/seri_sales.mp4
 ```
+
+### Seri Sales: 5 gaya visual
+
+```
+python blender/gaya.py frames_gaya 1,2,3,4,5 1080 36
+node blender/overlay_gaya.js frames_gaya
+```
+
+1 Sinematik, 2 Tanah liat, 3 Komik, 4 Neon malam, 5 Miniatur. Hasil: `gaya1..5.png` dan `semua_gaya.png`.
