@@ -3,6 +3,7 @@ T = Tokoh('dio', loc, rot, skala); T.pose(tangan_ki=(x,y,z), ..., mata='buka', m
 Tokoh menghadap -Y. Tinggi sekitar 2 satuan. 'ki' = sisi -X (kiri layar), 'ka' = sisi +X."""
 from lib import *
 from mathutils import Matrix
+import random
 S, Co, pi = math.sin, math.cos, math.pi
 HZ = 1.60                                   # pusat kepala
 GAYA = dict(
@@ -156,6 +157,7 @@ class Tokoh:
         for sg in (1, -1):
             ball(.085, kepala(sg*92, -6, .008), s.k, H, 4, (.45, .75, 1)); ball(.045, kepala(sg*86, -6, .035), mat('#D98E6B' if g['kulit'] != '#C0825A' else '#9A6040', .7), H, 3, (.35, .6, .9))
         ball(.042, kepala(0, -9, .012), s.k, H, 4, (.95, 1.0, .85))
+        if s.gaya == 'dio': return s.rambut_klimis()
         ramb = mat(g['rambut'], .38, 0, .25)
         ss = lambda a, b, x: (lambda u: u*u*(3-2*u))(max(0, min(1, (x-a)/(b-a))))
         def batas(az):                                  # elevasi garis rambut
@@ -184,6 +186,43 @@ class Tokoh:
             peci = mesh(vs, [(j*M+i, j*M+(i+1) % M, (j+1)*M+(i+1) % M, (j+1)*M+i) for j in range(len(P)-1) for i in range(M)], mat('#15151C', .85), H, 40, 1e-5); peci.scale = (1.13, 1.13, 1)
             vs = [Vector((r*1.13*S(2*pi*i/M), -r*1.2*Co(2*pi*i/M), z)) for r, z in ((.3935, .245), (.3875, .29)) for i in range(M)]
             mesh(vs, [(i, (i+1) % M, M+(i+1) % M, M+i) for i in range(M)], mat('gold', .35, .6), H, 60)
+
+    def rambut_klimis(s):
+        """belah samping disisir rapi: alur sisir mengikuti arah rambut dari garis belah, sisi tipis, mengilap pomade"""
+        H = s.kpl; m = mat('#15100D', .24, 0, .55); ss = lambda a, b, x: (lambda u: u*u*(3-2*u))(cl_((x-a)/(b-a))); cl_ = lambda x: max(0, min(1, x)); BL = -27
+        def batas(az):
+            a = (az+180) % 360-180; A = abs(a)
+            e = 40+3.5*Co(math.radians((a-6)*2.2))                                        # dahi rapi
+            e += (17-e)*ss(43, 60, A); e += (-3-e)*ss(61, 72, A)                         # pelipis miring + cambang pendek
+            e += (15-e)*ss(76, 88, A); return e+(-30-e)*ss(98, 128, A)                    # lekuk telinga, tengkuk
+        BT = [batas(i/2) for i in range(720)]; BH = [sum(BT[(i+k) % 720]*math.exp(-(k/7)**2) for k in range(-18, 19))/sum(math.exp(-(k/7)**2) for k in range(-18, 19)) for i in range(720)]
+        def batas(az): q = (az % 360)*2; i = int(q); f = q-i; return BH[i % 720]*(1-f)+BH[(i+1) % 720]*f      # garis rambut dihaluskan
+        def sisir(az, el):
+            a, e = math.radians(az), math.radians(el); x, y, z = S(a)*Co(e), -Co(a)*Co(e), S(e)
+            return math.degrees(math.atan2(x, z+1e-6)), math.degrees(math.asin(max(-1, min(1, y))))
+        rg = lambda x: 1-(1-abs(S(x)))**3                               # punggung lebar, lembah sempit
+        def tebal(az, el, u):
+            ph, yy = sisir(az, el); d = ph-BL; k = .50 if d > 0 else .30; psi = yy-k*abs(d); depan = 1-ss(-5, 30, yy)
+            atas = 1-ss(38, 82, abs(ph-6))
+            t = .015+.047*atas
+            if d > 0: t += .040*depan*math.exp(-((d-26)/30)**2)*ss(0, 12, d)              # volume sisi yang disisir
+            t -= (.030*math.exp(-(d/2.3)**2)+.010*math.exp(-(d/6)**2))*depan*atas          # garis belah
+            r = math.radians; g1 = rg(r(psi*180/9.5+14*S(r(d*2.2)))); g2 = rg(r(psi*180/3.1+20*S(r(d*3))))
+            am = ss(.03, .30, u)*(.30+.70*atas); return t+am*(.0125*(g1-1)+.0050*(g2-1)), d
+        N, K = 540, 130; vs = []
+        for j in range(K+1):
+            u = (j/K)**.85
+            for i in range(N):
+                az = 360*i/N; el = 90-(90-batas(az))*u; t, d = tebal(az, el, u); vs.append(kepala(az, el, t*(max(0, 1-u**14))**.5-.005*u**20))
+        mesh(vs, [(j*N+i, j*N+(i+1) % N, (j+1)*N+(i+1) % N, (j+1)*N+i) for j in range(K) for i in range(N)], m, H, 180, 1e-5)
+        R = random.Random(11)
+        for i in range(34):                                                              # helai tipis di atas alur
+            ps = -62+2.7*i+R.uniform(-.8, .8); P = []; d0 = R.uniform(3, 9); L = R.uniform(48, 80)
+            for q in range(27):
+                d = d0+L*q/26; yy = ps+.50*d; ph = BL+d; c = Co(math.radians(yy)); x, y, z = c*S(math.radians(ph)), S(math.radians(yy)), c*Co(math.radians(ph)); el = math.degrees(math.asin(z)); az = math.degrees(math.atan2(x, -y)); b = batas(az)
+                if el < b+3: break
+                P.append(kepala(az, el, tebal(az, el, (90-el)/(90-b))[0]+.0015))
+            if len(P) > 8: selang(P, [.0052*S(pi*(.06+.94*q/(len(P)-1)))**.7+.0004 for q in range(len(P))], m, H, 3)
 
     # ---------------------------------------------------------------- wajah
     def wajah(s, mata='buka', mulut='senyum', alis=0, naik=0, lirik=(0, 0), kacamata=False, pipi=1, keringat=0):
@@ -262,7 +301,7 @@ class Tokoh:
             uj = L[-1]*(.94 if pj else .50); Q = [p for p, l in zip(P, L) if l < uj]; i = len(Q); Q.append(P[i-1].lerp(P[i], (uj-L[i-1])/(L[i]-L[i-1]))); m = len(Q)
             R = [(.088 if not pj else .084)+(.004 if not pj else -.018)*j/(m-1) for j in range(m)]; a.append(ball(R[0]*1.0, A, baju, s.badan)); a.append(selang(Q, R, baju, s.badan))
             u = (Q[-1]-Q[-2]).normalized()
-            if s.gaya == 'dio': a.append(selang([Q[-1]-u*.055, Q[-1]-u*.035], [R[-1]+.0025]*2, mat('white', .6), s.badan))
+            if s.gaya == 'dio': a.append(selang([Q[-2].lerp(Q[-1], .25), Q[-2].lerp(Q[-1], .70)], [R[-1]+.006]*2, mat('white', .6), s.badan))
             if pj: a.append(selang([Q[-1]-u*.03, Q[-1]+u*.012], [R[-1]+.006]*2, mat('white', .55), s.badan))
             s.tangan(b, b-P[-3], jp, bt, sg)
         M = Matrix.Translation(Vector(pinggul)) @ s.badan.rotation_euler.to_matrix().to_4x4()
