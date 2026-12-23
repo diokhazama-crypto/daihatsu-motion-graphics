@@ -20,7 +20,9 @@ def lampu(tipe, loc, ke, e, col, size=2, spot=None):
 def padam():
     for o in [o for o in bpy.data.objects if o.type == 'LIGHT']: bpy.data.objects.remove(o)
 def dunia(col, k): b = bpy.context.scene.world.node_tree.nodes['Background'].inputs; b[0].default_value = (*lin(col), 1); b[1].default_value = k
-def bangun(): reset(); pose = SS.f1(); pose(T); return bpy.context.scene.camera
+_wajah = Tokoh.wajah
+def wajah_terbuka(s, **k): k['kacamata'] = False; return _wajah(s, **k)       # wajah Dio terlihat, tanpa kacamata
+def bangun(): Tokoh.wajah = wajah_terbuka; reset(); pose = SS.f1(); pose(T); return bpy.context.scene.camera
 
 def g1():
     """film animasi: sore keemasan, lensa dangkal"""

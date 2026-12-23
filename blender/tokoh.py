@@ -7,7 +7,7 @@ import random
 S, Co, pi = math.sin, math.cos, math.pi
 HZ = 1.60                                   # pusat kepala
 GAYA = dict(
-    dio=dict(kulit='#F2BE98', baju='#1E3A8A', celana='#D9C6A0', sol='#F2552C', sepatu='#1C2F6B', rambut='#17130F', lengan='pendek', nama='DIO'),
+    dio=dict(kulit='#E8B188', baju='#173A85', celana='#D9C9B2', sol='#F2552C', sepatu='#1C2F6B', rambut='#17130F', lengan='pendek', nama='DIO'),
     hendra=dict(kulit='#EDB58E', baju='#F7F7F5', celana='#20263A', sol='#0C0E13', sepatu='#15171C', rambut='#17130F', lengan='panjang', dasi='#D0121B', perut=1.22),
     rahmat=dict(kulit='#C0825A', baju='#1F8F5B', celana='#5B3B28', sol='#2B1B12', sepatu='#6B4024', rambut='#17130F', lengan='pendek', peci=1, kumis=1, kancing=1, perut=1.08))
 
@@ -16,8 +16,11 @@ def kulit(col):
     b['Subsurface Weight'].default_value = .18; b['Subsurface Radius'].default_value = (1, .35, .2); b['Subsurface Scale'].default_value = .05
     return m
 
+AKTIF = [False]                              # True selama kepala Dio dibangun
+
 def kepala(az, el, o=0):
     """titik di permukaan kepala; az 0 = depan, + = kanan layar; el derajat"""
+    if AKTIF[0]: import dio; return dio.bentuk_kepala(az, el, o)
     a, e = math.radians(az), math.radians(el); z = S(e)
     r = .43*(1+.055*math.exp(-((z+.38)/.38)**2))+o            # pipi sedikit lebih penuh
     return Vector((r*1.03*S(a)*Co(e), -r*.96*Co(a)*Co(e), r*1.0*z))
@@ -67,7 +70,8 @@ def lentur(a, e, b, n=12):
 class Tokoh:
     def __init__(s, gaya, loc=(0, 0, 0), rot=0, skala=1):
         s.g = g = GAYA[gaya]; s.gaya = gaya; s.G = empty(loc, rot, skala); s.akar = empty(parent=s.G); s.badan = empty(parent=s.akar); s.kpl = empty((0, 0, HZ), parent=s.badan)
-        s.k = kulit(g['kulit']); s.sementara = []; s.bangun_badan(); s.bangun_kepala()
+        s.k = kulit(g['kulit']); s.sementara = []; AKTIF[0] = gaya == 'dio'; s.bangun_badan(); s.bangun_kepala(); AKTIF[0] = False
+        if gaya == 'dio': s.kpl.location.z = HZ+.075; s.kpl.scale = (.92,)*3
 
     # ---------------------------------------------------------------- badan
     def torso(s, a, z, o=0):
@@ -94,32 +98,15 @@ class Tokoh:
         mesh(vs, [(j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i) for j in range(k+1) for i in range(n)]+[tuple(range(n)), tuple((k+1)*n+i for i in range(n))], baju, B, 50)
         P = [s.torso(2*pi*i/n, .605, .004) for i in range(n)]; c = selang(P, [.012]*n, baju, B); c.data.splines[0].use_cyclic_u = True
         # pinggul
-        cel = mat(g['celana'], .8); s.pinggul = hull([(x*.215*Co(a), y, z) for a in (0,) for x in (-1, 1) for y in (-.13, .13) for z in (.50, .66)], cel, B, .06)
+        cel = mat(g['celana'], .8); s.pinggul = hull([(x*.215*Co(a), y, z) for a in (0,) for x in (-1, 1) for y in (-.13, .13) for z in (.50 if s.gaya != 'dio' else .545, .66)], cel, B, .06)
         cyl(.082, .2, (0, 0, 1.17), s.k, B, 0, n=32)
         put = mat('white', .6)
-        if s.gaya == 'dio':
-            biru, muda = mat('#4AA8E8', .55), mat('#BFE6F7', .55)
-            for sg in (1, -1):
-                w = lambda z: .62*max(0, 1-((z-.60)/.40))**1.3
-                s.patch(lambda z: (sg*(pi/2-.12-w(z)), sg*(pi/2+.12+w(z))), .612, 1.0, biru, .004)
-                s.patch(lambda z: (sg*(pi/2-w(z)*.62), sg*(pi/2+w(z)*.62)), .612, .92, muda, .008)
-            s.tulis('DAIHATSU', .030, -.180, 1.03, mat('white', .5))
-            # tali + kartu nama
-            tali = mat('#7FD0F2', .5)
-            for sg in (1, -1):
-                Q = [s.torso(sg*(.62-.58*u**.8), 1.18-.36*u, .012) for u in (i/14 for i in range(15))]; vs = []
-                for q in Q: vs += [q+Vector((-.014, 0, 0)), q+Vector((.014, 0, 0)), q+Vector((.014, -.006, 0)), q+Vector((-.014, -.006, 0))]
-                mesh(vs, [(4*i+a, 4*i+(a+1) % 4, 4*i+4+(a+1) % 4, 4*i+4+a) for i in range(14) for a in range(4)], tali, B, 40)
-                for i in (3, 6, 9, 12): ball(.0095, Q[i]+Vector((0, -.007, 0)), mat('#F0609A', .5), B, 2, (1, .5, 1))
-            y = s.torso(0, .74).y-.02; box((.025, .02, .05), (0, y, .805), mat('grey', .25, .9), B, .006)
-            box((.15, .018, .19), (0, y-.004, .62), mat('white', .25, 0, .6), B, .014); box((.15, .02, .035), (0, y-.005, .772), mat('#1E3A8A', .4), B, .006)
-            f = mat('#7E8A9A', .5); ball(.022, (0, y-.012, .738), f, B, 3, (1, .25, 1)); ball(.036, (0, y-.010, .695), f, B, 3, (1, .2, .55)); text(g['nama'], .046, (0, y-.0145, .636), mat('#1E3A8A'), B, depth=.001, bevel=0)
+        if s.gaya == 'dio': import dio; return dio.baju(s)
         # kerah
         ker = put if s.gaya != 'rahmat' else baju
         for sg in (1, -1):
             a = [s.torso(sg*t, z, o) for t, z, o in ((.05, 1.135, .012), (.75, 1.10, .02), (1.35, 1.20, .02), (.35, 1.215, .022))]
-            hull([p+Vector((0, d, d*.5)) for p in a for d in (0, .014)], ker if s.gaya != 'dio' else mat('#1E3A8A', .62), B, .006)
-            if s.gaya == 'dio': hull([p+Vector((0, d-.006, d*.5-.008)) for p in a for d in (0, .010)], put, B, .004)
+            hull([p+Vector((0, d, d*.5)) for p in a for d in (0, .014)], ker, B, .006)
         if g.get('dasi'):
             d = mat(g['dasi'], .45); Q = [(.034, 1.13), (.026, 1.09), (.03, 1.085), (.058, .80), (0, .73)]
             hull([(sg*w, s.torso(0, z, .012).y-e, z) for w, z in Q[:2] for sg in (1, -1) for e in (0, .025)], d, B, .008)
@@ -151,13 +138,13 @@ class Tokoh:
 
     # ---------------------------------------------------------------- kepala
     def bangun_kepala(s):
-        g, H = s.g, s.kpl; n, k = 64, 40
+        g, H = s.g, s.kpl; n, k = (320, 200) if s.gaya == 'dio' else (64, 40)
         vs = [kepala(360*i/n, -90+180*j/k) for j in range(k+1) for i in range(n)]
         mesh(vs, [(j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i) for j in range(k) for i in range(n)], s.k, H, 180, 1e-5)
+        if s.gaya == 'dio': import dio; return dio.kepala_dio(s)
         for sg in (1, -1):
             ball(.085, kepala(sg*92, -6, .008), s.k, H, 4, (.45, .75, 1)); ball(.045, kepala(sg*86, -6, .035), mat('#D98E6B' if g['kulit'] != '#C0825A' else '#9A6040', .7), H, 3, (.35, .6, .9))
         ball(.042, kepala(0, -9, .012), s.k, H, 4, (.95, 1.0, .85))
-        if s.gaya == 'dio': return s.rambut_klimis()
         ramb = mat(g['rambut'], .38, 0, .25)
         ss = lambda a, b, x: (lambda u: u*u*(3-2*u))(max(0, min(1, (x-a)/(b-a))))
         def batas(az):                                  # elevasi garis rambut
@@ -187,48 +174,13 @@ class Tokoh:
             vs = [Vector((r*1.13*S(2*pi*i/M), -r*1.2*Co(2*pi*i/M), z)) for r, z in ((.3935, .245), (.3875, .29)) for i in range(M)]
             mesh(vs, [(i, (i+1) % M, M+(i+1) % M, M+i) for i in range(M)], mat('gold', .35, .6), H, 60)
 
-    def rambut_klimis(s):
-        """belah samping disisir rapi: alur sisir mengikuti arah rambut dari garis belah, sisi tipis, mengilap pomade"""
-        H = s.kpl; m = mat('#15100D', .24, 0, .55); ss = lambda a, b, x: (lambda u: u*u*(3-2*u))(cl_((x-a)/(b-a))); cl_ = lambda x: max(0, min(1, x)); BL = -27
-        def batas(az):
-            a = (az+180) % 360-180; A = abs(a)
-            e = 40+3.5*Co(math.radians((a-6)*2.2))                                        # dahi rapi
-            e += (17-e)*ss(43, 60, A); e += (-3-e)*ss(61, 72, A)                         # pelipis miring + cambang pendek
-            e += (15-e)*ss(76, 88, A); return e+(-30-e)*ss(98, 128, A)                    # lekuk telinga, tengkuk
-        BT = [batas(i/2) for i in range(720)]; BH = [sum(BT[(i+k) % 720]*math.exp(-(k/7)**2) for k in range(-18, 19))/sum(math.exp(-(k/7)**2) for k in range(-18, 19)) for i in range(720)]
-        def batas(az): q = (az % 360)*2; i = int(q); f = q-i; return BH[i % 720]*(1-f)+BH[(i+1) % 720]*f      # garis rambut dihaluskan
-        def sisir(az, el):
-            a, e = math.radians(az), math.radians(el); x, y, z = S(a)*Co(e), -Co(a)*Co(e), S(e)
-            return math.degrees(math.atan2(x, z+1e-6)), math.degrees(math.asin(max(-1, min(1, y))))
-        rg = lambda x: 1-(1-abs(S(x)))**3                               # punggung lebar, lembah sempit
-        def tebal(az, el, u):
-            ph, yy = sisir(az, el); d = ph-BL; k = .50 if d > 0 else .30; psi = yy-k*abs(d); depan = 1-ss(-5, 30, yy)
-            atas = 1-ss(38, 82, abs(ph-6))
-            t = .015+.047*atas
-            if d > 0: t += .040*depan*math.exp(-((d-26)/30)**2)*ss(0, 12, d)              # volume sisi yang disisir
-            t -= (.030*math.exp(-(d/2.3)**2)+.010*math.exp(-(d/6)**2))*depan*atas          # garis belah
-            r = math.radians; g1 = rg(r(psi*180/9.5+14*S(r(d*2.2)))); g2 = rg(r(psi*180/3.1+20*S(r(d*3))))
-            am = ss(.03, .30, u)*(.30+.70*atas); return t+am*(.0125*(g1-1)+.0050*(g2-1)), d
-        N, K = 540, 130; vs = []
-        for j in range(K+1):
-            u = (j/K)**.85
-            for i in range(N):
-                az = 360*i/N; el = 90-(90-batas(az))*u; t, d = tebal(az, el, u); vs.append(kepala(az, el, t*(max(0, 1-u**14))**.5-.005*u**20))
-        mesh(vs, [(j*N+i, j*N+(i+1) % N, (j+1)*N+(i+1) % N, (j+1)*N+i) for j in range(K) for i in range(N)], m, H, 180, 1e-5)
-        R = random.Random(11)
-        for i in range(34):                                                              # helai tipis di atas alur
-            ps = -62+2.7*i+R.uniform(-.8, .8); P = []; d0 = R.uniform(3, 9); L = R.uniform(48, 80)
-            for q in range(27):
-                d = d0+L*q/26; yy = ps+.50*d; ph = BL+d; c = Co(math.radians(yy)); x, y, z = c*S(math.radians(ph)), S(math.radians(yy)), c*Co(math.radians(ph)); el = math.degrees(math.asin(z)); az = math.degrees(math.atan2(x, -y)); b = batas(az)
-                if el < b+3: break
-                P.append(kepala(az, el, tebal(az, el, (90-el)/(90-b))[0]+.0015))
-            if len(P) > 8: selang(P, [.0052*S(pi*(.06+.94*q/(len(P)-1)))**.7+.0004 for q in range(len(P))], m, H, 3)
-
     # ---------------------------------------------------------------- wajah
     def wajah(s, mata='buka', mulut='senyum', alis=0, naik=0, lirik=(0, 0), kacamata=False, pipi=1, keringat=0):
-        H, a = s.kpl, s.sementara; hit = mat('#17130F', .3, 0, .4); put = mat('#FFFFFF', .22, 0, .5); X = 21
+        H, a = s.kpl, s.sementara; hit = mat('#17130F', .3, 0, .4); put = mat('#FFFFFF', .22, 0, .5); X = 21; D = s.gaya == 'dio'
+        if D: import dio
         for sg in (1, -1):
             if kacamata: pass
+            elif D and mata in ('buka', 'lebar', 'sipit'): dio.mata(s, sg, mata, lirik)
             elif mata in ('buka', 'lebar', 'sipit'):
                 rx, ry = {'buka': (10.2, 13), 'lebar': (12, 15.5), 'sipit': (10.6, 8.2)}[mata]
                 a.append(tempel(oval(rx+1.1, ry+1.1), sg*X, 4, hit, H, .001, .004)); a.append(tempel(oval(rx, ry), sg*X, 4, put, H, .004, .012))
@@ -237,23 +189,25 @@ class Tokoh:
             elif mata == 'senang': a.append(garis([(sg*X-9, 0), (sg*X-5, 6.5), (sg*X, 8.6), (sg*X+5, 6.5), (sg*X+9, 0)], .0135, hit, H))
             elif mata == 'rapat': a.append(garis([(sg*X-sg*8, 4), (sg*X+sg*7, 9.5)], .013, hit, H)); a.append(garis([(sg*X-sg*8, 4), (sg*X+sg*7, -1.5)], .013, hit, H))
             y = (23 if mata != 'lebar' else 27)+naik
-            a.append(garis([(sg*(X-10), y-1.5-alis*5.5), (sg*(X-1), y+2-alis*.5), (sg*(X+10), y-1+alis*3.5)], .0155 if s.gaya != 'hendra' else .024, mat(s.g['rambut'], .5), H, .010, .45))
-            if pipi: a.append(tempel(oval(6.8, 4.2), sg*36, -15, mat('#F28D80' if s.gaya != 'rahmat' else '#B8694C', .7), H, .0015))
+            if D: dio.alis(s, sg, y-4, alis)
+            else: a.append(garis([(sg*(X-10), y-1.5-alis*5.5), (sg*(X-1), y+2-alis*.5), (sg*(X+10), y-1+alis*3.5)], .0155 if s.gaya != 'hendra' else .024, mat(s.g['rambut'], .5), H, .010, .45))
+            if pipi and not D: a.append(tempel(oval(6.8, 4.2), sg*36, -15, mat('#F28D80' if s.gaya != 'rahmat' else '#B8694C', .7), H, .0015))
         if kacamata:
             f = mat('#0A0C12', .06, 0, 1)
             for sg in (1, -1): a.append(tempel([(x*sg, y) for x, y in ((-14, 9), (-7, 10.5), (3, 10.8), (13, 10), (14.5, 5), (12, -6), (6, -11), (-3, -11.5), (-10, -7), (-13.5, 1))][::sg], sg*20, 4, f, H, .028, .012))
             a.append(garis([(-9, 10), (0, 10.8), (9, 10)], .013, f, H, .036, 1))
             for sg in (1, -1): a.append(garis([(sg*33, 10), (sg*50, 7), (sg*72, 3), (sg*88, 0)], .010, f, H, .034, 1)); a.append(tempel([(-1.6, 4), (1.0, 5.5), (3.6, -1), (1, -2)], sg*20-6*1, 6, mat('#FFFFFF', .2, emit=.5), H, .0415, .0, 2))
-        merah, lidah, gelap = mat('#B3202B', .4), mat('#F0707A', .45), mat('#4A0E14', .5); Y = -29 if not s.g.get('kumis') else -33
+        merah, lidah, gelap = mat('#B3202B', .4), mat('#F0707A', .45), mat('#4A0E14', .5); tepi = mat('#C9786A', .45) if D else hit; Y = -29 if not s.g.get('kumis') else -33
         def buka(w, atas, bawah, gigi=1, lid=1):
             n = 24; tp = [(-w+2*w*i/n, atas*(1-(2*i/n-1)**2)) for i in range(n+1)]; bt = [(w-2*w*i/n, -bawah*(1-(abs(1-2*i/n))**2.4)**.7) for i in range(1, n)]
             c = lambda L, k=1: [(x*k, y+(0 if k == 1 else 0)) for x, y in L]
             out = [(x*1.06, y*1.05+(.7 if j <= n else -.7)) for j, (x, y) in enumerate(tp+bt)]
-            sh = -bawah*.45; a.append(tempel([(x, y-sh) for x, y in out], 0, Y+sh, hit, H, .001, .002)); a.append(tempel([(x, y-sh) for x, y in tp+bt], 0, Y+sh, gelap, H, .0045))
+            sh = -bawah*.45; a.append(tempel([(x, y-sh) for x, y in out], 0, Y+sh, tepi, H, .001, .005 if D else .002)); a.append(tempel([(x, y-sh) for x, y in tp+bt], 0, Y+sh, gelap, H, .0045))
             if lid: a.append(tempel(oval(w*.55, bawah*.30), 0, Y-bawah*.72, lidah, H, .006, .004))
             if gigi:
                 q = [(x*.93, y-.3) for x, y in tp]+[(x*.90, -bawah*.30*(1-(abs(x)/w)**3)) for x, y in reversed(tp)]; ym = -bawah*.1; a.append(tempel([(x, y-ym) for x, y in q], 0, Y+ym, put, H, .0075, .002))
-        if mulut == 'senyum': a.append(garis([(-11, Y+3), (-6, Y-1), (1, Y-2.2), (8, Y), (12.5, Y+4)], .011, hit, H))
+        if mulut == 'senyum' and D: dio.bibir(s, Y)
+        elif mulut == 'senyum': a.append(garis([(-11, Y+3), (-6, Y-1), (1, Y-2.2), (8, Y), (12.5, Y+4)], .011, hit, H))
         elif mulut == 'datar': a.append(garis([(-8, Y-1), (0, Y), (8, Y-1)], .011, hit, H))
         elif mulut == 'cemberut': a.append(garis([(-9, Y-4), (-4, Y), (4, Y), (9, Y-4)], .011, hit, H))
         elif mulut == 'gelombang': a.append(garis([(-11, Y-2), (-7, Y+1.5), (-3.5, Y-2), (0, Y+1.5), (3.5, Y-2), (7, Y+1.5), (11, Y-2)], .010, hit, H, .006, .8))
@@ -290,9 +244,10 @@ class Tokoh:
         for o in s.sementara:
             d = o.data; bpy.data.objects.remove(o)
             if d and d.users == 0: (bpy.data.meshes if isinstance(d, bpy.types.Mesh) else bpy.data.curves).remove(d)
-        s.sementara = []; g = s.g; a = s.sementara; rad = lambda r: [math.radians(x) for x in r]
+        s.sementara = []; AKTIF[0] = s.gaya == 'dio'; g = s.g; a = s.sementara; rad = lambda r: [math.radians(x) for x in r]
+        if s.gaya == 'dio': import dio
         s.akar.location.z = angkat; s.badan.location = pinggul; s.badan.rotation_euler = rad(condong); s.badan.scale = (1/math.sqrt(gepeng), 1/math.sqrt(gepeng), gepeng); s.kpl.rotation_euler = rad(kepala_rot)
-        s.wajah(**wj); baju, cel = mat(g['baju'], .62), mat(g['celana'], .8); pj = g['lengan'] == 'panjang'
+        s.wajah(**wj); AKTIF[0] = False; baju, cel = mat(g['baju'], .62), mat(g['celana'], .8); pj = g['lengan'] == 'panjang'
         for sg, h, sk, bt, jp in ((-1, ki, siku_ki, bentuk_ki, jempol_ki), (1, ka, siku_ka, bentuk_ka, jempol_ka)):
             A = Vector((sg*.205, 0, 1.095)); e, b = sendi(A, h, .27, .27, sk); P = lentur(A, e, b); n = len(P)
             a.append(selang(P, [.056-.010*i/(n-1) for i in range(n)], s.k, s.badan))
@@ -302,22 +257,18 @@ class Tokoh:
             R = [(.088 if not pj else .084)+(.004 if not pj else -.018)*j/(m-1) for j in range(m)]; a.append(ball(R[0]*1.0, A, baju, s.badan)); a.append(selang(Q, R, baju, s.badan))
             def di(l): k = max(1, next((x for x, y in enumerate(L) if y >= l), n-1)); return P[k-1].lerp(P[k], (l-L[k-1])/(L[k]-L[k-1]))
             u = (Q[-1]-Q[-2]).normalized()
-            if s.gaya == 'dio': a.append(selang([di(uj-.052), di(uj-.030)], [R[-1]+.004]*2, mat('white', .6), s.badan))
+            if s.gaya == 'dio': a.append(selang([di(uj-.014), di(uj-.004)], [R[-1]+.003]*2, mat('white', .6), s.badan))
             if pj: a.append(selang([Q[-1]-u*.03, Q[-1]+u*.012], [R[-1]+.006]*2, mat('white', .55), s.badan))
             s.tangan(b, b-P[-3], jp, bt, sg)
         M = Matrix.Translation(Vector(pinggul)) @ s.badan.rotation_euler.to_matrix().to_4x4()
         for sg, f, ar in ((-1, kaki_ki, arah_ki), (1, kaki_ka, arah_ka)):
             A = M @ Vector((sg*.112, 0, .60)); F = Vector(f)+Vector((0, 0, .11)); e, b = sendi(A, F, .275, .275, lutut); P = lentur(A, e, b); n = len(P)
-            a.append(selang(P, [.112-.018*i/(n-1) for i in range(n)], cel, s.akar)); u = (P[-1]-P[-2]).normalized(); a.append(selang([P[-1]-u*.045, P[-1]+u*.0], [.099]*2, cel, s.akar))
+            D = s.gaya == 'dio'; tp = .042 if D else .018; a.append(selang(P, [.112-tp*i/(n-1) for i in range(n)], cel, s.akar)); u = (P[-1]-P[-2]).normalized(); a.append(selang([P[-1]-u*(.03 if D else .045), P[-1]+u*(.012 if D else 0)], [.074 if D else .099]*2, cel, s.akar))
             E = empty(f, parent=s.akar); E.rotation_euler = rad(ar); a.append(E); sp = mat(g['sepatu'], .5)
+            if D: dio.sepatu(s, E); continue
             sl = lambda z0, z1, w, m, bv: hull([(w*Co(t)*(1 if S(t) < 0 else .92), -.055+(.165 if S(t) < 0 else .14)*S(t)*w/.085, z) for t in (2*pi*i/28 for i in range(28)) for z in (z0, z1)], m, E, bv)
-            a.append(sl(0, .032, .092, mat(g['sol'], .6), .008)); a.append(sl(.030, .052, .089, mat('white' if s.gaya == 'dio' else g['sol'], .5), .006))
+            a.append(sl(0, .032, .092, mat(g['sol'], .6), .008)); a.append(sl(.030, .052, .089, mat(g['sol'], .5), .006))
             a.append(ball(.086, (0, -.095, .058), sp, E, 4, (.97, 1.18, .82))); a.append(ball(.086, (0, .01, .075), sp, E, 4, (.95, 1.0, 1.05)))
-            if s.gaya == 'dio':
-                a.append(ball(.05, (0, -.172, .062), mat('white', .5), E, 4, (1.25, .62, .8)))
-                for j in range(3): a.append(tube([(-.045, -.088+j*.03, .118+j*.011), (0, -.095+j*.03, .137+j*.012), (.045, -.088+j*.03, .118+j*.011)], .0075, mat('white', .5), E))
-                for q in (1, -1):
-                    for j in range(2): a.append(tube([(q*.083, -.055+j*.035, .055), (q*.084, -.035+j*.035, .085), (q*.074, -.012+j*.035, .118)], .008, mat('white', .5), E))
         return s
 
 def ramb_(s): return mat(s.g['rambut'], .5)
