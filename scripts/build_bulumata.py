@@ -41,14 +41,14 @@ for i in range(9):put(s,1.4+i*.07,pop(88-i),.045)
 for a in(1.95,2.25,2.85):put(s,a,cling(),.03)
 put(s,3.35,pop(82),.12);put(s,3.45,down(),.045)                                          # helai terakhir jatuh
 put(s,4.45,whoosh(),.16);put(s,4.8,thud(),.42);put(s,4.8,down(),.07)                      # SALAH!
-put(s,7.4,pop(74),.1);put(s,8.4,whoosh(),.06);put(s,10.8,pop(66),.1)
+put(s,7.4,pop(74),.1);put(s,8.4,whoosh(),.06);put(s,10.95,pop(66),.1)
 put(s,13.4,karet(1.2),.07);put(s,14.62,jepret(),.34);put(s,14.66,boing(),.11)             # dicopot paksa
 for a in(15.15,42.5,46.55,50.35,57.3):put(s,a,whoosh(),.17)                               # pindah dunia
-for i in range(5):put(s,16.3+i*.2,pop(70+i*2),.08)                                        # bulu mata tumbuh
+for i in range(5):put(s,15.9+i*.2,pop(70+i*2),.08)                                        # bulu mata tumbuh
 put(s,19.4,pop(79),.1)
 for i in range(8):put(s,22+i*.35,pop(68+i),.04)
 put(s,25.5,ding(),.06);put(s,26.95,whoosh(),.05);put(s,28.0,pop(80),.09)                  # istirahat, rontok, tumbuh lagi
-put(s,30.9,thud(),.16);put(s,32.4,pop(64),.1);put(s,33.3,karet(1.95,140,460),.05)         # pita berlem menempel & ditarik
+put(s,30.6,thud(),.16);put(s,32.4,pop(64),.1);put(s,33.3,karet(1.95,140,460),.05)         # pita berlem menempel & ditarik
 for i in range(4):put(s,35.28+i*.09,pop(62+i*4),.17)
 put(s,35.3,jepret(),.18)
 for a in(38.45,39.3,40.15):put(s,a,jepret(),.16);put(s,a+.02,pop(66),.1)                  # tarikan berulang
