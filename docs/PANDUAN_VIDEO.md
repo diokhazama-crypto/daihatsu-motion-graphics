@@ -39,3 +39,11 @@ Repo ini PUBLIK: audio mentah, video, dan sandi tidak boleh di-commit (`assets/`
 - **Produk harus sangat mirip aslinya.** Ambil foto produk asli dari internet, simpan di `assets/` (jangan di-commit, repo publik), lihat baik-baik, lalu tiru bentuk, proporsi, warna, tutup, letak dan isi tulisan. Bandingkan berdampingan foto asli vs hasil 3D sebelum render. Foto dipakai sebagai acuan; tulisan label digambar ulang. Kalau foto tidak bisa didapat, buat polos dan laporkan.
 - **Masalah yang pernah terjadi:** lengan tembus rambut/baju saat menyentuh leher; tulisan bunyi menutupi mulut; latar putih judul muncul mendadak (kedipan); pergantian adegan patah. Periksa khusus hal ini.
 - Kode video sebelumnya ada di branch `claude/video-cuci-muka`, `-sheet-mask`, `-tone-up`, `-bulu-mata`, `-niacinamide`; boleh diambil bagiannya (`git fetch origin <branch>`), tetapi adegan dan hook harus baru.
+
+## Gaya penjelasan yang DISUKAI pemilik: `Niacinamide` (src/niacinamide/kulit.ts)
+Bagian ilmiah harus memakai gaya ini (cek dengan `SKALA=0.35 scripts/still.sh Niacinamide lihat 400 560 700 830 900 960`; bila `mulut.json`/audio kosong, tidak masalah untuk gambar diam):
+- sel, molekul dan bahan aktif jadi benda 3D mengilap seperti permen/jeli dengan wajah kecil yang lucu (mata, pipi merah muda, senyum); bahan aktif jadi tokoh yang punya tugas (penjaga, kurir, petugas);
+- latar potongan kulit bersel krem-merah muda, warna tokoh kontras (ungu, toska), satu gerakan kamera menyambung dari luar kulit masuk ke dalam;
+- proses diceritakan sebagai aksi yang terlihat (dikemas, dikirim, ditahan), lalu kembali ke wajah karakter untuk memperlihatkan akibatnya;
+- judul serif besar + satu baris keterangan di atas, pil keterangan di bawah.
+Pakai gaya ini untuk isi yang berbeda; jangan mengulang adegan melanosit yang sama persis.
