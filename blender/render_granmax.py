@@ -41,17 +41,17 @@ def poster(d, k, spp):
     """Dio di samping Gran Max, showroom sore (adegan 1 yang sama, mobilnya diganti)"""
     import gaya; SS = gaya.SS; simpan = []; asli = SS.Tokoh
     def catat(*a): simpan.append(asli(*a)); return simpan[-1]
-    SS.Tokoh = catat; SS.coin = lambda *a, **k: empty((0, 0, -50)); SS.car = lambda *a, **k: simpan.append(granmax((0, 0, 0), 0, 1.38, WARNA[W][0], steer=20)) or simpan[-1]; gaya.g1()
+    SS.Tokoh = catat; SS.coin = lambda *a, **k: empty((0, 0, -50)); SS.car = lambda *a, **k: simpan.append(granmax((0, 0, 0), 0, 1.38, '#BFC3C9' if W == 'putih' else WARNA[W][0], steer=20)) or simpan[-1]; gaya.g1()
     G = next(x for x in simpan if isinstance(x, bpy.types.Object)); D = next(x for x in simpan if not isinstance(x, bpy.types.Object))
     G.location = (.50, 2.3, 0); G.rotation_euler = (0, 0, math.radians(-60)); D.G.location = (-1.10, -.75, 0); D.G.rotation_euler[2] = math.radians(10)
     D.pose(ki=(-.36, -.06, .70), siku_ki=(-1, .35, .1), ka=(.40, -.40, 1.04), siku_ka=(1, .1, -.8), bentuk_ka='jempol', jempol_ka=(0, 0, 1), mulut='senyum', alis=.05, condong=(0, -2, -3), kepala_rot=(-2, 4, -6), lirik=(-.4, 0), kaki_ki=(-.14, 0, 0), kaki_ka=(.15, -.06, 0), arah_ki=(0, 0, -12), arah_ka=(0, 0, 16))
     L = gaya.lampu
-    for p, ke, e, c, z in (((5.2, 1.0, 5.0), (.8, 2, 1.2), 330, '#FFF0DC', 1.6), ((-4.6, 3.6, 4.6), (.2, 2.4, 1.4), 260, '#BFD8FF', 1.6), ((3.6, -5.5, 2.0), (1.5, .5, .9), 130, '#FFFFFF', 1.6), ((-1.0, 6.2, 5.2), (.6, 2.6, 1.8), 220, '#FFD9A6', 1.4)): L('AREA', p, ke, e, c, z).visible_glossy = False
+    for p, ke, e, c, z in (((5.2, 1.0, 5.0), (.8, 2, 1.2), 330, '#FFF0DC', 1.6), ((-4.6, 3.6, 4.6), (.2, 2.4, 1.4), 260, '#BFD8FF', 1.6), ((3.6, -5.5, 2.0), (1.5, .5, .9), 130, '#FFFFFF', 1.6), ((-1.0, 6.2, 5.2), (.6, 2.6, 1.8), 220, '#FFD9A6', 1.4)): L('AREA', p, ke, e*(.25 if W == 'putih' else 1), c, z).visible_glossy = False
     for o in bpy.data.objects:
         if o.type == 'LIGHT' and o.data.type == 'AREA': o.visible_camera = o.visible_glossy = False
     q = L('AREA', (4.8, -2.5, 5.2), (1.2, 1.5, 1.2), 90, '#FFFFFF', 1); q.data.shape = 'RECTANGLE'; q.data.size, q.data.size_y = .5, 5     # garis kilau panjang di bodi hitam
     import latar; latar.ubin('#FFCB45', (-9, 9), (-10, -5), 1.0, .05)
-    cam = bpy.context.scene.camera; cam.data.lens = 63; aim(cam, (.16, 0, 2.0), 15.2, 0, 10); bpy.context.scene.view_settings.exposure = -.08; cam.data.dof.focus_distance = 14.4; cam.data.dof.aperture_fstop = 1.0
+    cam = bpy.context.scene.camera; cam.data.lens = 63; aim(cam, (.24, 0, 2.0), 15.7, 0, 10); bpy.context.scene.view_settings.exposure = -.08; cam.data.dof.focus_distance = 14.9; cam.data.dof.aperture_fstop = 1.0
     bpy.context.scene.cycles.transparent_max_bounces = 16; render(os.path.abspath(f'{d}/poster_granmax{WARNA[W][2]}.png'), int(1080*k), int(1920*k), spp)
 
 if __name__ == '__main__':
