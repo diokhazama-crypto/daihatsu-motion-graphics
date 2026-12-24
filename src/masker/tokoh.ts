@@ -84,9 +84,9 @@ export const buatTokoh = async (cv: HTMLCanvasElement) => {
     // lampu: malam nonton
     amb.intensity = lerp(1.05, 0.62, D); amb.color.set(D ? "#B9C4FF" : "#FFEBE6"); key.intensity = lerp(1.8, 0.75, D); key.color.set(D ? "#C6CCFF" : "#FFF1E4"); tv.intensity = D * (0.75 + 0.14 * Math.sin(t * 3.1) + 0.1 * Math.sin(t * 5.3 + 1)); tv.color.set("#7DB8FF").lerp(new THREE.Color("#FF9ED0"), 0.5 + 0.5 * Math.sin(t * 1.9));
     // masker
-    if (t < 6.6) { topeng.tampil("kering"); topeng.pecah(1, (i) => { const a = lepasHook(i); if (a < pusatLedak) return { d: t - a, kuat: 0.3 }; return { d: t - pusatLedak - 0.05 * random(`ld${i}`), kuat: 1.5 }; }); }
+    if (t < 6.6) { topeng.pudar(1); topeng.tampil("kering"); topeng.pecah(1, (i) => { const a = lepasHook(i); if (a < pusatLedak) return { d: t - a, kuat: 0.3 }; return { d: t - pusatLedak - 0.05 * random(`ld${i}`), kuat: 1.5 }; }); }
     else if (t > 21 && t < 23.4) { topeng.tampil("basah"); const u = kupasan(t); topeng.kupas(u); const j = ss(t, 22.7, 23.1); topeng.lembar.position.set(0, -0.42 * j, 0.05 * j); }
-    else if (D) { if (t < W.ep2) { topeng.tampil("basah"); topeng.kupas(0); topeng.lembar.position.set(0, 0, 0); } else { topeng.tampil("kering"); const k = 0.4 * halus(t, W.ep2 - 0.02, W.ep2 + 0.35) + 0.6 * halus(t, W.ep3 - 0.02, W.ep3 + 0.4); topeng.pecah(k, (i) => { const q = random(`dr${i}`); return q < 0.16 ? { d: t - (W.ep3 + 0.25 + q * 7), kuat: 0.22 } : { d: -1, kuat: 0 }; }); } }
+    else if (D) { if (t < W.ep2) { topeng.tampil("basah"); topeng.kupas(0); topeng.lembar.position.set(0, 0, 0); } else { topeng.tampil("kering"); const k = 0.4 * halus(t, W.ep2 - 0.02, W.ep2 + 0.35) + 0.6 * halus(t, W.ep3 - 0.02, W.ep3 + 0.4); topeng.pecah(k, (i) => { const q = random(`dr${i}`); return q < 0.16 ? { d: t - (W.ep3 + 0.25 + q * 7), kuat: 0.22 } : { d: -1, kuat: 0 }; }); topeng.kupas(0); topeng.lembar.position.set(0, 0, 0); topeng.pudar(ss(t, W.ep2, W.ep2 + 0.45)); } }
     else topeng.tampil("tanpa");
     alis.forEach((m) => (m.visible = !(t < 4.55 || (D > 0) || (t > 21 && kupasan(t) < 0.3 && t < 22.75))));
     rupa(t < 10 ? 0.62 : t > 35 && t < 39.55 ? 0.35 + 0.65 * ss(t, 36.4, 38.6) : 0, t > 21 && t < 29 ? 1 : t > 51 ? 0.8 : 0);

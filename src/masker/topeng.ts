@@ -59,6 +59,8 @@ export const buatTopeng = (vrm: VRM, HEAD: THREE.Vector3) => {
   /** lepas(i): detik sejak keping lepas (<0 = masih menempel); meledak: arah lontar kuat */
   const pecah = (k: number, lepas: (i: number, c: THREE.Vector3) => { d: number; kuat: number }) => keping.forEach(({ m, c, ke }, i) => { const { d, kuat } = lepas(i, c); const a = random(`ta${ke}`) - 0.5, b = random(`tb${ke}`) - 0.5; const s = lerp(1.002, 0.93 + 0.03 * random(`sk${ke}`), k); m.scale.set(s, s, 1); m.morphTargetInfluences![0] = k; m.position.copy(c).add(new THREE.Vector3(0, 0, 0.0012 * k * random(`tz${ke}`))); m.rotation.set(a * 0.1 * k, b * 0.1 * k, 0); m.visible = d < 1.6; if (d > 0) { const arah = new THREE.Vector3(c.x * 5 + a * 0.3, (c.y - 0.05) * 4 + 0.22 + b * 0.2, 0.42 + 0.4 * random(`tv${ke}`)).multiplyScalar(kuat); m.position.addScaledVector(arah, d).add(new THREE.Vector3(0, -0.8 * d * d, 0)); m.rotation.set(a * 9 * d, b * 11 * d, a * b * 24 * d); } });
   const tampil = (mode: "tanpa" | "basah" | "kering") => { lembar.visible = mode === "basah"; if (mode !== "kering") keping.forEach((q) => (q.m.visible = false)); };
-  return { G, lembar, kupas, pecah, tampil, n: keping.length, zAt };
+  /** 0..1: keping kering muncul halus di atas lembar basah */
+  const pudar = (a: number) => { mk.transparent = a < 1; mk.opacity = a; mk.alphaTest = 0.5 * Math.max(0.02, a); lembar.visible = a < 1; if (a < 1) lembar.position.z = -0.0008; };
+  return { G, pudar, lembar, kupas, pecah, tampil, n: keping.length, zAt };
 };
 const MATA = [0.0305, 0.056, 0.0215, 0.0165], MULUT = [-0.008, 0.021, 0.011], HIDUNG = 0.016;
