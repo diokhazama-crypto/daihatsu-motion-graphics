@@ -1,0 +1,33 @@
+# Panduan membuat video edukasi kecantikan (karakter 3D, 1080×1920, 60 fps)
+
+Contoh jadi yang disukai: komposisi `Belang` (`src/belang/`, `scripts/build_belang.py`) dan `Foundation` (`src/foundation/`). Tiru mutunya, jangan menyalin adegannya.
+
+## Mulai
+```bash
+npm ci; scripts/ambil_karakter.sh          # karakter A/B/C ke public/vrm/ (tidak di-commit)
+python3 -c "import numpy" || pip install numpy
+```
+Audio narator tersimpan terkunci di `naskah/<kode>.enc` (sandi ada di pesan tugas):
+`mkdir -p assets && openssl enc -d -aes-256-cbc -pbkdf2 -in naskah/<kode>.enc -out assets/<kode>_voice.flac -pass pass:<sandi>`
+Repo ini PUBLIK: audio mentah, video, dan sandi tidak boleh di-commit (`assets/`, `out/` sudah diabaikan git; tambahkan `public/<nama>_audio.wav` ke `.gitignore`).
+
+## Bahan yang bisa dipakai ulang
+- `src/karakter/rig.ts` `muatKarakter` (IK dua tangan, rambut), `src/karakter/panjang.ts` (`warnaiTokohA`, `rambutPanjang`), `src/foundation/wajah.ts` (melukis wajah di tekstur), `src/belang/tokoh.ts` (pose, ekspresi, kamera, ubah kulit lewat shader).
+- `src/foundation/alat.ts` (`halus, trek, bell, pantul, ss, kanvasTex, mesh, kotak, putar, kilap`), `src/foundation/kamar.ts` (kamar), `src/belang/dalam.ts` (sel kulit, melanosit, butir melanin, sinar), `src/belang/produk.ts` (meja produk, tube, bunga, buah), `Kata` di `src/foundation/Foundation.tsx` (teks muncul per kata).
+- `scripts/build_belang.py`: gerak mulut dari suara + musik + efek. Musik gaya ini SUDAH disukai pemilik; pakai gaya yang sama, efek disesuaikan adegan, musik berhenti sebentar saat "Salah!".
+
+## Aturan wajib
+1. Kepala karakter TIDAK boleh getar; kamera tidak boleh goyang. Gerak hanya dari kunci yang dihaluskan + sinus pelan, jangan dari volume suara.
+2. Semua animasi adalah fungsi waktu `t`; komponen menerima `laju`/`geser` supaya 60 fps (`<Id>60`, laju 0.5) mulus. Simulasi rambut punya titik awal tetap per adegan.
+3. Semua teks di dalam `<div key={f} style={{...full, willChange:"transform"}}>` supaya tidak ada sisa teks berkedip. Jangan ada lapisan yang muncul/hilang mendadak; beri transisi halus (iris, sapuan, zoom masuk).
+4. Teks di layar: judul besar 1–4 kata, pil keterangan di y≈1518–1640, kata sesuai naskah tapi ringkas. Jangan menutupi muka/tangan/produk. Jangan taruh hal penting di 160 px teratas, 280 px terbawah, atau tepi kanan 110 px di bawah y=900 (tertutup tombol TikTok).
+5. Fragmen audio sangat pendek yang tidak jelas jangan ditulis. Klaim di layar tidak boleh lebih kuat dari naskah; jangan menambah janji hasil, angka, atau klaim medis sendiri.
+6. Produk: tulis nama dengan ejaan resmi. Kemasan dibuat menyerupai yang diketahui; yang tidak diketahui dibuat polos. Jangan mengarang nomor BPOM, logo halal, klaim, atau kandungan. Laporkan bagian mana yang perkiraan.
+7. Material three.js dipakai beberapa mesh: pasang `onBeforeCompile` sekali saja per material.
+
+## Urutan kerja
+1. Buat storyboard sesuai waktu naskah. 2 detik pertama = hook: adegan paling aneh/mengejutkan langsung bergerak sejak frame 0 + tulisan besar, tanpa pembukaan pelan, tanpa layar kosong. Frame 0 harus sudah menarik sebagai sampul. Ganti gambar/aksi tiap 2–4 detik.
+2. `scripts/still.sh <Id> <nama> <frame...>`; lihat gambarnya, perbaiki sampai rapi (tangan, jari, benda tembus, teks menutupi muka, tangan keluar layar).
+3. Cek gerak seluruh video: `npx remotion render <Id> out/cepat.mp4 --props='{"laju":6}' --frames=0-<total/6> --scale=0.4 --muted --gl=swangle --timeout=170000`, buat lembar gambar, lihat.
+4. Commit + push kode, lalu render penuh di latar belakang: `scripts/render60.sh <Id>60 <jumlahFrame> public/<nama>_audio.wav out/<nama>_60fps.mp4` (≈1 frame/detik, sekitar 1 jam; perintah latar belakang, batas waktu 7200000 ms; kalau berhenti, jalankan lagi, bagian yang jadi dilewati).
+5. `python3 scripts/cek_video.py out/<nama>_60fps.mp4 assets/<kode>_voice.flac <detik kepala terlihat...>`, lihat lembar gambar akhir, perbaiki lalu render ulang bagian yang salah saja (hapus `out/bagian_<Id>60/pNNN.mp4`).
