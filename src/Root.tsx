@@ -1,3 +1,4 @@
+import { SheetMask, maskerMeta } from "./masker/SheetMask";
 import { Belang, belangMeta } from "./belang/Belang";
 import { Foundation, foundationMeta } from "./foundation/Foundation";
 import { Ayla, aylaMeta } from "./ayla/Ayla";
@@ -58,5 +59,8 @@ export const RemotionRoot: React.FC = () => (
     {/* Kenapa tangan belang, 57 dtk. python3 scripts/build_belang.py dulu, render --gl=swangle */}
     <Composition id="Belang" component={Belang} {...belangMeta} width={1080} height={1920} />
     <Composition id="Belang60" component={Belang} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={belangMeta.durationInFrames * 2} width={1080} height={1920} />
+    {/* Sheet mask jangan sampai kering, 56,3 dtk. python3 scripts/build_masker.py dulu, render --gl=swangle */}
+    <Composition id="SheetMask" component={SheetMask} {...maskerMeta} width={1080} height={1920} />
+    <Composition id="SheetMask60" component={SheetMask} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={maskerMeta.durationInFrames * 2} width={1080} height={1920} />
   </>
 );
