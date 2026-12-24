@@ -1,3 +1,4 @@
+import { Niacinamide, niacinamideMeta } from "./niacinamide/Niacinamide";
 import { Belang, belangMeta } from "./belang/Belang";
 import { Foundation, foundationMeta } from "./foundation/Foundation";
 import { Ayla, aylaMeta } from "./ayla/Ayla";
@@ -58,5 +59,8 @@ export const RemotionRoot: React.FC = () => (
     {/* Kenapa tangan belang, 57 dtk. python3 scripts/build_belang.py dulu, render --gl=swangle */}
     <Composition id="Belang" component={Belang} {...belangMeta} width={1080} height={1920} />
     <Composition id="Belang60" component={Belang} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={belangMeta.durationInFrames * 2} width={1080} height={1920} />
+    {/* Niacinamide 5% vs 10%, 61 dtk. python3 scripts/build_niacinamide.py dulu, render --gl=swangle */}
+    <Composition id="Niacinamide" component={Niacinamide} {...niacinamideMeta} width={1080} height={1920} />
+    <Composition id="Niacinamide60" component={Niacinamide} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={niacinamideMeta.durationInFrames * 2} width={1080} height={1920} />
   </>
 );

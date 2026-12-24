@@ -1,0 +1,45 @@
+import * as THREE from "three";
+import { kanvasTex, kilap, lerp, mesh, putar } from "../foundation/alat";
+
+export type P3 = [number, number, number];
+/** alis: -1 galak .. 1 kaget/sedih; senyum: -1..1; buka: 0..1 mulut menganga; mata: 0 tutup .. 1.3 melotot; pusing: 0..1 */
+export type Rasa = { alis: number; senyum: number; buka: number; mata: number; lirik?: number };
+/** tangan & kaki relatif ke badan botol (tinggi botol = 1, alas kaki di y=0) */
+export type Gaya = { L: P3; R: P3; kl: P3; kr: P3; badan: number; rasa: Rasa };
+export const TEGAK: Gaya = { L: [0.36, 0.42, 0.1], R: [-0.36, 0.42, 0.1], kl: [0.1, 0, 0.02], kr: [-0.1, 0, 0.02], badan: 0, rasa: { alis: 0, senyum: 0.8, buka: 0, mata: 1 } };
+
+const pipa = (a: THREE.Vector3, m: THREE.Vector3, b: THREE.Vector3, r: number) => new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 14, r, 12);
+/** Botol serum kartun: badan kaca berlabel angka, wajah, tangan (sarung tinju / sarung putih), kaki */
+export const buatMaskot = (angka: string, warna: string, o: { tinju?: string; tua?: string } = {}) => {
+  const g = new THREE.Group(), b = new THREE.Group(); g.add(b); const c0 = new THREE.Color(warna), tua = o.tua ?? c0.clone().multiplyScalar(0.62).getStyle();
+  const glow = (c: string, r = 0.22, e = 0.22) => kilap(c, r, { emissive: c, emissiveIntensity: e });
+  const badan = putar([[0, 0.14], [0.2, 0.14], [0.232, 0.15], [0.245, 0.175], [0.245, 0.64], [0.238, 0.68], [0.215, 0.715], [0.17, 0.745], [0.115, 0.76], [0.105, 0.775], [0, 0.775]], 72); const isi = kanvasTex(512, 256, (c) => { const q = c.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, c0.clone().lerp(new THREE.Color("#fff"), 0.42).getStyle()); q.addColorStop(0.5, warna); q.addColorStop(1, c0.clone().multiplyScalar(0.8).getStyle()); c.fillStyle = q; c.fillRect(0, 0, 512, 256); });
+  mesh(badan, new THREE.MeshPhysicalMaterial({ map: isi, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.05, emissive: "#fff", emissiveMap: isi, emissiveIntensity: 0.2 }), [0, 0, 0], b);
+  mesh(putar([[0, 0.765], [0.13, 0.765], [0.138, 0.775], [0.138, 0.85], [0.13, 0.86], [0, 0.86]], 56), glow("#FFF7EC", 0.25, 0.25), [0, 0, 0], b); for (let i = 0; i < 26; i++) { const a = (i / 26) * 6.283; mesh(new THREE.CapsuleGeometry(0.006, 0.055, 4, 8), glow("#E9D9C6", 0.4, 0.1), [Math.sin(a) * 0.138, 0.812, Math.cos(a) * 0.138], b, undefined, false); }
+  mesh(putar([[0, 0.85], [0.09, 0.85], [0.1, 0.87], [0.088, 0.9], [0.086, 0.96], [0.078, 1.0], [0.05, 1.03], [0, 1.04]], 48), glow(tua, 0.35, 0.18), [0, 0, 0], b);
+  // label angka
+  const lt = kanvasTex(1024, 480, (c) => { c.fillStyle = "#FFFDF9"; c.beginPath(); c.roundRect(6, 6, 1012, 468, 70); c.fill(); c.textAlign = "center"; c.fillStyle = tua; const fs = angka.length > 2 ? 330 : 360; c.font = `800 ${fs}px Poppins`; c.fillText(angka, 512, 318); c.fillStyle = "#3A2B40"; c.font = "700 84px Poppins"; c.fillText("NIACINAMIDE", 512, 426); });
+  mesh(new THREE.CylinderGeometry(0.2475, 0.2475, 0.27, 48, 1, true, -1.02, 2.04), new THREE.MeshBasicMaterial({ map: lt, transparent: true }), [0, 0.315, 0], b, undefined, false).renderOrder = 2;
+  // wajah
+  const muka = new THREE.Group(); muka.position.set(0, 0.575, 0); b.add(muka); const R = 0.246; const tempel = (x: number) => Math.sqrt(R * R - x * x); const hitam = kilap("#2A1B2E", 0.12);
+  const mata = [-1, 1].map((k) => { const m = new THREE.Group(); m.position.set(k * 0.088, 0.02, tempel(0.088) - 0.006); m.rotation.y = k * 0.36; muka.add(m); mesh(new THREE.SphereGeometry(1, 28, 20), kilap("#FFFFFF", 0.15, { emissive: "#fff", emissiveIntensity: 0.35 }), [0, 0, 0], m, undefined, false).scale.set(0.058, 0.066, 0.022); const p = new THREE.Group(); m.add(p); mesh(new THREE.SphereGeometry(1, 24, 18), hitam, [0, 0, 0.014], p, undefined, false).scale.set(0.034, 0.041, 0.016); mesh(new THREE.SphereGeometry(0.0115, 14, 10), new THREE.MeshBasicMaterial({ color: "#fff" }), [-0.012, 0.016, 0.028], p, undefined, false); return { m, p }; });
+  const alis = [-1, 1].map((k) => mesh(new THREE.CapsuleGeometry(0.0115, 0.075, 6, 12), hitam, [k * 0.09, 0.1, tempel(0.09) + 0.012], muka, [0, 0, Math.PI / 2], false));
+  const pipi = [-1, 1].map((k) => { const m = mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: "#FF8FA6", transparent: true, opacity: 0.7 }), [k * 0.158, -0.052, tempel(0.158) - 0.002], muka, [0, k * 0.72, 0], false); m.scale.set(0.03, 0.02, 0.006); return m; }); void pipi;
+  const senyum = mesh(new THREE.TorusGeometry(0.036, 0.0085, 10, 28, Math.PI), hitam, [0, -0.045, R + 0.002], muka, undefined, false); const mulut = new THREE.Group(); mulut.position.set(0, -0.062, R - 0.008); muka.add(mulut); mesh(new THREE.SphereGeometry(1, 24, 18), kilap("#5B1830", 0.3), [0, 0, 0], mulut, undefined, false).scale.set(0.045, 0.045, 0.018); mesh(new THREE.SphereGeometry(1, 20, 14), kilap("#FF7C93", 0.35), [0, -0.02, 0.009], mulut, undefined, false).scale.set(0.028, 0.018, 0.012);
+  // tangan
+  const kulitTangan = glow(tua, 0.35, 0.18), sr = glow(o.tinju ?? "#FFFFFF", 0.2, 0.25), putih = glow("#FFFFFF", 0.35, 0.3); const tangan = [1, -1].map((k) => { const t = new THREE.Group(); b.add(t); const s = o.tinju ? 1 : 0.62; mesh(new THREE.SphereGeometry(1, 32, 24), sr, [0, 0, 0.02], t).scale.set(0.118 * s, 0.112 * s, 0.128 * s); mesh(new THREE.SphereGeometry(1, 20, 16), sr, [-k * 0.082 * s, 0.05 * s, 0.03 * s], t).scale.set(0.045 * s, 0.05 * s, 0.07 * s); if (o.tinju) { mesh(new THREE.CylinderGeometry(0.082, 0.09, 0.06, 32), putih, [0, 0, -0.105], t, [Math.PI / 2, 0, 0]); mesh(new THREE.TorusGeometry(0.086, 0.012, 10, 32), sr, [0, 0, -0.078], t); } else mesh(new THREE.TorusGeometry(0.045, 0.012, 10, 28), sr, [0, 0, -0.055], t); const l = mesh(new THREE.BufferGeometry(), kulitTangan, [0, 0, 0], b); return { t, l, k }; });
+  const kaki = [1, -1].map((k) => { const t = new THREE.Group(); g.add(t); mesh(new THREE.SphereGeometry(1, 28, 20), glow(o.tinju ?? tua, 0.25, 0.2), [0, 0.05, 0.03], t).scale.set(0.066, 0.052, 0.1); mesh(new THREE.CylinderGeometry(0.043, 0.048, 0.05, 24), putih, [0, 0.092, -0.01], t); const l = mesh(new THREE.BufferGeometry(), kulitTangan, [0, 0, 0], g); return { t, l, k }; });
+  const pasang = (q: Gaya) => {
+    b.rotation.set(0, 0, q.badan); const r = q.rasa; mata.forEach(({ m, p }) => { m.scale.set(1, Math.max(0.06, r.mata), 1); p.position.x = (r.lirik ?? 0) * 0.02; }); alis.forEach((a, i) => { const k = i ? 1 : -1; a.rotation.z = Math.PI / 2 + k * (r.alis < 0 ? -r.alis * 0.55 : -r.alis * 0.3); a.position.y = 0.098 + (r.alis < 0 ? r.alis * 0.014 : r.alis * 0.022); });
+    senyum.visible = r.buka < 0.12; senyum.rotation.z = r.senyum >= 0 ? Math.PI : 0; senyum.position.y = r.senyum >= 0 ? -0.035 : -0.075; senyum.scale.set(1, Math.max(0.12, Math.abs(r.senyum)), 1); mulut.visible = r.buka >= 0.12; mulut.scale.set(0.75 + 0.35 * r.senyum, Math.max(0.1, r.buka), 1);
+    tangan.forEach(({ t, l, k }) => { const e = new THREE.Vector3(...(k > 0 ? q.L : q.R)), a = new THREE.Vector3(k * 0.225, 0.5, 0.03), d = e.clone().sub(a); const mid = a.clone().lerp(e, 0.5).add(new THREE.Vector3(k * 0.07, -0.13 * Math.max(0.15, 1 - d.length() * 1.1), 0)); t.position.copy(e); const arah = e.clone().sub(mid).normalize(); t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), arah); l.geometry.dispose(); l.geometry = pipa(a, mid, e.clone().addScaledVector(arah, o.tinju ? -0.1 : -0.03), 0.034); });
+    kaki.forEach(({ t, l, k }) => { const e = new THREE.Vector3(...(k > 0 ? q.kl : q.kr)); t.position.copy(e); t.rotation.x = Math.max(-0.7, Math.min(0.9, -e.z * 2.2 + (e.y > 0.02 ? e.y * 2 : 0))); const a = new THREE.Vector3(k * 0.1, 0.17, 0).applyAxisAngle(new THREE.Vector3(0, 0, 1), q.badan), ab = e.clone().add(new THREE.Vector3(0, 0.1, -0.01)); l.geometry.dispose(); l.geometry = pipa(a, a.clone().lerp(ab, 0.5).add(new THREE.Vector3(0, 0, 0.03)), ab, 0.032); });
+  };
+  pasang(TEGAK); return { g, pasang };
+};
+export type Maskot = ReturnType<typeof buatMaskot>;
+export const campur = (a: Gaya, b: Gaya, u: number): Gaya => { const m = (x: P3, y: P3) => x.map((z, i) => lerp(z, y[i], u)) as P3; const r = a.rasa, s = b.rasa; return { L: m(a.L, b.L), R: m(a.R, b.R), kl: m(a.kl, b.kl), kr: m(a.kr, b.kr), badan: lerp(a.badan, b.badan, u), rasa: { alis: lerp(r.alis, s.alis, u), senyum: lerp(r.senyum, s.senyum, u), buka: lerp(r.buka, s.buka, u), mata: lerp(r.mata, s.mata, u), lirik: lerp(r.lirik ?? 0, s.lirik ?? 0, u) } }; };
+/** kedip mata botol, tetap mulus */
+export const kedip = (t: number, j: number) => { const p = 2.7 + j * 0.37, x = Math.abs(((t + j * 1.3) % p) - p / 2); return Math.min(1, x / 0.09); };
+/** bintang benturan */
+export const bintang = (n: number, a: number, b: number) => { const s = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const r = i % 2 ? b : a * (1 + 0.16 * Math.sin(i * 5)), q = (i / (n * 2)) * Math.PI * 2; i ? s.lineTo(Math.cos(q) * r, Math.sin(q) * r) : s.moveTo(r, 0); } s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: a * 0.4, bevelEnabled: true, bevelSize: a * 0.1, bevelThickness: a * 0.1, bevelSegments: 3 }); };
