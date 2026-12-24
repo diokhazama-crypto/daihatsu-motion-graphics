@@ -13,6 +13,7 @@ import { Karakter } from "./karakter/Karakter";
 import { Baju } from "./karakter/Baju";
 import { Gigi, gigiMeta } from "./gigi/Gigi";
 import { Makeup, makeupMeta } from "./makeup/Makeup";
+import { Beras, berasMeta } from "./beras/Beras";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 
@@ -62,5 +63,8 @@ export const RemotionRoot: React.FC = () => (
     {/* Niacinamide 5% vs 10%, 61 dtk. python3 scripts/build_niacinamide.py dulu, render --gl=swangle */}
     <Composition id="Niacinamide" component={Niacinamide} {...niacinamideMeta} width={1080} height={1920} />
     <Composition id="Niacinamide60" component={Niacinamide} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={niacinamideMeta.durationInFrames * 2} width={1080} height={1920} />
+    {/* Beras untuk wajah, 57 dtk. python3 scripts/build_beras.py dulu, render --gl=swangle */}
+    <Composition id="Beras" component={Beras} {...berasMeta} width={1080} height={1920} />
+    <Composition id="Beras60" component={Beras} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={berasMeta.durationInFrames * 2} width={1080} height={1920} />
   </>
 );
