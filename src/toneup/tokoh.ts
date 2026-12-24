@@ -9,13 +9,13 @@ import { FPS, W } from "./waktu";
 import mulut from "./mulut.json";
 
 /** gerak rol cat di wajah: jalur kanan-tengah turun, lalu jalur tepi naik */
-const ROL = [[0, 0.03, 0.045], [1.45, 0.03, -0.085], [1.85, 0.078, -0.085], [3.15, 0.078, 0.13], [3.5, 0.1, 0.15]];
+const ROL = [[0, 0.01, 0.072], [1.45, 0.01, -0.066], [1.85, 0.06, -0.066], [3.15, 0.066, 0.13], [3.5, 0.1, 0.15]];
 const kamera = [ // t, jarak, naik, geser x, sudut
   [0, 1.12, -0.012, 0.0, 0.0], [3.3, 1.0, -0.005, 0, 0.0], [4.12, 1.12, -0.02, 0, 0], [4.42, 0.8, 0.015, 0, 0], [4.85, 0.84, 0.01, 0, 0], [5.4, 1.42, -0.09, 0, -0.03], [6.8, 1.36, -0.085, 0, 0.03],
   [10.8, 1.3, -0.07, -0.02, 0.04], [12.4, 1.05, -0.02, -0.015, 0], [13.7, 0.32, 0.005, -0.045, 0],
   [25.2, 1.06, -0.005, 0, -0.05], [28.6, 1.0, -0.005, 0, 0.05], [29.6, 1.14, -0.025, 0, 0], [32, 1.04, -0.015, 0, 0],
   [33.6, 1.5, -0.1, 0, 0.03], [36.2, 1.42, -0.1, 0, -0.03], [38, 1.3, -0.08, 0, 0],
-  [41.4, 1.24, -0.045, 0, -0.03], [44.6, 1.12, -0.06, 0, 0.03], [45.0, 1.12, -0.065, 0, 0], [46.4, 0.94, -0.078, 0, 0], [48.3, 0.98, -0.075, 0, 0], [49.2, 1.55, -0.08, -0.01, 0], [51.8, 1.47, -0.08, -0.01, 0],
+  [41.4, 1.24, -0.045, 0, -0.03], [44.6, 1.12, -0.06, 0, 0.03], [45.0, 1.12, -0.065, 0, 0], [46.4, 0.94, -0.078, 0, 0], [48.3, 0.98, -0.075, 0, 0], [49.2, 1.55, -0.08, -0.03, 0], [51.8, 1.5, -0.08, -0.03, 0],
 ];
 export const buatTokoh = async (cv: HTMLCanvasElement) => {
   const r = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(1080, 1920, false); r.shadowMap.enabled = true; r.setClearColor("#000", 0); const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 9 / 16, 0.03, 40);
@@ -28,7 +28,7 @@ export const buatTokoh = async (cv: HTMLCanvasElement) => {
   // ---------------------------------- krim di kulit: dihitung dari posisi asli (pose-T) tiap titik kulit
   vrm.scene.updateMatrixWorld(true); const U = { uAda: { value: 0 }, uRol: { value: new THREE.Vector2() }, uGeser: { value: 9 }, uGaris: { value: 0 }, uBilas: { value: 9 }, uLeher: { value: 0 }, uTitik: { value: 0 }, uMode: { value: 0 }, uTepi: { value: 0 } };
   const kode = (muka: boolean) => `vec3 q=vP;float ny=.0035*sin(q.x*160.)+.0025*sin(q.x*310.+q.y*90.);float nx=.0028*sin(q.y*170.)+.002*sin(q.y*370.);float k=0.,basah=0.;${muka ? `
-    if(uMode<.5){float a=q.x+nx,b;if(a<0.){k=1.;}else if(a<.052){b=q.y-uRol.x+ny;k=smoothstep(-.0015,.0015,b);basah=k*(1.-smoothstep(.006,.024,b));}else{b=uRol.y-q.y+ny;k=smoothstep(-.0015,.0015,b);basah=k*(1.-smoothstep(.006,.024,b));}basah=max(basah,(1.-smoothstep(.002,.005,abs(a)))*(1.-smoothstep(uRol.x,uRol.x+.02,-q.y*0.+uRol.x))*0.);}
+    if(uMode<.5){float a=q.x+nx,b;if(a<0.){k=1.;}else if(a<.034){b=q.y-uRol.x+ny;k=smoothstep(-.0015,.0015,b);basah=k*(1.-smoothstep(.006,.024,b));}else{b=uRol.y-q.y+ny;k=smoothstep(-.0015,.0015,b);basah=k*(1.-smoothstep(.006,.024,b));}basah=max(basah,(1.-smoothstep(.002,.005,abs(a)))*(1.-smoothstep(uRol.x,uRol.x+.02,-q.y*0.+uRol.x))*0.);}
     else if(uMode<1.5){float a=uGeser-q.x;k=smoothstep(-.001,.001,a);basah=uGaris*(1.-smoothstep(.0012,.0022,abs(a)));}
     else k=uAda;
     float b=uBilas-q.y+ny*2.;float cuci=smoothstep(-.002,.002,b);basah=max(basah,uTepi*cuci*(1.-smoothstep(.004,.02,b))*k);k*=cuci;

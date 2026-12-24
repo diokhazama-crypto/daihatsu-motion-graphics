@@ -39,8 +39,8 @@ for i in range(9):put(s,6.75+i*.2,pop(72+i%5),.06)                    # koper + 
 put(s,9.75,thud(),.42);put(s,9.75,down(),.07)                         # SALAH!
 for i in range(5):put(s,10.05+i*.07,pop(66+i),.05)
 for i in range(14):put(s,14.6+i*.15,pop(84+i%5),.035)                 # partikel jatuh
-put(s,16.9,ding(),.07)
-for i in range(5):put(s,17.75+i*.22,pop(88+i),.055)                   # sinar memantul
+put(s,17.1,ding(),.07)
+for i in range(5):put(s,17.95+i*.22,pop(88+i),.055)                   # sinar memantul
 put(s,21.8,pop(72),.12);put(s,23.2,ding(),.06)
 put(s,25.95,gosok(2.1),.08);put(s,28.25,ding(),.1)                    # wajah cerah
 for a in(29.95,30.5,31.0):put(s,a,noise(1.0,500,3800)*np.hanning(int(SR)),.09)  # air
