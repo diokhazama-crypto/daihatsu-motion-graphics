@@ -31,7 +31,7 @@ MIRING = [(.12, .055), (.2, .040), (.3, .022), (.45, .010), (.6, .002), (.72, 0)
 KAP = [(.4, 1.0), (.85, .985), (1.05, .962), (1.3, .922), (1.55, .866), (1.75, .805), (1.86, .760), (1.92, .725), (2.0, .66)]
 ATAP = [(-1.75, 1.375), (-1.55, 1.418), (-1.3, 1.452), (-1.0, 1.482), (-.7, 1.500), (-.4, 1.507), (-.1, 1.497), (.15, 1.470), (.45, 1.42)]
 MUKA = [(.12, 1.80), (.18, 1.875), (.25, 1.905), (.35, 1.905), (.45, 1.903), (.60, 1.900), (.70, 1.890), (.76, 1.872), (.84, 1.82), (.95, 1.72)]
-BURIT = [(.12, -1.70), (.18, -1.765), (.26, -1.815), (.36, -1.832), (.56, -1.828), (.615, -1.822), (.645, -1.803), (.80, -1.798), (.92, -1.780), (.99, -1.757), (1.2, -1.672), (1.38, -1.590), (1.5, -1.53)]
+BURIT = [(.12, -1.72), (.18, -1.79), (.24, -1.818), (.36, -1.826), (.45, -1.832), (.545, -1.830), (.58, -1.819), (.625, -1.817), (.675, -1.797), (.80, -1.794), (.868, -1.790), (.92, -1.774), (.99, -1.752), (1.2, -1.672), (1.38, -1.590), (1.5, -1.53)]
 def medan(p):
     x, y, z = p[..., 0], np.abs(p[..., 1]), p[..., 2]; s = np.zeros_like(x)
     # sisi
@@ -52,8 +52,9 @@ def medan(p):
     m = ss(-.004, .072, y-pipi)*ss(.74, .60, z)*ss(.17, .24, z)*ss(.86, .70, y)
     muka = tab(z, MUKA)-.215*(y/.8)**2.7+m*(.012+.040*np.clip(1-np.abs(z-.445)/.21, 0, 1))
     # buritan
-    n = ss(.40, .36, y)*ss(.33, .37, z)*ss(.60, .55, z)                                                               # ceruk plat
-    bur = tab(z, BURIT)+.165*(y/.76)**3.0+.030*n-.010*np.exp(-((z-(.375+.05*ss(.36, .66, y)))/.035)**2)*ss(.34, .44, y)*ss(.72, .52, y)
+    e = tab(z, [(.17, .40), (.255, .455), (.35, .548), (.447, .438), (.55, .43)]); bw = ss(.455, .425, z); gr = .345+.055*(y-.55)/.24         # bumper: bibir di atas plat, ceruk, dan sudut < >
+    bur = tab(z, BURIT)+.165*(y/.76)**3.0+bw*(.024*(.30+.70*ss(.275, .36, z))*ss(.022, -.046, y-e)+.010*ss(.428, .392, y+.12*(z-.35)))-.015*ss(.020, -.024, z-gr)*ss(.015, .130, y-e)
+    bur = bur+.024*ss(1.15, .35, ((y/.122)**4+((z-.760)/.050)**4))*ss(.71, .80, z)                                                               # ceruk gagang bagasi
     f = smin(smin(side, top, .075), z-.165, .05)
     f = smin(f, (muka-x)*.95, .06)
     return smin(f, (x-bur)*.95, .055)
@@ -151,16 +152,16 @@ sd = lambda *q: [V((x, .8, z)) for x, z in q]; dp = lambda *q: [V((1.9, y, z)) f
 JD = lambda: bulat(sd((.715, .962), (.60, 1.075), (.22, 1.335), (.10, 1.375), (-.115, 1.392), (-.125, .985)), [.015, .3, .10, .10, .02, .02])
 JB = lambda: bulat(sd((-.225, .988), (-.215, 1.394), (-.62, 1.385), (-.80, 1.352), (-1.045, 1.135), (-1.01, 1.055), (-.93, 1.012)), [.02, .02, .2, .06, .03, .03, .03])
 KDP = lambda: bulat([V(p) for p in ((.80, .655, 1.0), (.93, .30, .985), (.945, 0, .985), (.93, -.30, .985), (.80, -.655, 1.0), (.115, -.545, 1.42), (.165, 0, 1.46), (.115, .545, 1.42))], [.03, .3, 0, .3, .03, .05, .5, .05])
-KBL = lambda: bulat([V(p) for p in ((-1.765, .575, .985), (-1.765, -.575, .985), (-1.735, -.665, 1.03), (-1.60, -.535, 1.36), (-1.60, .535, 1.36), (-1.735, .665, 1.03))], [.05, .05, .03, .03, .03, .03])
+KBL = lambda: bulat([V(p) for p in ((-1.765, .60, 1.0), (-1.765, 0, .972), (-1.765, -.60, 1.0), (-1.735, -.680, 1.022), (-1.60, -.535, 1.362), (-1.60, .535, 1.362), (-1.735, .680, 1.022))], [.03, .3, .03, .02, .03, .03, .02])
 LAMPU = lambda: bulat([V(p) for p in ((1.865, .462, .728), (1.76, .60, .762), (1.60, .73, .812), (1.45, .79, .842), (1.51, .785, .778), (1.60, .755, .715), (1.70, .69, .668), (1.84, .53, .640), (1.875, .47, .655))], [.01, .2, .2, .012, .1, .03, .03, .1, .01])
-STOP = lambda: bulat([V(p) for p in ((-1.72, .575, .955), (-1.63, .70, .955), (-1.50, .775, .925), (-1.445, .795, .855), (-1.55, .785, .74), (-1.60, .765, .69), (-1.72, .60, .672), (-1.735, .565, .69))], [.02, .1, .1, .03, .05, .04, .05, .02])
+STOP = lambda: bulat([V(p) for p in ((-1.735, .612, .985), (-1.66, .70, .985), (-1.52, .775, .960), (-1.445, .795, .885), (-1.53, .785, .785), (-1.60, .765, .748), (-1.745, .585, .718))], [.012, .05, .1, .03, .06, .03, .015])
 def grille():
     k = [(.475, .735), (.505, .655), (.46, .60), (.335, .447), (.555, .262)]; return bulat(dp((0, .748), *k, *[(-a, b) for a, b in k[::-1]]), [.4, .01, .02, .1, .02, .02, .02, .02, .1, .02, .01])
 KABUT = lambda: bulat([V(p) for p in ((1.78, .645, .628), (1.74, .705, .640), (1.72, .735, .60), (1.72, .735, .30), (1.76, .700, .292), (1.80, .655, .40), (1.80, .610, .462), (1.80, .65, .50))], [.02, .01, .02, .02, .02, .05, .03, .03])
 
 def badan(cat, hitam, dalam):
     """bodi berongga dengan semua potongan; mengembalikan mesh. Slot 0 cat, 1 hitam, 2 kabin"""
-    P, F = kulit(.018, .0105); me = bpy.data.meshes.new('ayla'); me.from_pydata([tuple(p) for p in P], [], F); [me.materials.append(m) for m in (cat, hitam, dalam)]
+    P, F = kulit(.018, .0085); me = bpy.data.meshes.new('ayla'); me.from_pydata([tuple(p) for p in P], [], F); [me.materials.append(m) for m in (cat, hitam, dalam)]
     ob = bpy.data.objects.new('ayla', me); bpy.context.scene.collection.objects.link(ob)
     # rongga kabin
     fk = lambda p: smin(smin(medan(p)-.042, p[..., 2]-.42, .03), smin(.93-p[..., 0], p[..., 0]+1.66, .03), .03); fk0 = fk; fk = lambda p: np.minimum(fk0(p), .43+.6*ss(.71, .78, p[..., 2])-np.abs(p[..., 1]))
@@ -178,8 +179,8 @@ def badan(cat, hitam, dalam):
         Dd.append(alur(*m_(c((-.172, .272), (-.170, .6), (-.168, .955), (-.170, 1.2), (-.172, 1.421)), S), .40, 1.1, 1))
         Dd.append(alur(*m_(garis_([V(p) for p in ((.905, .69, 1), (1.10, .688, .95), (1.30, .705, .9), (1.42, .728, .87), (1.50, .745, .84))]), (0, 0, 1)), .70, 1.3, 1))                          # kap
         Dd.append(alur(*m_(garis_(sd((1.475, .795), (1.44, .755), (1.405, .665))), S), .60, 1.1, 1, ))                                             # bumper depan
-        Dd.append(alur(*m_(garis_([V((-1.8, y, z)) for y, z in ((.548, .668), (.540, .64), (.500, .612), (.2, .606), (-.004, .606))]), B), 1.70, 2.2, 1))   # pintu belakang
-        Dd.append(alur(*m_(garis_(sd((-1.60, .678), (-1.62, .62), (-1.675, .585))), S), .60, 1.1, 1))
+        Dd.append(alur(*m_(garis_([V((-1.8, y, z)) for y, z in ((.584, .722), (.570, .65), (.548, .592), (.490, .564), (.2, .560), (-.004, .560))]), B), 1.70, 2.2, 1))   # pintu belakang
+        Dd.append(alur(*m_(garis_(sd((-1.545, .785), (-1.548, .70), (-1.562, .60))), S), .60, 1.1, 1))
     A.append(prisma(KDP(), KD, .5, 1.9, 1)); A.append(prisma(KBL(), KB, 1.5, 2.4, 1)); Bb.append(prisma(grille(), D, 1.80, 2.3, 1))
     buang = []
     for v, f, k in A+Bb+Cc+Dd:                                                          # solver MANIFOLD cepat, satu pemotong per modifier
@@ -235,13 +236,12 @@ def emblem_ayla(E, r, kr):
         q = [(0.03, .78), (.60, -.46), (.36, -.34), (.03, .10)]; w = [(.03, .0), (.32, -.40), (.56, -.56), (.03, -.27)]
         for t in (q, w):
             c = V((sum(a for a, _ in t)/4, 0, sum(b for _, b in t)/4)); hull([(s*a*r, -.004, b*r) for a, b in t]+[(s*(c.x+(a-c.x)*.55)*r, -.014, (c.z+(b-c.z)*.55)*r) for a, b in t], kr, E, .0006)
-def logo_d(E, r, kr):
-    """lambang D Daihatsu, disederhanakan"""
-    P = bulat([V((x*r, y*r, 0)) for x, y in ((-1.0, .72), (.25, .72), (1.0, .05), (1.0, -.30), (.55, -.72), (-.15, -.72), (.42, -.12), (.42, .0), (.08, .30), (-.62, .30))], [.02*r, .4*r, .5*r, .4*r, .2*r, .02*r, .2*r, .1*r, .2*r, .02*r])
-    Q = [V((x*r, y*r, 0)) for x, y in ((-.56, .14), (-.08, .14), (-.62, -.72), (-1.10, -.72))]
-    for A in (P, Q):
-        A = [(a.x, a.y) for a in A]; N = len(A); T = tessellate_polygon([[V((*a, 0)) for a in A]])
-        o = mesh([(x, 0, z) for x, z in A]+[(x, -.010, z) for x, z in A], [tuple(t) for t in T]+[tuple(i+N for i in t[::-1]) for t in T]+[(i, (i+1) % N, N+(i+1) % N, N+i) for i in range(N)], kr, E, 40); bev(o, .002, 2)
+def logo_d(E, r, kr, isi):
+    """lambang Daihatsu: huruf D miring di dalam oval krom. Bidang xz lokal, menghadap -y"""
+    o = putar([(r*.84, 0), (r*.86, -.008), (r*.93, -.012), (r*.985, -.008), (r, 0)], 96, kr, E, 60); o.scale = (1, 1, .70); o = cyl(r*.86, .003, (0, 0, 0), isi, E, 0, (90, 0, 0), 64); o.scale = (1, .70, 1)
+    k = r*.86; L = bulat([V((x*k, y*k*.80, 0)) for x, y in ((-.86, .42), (0, .47), (.50, .38), (.88, .05), (.62, -.20), (-.46, -.74), (-.30, -.24))], [.01*r, .3*r, .3*r, .15*r, .2*r, .02*r, .05*r]); H = bulat([V((x*k, y*k*.80, 0)) for x, y in ((-.42, .20), (.05, .24), (.50, .07), (.34, -.09), (-.02, -.27))], [.02*r, .2*r, .1*r, .1*r, .02*r])
+    A = [(a.x, a.y) for a in L]; Bb = [(a.x, a.y) for a in H]; P = A+Bb; N = len(P); T = tessellate_polygon([[V((*a, 0)) for a in A], [V((*a, 0)) for a in Bb]]); n, m = len(A), len(Bb)
+    fs = [tuple(i+N for i in t) for t in T]+[(i, (i+1) % n, N+(i+1) % n, N+i) for i in range(n)]+[(n+i, n+(i+1) % m, N+n+(i+1) % m, N+n+i) for i in range(m)]; mesh([(x, -.002, z) for x, z in P]+[(x, -.010, z) for x, z in P], fs, kr, E, 40)
 def pelat(s, loc, rot, G):
     E = empty(loc, rot, 1, G); box((.43, .012, .135), (0, 0, -.0675), mat('#1B1D22', .4), E, .004); box((.415, .012, .12), (0, -.004, -.06), mat('white', .4, 0, .5), E, .004)
     P = [V((x, -.0112, z)) for x, z in ((-.198, -.052), (.198, -.052), (.198, .052), (-.198, .052))]; tube([tuple(p) for p in bulat(P, .012)], .0013, mat('ink'), E, True, False)
@@ -281,14 +281,20 @@ def ayla(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, plate=
         P, n = ps(KABUT(), D, sg); tutup(P, n, hk, G, -.022, .015); pita_(P, n, .005, hk, G, -.001)
         k = lambda z0, z1, o, m, a=.475, b=.742: tutup(*ps(bulat([V((1.8, y, z)) for y, z in ((a, z0+.5*(z1-z0)), (a+.035, z1), (b, z1+.004), (b, z0+.004), (a+.02, z0))], .006), D, sg), m, G, o, .012, .022)
         k(.422, .466, -.006, hk, .478, .728); k(.438, .453, .008, led, .515, .716)
-        # lampu belakang
-        P, n = ps(STOP(), LB, sg); mrh = kaca_('#E8202A', .85, 'stop_ayla'); tutup(P, n, kaca_('#FF3A3A', .80, 'stop_ayla'), G, -.001, .015); pita_(P, n, .0035, krt, G, 0)
-        M = lambda q, m, o, h=.015: tutup(*ps(bulat([V(a) for a in q], .012), LB, sg), m, G, o, h, .008)
-        M([(-1.715, .585, .945), (-1.63, .70, .945), (-1.51, .77, .915), (-1.465, .79, .855), (-1.505, .782, .805), (-1.62, .72, .800), (-1.725, .585, .800)], mat('#A30A12', .25, 0, 1, .12+lights), -.030)
-        M([(-1.725, .585, .905), (-1.62, .715, .905), (-1.52, .765, .885), (-1.49, .78, .855), (-1.52, .768, .842), (-1.62, .715, .872), (-1.725, .585, .872)], mat('#FF2A30', .3, 0, 1, .8+lights*2.5), -.018)
-        M([(-1.725, .583, .782), (-1.62, .72, .782), (-1.54, .772, .775), (-1.60, .755, .705), (-1.72, .60, .688)], mat('#6E747E', .2, .7, 1), -.030)
-        pita_(*ps([V((-1.725, .59, .735)), V((-1.62, .725, .737)), V((-1.575, .765, .742))], LB, sg), .012, mat('#F3F4F6', .2, 0, 1, .25), G, -.018, False)
-        tutup(*ps(bulat(bl((.575, .345), (.70, .375), (.695, .345), (.575, .318)), .008), B, sg), mat('#FF3A30', .2, 0, 1, .5), G, .002, .015, .004)                 # mata kucing
+        # lampu belakang: tutup hitam, lensa merah, bagian bening dengan reflektor
+        P, n = ps(STOP(), LB, sg); tutup(P, n, ben, G, 0, .015); pita_(P, n, .0035, krt, G, 0)
+        M = lambda q, m, o, h=.015: tutup(*ps(bulat([V(a) for a in q], .006), LB, sg), m, G, o, h, .006)
+        M([(-1.74, .610, .982), (-1.66, .70, .982), (-1.53, .772, .957), (-1.54, .768, .936), (-1.66, .70, .946), (-1.74, .608, .946)], hk, -.002)
+        M([(-1.74, .606, .942), (-1.66, .70, .942), (-1.53, .772, .932), (-1.462, .792, .885), (-1.475, .790, .862), (-1.60, .745, .862), (-1.745, .600, .862)], mat('#C40812', .12, 0, 1, .22+lights), -.004)
+        M([(-1.745, .600, .859), (-1.60, .745, .859), (-1.477, .790, .859), (-1.508, .786, .820), (-1.60, .755, .818), (-1.745, .595, .814)], mat('#F01018', .12, 0, 1, .38+lights*2), -.004)
+        M([(-1.745, .594, .808), (-1.60, .755, .812), (-1.516, .784, .814), (-1.545, .780, .780), (-1.61, .757, .754), (-1.742, .588, .726)], mat('#D9DEE5', .22, .5, 1), -.030)
+        for zz in (.738, .752, .766, .780, .794): pita_(*ps([V((-1.735, .60, zz)), V((-1.62, .73, zz+.010)), V((-1.565, .768, zz+.014))], LB, sg), .0028, mat('#F4F6F8', .15, .3, 1), G, -.020, False)
+        for y0, w in ((.635, '#FFB050'), (.715, '#F4F6F8')): ball(.017, V(jatuh(ke2([V((-1.64, sg*y0, .777))], (LB[0], sg*LB[1], 0)), (LB[0], sg*LB[1], 0), -.018)[0]), mat(w, .1, 0, 1, .1), G, 3)
+        # garnis merah di pintu bagasi, menyambung dari lampu ke arah logo
+        gl = lambda q, m, o, t=0, rr=.006: tutup(*ps(bulat(bl(*q), rr), B, sg), m, G, o, .016, t)
+        gl(((.606, .980), (.545, .974), (.522, .918), (.500, .908), (.300, .890), (.262, .862), (.594, .866)), mat('#8E0A12', .10, .1, 1), .001, .007); pita_(*ps(bulat(bl((.606, .980), (.545, .974), (.522, .918), (.500, .908), (.300, .890), (.262, .862), (.594, .866)), .006), B, sg), .0016, mat('#4A0508', .4), G, .001)
+        gl(((.590, .960), (.555, .956), (.543, .926), (.587, .928)), mat('#F01A20', .15, 0, 1, .35+lights*2), .0095); gl(((.586, .917), (.505, .901), (.308, .882), (.292, .871), (.583, .875)), mat('#F01A20', .15, 0, 1, .35+lights*2), .0095)
+        tutup(*ps(bulat([V(a) for a in ((-1.735, .676, 1.020), (-1.60, .532, 1.358), (-1.60, .500, 1.358), (-1.745, .628, 1.010))], .008), KB, sg), hk, G, .001)                       # list hitam samping kaca
         # stiker karbon samping + tulisan ADS
         tutup(*ps(bulat(sd((.70, .285), (-.60, .285), (-.715, .322), (-.62, .345), (-.35, .325), (.70, .292)), .004), S, sg), mat('#1A1D23', .35, .3, .6), G, .0015)
         p = jatuh(ke2([V((-.55, 0, .304))], (0, sg, 0)), (0, sg, 0), .003)[0]; text('ADS', .036, tuple(p), mat('#E8EBEF', .4), G, (90, 0, 180 if sg > 0 else 0), .0006, 900, bevel=0)
@@ -345,7 +351,7 @@ def ayla(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, plate=
     mesh(vs, [(7*i+j, 7*i+j+1, 7*i+j+8, 7*i+j+7) for i in range(n_) for j in range(6)], mat('#23272F', .3, .4, .8), G, 50)
     for s, y, c in (('A', -.027, '#FF2A20'), ('DS', .012, '#D5DAE0')): text(s, .042, (float(jatuh([(0, .235)], D)[0][0])+.0435, y+.0, .2125), mat(c, .3, .2, .5), G, (90, 0, 90), .001, 900, 'CENTER', 0)
     # buritan
-    fs_ = lambda p: smin(smin(smin(tab(p[..., 0], ATAP+[(-1.95, 1.335)])-.035*(np.abs(p[..., 1])/.55)**2.4+.004-p[..., 2], p[..., 2]-(1.368-.05*(np.abs(p[..., 1])/.55)**2.4+.10*(p[..., 0]+1.6)), .012), p[..., 0]+1.725-.10*(np.abs(p[..., 1])/.55)**2.5, .015), smin(.560-np.abs(p[..., 1])+.10*(p[..., 0]+1.5), -1.50-p[..., 0], .012), .02)
+    fs_ = lambda p: smin(smin(smin(tab(p[..., 0], ATAP+[(-1.95, 1.335)])-.035*(np.abs(p[..., 1])/.55)**2.4+.004-p[..., 2], p[..., 2]-(1.368-.05*(np.abs(p[..., 1])/.55)**2.4+.10*(p[..., 0]+1.6)), .012), p[..., 0]+1.725-.13*(np.abs(p[..., 1])/.55)**2.5, .015), smin(.560-np.abs(p[..., 1])+.10*(p[..., 0]+1.5), -1.50-p[..., 0], .012), .02)
     X, Y = np.linspace(-1.75, -1.50, 22), np.linspace(-.58, .58, 90)
     def lempeng():
         g = [(x, y) for x in X for y in Y]; g = np.array(g); q = np.stack([g[:, 0], g[:, 1], tab(g[:, 0], ATAP+[(-1.95, 1.335)])-.035*(np.abs(g[:, 1])/.55)**2.4-.022], -1)
@@ -356,14 +362,15 @@ def ayla(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, plate=
         fs += [(b+i*ny_+j, b+i*ny_+j+1, b+(i+1)*ny_+j+1, b+(i+1)*ny_+j) for i in range(nx-1) for j in range(ny_-1)]
     rg = [i*ny_ for i in range(nx)]+[(nx-1)*ny_+j for j in range(1, ny_)]+[i*ny_+ny_-1 for i in range(nx-2, -1, -1)]+[j for j in range(ny_-2, 0, -1)]; fs += [(rg[i], rg[(i+1) % len(rg)], rg[(i+1) % len(rg)]+nx*ny_, rg[i]+nx*ny_) for i in range(len(rg))]
     mesh(vs, fs, cat, G, 40); box((.012, .26, .014), (-1.722, 0, 1.358), mat('#B3101A', .2, 0, 1, .4+lights), G, .004)
-    q = V(jatuh([(0, .925)], B, .002)[0]); E = empty(q, -90, 1, G); E.rotation_euler[0] = math.radians(-12); logo_d(E, .060, kr)
-    tutup(bulat(bl((-.13, .845), (.13, .845), (.115, .80), (-.115, .80)), .012), B, mat('#4E0605' if not color else '#101216', .4), G, .001); pita_(bl((-.135, .850), (0, .853), (.135, .850)), B, .009, cat, G, .003, False)
-    for t, y, z, u in (('AYLA', -.375, .835, .075), ('1.2 R', -.40, .785, .036)):
-        p = V(jatuh([(-y, z+u*.35)], B, .006)[0]); p.z -= u*.35; o = text(t, u, tuple(p), kr, G, (84, 0, -90+8), .004, 900, bevel=.0008)
-    pelat(plate, (-1.818, 0, .468), -90, G); box((.03, .26, .018), (-1.812, 0, .553), hd, G, .005)
-    K = [V((-1.735, y, 1.0+.055*Si((y+.05)*4))) for y in (.02, -.10, -.22, -.34, -.45)]; a = jatuh(ke2(K, KB), KB, .012); tube([tuple(x) for x in a], .006, krt, G)
-    pv = V(jatuh(ke2([V((-1.75, .03, .975))], KB), KB, .010)[0]); ball(.026, pv, krt, G, 3, (.7, 1.2, 1)); c = jatuh(ke2(K, KB), KB, .024); tube([tuple(pv), tuple(c[1]), tuple(c[2])], .008, krt, G)
-    pita_(bl((-.50, .262), (0, .262), (.50, .262)), B, .008, hd, G, .0, False); tutup(bulat(bl((-.52, .262), (.52, .262), (.46, .185), (-.46, .185)), .012), B, hd, G, .004); tube([(-1.60, -.42, .20), (-1.80, -.42, .195)], .022, mat('#8E959F', .3, .9), G)
+    q = V(jatuh([(0, .872)], B, .001)[0]); E = empty(q, -90, 1, G); E.rotation_euler[0] = math.radians(-7); logo_d(E, .078, kr, cat)
+    for sg in (1, -1): pita_(bl((sg*.146, .968), (sg*.146, .87), (sg*.140, .812), (sg*.10, .808)), B, .0012, mat('#5A0605' if not color else '#101216', .5), G, 0, False)
+    def tulis(t, y, z, u, m=kr, miring=0, w=900, o=.009):
+        p = V(jatuh([(-y, z+u*.35)], B, o)[0]); p.z -= u*.35; q = text(t, u, tuple(p), m, G, (86, 0, -90-math.degrees(math.atan(.495*y*abs(y)/.439))), .003, w, bevel=.0006 if m == kr else 0); q.data.shear = miring; return q
+    tulis('AYLA', -.450, .780, .068, miring=.45).data.space_character = 1.12; tutup(bulat(bl((-.480, .769), (-.548, .769), (-.548, .740), (-.480, .740)), .003), B, mat('#C3C9D1', .38, .7), G, .001, .015, .004); tulis('R', -.514, .744, .029, mat('ink'), w=800, o=.0072)
+    tulis('ASTRA', .475, .786, .044); tutup(bulat(bl((.553, .781), (.397, .781), (.397, .752), (.553, .752)), .003), B, mat('#C3C9D1', .38, .7), G, .001, .015, .004); tulis('DAIHATSU', .475, .7575, .0250, mat('ink'), w=800, o=.0072); tulis('VVT-i', .420, .716, .036, miring=.3)
+    pelat(plate, (float(jatuh([(0, .345)], B, .004)[0][0]), 0, .345), -90, G)
+    pv = V(jatuh([(.19, .895)], B, .014)[0]); a = [V(p) for p in jatuh(ke2([V((-1.75, y, z)) for y, z in ((-.115, .995), (-.02, 1.006), (.10, 1.006), (.22, 1.002), (.345, .996))], KB), KB, .012)]          # wiper: poros di kanan logo
+    tube([tuple(p) for p in a], .0065, krt, G); tube([tuple(pv), tuple(pv.lerp(a[0], .55)+V((-.012, 0, .008))), tuple(a[0]+V((-.014, -.004, .004))), tuple(a[1]+V((-.012, 0, .004))), tuple(a[2]+V((-.004, 0, .002)))], .010, krt, G); ball(.024, pv, krt, G, 3, (.8, 1, 1.25))
     # antena, tutup bensin, lampu sein samping
     p = V((-1.22, 0, 1.462)); ball(.028, p, krt, G, 3, (1.5, .8, .5)); tube([tuple(p), tuple(p+V((-.10, 0, .175)))], .0045, krt, G, False, False); ball(.007, p+V((-.10, 0, .177)), krt, G, 2)
     pita_([V((-1.32+.072*Co(a), .8, .835+.068*Si(a))) for a in (2*pi*i/40 for i in range(40))], S, .0014, mat('#4E0605' if not color else '#101216', .6), G, .0)
@@ -390,9 +397,9 @@ def lembar(d):
     from PIL import Image, ImageDraw, ImageFont
     H = lambda u, w=800: ImageFont.truetype(f'{HERE}/fonts/Inter-{w}.ttf', u); L = Image.new('RGB', (2400, 2560), '#F4F5F7'); g = ImageDraw.Draw(L)
     g.text((60, 48), 'DAIHATSU AYLA', font=H(92, 900), fill='#14213D'); g.text((64, 158), 'Model 3D Seri Sales  |  1.2 R ADS, merah  |  3,76 x 1,67 x 1,51 m, jarak sumbu roda 2,5 m', font=H(36), fill='#6B7484')
-    for n, t, x, y, w, h in (('depan', 'Depan serong', 60, 240, 1130, 700), ('belakang', 'Belakang serong', 1210, 240, 1130, 700), ('samping', 'Samping', 60, 960, 1370, 650), ('muka', 'Depan', 1450, 960, 890, 650),
+    for n, t, x, y, w, h in (('depan', 'Depan serong', 60, 240, 1130, 700), ('belakang', 'Belakang serong', 1210, 240, 1130, 700), ('samping', 'Samping', 60, 960, 1040, 650), ('muka', 'Depan', 1120, 960, 600, 650), ('buritan', 'Belakang', 1740, 960, 600, 650),
                              ('lampu', 'Lampu depan', 60, 1630, 740, 870), ('velg', 'Velg & ban', 820, 1630, 740, 870), ('stop', 'Lampu belakang', 1580, 1630, 760, 870)):
-        a = Image.open(f'{d}/{n}.png').convert('RGB'); k = max(w/a.width, h/a.height); a = a.resize((round(a.width*k)+1, round(a.height*k)+1), 1); u, v = (a.width-w)//2, (a.height-h)//2; m = Image.new('L', (w, h)); ImageDraw.Draw(m).rounded_rectangle((0, 0, w-1, h-1), 28, 255)
+        a = Image.open(f'{d}/{n}.png').convert('RGB'); k = max(w/a.width, h/a.height)*(1.16 if n == 'velg' else 1); a = a.resize((round(a.width*k)+1, round(a.height*k)+1), 1); u, v = (a.width-w)//2, (a.height-h)//2; m = Image.new('L', (w, h)); ImageDraw.Draw(m).rounded_rectangle((0, 0, w-1, h-1), 28, 255)
         L.paste(a.crop((u, v, u+w, v+h)), (x, y), m); q = g.textlength(t, font=H(32)); g.rounded_rectangle((x+24, y+h-82, x+72+q, y+h-24), 16, '#14213D'); g.text((x+48, y+h-73), t, font=H(32), fill='white')
     L.save(f'{d}/lembar_ayla.png')
 if __name__ == '__main__':
