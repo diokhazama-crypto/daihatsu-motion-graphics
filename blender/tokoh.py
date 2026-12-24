@@ -262,13 +262,13 @@ class Tokoh:
             a.append(selang(P, [.056-(.006 if s.gaya == 'dio' else .010)*i/(n-1) for i in range(n)], s.k, s.badan))
             L = [0];
             for p, q in zip(P, P[1:]): L.append(L[-1]+(q-p).length)
-            uj = L[-1]*(.94 if pj else .47 if DD else .50); Q = [p for p, l in zip(P, L) if l < uj]; i = len(Q); Q.append(P[i-1].lerp(P[i], (uj-L[i-1])/(L[i]-L[i-1]))); m = len(Q)
+            uj = L[-1]*g.get('uj', .94 if pj else .47 if DD else .50); Q = [p for p, l in zip(P, L) if l < uj]; i = len(Q); Q.append(P[i-1].lerp(P[i], (uj-L[i-1])/(L[i]-L[i-1]))); m = len(Q)
             R = [(.088 if not pj else .084)+(.004 if not pj else -.018)*j/(m-1) for j in range(m)]
             if DD: Q = [di_(P, L, uj*j/27) for j in range(28)]; m = 28; R = [.0845-.0075*j/27+.0022*S(j*1.15)*max(0, min(1, (j-3)/8))*max(0, min(1, (26-j)/6)) for j in range(m)]
             a.append(ball(R[0]*1.0, A, baju, s.badan)); a.append(selang(Q, R, baju, s.badan))
             def di(l): k = max(1, next((x for x, y in enumerate(L) if y >= l), n-1)); return P[k-1].lerp(P[k], (l-L[k-1])/(L[k]-L[k-1]))
             u = (Q[-1]-Q[-2]).normalized()
-            if s.gaya == 'dio': a.append(selang([di(uj-.007), di(uj-.001)], [R[-1]+.0022]*2, mat('white', .6), s.badan)); [a.append(selang([di(uj-h), di(uj-h+.0022)], [R[-1]+.0012]*2, mat('#0F2759', .7), s.badan)) for h in (.030, .036)]
+            if s.gaya == 'dio': a.append(selang([di(uj-.007), di(uj-.001)], [R[-1]+.0022]*2, mat('white', .6), s.badan)); [a.append(selang([di(uj-h), di(uj-h+.0022)], [R[-1]+.0012]*2, mat(g.get('lis', '#0F2759'), .7), s.badan)) for h in (.030, .036)]
             if pj: a.append(selang([Q[-1]-u*.03, Q[-1]+u*.012], [R[-1]+.006]*2, mat('white', .55), s.badan))
             s.tangan(b, b-P[-3], jp, bt, sg)
         M = Matrix.Translation(Vector(pinggul)) @ s.badan.rotation_euler.to_matrix().to_4x4()
@@ -277,7 +277,7 @@ class Tokoh:
             D = s.gaya == 'dio'; tp = .042 if D else .018; LL = [0]
             for p, q in zip(P, P[1:]): LL.append(LL[-1]+(q-p).length)
             if D:                                                            # celana chino: kerut di lutut dan mata kaki, lipatan setrika, jahitan samping
-                P = [di_(P, LL, LL[-1]*j/59) for j in range(60)]; n = 60; RR = [.112-.010*max(0, 1-j/9)-.040*(j/59)**.9+.0026*S(j*1.5)*max(0, min(1, (j-44)/8))+.0016*S(j*1.1)*math.exp(-((j-30)/5)**2) for j in range(60)]; a.append(selang(P, RR, cel, s.akar, 10)); jt = mat('#B9A78C', .8)
+                P = [di_(P, LL, LL[-1]*j/59) for j in range(60)]; n = 60; RR = [.112-.010*max(0, 1-j/9)-.040*(j/59)**.9+.0026*S(j*1.5)*max(0, min(1, (j-44)/8))+.0016*S(j*1.1)*math.exp(-((j-30)/5)**2) for j in range(60)]; a.append(selang(P, RR, cel, s.akar, 10)); jt = mat(g.get('jahit', '#B9A78C'), .8)
                 a.append(selang([p+Vector((0, -q-.0004, 0)) for p, q in zip(P[6:50], RR[6:50])], [.0022]*44, cel, s.akar, 2)); a.append(dio.jahit([p+Vector((sg*q, 0, 0)) for p, q in zip(P[2:], RR[2:])], jt, s.akar, .0014)); a.append(dio.jahit([P[1+j]+Vector((sg*RR[1+j]*Co(.95-.085*j), -RR[1+j]*S(.95-.085*j), 0)) for j in range(11)], jt, s.akar, .0014))
             else: a.append(selang(P, [.112-tp*i/(n-1) for i in range(n)], cel, s.akar)); u = (P[-1]-P[-2]).normalized(); a.append(selang([P[-1]-u*(.03 if D else .045), P[-1]+u*(.012 if D else 0)], [.074 if D else .099]*2, cel, s.akar))
             E = empty(f, parent=s.akar); E.rotation_euler = rad(ar); a.append(E); sp = mat(g['sepatu'], .5)
