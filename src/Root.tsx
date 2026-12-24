@@ -1,3 +1,4 @@
+import { BuluMata, buluMataMeta } from "./bulumata/BuluMata";
 import { Belang, belangMeta } from "./belang/Belang";
 import { Foundation, foundationMeta } from "./foundation/Foundation";
 import { Ayla, aylaMeta } from "./ayla/Ayla";
@@ -58,5 +59,8 @@ export const RemotionRoot: React.FC = () => (
     {/* Kenapa tangan belang, 57 dtk. python3 scripts/build_belang.py dulu, render --gl=swangle */}
     <Composition id="Belang" component={Belang} {...belangMeta} width={1080} height={1920} />
     <Composition id="Belang60" component={Belang} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={belangMeta.durationInFrames * 2} width={1080} height={1920} />
+    {/* Bulu mata palsu bikin botak?, 59 dtk. python3 scripts/build_bulumata.py dulu, render --gl=swangle */}
+    <Composition id="BuluMata" component={BuluMata} {...buluMataMeta} width={1080} height={1920} />
+    <Composition id="BuluMata60" component={BuluMata} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={buluMataMeta.durationInFrames * 2} width={1080} height={1920} />
   </>
 );
