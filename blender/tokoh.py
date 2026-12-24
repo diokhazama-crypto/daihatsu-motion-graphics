@@ -7,7 +7,7 @@ import random
 S, Co, pi = math.sin, math.cos, math.pi
 HZ = 1.60                                   # pusat kepala
 GAYA = dict(
-    dio=dict(kulit='#F1C3A0', baju='#173A85', celana='#D9C9B2', sol='#F2552C', sepatu='#1C2F6B', rambut='#17130F', lengan='pendek', nama='DIO', perut=.86),
+    dio=dict(kulit='#F1C3A0', baju='#173A85', celana='#D9C9B2', sol='#F2552C', sepatu='#1C2F6B', rambut='#17130F', lengan='pendek', nama='DIO'),
     hendra=dict(kulit='#EDB58E', baju='#F7F7F5', celana='#20263A', sol='#0C0E13', sepatu='#15171C', rambut='#17130F', lengan='panjang', dasi='#D0121B', perut=1.22),
     rahmat=dict(kulit='#C0825A', baju='#1F8F5B', celana='#5B3B28', sol='#2B1B12', sepatu='#6B4024', rambut='#17130F', lengan='pendek', peci=1, kumis=1, kancing=1, perut=1.08))
 
@@ -67,6 +67,8 @@ def lentur(a, e, b, n=12):
     P += [q.lerp(b, i/5) for i in range(1, 6)]
     return P
 
+def di_(P, L, l): k = max(1, next((x for x, y in enumerate(L) if y >= l), len(P)-1)); return P[k-1].lerp(P[k], (l-L[k-1])/(L[k]-L[k-1]))
+
 class Tokoh:
     def __init__(s, gaya, loc=(0, 0, 0), rot=0, skala=1):
         s.g = g = GAYA[gaya]; s.gaya = gaya; s.G = empty(loc, rot, skala); s.akar = empty(parent=s.G); s.badan = empty(parent=s.akar); s.kpl = empty((0, 0, HZ), parent=s.badan)
@@ -76,7 +78,8 @@ class Tokoh:
     # ---------------------------------------------------------------- badan
     def torso(s, a, z, o=0):
         """permukaan baju: a radian (0 = depan), z tinggi"""
-        T = [(.60, .245, .185), (.70, .262, .20), (.85, .262, .20), (1.0, .258, .185), (1.10, .235, .165), (1.17, .175, .135), (1.215, .11, .105)]
+        if s.gaya == 'dio': import dio; T = dio.BADAN; o += dio.lipatan(a, z)
+        else: T = [(.60, .245, .185), (.70, .262, .20), (.85, .262, .20), (1.0, .258, .185), (1.10, .235, .165), (1.17, .175, .135), (1.215, .11, .105)]
         z = max(T[0][0], min(T[-1][0], z))
         for i in range(len(T)-1):
             if T[i][0] <= z <= T[i+1][0]: break
@@ -93,12 +96,14 @@ class Tokoh:
         return mesh(vs, [(j*(n+1)+i, j*(n+1)+i+1, (j+1)*(n+1)+i+1, (j+1)*(n+1)+i) for j in range(k) for i in range(n)], m, s.badan, 180)
 
     def bangun_badan(s):
-        g, B = s.g, s.badan; baju = mat(g['baju'], .62); n, k = 72, 40; zs = [.60+.615*j/k for j in range(k+1)]
+        g, B = s.g, s.badan; dd = s.gaya == 'dio'
+        if dd: import dio
+        baju = dio.kain(g['baju']) if dd else mat(g['baju'], .62); n, k = (220, 130) if dd else (72, 40); zs = [.60+.615*j/k for j in range(k+1)]
         vs = [s.torso(2*pi*i/n, .60, -.03) + Vector((0, 0, .015)) for i in range(n)]+[s.torso(2*pi*i/n, z) for z in zs for i in range(n)]
         mesh(vs, [(j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i) for j in range(k+1) for i in range(n)]+[tuple(range(n)), tuple((k+1)*n+i for i in range(n))], baju, B, 50)
-        P = [s.torso(2*pi*i/n, .605, .004) for i in range(n)]; c = selang(P, [.012]*n, baju, B); c.data.splines[0].use_cyclic_u = True
+        P = [s.torso(2*pi*i/n, .605, .004) for i in range(n)]; c = selang(P, [.0055 if dd else .012]*n, baju, B); c.data.splines[0].use_cyclic_u = True
         # pinggul
-        cel = mat(g['celana'], .8); s.pinggul = hull([(x*.215*Co(a), y, z) for a in (0,) for x in (-1, 1) for y in (-.13, .13) for z in (.50 if s.gaya != 'dio' else .545, .66)], cel, B, .06)
+        cel = mat(g['celana'], .8); s.pinggul = hull([(x*(.195 if s.gaya == 'dio' else .215)*Co(a), y, z) for a in (0,) for x in (-1, 1) for y in ((-.105, .105) if s.gaya == 'dio' else (-.13, .13)) for z in (.50 if s.gaya != 'dio' else .585, .66)], cel, B, .06)
         cyl(.082, .2, (0, 0, 1.17), s.k, B, 0, n=32)
         put = mat('white', .6)
         if s.gaya == 'dio': import dio; return dio.baju(s)
@@ -234,8 +239,11 @@ class Tokoh:
         else:
             for i, y in enumerate((.040, .013, -.014, -.040)): add(kapsul((.115, y, .012), (.075, y, .058), .0225, k, E, .021))
             if bentuk == 'jempol': add(kapsul((.05, .05, .01), (.052, .150, .0), .028, k, E, .026))
+            if bentuk == 'jempol' and s.gaya == 'dio': add(ball(.0165, (.052, .160, -.0145), mat('#F6D3BC', .3, 0, .4), E, 3, (.95, 1.15, .75)))
+            if bentuk == 'jempol': pass
             elif bentuk == 'tunjuk': add(kapsul((.10, .040, .0), (.225, .045, 0), .0235, k, E, .021)); add(kapsul((.05, .045, .04), (.10, .03, .065), .025, k, E))
             else: add(kapsul((.045, .05, .03), (.10, .035, .066), .025, k, E))
+        if s.gaya == 'dio' and sg > 0: import dio; dio.jam(s, E)
         return E
 
     # ---------------------------------------------------------------- pose
@@ -248,23 +256,30 @@ class Tokoh:
         s.sementara = []; AKTIF[0] = s.gaya == 'dio'; g = s.g; a = s.sementara; rad = lambda r: [math.radians(x) for x in r]
         if s.gaya == 'dio': import dio
         s.akar.location.z = angkat; s.badan.location = pinggul; s.badan.rotation_euler = rad(condong); s.badan.scale = (1/math.sqrt(gepeng), 1/math.sqrt(gepeng), gepeng); s.kpl.rotation_euler = rad(kepala_rot)
-        s.wajah(**wj); AKTIF[0] = False; baju, cel = mat(g['baju'], .62), mat(g['celana'], .8); pj = g['lengan'] == 'panjang'
+        s.wajah(**wj); AKTIF[0] = False; DD = s.gaya == 'dio'; baju, cel = (dio.kain(g['baju']), dio.kain(g['celana'], .8, 500, .12)) if DD else (mat(g['baju'], .62), mat(g['celana'], .8)); pj = g['lengan'] == 'panjang'
         for sg, h, sk, bt, jp in ((-1, ki, siku_ki, bentuk_ki, jempol_ki), (1, ka, siku_ka, bentuk_ka, jempol_ka)):
             A = Vector((sg*.205, 0, 1.095)); e, b = sendi(A, h, .27, .27, sk); P = lentur(A, e, b); n = len(P)
-            a.append(selang(P, [.056-.010*i/(n-1) for i in range(n)], s.k, s.badan))
+            a.append(selang(P, [.056-(.006 if s.gaya == 'dio' else .010)*i/(n-1) for i in range(n)], s.k, s.badan))
             L = [0];
             for p, q in zip(P, P[1:]): L.append(L[-1]+(q-p).length)
-            uj = L[-1]*(.94 if pj else .50); Q = [p for p, l in zip(P, L) if l < uj]; i = len(Q); Q.append(P[i-1].lerp(P[i], (uj-L[i-1])/(L[i]-L[i-1]))); m = len(Q)
-            R = [(.088 if not pj else .084)+(.004 if not pj else -.018)*j/(m-1) for j in range(m)]; a.append(ball(R[0]*1.0, A, baju, s.badan)); a.append(selang(Q, R, baju, s.badan))
+            uj = L[-1]*(.94 if pj else .47 if DD else .50); Q = [p for p, l in zip(P, L) if l < uj]; i = len(Q); Q.append(P[i-1].lerp(P[i], (uj-L[i-1])/(L[i]-L[i-1]))); m = len(Q)
+            R = [(.088 if not pj else .084)+(.004 if not pj else -.018)*j/(m-1) for j in range(m)]
+            if DD: Q = [di_(P, L, uj*j/27) for j in range(28)]; m = 28; R = [.0845-.0075*j/27+.0022*S(j*1.15)*max(0, min(1, (j-3)/8))*max(0, min(1, (26-j)/6)) for j in range(m)]
+            a.append(ball(R[0]*1.0, A, baju, s.badan)); a.append(selang(Q, R, baju, s.badan))
             def di(l): k = max(1, next((x for x, y in enumerate(L) if y >= l), n-1)); return P[k-1].lerp(P[k], (l-L[k-1])/(L[k]-L[k-1]))
             u = (Q[-1]-Q[-2]).normalized()
-            if s.gaya == 'dio': a.append(selang([di(uj-.014), di(uj-.004)], [R[-1]+.003]*2, mat('white', .6), s.badan))
+            if s.gaya == 'dio': a.append(selang([di(uj-.007), di(uj-.001)], [R[-1]+.0022]*2, mat('white', .6), s.badan)); [a.append(selang([di(uj-h), di(uj-h+.0022)], [R[-1]+.0012]*2, mat('#0F2759', .7), s.badan)) for h in (.030, .036)]
             if pj: a.append(selang([Q[-1]-u*.03, Q[-1]+u*.012], [R[-1]+.006]*2, mat('white', .55), s.badan))
             s.tangan(b, b-P[-3], jp, bt, sg)
         M = Matrix.Translation(Vector(pinggul)) @ s.badan.rotation_euler.to_matrix().to_4x4()
         for sg, f, ar in ((-1, kaki_ki, arah_ki), (1, kaki_ka, arah_ka)):
             A = M @ Vector((sg*.112, 0, .60)); F = Vector(f)+Vector((0, 0, .11)); kk = .347 if s.gaya == 'dio' else .275; e, b = sendi(A, F, kk, kk, lutut); P = lentur(A, e, b); n = len(P)
-            D = s.gaya == 'dio'; tp = .042 if D else .018; a.append(selang(P, [.112-tp*i/(n-1) for i in range(n)], cel, s.akar)); u = (P[-1]-P[-2]).normalized(); a.append(selang([P[-1]-u*(.03 if D else .045), P[-1]+u*(.012 if D else 0)], [.074 if D else .099]*2, cel, s.akar))
+            D = s.gaya == 'dio'; tp = .042 if D else .018; LL = [0]
+            for p, q in zip(P, P[1:]): LL.append(LL[-1]+(q-p).length)
+            if D:                                                            # celana chino: kerut di lutut dan mata kaki, lipatan setrika, jahitan samping
+                P = [di_(P, LL, LL[-1]*j/59) for j in range(60)]; n = 60; RR = [.112-.010*max(0, 1-j/9)-.040*(j/59)**.9+.0026*S(j*1.5)*max(0, min(1, (j-44)/8))+.0016*S(j*1.1)*math.exp(-((j-30)/5)**2) for j in range(60)]; a.append(selang(P, RR, cel, s.akar, 10)); jt = mat('#B9A78C', .8)
+                a.append(selang([p+Vector((0, -q-.0004, 0)) for p, q in zip(P[6:50], RR[6:50])], [.0022]*44, cel, s.akar, 2)); a.append(dio.jahit([p+Vector((sg*q, 0, 0)) for p, q in zip(P[2:], RR[2:])], jt, s.akar, .0014)); a.append(dio.jahit([P[1+j]+Vector((sg*RR[1+j]*Co(.95-.085*j), -RR[1+j]*S(.95-.085*j), 0)) for j in range(11)], jt, s.akar, .0014))
+            else: a.append(selang(P, [.112-tp*i/(n-1) for i in range(n)], cel, s.akar)); u = (P[-1]-P[-2]).normalized(); a.append(selang([P[-1]-u*(.03 if D else .045), P[-1]+u*(.012 if D else 0)], [.074 if D else .099]*2, cel, s.akar))
             E = empty(f, parent=s.akar); E.rotation_euler = rad(ar); a.append(E); sp = mat(g['sepatu'], .5)
             if D: dio.sepatu(s, E); continue
             sl = lambda z0, z1, w, m, bv: hull([(w*Co(t)*(1 if S(t) < 0 else .92), -.055+(.165 if S(t) < 0 else .14)*S(t)*w/.085, z) for t in (2*pi*i/28 for i in range(28)) for z in (z0, z1)], m, E, bv)
