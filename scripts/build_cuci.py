@@ -37,9 +37,9 @@ for k in range(int(DUR/st)-3):
     if e in(0,5):put(m,t,bass(r),.12)
     if not sains:put(m,t,shaker(),.017)
     if e==0:put(m,t,pad(tr,2.9),.05 if sains else .025)
-put(s,0,thud(),.3)
-for a in(0,.62,1.2,1.78,2.35,39.7,40.3,40.95,41.55):put(s,a,karet(),.055)   # pipi ditarik
-for a in(.35,.9,1.5,2.1):put(s,a,noise(.07,2000,7000)*np.exp(-tt(.07)*50),.07) # retak
+put(s,0,thud(),.22)
+for a in(0,.62,1.2,1.78,2.35,39.7,40.3,40.95,41.55):put(s,a,karet(),.03)   # pipi ditarik
+for a in(.35,.9,1.5,2.1):put(s,a,noise(.07,2000,7000)*np.exp(-tt(.07)*50),.05) # retak
 put(s,3.02,boing(),.2);put(s,3.0,pop(82),.14)                         # jepitan lepas
 for a in(4.0,4.7):put(s,a,pop(74),.12)
 put(s,3.8,ding(),.07)
