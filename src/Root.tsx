@@ -1,3 +1,4 @@
+import { Cocok, cocokMeta } from "./cocok/Cocok";
 import { Niacinamide, niacinamideMeta } from "./niacinamide/Niacinamide";
 import { Belang, belangMeta } from "./belang/Belang";
 import { Foundation, foundationMeta } from "./foundation/Foundation";
@@ -62,5 +63,8 @@ export const RemotionRoot: React.FC = () => (
     {/* Niacinamide 5% vs 10%, 61 dtk. python3 scripts/build_niacinamide.py dulu, render --gl=swangle */}
     <Composition id="Niacinamide" component={Niacinamide} {...niacinamideMeta} width={1080} height={1920} />
     <Composition id="Niacinamide60" component={Niacinamide} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={niacinamideMeta.durationInFrames * 2} width={1080} height={1920} />
+    {/* Skincare sama, hasil beda, 58 dtk. python3 scripts/build_cocok.py dulu, render --gl=swangle */}
+    <Composition id="Cocok" component={Cocok} {...cocokMeta} width={1080} height={1920} />
+    <Composition id="Cocok60" component={Cocok} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={cocokMeta.durationInFrames * 2} width={1080} height={1920} />
   </>
 );

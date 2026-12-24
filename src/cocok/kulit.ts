@@ -1,0 +1,53 @@
+import * as THREE from "three";
+import { random } from "remotion";
+import { bell, halus, kanvasTex, kotak, lerp, mesh, pantul, putar, ss, trek } from "../foundation/alat";
+import { Muka, V, bentukHati, bola, buatMuka, kedip, permen } from "./lucu";
+import { W } from "./waktu";
+
+const PX = 1.3; // jarak tengah tiap potongan kulit dari tengah layar
+export const JATUH = 20.75; // bahan mendarat
+/** Dua potongan kulit bersebelahan: kiri kulit teman, kanan kulit kamu. Sebum -> lapisan pelindung -> sensitivitas */
+export const buatKulit = (r: THREE.WebGLRenderer, cam: THREE.PerspectiveCamera, lampu: (s: THREE.Scene) => void) => {
+  const s = new THREE.Scene(); lampu(s); const C = new THREE.Color(), hati = bentukHati(), emas = permen("#FFC43A", 0.08, 0.35), emas2 = new THREE.MeshPhysicalMaterial({ color: "#FFD25A", roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.88, emissive: "#FFB52E", emissiveIntensity: 0.4 });
+  const air = permen("#5CC4F5", 0.08, 0.35);
+  const blok = [-1, 1].map((k) => {
+    const kamu = k > 0, g = new THREE.Group(); g.position.x = k * PX; s.add(g);
+    const dermis = kanvasTex(512, 640, (c) => { const q = c.createLinearGradient(0, 0, 0, 640); q.addColorStop(0, "#F7A9B6"); q.addColorStop(1, "#E77F9A"); c.fillStyle = q; c.fillRect(0, 0, 512, 640); for (let i = 0; i < 46; i++) { c.fillStyle = i % 2 ? "rgba(255,255,255,.14)" : "rgba(200,70,110,.12)"; c.beginPath(); c.arc(random(`dx${i}`) * 512, random(`dy${i}`) * 640, 8 + random(`dr${i}`) * 26, 0, 7); c.fill(); } });
+    const mD = new THREE.MeshPhysicalMaterial({ map: dermis, roughness: 0.45, clearcoat: 0.6, emissive: "#fff", emissiveMap: dermis, emissiveIntensity: 0.15 }); mesh(kotak(2.4, 2.75, 1.3, 0.16), mD, [0, -1.3, -0.1], g);
+    const mE = new THREE.MeshPhysicalMaterial({ color: "#FBD2C3", roughness: 0.4, clearcoat: 0.7 }); mesh(kotak(2.4, 1.72, 1.2, 0.12), mE, [0, 0.86, -0.12], g); const mA = new THREE.MeshPhysicalMaterial({ color: "#FFE8D8", roughness: 0.3, clearcoat: 0.9 }); mesh(kotak(2.44, 0.2, 1.42, 0.09), mA, [0, 1.76, -0.08], g);
+    // saluran pori
+    mesh(new THREE.CapsuleGeometry(0.235, 2.7, 12, 28), permen("#C9486F", 0.4, 0.1), [0, 0.35, 0.36], g).scale.z = 0.7; mesh(new THREE.TorusGeometry(0.235, 0.07, 14, 40), permen("#FFC0B4", 0.3), [0, 1.84, 0.3], g, [Math.PI / 2, 0, 0]); mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.03, 32), permen("#8E2B4C", 0.5, 0.1), [0, 1.85, 0.3], g);
+    // sel kulit pelindung (bata) dengan wajah
+    const bata: { m: THREE.Group; x: number; y: number; w: number; mu: Muka | null; i: number }[] = []; const mB = [permen("#FFC9B8", 0.22, 0.16), permen("#FFB9AE", 0.22, 0.16), permen("#FFD6BF", 0.22, 0.16)]; [0.3, 0.8, 1.3].forEach((y, b) => [-0.94, -0.5, 0.5, 0.94].forEach((x, j) => { const m = new THREE.Group(); g.add(m); const w = 0.415; mesh(kotak(w, 0.45, 0.34, 0.13), mB[(b + j) % 3], [0, 0, 0], m); bata.push({ m, x, y, w, mu: buatMuka(m, [0, 0, 0.17], 0.27), i: b * 4 + j }); }));
+    // kelenjar minyak
+    const kel = new THREE.Group(); kel.position.set(0, -1.22, 0.62); g.add(kel); const R = kamu ? 0.78 : 0.52; for (let i = 0; i < 13; i++) { const a = (i / 12) * Math.PI * 2; const m = mesh(bola, emas, i < 12 ? [Math.cos(a) * R * 0.66, Math.sin(a) * R * 0.56, -0.1 + 0.05 * (i % 2)] : [0, 0, 0], kel); m.scale.setScalar(i < 12 ? R * 0.42 : R * 0.86); if (i === 12) m.scale.z = R * 0.6; } const mk = buatMuka(kel, [0, 0.02, R * 0.6 + 0.0], R * 0.95);
+    const tetes = Array.from({ length: kamu ? 12 : 3 }, () => mesh(bola, emas, [0, 0, 0], g)); const genang = mesh(bola, emas2, [0, 1.86, 0.25], g); const leleh = kamu ? [-0.75, 0.62, 0.98].map((x) => { const q = mesh(new THREE.CapsuleGeometry(0.075, 0.5, 8, 18), emas2, [x, 1.5, 0.66], g); return q; }) : [];
+    // perisai pelindung
+    const mP = new THREE.MeshPhysicalMaterial({ color: "#7FE6DF", roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.4, depthWrite: false, emissive: "#46CFC6", emissiveIntensity: 0.4, side: THREE.DoubleSide }); const per = (kamu ? [[-1.12, -0.52], [-0.22, 0.34], [0.72, 1.12]] : [[-1.16, 1.16]]).map(([a, b]) => { const n = 40, pts = (rr: number) => Array.from({ length: n + 1 }, (_, i) => { const x = lerp(a, b, i / n); return new THREE.Vector2(x, rr + 0.32 * (1 - (x / 1.25) ** 2)); }); const q = new THREE.Shape([...pts(2.13), ...pts(1.98).reverse()]); const m = mesh(new THREE.ExtrudeGeometry(q, { depth: 1.1, bevelEnabled: true, bevelSize: 0.035, bevelThickness: 0.035, bevelSegments: 3 }), mP, [0, 0, -0.5], g, undefined, false); m.renderOrder = 6; return m; });
+    // butir air
+    const butir = Array.from({ length: 5 }, (_, i) => { const q = new THREE.Group(); g.add(q); mesh(putar([[0, -0.15], [0.09, -0.125], [0.145, -0.04], [0.135, 0.04], [0.08, 0.13], [0.03, 0.21], [0, 0.25]], 28), air, [0, 0, 0], q); const m = buatMuka(q, [0, -0.02, 0.135], 0.2); return { q, m, x: [-0.72, 0.5, -0.3, 0.9, 0.12][i], i }; });
+    // bahan yang datang: segi enam ungu berwajah
+    const hx = new THREE.Shape(); for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832 + Math.PI / 6; i ? hx.lineTo(Math.cos(a), Math.sin(a)) : hx.moveTo(Math.cos(a), Math.sin(a)); } hx.closePath(); const hg = new THREE.ExtrudeGeometry(hx, { depth: 0.3, bevelEnabled: true, bevelSize: 0.18, bevelThickness: 0.18, bevelSegments: 8 }); hg.translate(0, 0, -0.15); const bahan = new THREE.Group(); g.add(bahan); mesh(hg, permen("#9B7BEA", 0.18, 0.3), [0, 0, 0], bahan).scale.setScalar(0.33); const mb = buatMuka(bahan, [0, 0.02, 0.12], 0.46);
+    const tanda = Array.from({ length: 4 }, (_, i) => { const q = new THREE.Group(); g.add(q); if (kamu) { const m = permen("#F2385F", 0.2, 0.4); mesh(new THREE.CapsuleGeometry(0.055, 0.19, 8, 16), m, [0, 0.12, 0], q); mesh(bola, m, [0, -0.13, 0], q).scale.setScalar(0.065); } else mesh(hati, permen("#FF6F9F", 0.2, 0.4), [0, 0, 0], q).scale.setScalar(0.13); return { q, i }; });
+    return { g, kamu, mA, mE, bata, kel, mk, tetes, genang, leleh, per, mP, butir, bahan, mb, tanda };
+  });
+  const K = [[15.9, 17, -0.3, 0.1], [17, 21.8, -0.28, 0.05], [18.1, 21.6, -0.28, -0.05], [18.9, 21.2, -0.1, 0.04], [20.1, 21.2, -0.1, -0.04], [21, 21.4, 0.05, 0.03], [23, 21, 0.05, 0]];
+  return (t: number) => {
+    const [d, y, a] = trek(K, t); cam.position.set(Math.sin(a) * d, y + d * 0.13, Math.cos(a) * d); cam.lookAt(0, y, 0); cam.updateMatrixWorld();
+    blok.forEach((b, n) => {
+      b.g.position.y = 0.05 * Math.sin(t * 1.1 + n * 2); const lp = halus(t, W.lapisan, W.lapisan + 0.7), sn = halus(t, JATUH, JATUH + 0.5) * (b.kamu ? 1 : 0), dt = b.kamu ? 1 : 0;
+      // sebum
+      const ak = bell(t, 16.2, 18.6, 0.4); b.kel.scale.set(1 + 0.05 * Math.sin(t * 9 + n) * ak, 1 - 0.05 * Math.sin(t * 9 + n) * ak, 1); b.mk.rasa(1, b.kamu ? ak * 0.9 : 0, kedip(t, n));
+      const gn = halus(t, b.kamu ? 17.0 : 17.6, 18.3); b.genang.scale.set((b.kamu ? 1.05 : 0.33) * gn + 0.001, (b.kamu ? 0.17 : 0.09) * gn + 0.001, (b.kamu ? 0.6 : 0.3) * gn + 0.001); b.genang.position.set(0, 1.86, 0.2); b.leleh.forEach((m, i) => { const q = halus(t, 17.3 + i * 0.18, 18.5 + i * 0.18); m.scale.set(q + 0.001, 0.05 + q * (0.8 + 0.25 * i), q + 0.001); m.position.y = 1.82 - 0.3 * q * (0.8 + 0.25 * i); });
+      b.tetes.forEach((m, i) => { const pr = b.kamu ? 1.5 : 1.9, u0 = (t - 16.35) / pr - i / b.tetes.length, nn = Math.floor(u0), u = u0 - nn; const ada = nn >= 0; const yy = lerp(-0.95, 2.05, u); const k = ss(u, 0, 0.12) * (1 - ss(u, 0.88, 1)) * (1 - ss(t, 18.4, 19)); m.visible = ada; m.position.set((b.kamu ? 0.07 : 0.02) * Math.sin(i * 5 + u * 9), yy, 0.52); m.scale.setScalar(Math.max(0.001, k * (b.kamu ? 0.13 + 0.03 * Math.sin(i * 3) : 0.1))); });
+      // lapisan pelindung
+      const buka = halus(t, 15, W.lapisan - 0.1) * 0 + halus(t, W.lapisan + 0.1, W.lapisan + 0.9) * dt; b.bata.forEach(({ m, x, y: y0, mu, i }) => { const gy = Math.sin(i * 7.3), gx = Math.cos(i * 4.1), nyut = 1 + 0.02 * Math.sin(t * 2.4 + i); const lom = b.kamu ? 0 : 0.05 * Math.max(0, Math.sin((t - W.lapisan) * 6 - i * 0.5)) * bell(t, W.lapisan, 20.2, 0.3); m.position.set(x + buka * gx * 0.045, y0 + buka * gy * 0.055 + lom, 0.5); m.rotation.z = buka * gy * 0.26 + sn * 0.05 * Math.sin(t * 8 + i); const kc = 1 - buka * 0.14; m.scale.set(kc * nyut, kc * nyut, 1); mu!.rasa(b.kamu ? lerp(0.6, 0.2, buka) : lerp(0.6, 1, lp), b.kamu ? Math.max(buka * (i % 3 === 0 ? 0.55 : 0), sn) : 0, kedip(t, i + n * 5), b.kamu ? Math.max(buka, sn) : 0); });
+      b.per.forEach((m, i) => { const q = pantul(t, W.lapisan + 0.25 + i * 0.1, 0.8) * (1 - halus(t, 20.25, 20.55)); m.visible = q > 0.01; m.scale.set(1, Math.max(0.001, q), Math.max(0.001, q)); m.position.y = (1 - q) * 1.9 + (b.kamu ? 0.03 * Math.sin(t * 3 + i * 2) : 0); m.rotation.z = b.kamu ? (i - 1) * -0.05 + 0.02 * Math.sin(t * 2 + i) : 0; });
+      b.butir.forEach(({ q, m, x, i }) => { const h = bell(t, W.lapisan + 0.3, 20.6, 0.3); if (b.kamu) { const u0 = (t - W.lapisan - 0.35) / 1.5 - i / 5, u = u0 - Math.floor(u0), k = u0 > 0 ? ss(u, 0, 0.15) * (1 - ss(u, 0.85, 1)) * h : 0; q.visible = k > 0.01; const cx = [-0.4, 0.44, -0.4, 0.44, 0.44][i]; q.position.set(cx + 0.06 * Math.sin(u * 9 + i), lerp(0.5, 3.0, u), 0.78); q.scale.setScalar(Math.max(0.001, k * 1.15)); m.rasa(0.3, 0.8, 1, 1); } else { const k = pantul(t, W.lapisan + 0.45 + i * 0.08, 0.7) * h; q.visible = k > 0.01 && i < 4; q.position.set([-0.72, 0.72, -0.72, 0.72][i % 4], [0.55, 0.55, 1.05, 1.05][i % 4] + 0.06 * Math.abs(Math.sin(t * 3 + i)), 0.78); q.scale.setScalar(Math.max(0.001, k * 1.15)); m.rasa(1, 0, kedip(t, i)); } });
+      // sensitivitas
+      const u = Math.min(1, Math.max(0, (t - JATUH + 0.6) / 0.6)), td = t - JATUH, sq = td > 0 ? Math.exp(-td * 6) * Math.cos(td * 18) * 0.22 : 0; b.bahan.visible = t > JATUH - 0.6; b.bahan.position.set(0, lerp(6, 2.36, u * u) + (td > 0.5 && !b.kamu ? 0.06 * Math.abs(Math.sin(td * 5)) : 0), 0.4); b.bahan.rotation.set(0, (1 - u) * 3, b.kamu ? 0.1 * Math.sin(td * 7) * ss(td, 0.2, 0.6) : 0.05 * Math.sin(t * 2)); b.bahan.scale.set(1 + sq, 1 - sq, 1 + sq); b.mb.rasa(1, b.kamu ? sn * 0.7 : 0, kedip(t, 3 + n), b.kamu ? sn : 0);
+      const dn = sn * (0.75 + 0.25 * Math.sin(td * 7)); b.mA.color.set("#FFE8D8").lerp(C.set("#F2526E"), dn * 0.85); b.mE.color.set("#FBD2C3").lerp(C.set("#F47C8C"), dn * 0.7);
+      b.tanda.forEach(({ q, i }) => { const u1 = (t - JATUH - 0.15 - i * 0.16) / 1.5, k = u1 > 0 && u1 < 1.2 ? pantul(u1, 0, 0.35) * (1 - ss(u1, 0.85, 1.2)) : 0; q.visible = k > 0.01; q.position.set([-0.92, 0.92, -0.6, 0.62][i], 2.25 + [0.1, 0.1, 0.75, 0.75][i] + 0.25 * Math.max(0, u1), 0.55); q.rotation.z = [-1, 1, -1, 1][i] * -0.18; q.scale.setScalar(Math.max(0.001, k * 1.25)); });
+    }); void V; r.render(s, cam);
+  };
+};
