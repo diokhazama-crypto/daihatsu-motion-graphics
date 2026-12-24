@@ -1,4 +1,4 @@
-"""Daihatsu Sigra 1.2 R penyegaran 2026 (putih, atap hitam). Dibangun seluruhnya dari kode.
+"""Daihatsu Sigra 1.2 R penyegaran 2026 (putih polos). Dibangun seluruhnya dari kode.
 
     from mobil_sigra import sigra
     G = sigra((0, 0, 0), rot=-38, scale=1.38, steer=18, plate='SIGRA', lights=2)
@@ -244,8 +244,8 @@ def kabin(G, B):
     box((.02, .20, .055), (.26, 0, 1.36), B['hitam'], G, .012)
 
 # ------------------------------------------------------------------ mobil
-def sigra(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, plate='SIGRA', lights=0, atap='hitam'):
-    """color None = putih; atap 'hitam' (dua warna, versi 2026) atau 'bodi' (sewarna bodi)"""
+def sigra(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, plate='SIGRA', lights=0, atap='bodi'):
+    """color None = putih; atap 'bodi' (putih polos, sewarna bodi) atau 'hitam' (dua warna)"""
     G = empty(loc, rot, scale, parent); lp = lights
     cat = bahan('cat', color or '#E2E5E9', .20, 0, 1, gelap=True); pn = bahan('piano', '#07080A', .10, 0, 1, gelap=True); sat = bahan('satin', '#14161A', .42); atp = pn if atap == 'hitam' else cat
     B = dict(hitam=bahan('hitam', '#0B0C0E', .6), krom=bahan('krom', '#F1F4F7', .10, .55, 1), poles=bahan('poles', '#DDE1E6', .20, .45, .6), velg=bahan('velg', '#101216', .22, .2, .8), karet=bahan('karet', '#17181B', .78), cakram=bahan('cakram', '#8D939B', .32, .9),
@@ -286,11 +286,11 @@ def sigra(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, plate
         c1 = lambda T, lo, hi: T[(T[:, 2] <= hi) & (T[:, 2] >= lo)]
         P([sb(.862, -.216), c1(d2, zs-.01, sab(-.216)), S([(-.222, zs), (.815, zs)]), c1(d1, zs-.01, sab(.86))[::-1]], cat)
         jd = gabung(S([(.60, 1.070), (.625, 1.095), rl(.45, .078), rl(.25, .070), rl(.10, .058), rl(-.04, .050), rl(-.135, .048)], True), S([rl(-.135, .048), (-.142, 1.120)]), S([(-.142, 1.120), (.20, 1.095), (.60, 1.070)], True))
-        P([sb(.862, -.216), c1(d2, sab(-.216), 2)[::-1], rail[(rail[:, 0] > -.205)][::-1]], atp, [jd]); P(jd, kaca('samping', '#BAC5CA'), off=-.012, bibir=.0, roll=.002, gap=-.004)
+        P([sb(.862, -.216), c1(d2, sab(-.216), 2)[::-1], rail[(rail[:, 0] > -.205)][::-1]], pn, [jd]); P(jd, kaca('samping', '#BAC5CA'), off=-.012, bibir=.0, roll=.002, gap=-.004)
         # pintu tengah
         P([sb(-.226, -1.168), c1(d3, 0, sab(-1.17)), d3b[1:], S([(-.885, zs), (-.222, zs)]), c1(d2, zs-.01, sab(-.22))[::-1]], cat)
         jt = gabung(S([(-.295, 1.128), rl(-.290, .048), rl(-.60, .048), rl(-.965, .050)]), S([rl(-.965, .050), (-1.02, 1.31), (-1.095, 1.182)], True), S([(-1.095, 1.182), (-.70, 1.150), (-.295, 1.128)], True))
-        P([sb(-.226, -1.158), c1(d3, sab(-1.16), 2)[::-1], rail[(rail[:, 0] <= -.21) & (rail[:, 0] > -1.02)][::-1], c1(d2, sab(-.22), 2)], atp, [jt]); P(jt, kaca('samping', '#BAC5CA'), off=-.012, bibir=0, roll=.002, gap=-.004)
+        P([sb(-.226, -1.158), c1(d3, sab(-1.16), 2)[::-1], rail[(rail[:, 0] <= -.21) & (rail[:, 0] > -1.02)][::-1], c1(d2, sab(-.22), 2)], pn, [jt]); P(jt, kaca('samping', '#BAC5CA'), off=-.012, bibir=0, roll=.002, gap=-.004)
         P([S([(-.845, 1.150), rl(-.815, .046)]), S([rl(-.785, .046), (-.812, 1.150)])], sat, off=-.006, bibir=.004, bulat=.001, roll=.002)
         # panel belakang (D-pilar) + kaca kecil
         lb = gabung(K('r', [(.612, 1.105), (.668, 1.112)]), S([(-1.80, 1.085), (-1.745, 1.040), (-1.760, .90), (-1.820, .775)], True))
@@ -298,7 +298,7 @@ def sigra(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, plate
         jkf = gabung(S([(-1.066, 1.455), (-1.24, 1.433), (-1.44, 1.394), (-1.600, 1.312), (-1.645, 1.262), (-1.605, 1.200)], True), S([(-1.605, 1.200), (-1.42, 1.166), (-1.193, 1.156)], True), S([(-1.193, 1.156), (-1.12, 1.30), (-1.066, 1.455)], True))
         pjb = K('r', [(.555, 1.448), (.585, 1.33), (.605, 1.20), (.612, 1.105)], True)
         P([rail[(rail[:, 0] <= -1.02)], pjb[1:], lb[1:], S([(-1.820, .775), (-1.76, .66), (-1.655, .560), (-1.575, .500)], True), S(lkg(RW, 149, 62)), S(lkg(RW, 62, 62, AR+.028)), d3[::-1]], cat, [jkf])
-        P(jkf, pn if atap == 'hitam' else sat, [jk], off=-.001, bibir=.012); P(jk, kaca('samping', '#BAC5CA'), off=-.006, bibir=0, roll=.002, gap=-.004)
+        P(jkf, pn, [jk], off=-.001, bibir=.012); P(jk, kaca('samping', '#BAC5CA'), off=-.006, bibir=0, roll=.002, gap=-.004)
         # lapisan dalam pintu: menutup celah supaya cahaya tidak bocor ke kabin
         P([sb(.80, -1.10), S([(-1.10, .75), (-.84, .30), (.76, .30)])], B['dasbor'], off=-.040, bibir=0, g=.05); P(S([(-.165, 1.05), rl(-.165, .02), rl(-.265, .02), (-.265, 1.05)]), ht, off=-.030, bibir=0, g=.04)
         P(S([rl(-.985, .03), (-1.10, 1.10), (-1.20, 1.12), rl(-1.075, .03)]), ht, off=-.030, bibir=0, g=.04)
@@ -308,7 +308,7 @@ def sigra(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, plate
         # gagang pintu hitam + tutup bensin (kiri)
         for x, z in ((-.10, .955), (-1.045, .998)):
             Q = [titik('s', x+dx, z+.004-.03*dx, o, sg)[0] for dx, o in ((.100, .004), (.092, .022), (.05, .031), (0, .033), (-.05, .031), (-.092, .022), (-.100, .004))]
-            selang(catmull(Q, 8), [.0150]*49, pn if atap == 'hitam' else cat, G); P(S([(x+.070*math.cos(a), z-.004+.027*math.sin(a)-.002*math.cos(a)) for a in np.linspace(0, 2*math.pi, 30)[:-1]]), bahan('cekung', '#8F959C' if not color else color, .4, 0, .5), off=.0012, bibir=0, roll=.001, g=.012)
+            selang(catmull(Q, 8), [.0150]*49, pn, G); P(S([(x+.070*math.cos(a), z-.004+.027*math.sin(a)-.002*math.cos(a)) for a in np.linspace(0, 2*math.pi, 30)[:-1]]), bahan('cekung', '#8F959C' if not color else color, .4, 0, .5), off=.0012, bibir=0, roll=.001, g=.012)
         if sg > 0: c = S([(-1.415+.075*math.copysign(abs(math.cos(a))**.6, math.cos(a)), .925+.068*math.copysign(abs(math.sin(a))**.6, math.sin(a))) for a in np.linspace(0, 2*math.pi, 48)[:-1]]); ikut(c+normal(c)*-.0005, .0022, ht, G, 1, True)
         # ---- spion
         p0, _ = titik('s', .655, 1.075, 0, sg); M_ = empty((.665, sg*.875, 1.118), 0, 1, G); M_.rotation_euler = (math.radians(sg*4), 0, math.radians(-sg*10))
@@ -317,7 +317,7 @@ def sigra(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, plate
             f = math.pi*i/24
             for k in range(40):
                 a = 2*math.pi*k/40; u = -math.cos(f); sp = lambda t, e: math.copysign(abs(t)**e, t); r = math.sin(f)**.55; w = 1-.22*max(0, u)-.10*max(0, -u); cx = sp(math.cos(a), .8); V.append(((.075 if cx > 0 else .035)*cx*r*w, sg*(.118*u), .070*sp(math.sin(a), .8)*r*w+.008*u))
-        mesh(V, [(i*40+k, i*40+(k+1) % 40, (i+1)*40+(k+1) % 40, (i+1)*40+k) for i in range(24) for k in range(40)], pn if atap == 'hitam' else cat, M_, 180, 1e-5)
+        mesh(V, [(i*40+k, i*40+(k+1) % 40, (i+1)*40+(k+1) % 40, (i+1)*40+k) for i in range(24) for k in range(40)], pn, M_, 180, 1e-5)
         kotak_ = [(-.0365-.0006*(1-abs(a)), sg*(.004+.098*a), .052*b+.006*a) for a, b in ((-.92, -.7), (-.8, -.95), (.75, -.78), (.95, -.5), (.95, .55), (.75, .82), (-.8, .95), (-.92, .7))]; mesh(kotak_, [tuple(range(8))], bahan('cermin', '#C8D6DE', .03, 1), M_)
         selang([Vector((.066-.03*(i/10)**2*1.2, sg*(-.03+.135*i/10), -.012+.006*i/10)) for i in range(11)], [.0065]*11, krl, M_, 4); hull([Vector((x, sg*y, z)) for x in (.63, .70) for y, z in ((.765, 1.035), (.752, 1.085), (.84, 1.07), (.84, 1.095))], pn, G, .008)
 
@@ -388,7 +388,7 @@ def sigra(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, plate
     panel(KEL, kembar(bb), cat, G, bulat=.007, roll=.008, bibir=.05)
     pita('r', [(0, .288), (.45, .290), (.66, .300), (.735, .335)], [(0, .318), (.45, .320), (.66, .330), (.745, .358)], pn, G, off=.0015, bibir=.003); pita('r', [(0, .172), (.55, .172), (.72, .180)], [(0, .203), (.55, .207), (.74, .211)], ht, G, off=-.016)
     for s in SG: pita('r', [(.50, .345), (.68, .357)], [(.50, .366), (.68, .378)], bahan('reflek', '#C20E18', .2, 0, 1, .15), G, off=.002, sg=s, bibir=.003, halus=False); p, n = titik('r', .30, .385, .0006, s); o = cyl(.0105, .0016, p, bahan('sensor', '#C9CDD2', .4), G, .0005, n=28); o.rotation_euler = n.to_track_quat('Z', 'Y').to_euler()
-    pita('r', [(0, .872), (.30, .878), (.575, .888)], [(0, .940), (.30, .945), (.588, .945)], pn if atap == 'hitam' else kr, G, off=.016, bibir=.02, roll=.009, bulat=.003); pita('r', [(0, .933), (.30, .937), (.575, .937)], [(0, .940), (.30, .944), (.582, .944)], B['poles'], G, off=.0185, bibir=.002, roll=.001, bulat=.0005)
+    pita('r', [(0, .872), (.30, .878), (.575, .888)], [(0, .940), (.30, .945), (.588, .945)], pn, G, off=.016, bibir=.02, roll=.009, bulat=.003); pita('r', [(0, .933), (.30, .937), (.575, .937)], [(0, .940), (.30, .944), (.582, .944)], B['poles'], G, off=.0185, bibir=.002, roll=.001, bulat=.0005)
     p, n = titik('r', 0, .918, .024); logo(G, p, .054, -90, kr, ht)
     p, n = titik('r', 0, .765, .004); bx = p.x; box((.014, .47, .135), (bx, 0, .698), ht, G, .008); box((.012, .455, .12), (bx-.006, 0, .7055), bahan('plat', '#F7F7F4', .45), G, .005); text(plate, .098, (bx-.0128, 0, .730), bahan('tinta', '#0B0D12', .5), G, (90, 0, -90), .0008, 900, bevel=0)
     for t, s_, y, z in (('SIGRA', .058, -.43, .585), ('1.2 R', .034, -.47, .538), ('DAIHATSU', .034, .43, .585)):
