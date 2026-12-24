@@ -34,22 +34,22 @@ def pita(P, lebar, m, parent, tebal=.005):
 
 def baju(s):
     B = s.badan; navy = mat(NAVY, .68); tua = mat('#112C68', .7); krem = mat(KREM, .75); pth = mat('white', .5)
-    # bukaan leher, lapisan krem
-    s.patch(lambda z: (-.95*(z-1.085)/.13, .95*(z-1.085)/.13), 1.088, 1.214, krem, .005); s.patch(lambda z: (-.72*(z-1.095)/.12, .72*(z-1.095)/.12), 1.097, 1.214, s.k, .008)
+    # bukaan leher kecil di atas kancing
+    s.patch(lambda z: (-.34*(z-1.170)/.045, .34*(z-1.170)/.045), 1.171, 1.214, s.k, .008)
     cyl(.080, .20, (0, .004, 1.18), s.k, B, 0, n=40)
     # kerah: tegak + lipatan runcing
-    n = 48; A = [.36+(2*pi-.72)*i/n for i in range(n+1)]; atas = lambda a, r: Vector((r*1.02*S(a), -r*Co(a)+.004, 1.262+.012*(1-Co(a))/2))
+    n = 48; A = [.13+(2*pi-.26)*i/n for i in range(n+1)]; atas = lambda a, r: Vector((r*1.02*S(a), -r*Co(a)+.004, 1.262+.012*(1-Co(a))/2))
     def helai(f0, f1, m, k=8, t=.007):
         vs = [f0(a).lerp(f1(a), j/k)+(f0(a)-Vector((0, .004, f0(a).z))).normalized()*.016*S(pi*j/k) for j in range(k+1) for a in A]
         o = mesh(vs, [(j*(n+1)+i, j*(n+1)+i+1, (j+1)*(n+1)+i+1, (j+1)*(n+1)+i) for j in range(k) for i in range(n)], m, B, 180); q = o.modifiers.new('t', 'SOLIDIFY'); q.thickness = t; q.offset = 0
     def bawah(a):
-        d = min(a, 2*pi-a); g = 1 if a < pi else -1; h = max(0, 1-abs(d-.40)/.62)**1.35; return s.torso(g*(d+.20*h), 1.172-.115*h, .021)
+        d = min(a, 2*pi-a); g = 1 if a < pi else -1; h = max(0, 1-abs(d-.30)/.62)**1.35; return s.torso(g*(d+.20*h), 1.172-.115*h, .021+.013*h)
     helai(lambda a: atas(a, .108), bawah, navy); helai(lambda a: atas(a, .104), lambda a: s.torso(a, 1.19, -.006), krem, 4, .004)
     G_ = [bawah(a)+Vector((0, 0, .010))+(bawah(a)-Vector((0, 0, bawah(a).z))).normalized()*.0045 for a in A]; selang(G_, [.0024]*len(G_), tua, B, 2)
     # belahan kancing, saku, garis jahitan
-    s.patch(lambda z: (-.085, .085), .612, 1.10, navy, .005, 4); garis_ = lambda P, r=.0022: selang(P, [r]*len(P), tua, B, 2)
-    for a in (-.09, .09): garis_([s.torso(a, .615+.475*i/20, .005) for i in range(21)])
-    for z in (.67, .76, .85, .94, 1.03):
+    s.patch(lambda z: (-.085, .085), .612, 1.165, navy, .005, 4); garis_ = lambda P, r=.0022: selang(P, [r]*len(P), tua, B, 2)
+    for a in (-.09, .09): garis_([s.torso(a, .615+.545*i/20, .005) for i in range(21)])
+    for z in (.67, .76, .85, .94, 1.03, 1.115):
         q = s.torso(0, z, .008); ball(.0115, q, mat('#46557E', .35, 0, .4), B, 3, (1, .5, 1)); ball(.0045, q+Vector((0, -.005, 0)), tua, B, 2, (1, .5, 1))
     K = [(.33, .975), (.33, .89), (.42, .868), (.80, .868), (.90, .89), (.90, .975)]; L = [s.torso(K[i % 6][0]+(K[(i+1) % 6][0]-K[i % 6][0])*k/6, K[i % 6][1]+(K[(i+1) % 6][1]-K[i % 6][1])*k/6, .004) for i in range(6) for k in range(6)]
     garis_(L+L[:1], .0028); garis_([s.torso(.33+.57*i/12, .957, .004) for i in range(13)])
