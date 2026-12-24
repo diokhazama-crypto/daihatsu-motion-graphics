@@ -1,3 +1,4 @@
+import { ToneUp, toneupMeta } from "./toneup/ToneUp";
 import { Belang, belangMeta } from "./belang/Belang";
 import { Foundation, foundationMeta } from "./foundation/Foundation";
 import { Ayla, aylaMeta } from "./ayla/Ayla";
@@ -58,5 +59,8 @@ export const RemotionRoot: React.FC = () => (
     {/* Kenapa tangan belang, 57 dtk. python3 scripts/build_belang.py dulu, render --gl=swangle */}
     <Composition id="Belang" component={Belang} {...belangMeta} width={1080} height={1920} />
     <Composition id="Belang60" component={Belang} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={belangMeta.durationInFrames * 2} width={1080} height={1920} />
+    {/* Tone up cream: kenapa wajah cerah 5 detik, 51,8 dtk. python3 scripts/build_toneup.py dulu, render --gl=swangle */}
+    <Composition id="ToneUp" component={ToneUp} {...toneupMeta} width={1080} height={1920} />
+    <Composition id="ToneUp60" component={ToneUp} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={toneupMeta.durationInFrames * 2} width={1080} height={1920} />
   </>
 );
