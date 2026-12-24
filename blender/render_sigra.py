@@ -29,8 +29,8 @@ def poster(d, k, spp):
     D.pose(ki=(-.36, -.06, .70), siku_ki=(-1, .35, .1), ka=(.42, -.34, 1.02), siku_ka=(1, .1, -.8), bentuk_ka='jempol', jempol_ka=(0, 0, 1), mulut='senyum', alis=.05, condong=(0, -2, -3), kepala_rot=(-2, 4, 2), lirik=(-.1, 0), kaki_ki=(-.13, 0, 0), kaki_ka=(.13, 0, 0), arah_ki=(0, 0, -10), arah_ka=(0, 0, 10))
     for o in bpy.data.objects:
         if o.type == 'LIGHT': o.data.color = [.45*c+.55 for c in o.data.color]; o.data.energy *= .8
-    lampu((3.2, -6.5, 3.2), (.6, 1, .8), 150, '#FFF4E6', 2.6, 1.2); lampu((.6, 1.2, 6.2), (.6, 1.1, .8), 120, '#FFFFFF', 4, .8)
-    c = bpy.context.scene.camera; c.data.lens = 67; aim(c, (.06, 0, 1.86), 14.6, 0, 7); c.data.dof.focus_distance = 13.6; c.data.dof.aperture_fstop = .9
+    lampu((3.2, -6.5, 3.2), (.6, 1, .8), 150, '#FFF4E6', 2.6, 1.2); lampu((.6, 1.2, 6.2), (.6, 1.1, .8), 120, '#FFFFFF', 4, .8).visible_glossy = False
+    c = bpy.context.scene.camera; c.data.lens = 67; aim(c, (.06, 0, 2.05), 14.6, 0, 7); c.data.dof.focus_distance = 13.6; c.data.dof.aperture_fstop = .9
     render(f'{d}/poster_sigra.png', int(1080*k), int(1920*k), spp)
 
 if __name__ == '__main__':
