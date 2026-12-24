@@ -395,10 +395,10 @@ def studio():
 def lembar(d):
     """gabungan semua render jadi lembar_ayla.png (perlu pillow)"""
     from PIL import Image, ImageDraw, ImageFont
-    H = lambda u, w=800: ImageFont.truetype(f'{HERE}/fonts/Inter-{w}.ttf', u); L = Image.new('RGB', (2400, 2560), '#F4F5F7'); g = ImageDraw.Draw(L)
+    H = lambda u, w=800: ImageFont.truetype(f'{HERE}/fonts/Inter-{w}.ttf', u); L = Image.new('RGB', (2400, 2447), '#F4F5F7'); g = ImageDraw.Draw(L)
     g.text((60, 48), 'DAIHATSU AYLA', font=H(92, 900), fill='#14213D'); g.text((64, 158), 'Model 3D Seri Sales  |  1.2 R ADS, merah  |  3,76 x 1,67 x 1,51 m, jarak sumbu roda 2,5 m', font=H(36), fill='#6B7484')
-    for n, t, x, y, w, h in (('depan', 'Depan serong', 60, 240, 1130, 700), ('belakang', 'Belakang serong', 1210, 240, 1130, 700), ('samping', 'Samping', 60, 960, 1040, 650), ('muka', 'Depan', 1120, 960, 600, 650), ('buritan', 'Belakang', 1740, 960, 600, 650),
-                             ('lampu', 'Lampu depan', 60, 1630, 740, 870), ('velg', 'Velg & ban', 820, 1630, 740, 870), ('stop', 'Lampu belakang', 1580, 1630, 760, 870)):
+    for n, t, x, y, w, h in (('depan', 'Depan serong', 60, 240, 1130, 700), ('belakang', 'Belakang serong', 1210, 240, 1130, 700), ('samping', 'Samping', 60, 960, 1130, 537), ('muka', 'Depan', 1210, 960, 555, 537), ('buritan', 'Belakang', 1785, 960, 555, 537),
+                             ('lampu', 'Lampu depan', 60, 1517, 740, 870), ('velg', 'Velg & ban', 820, 1517, 740, 870), ('stop', 'Lampu belakang', 1580, 1517, 760, 870)):
         a = Image.open(f'{d}/{n}.png').convert('RGB'); k = max(w/a.width, h/a.height)*(1.16 if n == 'velg' else 1); a = a.resize((round(a.width*k)+1, round(a.height*k)+1), 1); u, v = (a.width-w)//2, (a.height-h)//2; m = Image.new('L', (w, h)); ImageDraw.Draw(m).rounded_rectangle((0, 0, w-1, h-1), 28, 255)
         L.paste(a.crop((u, v, u+w, v+h)), (x, y), m); q = g.textlength(t, font=H(32)); g.rounded_rectangle((x+24, y+h-82, x+72+q, y+h-24), 16, '#14213D'); g.text((x+48, y+h-73), t, font=H(32), fill='white')
     L.save(f'{d}/lembar_ayla.png')
