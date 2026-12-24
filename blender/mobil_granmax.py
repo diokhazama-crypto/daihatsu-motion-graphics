@@ -11,7 +11,7 @@ from lib import *
 from mathutils.geometry import delaunay_2d_cdt      # setelah bpy (dari lib)
 pi = math.pi; S_, C_ = math.sin, math.cos
 FX, RX, RR = 1.325, -1.325, .315          # sumbu depan, sumbu belakang, jari-jari roda
-XB, RC, ZR = .365, .07, 1.735             # dinding belakang kabin, sudut belakang, awal lengkung atap
+XB, RC, ZR = .365, .07, 1.775             # dinding belakang kabin, sudut belakang, awal lengkung atap
 PINTU = {}                                # nama mobil -> engsel tiga pintu bak
 
 # ------------------------------------------------------------------ permukaan kabin
@@ -23,10 +23,10 @@ def halus(T):
         x = max(X[0], min(X[-1], x)); i = next((k for k in range(n-1) if x <= X[k+1]), n-2); h = X[i+1]-X[i]; t = (x-X[i])/h
         return (2*t**3-3*t*t+1)*Y[i]+(t**3-2*t*t+t)*h*m[i]+(3*t*t-2*t**3)*Y[i+1]+(t**3-t*t)*h*m[i+1]
     return f
-DEPAN = halus([(.20, 1.985), (.28, 2.035), (.38, 2.058), (.50, 2.062), (.585, 2.046), (.62, 2.030), (.72, 2.020), (.82, 1.992), (.92, 1.940), (1.0, 1.872), (1.055, 1.800), (1.10, 1.745), (1.25, 1.612), (1.45, 1.430), (1.62, 1.270), (1.70, 1.186), (1.735, 1.135)])
-LEBAR = halus([(.20, .785), (.30, .818), (.45, .828), (.60, .832), (.85, .832), (1.0, .824), (1.08, .812), (1.25, .787), (1.45, .754), (1.62, .725), (1.70, .706), (1.735, .686)])
-DALAM = halus([(.20, .46), (.6, .52), (1.0, .50), (1.1, .46), (1.735, .36)])
-PANGKAT = halus([(.20, 3.4), (.6, 3.3), (1.0, 3.0), (1.1, 3.0), (1.735, 3.2)])
+DEPAN = halus([(.20, 2.000), (.28, 2.045), (.38, 2.060), (.50, 2.060), (.62, 2.048), (.72, 2.030), (.80, 2.008), (.90, 1.968), (1.0, 1.912), (1.10, 1.838), (1.165, 1.778), (1.21, 1.727), (1.35, 1.602), (1.55, 1.428), (1.68, 1.312), (1.74, 1.246), (1.775, 1.190)])
+LEBAR = halus([(.20, .790), (.30, .820), (.45, .829), (.60, .832), (.90, .832), (1.05, .826), (1.15, .812), (1.30, .782), (1.50, .744), (1.66, .714), (1.74, .694), (1.775, .672)])
+DALAM = halus([(.20, .48), (.6, .52), (1.0, .50), (1.165, .46), (1.775, .36)])
+PANGKAT = halus([(.20, 3.8), (.6, 3.9), (.9, 3.7), (1.165, 3.2), (1.775, 3.3)])
 
 def _cincin(u, z):
     f, w, A, p = DEPAN(z), LEBAR(z), DALAM(z), PANGKAT(z); xc = f-A; sg = 1
@@ -43,7 +43,7 @@ def _cincin(u, z):
 
 def P(u, t):
     if t <= ZR: x, y = _cincin(u, t); return Vector((x, y, t))
-    k = 1-(t-ZR)/.6; x, y = _cincin(u, ZR); c = .5*(DEPAN(ZR)+XB); return Vector((c+(x-c)*k, y*k, ZR+.092*(1-abs(k)**3)))
+    k = 1-(t-ZR)/.6; x, y = _cincin(u, ZR); c = .5*(DEPAN(ZR)+XB); return Vector((c+(x-c)*k, y*k, ZR+.070*(1-abs(k)**3.4)))
 def N(u, t):
     if t > ZR+.56: return Vector((0, 0, 1))
     e = 2e-3; a = P(u+e, t)-P(u-e, t); b = P(u, t+e)-P(u, max(.2, t-e)); n = a.cross(b); return n.normalized() if n.length > 1e-12 else Vector((0, 0, 1))
@@ -158,9 +158,9 @@ def roda(G, x, sg, steer):
     bubut(prof, kr, W, 480, 28, tapak)
     bubut([(.186, .070), (.193, .083), (.190, .087), (.184, .084), (.178, .070), (.172, .050), (.168, .020), (.160, .012), (.150, .016), (.135, .034), (.118, .044), (.098, .046), (.080, .038), (.070, .036), (.060, .042), (.034, .046), (.0, .046)], al, W, 96, 60)
     bubut([(.178, .070), (.176, -.07), (.182, -.078)], al, W, 64, 60)
-    for k in range(10):
-        a = 2*pi*k/10; c = (.127*S_(a), .0385, .127*C_(a)); E = empty(c, 0, 1, W); E.rotation_euler = (0, a, 0); D = empty((0, 0, 0), 0, 1, E); D.rotation_euler = (math.radians(24), 0, 0)
-        o = cyl(.0165, .010, (0, .0005, 0), gl, D, .002, (-90, 0, 0), 24); o.scale = (1.15, 1, 1); q = tube([(.0205*C_(t), .0065, .0178*S_(t)) for t in (2*pi*i/24 for i in range(24))], .0028, al, D, True)
+    for k in range(14):
+        a = 2*pi*k/14; c = (.127*S_(a), .0385, .127*C_(a)); E = empty(c, 0, 1, W); E.rotation_euler = (0, a, 0); D = empty((0, 0, 0), 0, 1, E); D.rotation_euler = (math.radians(24), 0, 0)
+        o = cyl(.0165, .010, (0, .0005, 0), gl, D, .002, (-90, 0, 0), 24); o.scale = (.80, 1, 1.12); q = tube([(.0140*C_(t), .0065, .0196*S_(t)) for t in (2*pi*i/24 for i in range(24))], .0024, al, D, True)
     for k in range(5): a = 2*pi*k/5+.3; cyl(.0095, .016, (.057*S_(a), .040, .057*C_(a)), mat('#8C929C', .3, .9), W, .002, (-90, 0, 0), 6)
     cyl(.034, .030, (0, .040, 0), mat('#23262C', .45), W, .008, (-90, 0, 0), 40)
     cyl(.15, .05, (0, -.05, 0), mat('#4A4F58', .5, .6), W, .01, (-90, 0, 0), 48)
@@ -169,7 +169,7 @@ def roda(G, x, sg, steer):
 def daun(G, L, H, m, T=.034, bagian=4, lekuk=.009):
     """pelat pintu bak: x = -L/2..L/2, z = 0..H, sisi luar ke +Y"""
     tp = [0, .0015, .004, .008, .014]; sx = lambda t: t*t*(3-2*t); w = .014
-    lis = [(-L/2+.045+(L-.09)*i/bagian+(.022 if i else .0), -L/2+.045+(L-.09)*(i+1)/bagian-(.022 if i < bagian-1 else 0)) for i in range(bagian)]; zl = [(.050, H*.5-.014), (H*.5+.014, H-.062)]
+    lis = [(-L/2+.045+(L-.09)*i/bagian+(.022 if i else .0), -L/2+.045+(L-.09)*(i+1)/bagian-(.022 if i < bagian-1 else 0)) for i in range(bagian)]; zl = [(.040, H*.42), (H*.42+.026, H-.058)]
     ax = {-L/2+t for t in tp} | {L/2-t for t in tp}; az = {t for t in tp} | {H-t for t in tp}
     for a, b in lis: ax |= {a+w*k/4 for k in range(5)} | {b-w*k/4 for k in range(5)}
     for a, b in zl: az |= {a+w*k/4 for k in range(5)} | {b-w*k/4 for k in range(5)}
@@ -205,11 +205,14 @@ def emblem(loc, s, m, G, rot=(0, 0, 0)):
     o = link('emblem', cu, m, E); o.rotation_euler = (pi/2, 0, pi/2); return E
 
 # ------------------------------------------------------------------ mobil
-def granmax(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, plate='GRANMAX', lights=0, bak=0):
+def granmax(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, plate='GRANMAX', lights=0, bak=0, rangka=False):
     G = empty(loc, rot, scale, parent)
     cat = mat(color or '#07080A', .221, 0, 1); cat.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = .18
     hit = mat('#101216', .5); doff = mat('#1B1E24', .55); gelap = mat('#040506', .85); int_ = mat('#3A3F49', .7); karet = mat('#0A0B0D', .6)
     chrome = mat('#DDE2E8', .14, 1); besi = mat('#15171B', .5, .2); perak = mat('#B9BFC8', .28, .9); kc = kaca('kaca', '#B9CBD0', .10); bening = kaca('bening', '#F6FAFF', .03, .5)
+
+    terang = sum(lin(color)) > .9 if color else False                 # bodi terang: stiker gelap supaya terbaca
+    stiker = mat('#1A1D24', .35, 0, .5) if terang else mat('#E8ECF1', .35, 0, .5)
 
     # ---------------- garis potong
     busur = lambda r, a0, a1, n=30: [(FX+r*C_(math.radians(a0+(a1-a0)*i/n)), RR+r*S_(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
@@ -217,36 +220,36 @@ def granmax(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, pla
     arch = busur(RA, bw(RA, .325), 180-bw(RA, .375))
     garis_bawah = [(-.1, .235), (.35, .235), (.7, .25)]+[(dari_x(x, z), z) for x, z in arch]+[(u, .375) for u in np.arange(math.ceil(dari_x(arch[-1][0], .375)/.05+.2)*.05, 3.55, .05)]
     luar = bulat(garis_bawah+[(3.5, .4), (3.5, 2.4), (-.1, 2.4)], 0)
-    # bemper: sampai busur roda
-    bp = [(-.1, .245), (.35, .245), (.7, .26)]+[(dari_x(x, z), z) for x, z in busur(RA+.006, bw(RA+.006, .335), bw(RA+.006, .592), 12)]+[(.9, .600), (.6, .600), (.3, .600), (-.1, .600)]
-    rapat = lambda Q: bulat(Q, 0)                                  # titik rapat supaya tepi ikut melengkung
-    bemper = rapat(bp)
-    bemper_l = rapat([(-.12, .20), (.7, .20), (dari_x(FX+RA-.03, .30), .22), (dari_x(FX+RA-.03, .33), .33)]+[(dari_x(x, z), z) for x, z in busur(RA-.012, bw(RA-.012, .345), bw(RA-.012, .575), 12)]+[(dari_x(FX+.268, .606), .606), (.9, .607), (.6, .607), (.3, .607), (-.12, .607)])
-    pintu_ = bulat([(.445, .425), (.445, 1.675), (.50, 1.700), (.985, 1.700), (1.235, 1.10), (1.235, .83), (1.13, .735), (1.02, .66), (.925, .53), (.895, .425)], [.03, .04, .04, .05, .08, .08, .09, .09, .09, .03])
-    k_pintu = bulat([(.520, 1.115), (.520, 1.640), (.950, 1.640), (1.128, 1.115)], [.04, .05, .05, .03])
-    k_segi = bulat([(1.180, 1.120), (1.035, 1.560), (1.405, 1.120)], [.025, .02, .03])
-    depan_ = lambda z: .738+(z-1.10)*(-.105/.6)                                                      # setengah lebar kaca depan
-    k_dep = bulat([(-.12, 1.112)]+[(depan_(1.112), 1.112), (depan_(1.685)-.005, 1.685), (-.12, 1.698)], [0, .045, .06, 0])
+    # bemper abu-abu doff: naik di antara lampu (memuat grille), menyamping sampai busur roda
+    def bmp(ra, d, b):
+        a1 = bw(ra, .612+d); u1 = dari_x(FX+ra*C_(math.radians(a1)), .612+d); a0 = bw(ra, .315)
+        return bulat([(-.12, b), (.35, b), (.70, b+.014)]+[(dari_x(x, z), z) for x, z in busur(ra, a0, a1, 14)]+[(u1+.004, .655+d), (1.13/1.2, .700+d), (.80, .703+d), (.548/1.2, .703+d), (.560/1.2, .812+d), (-.12, .818+d)], [0, 0, 0]+[0]*15+[.01, .02, 0, .012, .025, 0])
+    bemper, bemper_l = bmp(RA+.002, 0, .245), bmp(RA-.02, .0035, .20)
+    pintu_ = bulat([(.445, .425), (.445, 1.722), (.50, 1.742), (1.045, 1.742), (1.400, 1.165), (1.392, 1.00), (1.315, .800), (1.215, .737), (1.07, .688), (.955, .570), (.905, .470), (.895, .425)], [.03, .04, .04, .06, .06, .12, .08, .06, .08, .06, .04, .02])
+    k_pintu = bulat([(.520, 1.158), (.520, 1.690), (1.010, 1.690), (1.345, 1.142)], [.045, .055, .05, .025])
+    sudut = bulat([(1.205, 1.150), (1.205, 1.375), (1.342, 1.144)], [.01, .008, .015])                 # dudukan spion hitam di pojok kaca
+    depan_ = lambda z: .738-(z-1.20)*.19                                                             # setengah lebar kaca depan
+    k_dep = bulat([(-.12, 1.204), (depan_(1.20), 1.198), (depan_(1.715), 1.715), (-.12, 1.730)], [0, .05, .07, 0])
     k_dep = [np.array(((dari_y(a, z) if a > 0 else a*1.3), z)) for a, z in k_dep]
-    k_bel = bulat([(-.12, 1.20), (.49, 1.20), (.46, 1.60), (-.12, 1.60)], [0, .05, .05, 0]); k_bel = [np.array((3.4-a/(LEBAR(z)-RC), z)) for a, z in k_bel]
-    lampu_ = bulat([(.520, .668), (.500, .760), (.560, .835), (.80, .935), (1.05, .978), (1.29, .972), (1.345, .930), (1.27, .820), (1.13, .720), (.96, .665)], [.03, .04, .06, .1, .08, .04, .03, .07, .08, .06])
-    gril = bulat([(-.12, .668), (.425, .668), (.455, .715), (.425, .775), (-.12, .785)], [0, .025, .025, .025, 0])
-    mulut = bulat([(-.12, .295), (.52, .295), (.59, .335), (.54, .455), (.50, .475), (-.12, .475)], [0, .035, .035, .04, .04, 0])
-    kabut = bulat([(.665, .345), (.655, .455), (.835, .465), (.845, .40), (.825, .345)], .025)
-    kap = bulat([(-.12, .840), (.40, .840), (.62, .905), (.95, .995), (1.10, 1.030), (.95, 1.052), (-.12, 1.056)], [0, .08, .08, .06, .02, .02, 0])
-    cowl = bulat([(-.12, 1.064), (.98, 1.060), (1.02, 1.085), (-.12, 1.096)], [0, .01, .015, 0])
+    k_bel = bulat([(-.12, 1.25), (.50, 1.25), (.47, 1.64), (-.12, 1.64)], [0, .05, .05, 0]); k_bel = [np.array((3.4-a/(LEBAR(z)-RC), z)) for a, z in k_bel]
+    lampu_ = bulat([(.558, .712), (.622, .884), (1.10, .896), (1.165, .884), (1.165, .716)], [.018, .050, .04, .03, .025])
+    gril = bulat([(-.12, .672), (.440, .672), (.500, .792), (-.12, .797)], [0, .022, .022, 0])
+    mulut = bulat([(-.12, .368), (.650, .368), (.640, .540), (-.12, .540)], [0, .03, .03, 0])
+    kap = bulat([(-.12, .826), (.565, .820), (.585, .870), (.622, .902), (.880, .908), (.925, 1.02), (1.03, 1.160), (-.12, 1.166)], [0, .02, .03, .03, .02, .10, .02, 0])
+    cowl = bulat([(-.12, 1.172), (1.02, 1.166), (1.04, 1.182), (-.12, 1.190)], [0, .008, .008, 0])
     X = lambda Q: [np.array(q) for q in peta(Q, 'x')]; U = lambda Q: [np.array(q) for q in peta(Q, 'U')]
+    abu = mat('#34383F', .50)
     # ---------------- panel cat
-    lub = [bemper_l, X(geser(pintu_, .0035)), X(k_segi), k_dep, k_bel, U(geser(lampu_, .004)), U(gril), U(geser(kap, .003)), U(cowl)]
+    lub = [bemper_l, X(geser(pintu_, .0035)), k_dep, k_bel, U(geser(lampu_, .004)), U(geser(kap, .003)), U(cowl)]
     lembar(luar, lub, cat, G)
-    lembar(bemper, [U(mulut), U(kabut)], cat, G, .004, .03)
+    lembar(bemper, [U(mulut), U(gril)], abu, G, .010, .035, bibir=.006)
     lembar(X(geser(pintu_, -.0035)), [X(k_pintu)], cat, G)
     lembar(U(geser(kap, -.003)), [], cat, G); lembar(U(cowl), [], hit, G, -.004)
     # lapisan dalam (menutup celah, jadi trim interior)
-    lem = [k_dep, k_bel, X(geser(k_pintu, .01)), X(geser(k_segi, .008)), U(geser(lampu_, .01)), U(geser(gril, .01)), U(geser(mulut, .01)), U(geser(kabut, .01)), U(geser(cowl, .012))]
+    lem = [k_dep, k_bel, X(geser(k_pintu, .01)), U(geser(lampu_, .01)), U(geser(gril, .01)), U(geser(mulut, .01)), U(geser(cowl, .012))]
     lembar(luar, lem, mat('#0B0C0F', .8), G, -.020, 0, langkah=.05); lembar(luar, lem, int_, G, -.034, 0, langkah=.05, balik=True)
     # kaca + karet
-    for Q, cc, lb in ((k_dep, None, .020), (k_bel, None, .018), (k_pintu, 'x', .014), (k_segi, 'x', .012)):
+    for Q, cc, lb in ((k_dep, None, .020), (k_bel, None, .018), (k_pintu, 'x', .014)):
         if cc: a, b = X(Q), X(geser(Q, -lb))
         else:                                                    # geser dalam ruang hampir-metrik
             s = 1.2 if Q is k_dep else .76; q = [np.array((u*s, z)) for u, z in Q]; q = geser(q, -lb); a, b = Q, [np.array((u/s, z)) for u, z in q]
@@ -256,62 +259,60 @@ def granmax(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, pla
     for sg in (1, -1):
         T = [P(sg*u, ZR-.012)+N(sg*u, ZR-.012)*.003 for u in [.90+.02*i for i in range(6)]+[1+.05*i for i in range(1, 20)]+[2+.05*i for i in range(9)]]; tube(T, .0065, cat, G, False, False)
 
-    # ---------------- grille dua tingkat, bemper
-    def kotak_dalam(Q, o, m=gelap): lembar(Q, [], m, G, -o, 0)
-    kotak_dalam(U(geser(gril, .02)), .055); kotak_dalam(U(geser(mulut, .02)), .06); kotak_dalam(U(geser(kabut, .02)), .035, doff)
-    def bilah(a, z0, z1, o, m, t=.03): lembar([np.array(q) for q in peta(bulat([(-.12, z0), (a, z0), (a, z1), (-.12, z1)], 0), 'U')], [], m, G, o, t, bibir=.004)
-    bilah(.445, .716, .736, .003, cat); bilah(.44, .690, .699, -.012, doff); bilah(.44, .752, .761, -.012, doff)
-    for z in (.335, .378, .421): bilah(.57, z, z+.017, -.010, doff)
-    for a in (.22, .44):
-        for sg in (1, -1): u = sg*a/1.2; q = P(u, .385)-N(u, .385)*.030; box((.02, .012, .17), (q.x, q.y, .30), doff, G, .003)
-    for sg in (1, -1):                                           # tutup bundar lubang lampu kabut
-        u = sg*.750/1.2; n = N(u, .405); q = P(u, .405)-n*.032; E = empty(q, 0, 1, G); E.rotation_euler = n.to_track_quat('Z', 'Y').to_euler(); cyl(.040, .014, (0, 0, 0), hit, E, .004); cyl(.029, .010, (0, 0, .010), doff, E, .003)
-    lembar([np.array(q) for q in peta(bulat([(-.12, .236), (.60, .240), (.86, .250), (1.047, .262), (1.050, .290), (.86, .276), (.60, .264), (-.12, .258)], .0), 'U')], [], doff, G, .008, .03)
-    q = P(0, .875); n = N(0, .875); emblem(q+n*.008, .118, chrome, G, (0, -math.degrees(math.asin(n.z)), 0))
+    # ---------------- grille atas, mulut bemper, lambang
+    lembar(U(geser(gril, .02)), [], gelap, G, -.055, 0); lembar(U(geser(mulut, .02)), [], gelap, G, -.060, 0)
+    def bilah(a, z0, z1, o, m, t=.03, a2=None): lembar(U(bulat([(-.12, z0), (a, z0), (a2 or a, z1), (-.12, z1)], 0)), [], m, G, o, t, bibir=.004)
+    bilah(.475, .722, .742, .004, abu, a2=.485); bilah(.45, .690, .699, -.014, doff); bilah(.495, .764, .772, -.014, doff)
+    for i in range(6): bilah(.655, .388+.026*i, .397+.026*i, -.012, doff, .02)
+    for a in (.09, .22, .35, .48, .61):
+        for sg in (1, -1): u = sg*a/1.2; q = P(u, .45)-N(u, .45)*.030; box((.016, .008, .18), (q.x, q.y, .364), doff, G, .002)
+    # bibir bawah bemper yang menonjol
+    lembar(U(bulat([(-.12, .262), (.60, .262), (1.02, .290), (1.03, .338), (.72, .345), (.66, .352), (-.12, .352)], [0, .1, .02, .02, .04, .04, 0])), [], abu, G, .021, .030, bibir=.008)
+    q = P(0, .892); n = N(0, .892); E = empty(q+n*.005, 0, 1, G); E.rotation_euler = (0, -math.degrees(0)-math.asin(n.z), 0)
+    emblem((.004, 0, 0), .092, chrome, E); tube([(.003, .074*C_(a), .056*S_(a)) for a in (2*pi*i/48 for i in range(48))], .0060, chrome, E, True)
+    for sg in (1, -1): u = dari_y(sg*.30, 1.115); ball(.011, P(u, 1.115), hit, G, 3, (1, 1, .7))        # penyemprot air
 
-    # ---------------- lampu depan
-    Lp = U(lampu_); lembar(Lp, [], bening, G, .001, .0); lembar(Lp, [], mat('#A9B1BC', .22, .85), G, -.070, 0)
-    lembar(Lp, [U(geser(lampu_, -.007))], mat('#15171B', .3), G, -.001, .076)
-    lamp = mat('#F4FAFF', .15, 0, 1, .55+lights); kuning = mat('#FF9A1E', .2, 0, 1, .25)
+    # ---------------- lampu depan: kotak dua ruang, sein kuning di luar, lampu utama berfaset di dalam
+    Lp = U(lampu_); perak2 = mat('#D9DEE5', .30, .45, .6); lembar(Lp, [], bening, G, .001, 0); lembar(Lp, [], perak2, G, -.075, 0)
+    lembar(Lp, [U(geser(lampu_, -.006))], mat('#15171B', .3), G, -.001, .076)
+    lembar(U(bulat([(.935, .705), (.935, .905), (.949, .905), (.949, .705)], 0)), [], perak2, G, -.012, .062)
+    lamp = mat('#F4FAFF', .15, 0, 1, .55+lights); kuning = mat('#FF8A12', .2, 0, 1, .30)
     for sg in (1, -1):
-        def mangkuk(a, z, r, dl, isi, sk=1.0, putar=.45):
-            u = sg*a/1.2; n = N(u, z); q = P(u, z); d = (n*(1-putar)+Vector((1, 0, 0))*putar).normalized(); E = empty(q-n*dl, 0, 1, G); E.rotation_euler = d.to_track_quat('Y', 'Z').to_euler(); K = empty((0, 0, 0), 0, 1, E); K.scale = (sk, 1, 1)
-            bubut([(.0005, -.030)]+[(r*k/10, -.030+.050*(k/10)**2) for k in range(1, 11)]+[(r*1.07, .020), (r*1.09, .012), (r*1.07, -.02)], chrome, K, 56, 40)
-            ball(r*.40, (0, -.004, 0), isi, E, 4, (1, 1, 1)); cyl(r*.46, .006, (0, -.014, 0), hit, E, .001, (-90, 0, 0), 32); bubut([(r*1.05, .021), (r*1.12, .024), (r*1.15, .016)], perak, K, 56, 60)
-        mangkuk(.850, .798, .074, .040, lamp, 1.22); mangkuk(1.150, .872, .050, .036, kuning, 1.1, .2); mangkuk(.635, .748, .036, .032, lamp)
+        def mangkuk(a, z, r, dl, isi, sk=1.0, putar=.5, faset=18, dalam=.05, bola=.4):
+            u = sg*a/1.2; n = N(u, z); q = P(u, z); n.z *= .3; d = (n.normalized()*(1-putar)+Vector((1, 0, 0))*putar).normalized(); E = empty(q-N(u, z)*dl, 0, 1, G); E.rotation_euler = d.to_track_quat('Y', 'Z').to_euler(); K = empty((0, 0, 0), 0, 1, E); K.scale = (sk, 1, 1)
+            bubut([(.0005, -.030)]+[(r*k/5, -.030+dalam*(k/5)**2) for k in range(1, 6)], chrome, K, faset, 1); bubut([(r, dalam-.030), (r*1.05, dalam-.029), (r*1.04, -.02)], perak, K, 56, 40)
+            ball(r*bola, (0, -.030+r*bola*.8, 0), isi, E, 4)
+        mangkuk(.770, .800, .074, .042, lamp, 1.42, .45, 22, .046, .30)
+        for z in (.748, .803, .858): mangkuk(1.055, z, .0245, .034, kuning, 1.55, .35, 12, .024, .62)
 
-    # ---------------- samping: pelis pintu, gagang, tulisan, spion
-    lembar(X(bulat([(.455, .705), (.455, .755), (1.095, .755), (1.055, .705)], .012)), [], hit, G, .010, .012, bibir=.005)
+    # ---------------- samping: gagang, spion kotak hitam
+    lembar(X(sudut), [], hit, G, .004, .012)
     for sg in (1, -1):
-        y = LEBAR(.95); lembar([np.array((sg*u, z)) for u, z in X(bulat([(.485, .915), (.485, .985), (.635, .985), (.635, .915)], .022))], [], gelap, G, .0012, 0, cermin=False)
-        hull([(x, sg*(y+dy), z) for x, z in ((.490, .938), (.490, .968), (.628, .938), (.628, .968)) for dy in (.012, .034)], hit, G, .010); cyl(.011, .006, (.655, sg*(LEBAR(.95)-.001), .952), perak, G, .001, (-90*sg, 0, 0), 24)
-        text('GRAN MAX', .062, (.775, sg*(LEBAR(.82)+.0025), .800), mat('#E8ECF1', .3, .3, .6), G, (90, 0, 0 if sg < 0 else 180), .0015, 900, bevel=0)
-        # spion di pangkal pilar
-        q = P(sg*1.0, 1.13); K = empty((1.285, sg*.945, 1.215), sg*-8, 1, G)
-        for dz in (.0, .07): pipa((1.30, sg*.77, 1.11+dz), (1.285, sg*.90, 1.165+dz), .0125, hit, G)
-        hull([(1.255, sg*y_, z) for y_ in (.768, .795) for z in (1.085, 1.215)]+[(1.335, sg*y_, z) for y_ in (.768, .795) for z in (1.085, 1.150)], hit, G, .008)
-        kr = [(a, b) for a, b in bulat([(-.074, -.125), (-.080, .115), (-.05, .135), (.055, .135), (.078, .115), (.072, -.115), (.045, -.132), (-.05, -.135)], .04, 6, .03)]
-        lay = [(-.035, .97), (-.030, 1.0), (.0, 1.0), (.018, .95), (.030, .84), (.036, .66)]; vs = [(x, sg*a*k, b*k) for x, k in lay for a, b in kr]; nn = len(kr); o = mesh(vs, [(j*nn+i, j*nn+(i+1) % nn, (j+1)*nn+(i+1) % nn, (j+1)*nn+i) for j in range(len(lay)-1) for i in range(nn)]+[tuple(range(nn)), tuple(range((len(lay)-1)*nn, len(lay)*nn))], hit, K, 40)
-        mesh([(-.0365, sg*a*.88, b*.90) for a, b in kr], [tuple(range(nn))], mat('#DCE6EE', .02, 1), K)
-        hull([(x, sg*y_, z) for x, y_, z in ((.040, .0, -.018), (.036, .066, -.018), (.012, .083, -.018), (.040, .0, .004), (.036, .066, .004), (.012, .083, .004))], mat('#FF9A1E', .2, 0, 1, .15), K, .003)
+        lembar([np.array((sg*u, z)) for u, z in X(bulat([(.482, .955), (.482, 1.035), (.590, 1.035), (.590, .955)], .018))], [], gelap, G, .0012, 0, cermin=False); y = LEBAR(1.0)
+        hull([(x, sg*(y+dy), z) for x, z in ((.488, .975), (.488, 1.018), (.584, .975), (.584, 1.018)) for dy in (.0, .022)], hit, G, .009); cyl(.010, .006, (.535, sg*(LEBAR(.92)-.001), .920), perak, G, .001, (-90*sg, 0, 0), 24)
+        K = empty((1.285, sg*.925, 1.275), sg*-10, 1, G)
+        for dz in (.0, .075): hull([(1.27+dx, sg*yy, 1.185+dz+ez) for yy in (.775, .87) for dx in (-.018, .018) for ez in (0, .030)], hit, G, .008)
+        kr = [(a, b) for a, b in bulat([(-.088, -.112), (-.092, .108), (-.06, .118), (.060, .118), (.092, .104), (.088, -.104), (.060, -.118), (-.06, -.118)], .035, 6, .03)]
+        lay = [(-.040, .97), (-.035, 1.0), (.0, 1.0), (.022, .96), (.038, .87), (.046, .70)]; vs = [(x, sg*a*k, b*k) for x, k in lay for a, b in kr]; nn = len(kr); mesh(vs, [(j*nn+i, j*nn+(i+1) % nn, (j+1)*nn+(i+1) % nn, (j+1)*nn+i) for j in range(len(lay)-1) for i in range(nn)]+[tuple(range(nn)), tuple(range((len(lay)-1)*nn, len(lay)*nn))], hit, K, 40)
+        mesh([(-.0415, sg*a*.88, b*.90) for a, b in kr], [tuple(range(nn))], mat('#DCE6EE', .02, 1), K)
 
     # ---------------- wiper + penyemprot
-    for a0, a1, z1 in ((-.33, .20, 1.155), (.30, .80, 1.150)):
+    for a0, a1, z1 in ((-.30, .34, 0), (.36, .92, 0)):
         TT = lambda y, z, o: P(dari_y(y, z), z)+N(dari_y(y, z), z)*o
-        L = [TT(-(a0+(a1-a0)*i/12)*.74, 1.150+.018*i/12, .010) for i in range(13)]; tube(L, .0055, karet, G, False, False); tube([p+Vector((.004, 0, .004)) for p in L[1:-1]], .0040, besi, G, False, False)
-        pv = TT(-a1*.74+.02, 1.082, .012); md = L[6]+Vector((.010, 0, .010)); tube([pv, pv.lerp(md, .5)+Vector((.012, 0, .008)), md], .0062, besi, G); ball(.014, pv, besi, G, 3)
+        L = [TT(-(a0+(a1-a0)*i/12)*.74, 1.232+.030*i/12, .010) for i in range(13)]; tube(L, .0055, karet, G, False, False); tube([p+Vector((.004, 0, .004)) for p in L[1:-1]], .0040, besi, G, False, False)
+        pv = TT(-a1*.74+.02, 1.180, .012); md = L[6]+Vector((.010, 0, .010)); tube([pv, pv.lerp(md, .5)+Vector((.012, 0, .008)), md], .0062, besi, G); ball(.014, pv, besi, G, 3)
     # ---------------- interior
     jok, jok2 = mat('#5B616D', .85), mat('#454A55', .85); ds = mat('#23262D', .65); ds2 = mat('#565C68', .6)
     kotak8(.42, 1.62, -.72, .72, .55, .62, mat('#1A1C21', .9), G, 0); kotak8(.43, .98, -.70, .70, .60, .80, mat('#23262D', .8), G, .02)
-    hull([(x, y, z) for x, z in ((1.42, 1.112), (1.24, 1.085), (1.22, .98), (1.36, .80), (1.46, .80)) for y in (-.735, .735)]+[(x, y, z) for x, z in ((1.70, 1.045), (1.70, .80)) for y in (-.50, .50)], ds, G, .025)
-    hull([(x, y, z) for x, z in ((1.235, 1.065), (1.215, .985), (1.30, .86), (1.32, 1.06)) for y in (-.12, .14)], ds2, G, .01); kotak8(1.205, 1.225, -.08, .10, .985, 1.045, mat('#0E1822', .1, 0, 1, .05), G, .004)
-    hull([(x, -.37+y, z) for x, z in ((1.42, 1.17), (1.26, 1.145), (1.25, 1.08), (1.42, 1.08)) for y in (-.17, .17)], ds, G, .02)
+    hull([(x, y, z) for x, z in ((1.44, 1.165), (1.24, 1.135), (1.22, 1.02), (1.36, .80), (1.46, .80)) for y in (-.725, .725)]+[(x, y, z) for x, z in ((1.72, 1.125), (1.72, .85)) for y in (-.50, .50)], ds, G, .025)
+    hull([(x, y, z) for x, z in ((1.235, 1.115), (1.215, 1.035), (1.30, .86), (1.32, 1.11)) for y in (-.12, .14)], ds2, G, .01); kotak8(1.205, 1.225, -.08, .10, 1.035, 1.095, mat('#0E1822', .1, 0, 1, .05), G, .004)
+    hull([(x, -.37+y, z) for x, z in ((1.42, 1.215), (1.26, 1.19), (1.25, 1.12), (1.42, 1.12)) for y in (-.17, .17)], ds, G, .02)
     for y, w in ((-.37, .50), (.27, .66)):
         box((.50, w, .13), (.815, y, .80), jok, G, .045); o = box((.12, w-.02, .56), (.590, y, .88), jok, G, .045, (0, -9, 0)); box((.40, w*.55, .02), (.835, y, .925), jok2, G, .01)
         for yy in ((y,) if w < .6 else (y-.16, y+.16)): box((.085, .25, .16), (.540, yy, 1.455), jok, G, .035, (0, -8, 0)); [pipa((.535, yy+k, 1.36), (.535, yy+k, 1.48), .006, perak, G) for k in (-.05, .05)]
-    E = empty((1.105, -.37, 1.095), 0, 1, G); E.rotation_euler = (0, math.radians(-58), 0); tube([(.185*C_(a), .185*S_(a), 0) for a in (2*pi*i/36 for i in range(36))], .0145, mat('#0E0F12', .5), E, True); cyl(.055, .03, (0, 0, -.02), ds, E, .012); [box((.03, .15, .014), (.10*C_(a), .10*S_(a), -.008), ds, E, .005, (0, 0, math.degrees(a)+90)) for a in (0+pi, pi/2, -pi/2)]
-    pipa((1.12, -.37, 1.08), (1.36, -.37, .93), .025, ds, G); pipa((1.13, .02, .82), (1.06, .02, 1.02), .009, perak, G); ball(.027, (1.055, .02, 1.035), hit, G, 3)
-    box((.012, .20, .055), (1.17, 0, 1.63), hit, G, .01)
+    E = empty((1.105, -.37, 1.150), 0, 1, G); E.rotation_euler = (0, math.radians(-58), 0); tube([(.185*C_(a), .185*S_(a), 0) for a in (2*pi*i/36 for i in range(36))], .0145, mat('#0E0F12', .5), E, True); cyl(.055, .03, (0, 0, -.02), ds, E, .012); [box((.03, .15, .014), (.10*C_(a), .10*S_(a), -.008), ds, E, .005, (0, 0, math.degrees(a)+90)) for a in (0+pi, pi/2, -pi/2)]
+    pipa((1.12, -.37, 1.135), (1.36, -.37, .93), .025, ds, G); pipa((1.13, .02, .82), (1.06, .02, 1.02), .009, perak, G); ball(.027, (1.055, .02, 1.035), hit, G, 3)
+    box((.012, .20, .055), (1.20, 0, 1.655), hit, G, .01)
 
     # ---------------- rumah roda depan & bawah kabin
     for sg in (1, -1):
@@ -330,7 +331,7 @@ def granmax(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, pla
         pipa((RX-.09, sg*.46, RR+.02), (RX-.20, sg*.42, .62), .020, ss, G)
         hull([(RX-.455-e, sg*y, z) for y in (.63, .82) for z in (.17, .56) for e in (0, .008)], hit, G, .002)              # karpet lumpur
         # sepatbor belakang tipis di bawah bak
-        A = [math.radians(32+116*i/30) for i in range(31)]; mesh([(RX+.375*C_(a), sg*y, RR+.375*S_(a)) for a in A for y in (.62, .815)], [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(30)], hit, G, 60).modifiers.new('t', 'SOLIDIFY').thickness = .006
+        A = [math.radians(32+116*i/30) for i in range(31)]; mesh([(RX+.375*C_(a), sg*y, RR+.375*S_(a)) for a in A for y in (.62, .815)], [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(30)], cat, G, 60).modifiers.new('t', 'SOLIDIFY').thickness = .006
     for x in (.15, -.35, -.85, -1.75, -2.06): kotak8(x-.03, x+.03, -.37, .37, .54, .62, ss, G, .006)
     pipa((RX, -.66, RR), (RX, .66, RR), .042, ss, G); ball(.125, (RX, 0, RR), ss, G, 4, (1.05, .85, 1)); cyl(.085, .06, (RX-.13, 0, RR), ss, G, .02, (0, 90, 0)); pipa((RX+.1, 0, RR+.01), (.55, 0, .46), .034, mat('#6B717C', .4, .7), G)
     kotak8(-.62, .10, .44, .76, .34, .58, mat('#24272E', .5), G, .05); [kotak8(x-.015, x+.015, .435, .765, .335, .585, besi, G, .012) for x in (-.46, -.06)]
@@ -349,33 +350,34 @@ def granmax(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, pla
     for sg in (1, -1): kotak8(D1+.002, D0, sg*(W2-.022)-.020, sg*(W2-.022)+.020, .655, ZL-.004, cat, G, .008)
     kotak8(D1-.0, D1+.05, -W2+.002, W2-.002, .655, ZL-.004, cat, G, .008)
     # dinding depan tetap
-    E = empty((D0-T/2, 0, ZL), -90, 1, G); daun(E, 2*W2, HB+.012, cat, T, 3)
+    E = empty((D0-T/2, 0, ZL), -90, 1, G); daun(E, 2*W2, HB+.012, cat, T, 1)
     PINTU[G.name] = []
     def pintu(loc, r, L, bg):
-        E = empty(loc, 0, 1, G); E.rotation_mode = 'XYZ'; F = empty(loc, r, 1, G); E.location = (0, 0, 0); E.parent = F; PINTU[G.name].append(E); K = empty((0, -T/2, .003), 0, 1, E); daun(K, L, HB, cat, T, bg)
+        E = empty(loc, 0, 1, G); E.rotation_mode = 'XYZ'; F = empty(loc, r, 1, G); E.location = (0, 0, 0); E.parent = F; PINTU[G.name].append(E); K = empty((0, -T/2, .003), 0, 1, E); daun(K, L, HB, cat, T, 1); [box((.026, .016, .036), (-L/2+.22+(L-.44)*i/bg, T/2+.001, HB-.092), cat, K, .005) for i in range(bg+1)]
         for i in range(3 if L < 2 else 4):                                                                                 # engsel
-            x = -L/2+.18+(L-.36)*i/((3 if L < 2 else 4)-1); cyl(.011, .09, (x-.045, .002, 0), besi, F, .002, (0, 90, 0), 20); box((.055, .008, .055), (x, T/2+.001, .002), hit, K, .003); box((.055, .010, .05), (x, .002, -.055), hit, F, .003)
+            x = -L/2+.18+(L-.36)*i/((3 if L < 2 else 4)-1); cyl(.011, .09, (x-.045, .002, 0), besi, F, .002, (0, 90, 0), 20); box((.055, .008, .055), (x, T/2+.001, .002), cat, K, .003); box((.055, .010, .05), (x, .002, -.055), cat, F, .003)
         return K
     B = pintu((D1, 0, ZL), 90, 2*W2-.004, 3); Ls = D0-D1-2*T-.010; xm = (D0+D1)/2
     Kk = pintu((xm, W2, ZL), 0, Ls, 5); Kn = pintu((xm, -W2, ZL), 180, Ls, 5); buka_bak(G, bak, 0, 0)
     for K in (Kk, Kn):                                                                                                     # pengunci di ujung daun samping
         for s in (1, -1):
-            box((.050, .012, .105), (s*(Ls/2-.040), T/2+.002, HB-.135), besi, K, .004); box((.022, .020, .085), (s*(Ls/2-.040), T/2+.010, HB-.130), perak, K, .006, (4, 0, 0)); cyl(.012, .05, (s*(Ls/2-.040)-.025, T/2+.012, HB-.045), besi, K, .003, (0, 90, 0), 20)
+            box((.050, .012, .105), (s*(Ls/2-.040), T/2+.002, HB-.135), cat, K, .004); box((.022, .020, .085), (s*(Ls/2-.040), T/2+.010, HB-.130), perak, K, .006, (4, 0, 0)); cyl(.012, .05, (s*(Ls/2-.040)-.025, T/2+.012, HB-.045), besi, K, .003, (0, 90, 0), 20)
     # lis pantul + tulisan pintu belakang (muka +Y daun belakang menghadap ke belakang mobil)
-    text('DAIHATSU', .125, (0, T/2+.0005, HB*.5-.046), mat('#E8ECF1', .35, 0, .5), B, (90, 0, 180), .003, 900, bevel=.0008); 
+    text('DAIHATSU', .125, (0, T/2+.0005, HB*.5-.046), mat('#E3170F', .35, 0, .5) if terang else stiker, B, (90, 0, 180), .003, 900, bevel=.0008); 
     for s in (1, -1): box((.022, .02, .085), (s*(W2-.03), T/2+.006, HB-.135), perak, B, .006)
-    text('GRAN MAX', .050, (-.60, T/2-.0045, .076), perak, B, (90, 0, 180), .002, 900, bevel=0); text('1.5', .056, (.66, T/2-.0045, .076), mat('#E3170F', .4, 0, .5), B, (90, 0, 180), .002, 900, bevel=0)
+    text('GRAN MAX', .050, (-.60, T/2-.0045, .076), stiker if terang else perak, B, (90, 0, 180), .002, 900, bevel=0); text('1.5', .056, (.66, T/2-.0045, .076), mat('#E3170F', .4, 0, .5), B, (90, 0, 180), .002, 900, bevel=0)
     # kait terpal
     def kait(p, dy, dx): d = Vector((dx, dy, 0)); p = Vector(p); tube([p+Vector((0, 0, .008)), p+d*.020+Vector((0, 0, .004)), p+d*.030+Vector((0, 0, -.020)), p+d*.020+Vector((0, 0, -.036)), p+d*.004+Vector((0, 0, -.030))], .0052, perak, G)
     for sg in (1, -1):
         for i in range(6): kait((.16-.43*i, sg*(W2-.004), .690), sg, 0)
     for y in (-.50, 0, .50): kait((D1+.002, y, .690), 0, -1)
 
-    # ---------------- rangka pelindung belakang kabin
-    xg = D0-T/2; zt = 1.715; bk = mat(color or '#0C0D10', .3, 0, 1)
-    tube([(xg, -.70, ZL+HB), (xg, -.70, zt-.09)]+[(xg, -.70+.09*(1-C_(a)), zt-.09+.09*S_(a)) for a in (pi/2*i/8 for i in range(1, 9))]+[(xg, .61+.09*S_(a), zt-.09+.09*C_(a)) for a in (pi/2*i/8 for i in range(9))]+[(xg, .70, ZL+HB)], .019, bk, G, False, False)
-    pipa((xg, -.70, 1.225), (xg, .70, 1.225), .014, bk, G); [pipa((xg, y, 1.225), (xg, y, zt), .0095, bk, G) for y in (-.42, -.28, -.14, 0, .14, .28, .42)]; pipa((xg, -.70, 1.60), (xg, .70, 1.60), .011, bk, G)
-    for sg in (1, -1): kotak8(xg-.03, xg+.03, sg*.70-.035, sg*.70+.035, ZL+HB+.010, ZL+HB+.026, besi, G, .003)
+    # ---------------- rangka pelindung belakang kabin (opsional, bawaan pabrik tidak memakainya)
+    if rangka:
+        xg = D0-T/2; zt = 1.715; bk = mat(color or '#0C0D10', .3, 0, 1)
+        tube([(xg, -.70, ZL+HB), (xg, -.70, zt-.09)]+[(xg, -.70+.09*(1-C_(a)), zt-.09+.09*S_(a)) for a in (pi/2*i/8 for i in range(1, 9))]+[(xg, .61+.09*S_(a), zt-.09+.09*C_(a)) for a in (pi/2*i/8 for i in range(9))]+[(xg, .70, ZL+HB)], .019, bk, G, False, False)
+        pipa((xg, -.70, 1.225), (xg, .70, 1.225), .014, bk, G); [pipa((xg, y, 1.225), (xg, y, zt), .0095, bk, G) for y in (-.42, -.28, -.14, 0, .14, .28, .42)]; pipa((xg, -.70, 1.60), (xg, .70, 1.60), .011, bk, G)
+        for sg in (1, -1): kotak8(xg-.03, xg+.03, sg*.70-.035, sg*.70+.035, ZL+HB+.010, ZL+HB+.026, besi, G, .003)
 
     # ---------------- lampu belakang berlapis, plat
     kotak8(-2.10, -2.05, -.80, .80, .555, .600, hit, G, .008)
