@@ -110,7 +110,7 @@ export const buatTokoh = async (cv: HTMLCanvasElement) => {
       r.setViewport(x, 0, 1080 - x, 1920); r.setScissor(x, 0, 1080 - x, 1920); pasang(cam2, HEAD.x, d2, lerp(-0.045, -0.035, z), 0, -0.03 * Math.sin(t * 0.7), (1080 - x) / 1920); r.render(sc, cam2);
       r.setScissorTest(false); r.setViewport(0, 0, 1080, 1920); return;
     }
-    const [d, ny, nx, an] = trek(kamera, t), tm = t > 32 && t < 36.6; pasang(cam, tm ? JAUH : HEAD.x, d * (tm ? 1.12 : 1), ny + (tm ? 0.045 : 0), nx, an); r.render(sc, cam);
+    const [d, ny, nx, an] = trek(kamera, t), tm = t > 32 && t < 36.6; pasang(cam, tm ? JAUH : HEAD.x, d * (tm ? 1.28 : 1), ny + (tm ? 0.012 : 0), nx, an); r.render(sc, cam);
   };
   return { draw, cam, Y };
 };

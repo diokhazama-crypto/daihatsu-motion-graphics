@@ -16,6 +16,8 @@ Repo ini PUBLIK: audio mentah, video, dan sandi tidak boleh di-commit (`assets/`
 - `src/foundation/alat.ts` (`halus, trek, bell, pantul, ss, kanvasTex, mesh, kotak, putar, kilap`), `src/foundation/kamar.ts` (kamar), `src/belang/dalam.ts` (sel kulit, melanosit, butir melanin, sinar), `src/belang/produk.ts` (meja produk, tube, bunga, buah), `Kata` di `src/foundation/Foundation.tsx` (teks muncul per kata).
 - `scripts/build_belang.py`: gerak mulut dari suara + musik + efek. Musik gaya ini SUDAH disukai pemilik; pakai gaya yang sama, efek disesuaikan adegan, musik berhenti sebentar saat "Salah!".
 
+- `src/cocok/`: `lucu.ts` (wajah permen untuk benda apa pun), `kota.ts` (kota mikrobioma), `kulit.ts` (dua potongan kulit bersebelahan), `camille.ts` (enam kemasan Camille Daily Set), layar terbelah dua tokoh di `tokoh.ts`.
+
 ## Aturan wajib
 1. Kepala karakter TIDAK boleh getar; kamera tidak boleh goyang. Gerak hanya dari kunci yang dihaluskan + sinus pelan, jangan dari volume suara.
 2. Semua animasi adalah fungsi waktu `t`; komponen menerima `laju`/`geser` supaya 60 fps (`<Id>60`, laju 0.5) mulus. Simulasi rambut punya titik awal tetap per adegan.
