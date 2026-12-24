@@ -7,12 +7,12 @@ cl = lambda x: max(0, min(1, x)); ss = lambda a, b, x: (lambda u: u*u*(3-2*u))(c
 
 def bentuk_kepala(az, el, o=0):
     """kepala agak persegi: rahang tegas, dagu bulat"""
-    a, e = math.radians(az), math.radians(el); x, y, z = S(a)*Co(e), -Co(a)*Co(e), S(e); p = 2.45; A = (az+180) % 360-180
-    lebar = .955-.06*ss(-.30, -.95, z)+.012*math.exp(-((z+.30)/.25)**2)
-    r = 1/((abs(x)/lebar)**p+(abs(y)/.95)**p+(abs(z)/1.04)**p)**(1/p)
-    r += .036*math.exp(-A*A/230-((el+48)/13)**2)                                                       # dagu
+    a, e = math.radians(az), math.radians(el); x, y, z = S(a)*Co(e), -Co(a)*Co(e), S(e); p = 2.55; A = (az+180) % 360-180
+    lebar = .905-.15*ss(-.42, -.90, z)+.012*math.exp(-((z+.30)/.25)**2)
+    r = 1/((abs(x)/lebar)**p+(abs(y)/.95)**p+(abs(z)/1.12)**p)**(1/p)
+    r += .050*math.exp(-A*A/260-((el+56)/14)**2)                                                       # dagu
     if abs(A) < 30:                                                                                    # hidung menyatu
-        r += .112*math.exp(-(A/4.6)**2-((el+9.5)/4.6)**2)+.050*math.exp(-(A/3.4)**2-((el-1)/9)**2)
+        r += .125*math.exp(-(A/4.6)**2-((el+9.5)/4.6)**2)+.062*math.exp(-(A/3.4)**2-((el-1)/9)**2)
         r += .046*(math.exp(-((A-6.4)/2.6)**2-((el+11.6)/3.0)**2)+math.exp(-((A+6.4)/2.6)**2-((el+11.6)/3.0)**2))
     return Vector((x, y, z))*(.43*r+o)
 
@@ -95,7 +95,7 @@ def kepala_dio(s):
         ball(.098, kepala(sg*91, -5, .004), k, H, 4, (.42, .72, 1.05)); ball(.058, kepala(sg*85, -4, .030), mat('#E0A584', .7), H, 3, (.30, .55, 1.0)); ball(.030, kepala(sg*90, -15, .02), k, H, 3, (.6, .8, 1))
     for sg in (1, -1): tempel(oval(1.5, .7, 14), sg*3.1, -14.6, mat('#8A4C36', .8), H, .002, .0005, 2)
     tl = mat('#5A3425', .6)
-    for az, el, r in ((-27, -31, .0068), (24, -27, .0050), (31, -8, .0036)): ball(r, kepala(az, el, .001), tl, H, 2)
+    for az, el, r in ((-27, -31, .0052), (30, -10, .0034)): ball(r, kepala(az, el, .001), tl, H, 2)
     rambut(s)
 
 # Satuan px dari foto acuan: x dari tengah wajah, d ke atas dari garis mata. 1 px = PX satuan.
@@ -116,10 +116,10 @@ def ke_az(x, d): s = d/HH; w = kurva(LB, s)*tutup(s); return math.degrees(math.c
 def titik(x, d, o=0): return bentuk_kepala(*ke_az(x, d), o*PX)
 
 # batas rambut di foto: (x, d) kiri layar ke kanan layar
-GARIS = [(-51, 6), (-46.5, 20), (-42, 31), (-36, 39), (-26, 45.5), (-13, 49.5), (4, 51), (20, 48.5), (31, 43), (39, 35), (45, 27), (49, 13), (51.5, 4)]
+GARIS = [(-51, 6), (-46.5, 20), (-41.5, 33), (-36, 42.5), (-27, 49), (-14, 51.5), (3, 52), (18, 53), (30, 50.5), (38.5, 42), (45, 27), (49, 13), (51.5, 4)]
 def rambut(s):
     """hitam, dahi terbuka, disisir naik lalu ke samping-belakang; sisi rapi menutup atas telinga, tengkuk pendek"""
-    H = s.kpl; m = mat(GELAP, .36, 0, .22); BL = 20; r = math.radians; R = random.Random(8)
+    H = s.kpl; m = mat('#1A1411', .42, 0, .12); BL = 20; r = math.radians; R = random.Random(8)
     D_ = [ke_az(x, d)[0:1]+(d,) for x, d in GARIS]; sm = [(69, -10), (72, -19), (79, -20), (85, -8), (90, 0), (99, -3), (106, -24), (116, -39), (128, -45), (180, -47)]
     TB = [(-a, d) for a, d in reversed(sm)]+D_+sm
     BT = [kurva(TB, i-180) for i in range(361)]; batas = lambda az: (lambda q: (lambda i: BT[i]*(1-q+i)+BT[min(360, i+1)]*(q-i))(int(q)))((az+180) % 360)
@@ -130,7 +130,7 @@ def rambut(s):
     def tebal(az, el, u):
         """tebal rambut (px)"""
         ph, yy = arah(az, el); q = ph-BL; A = abs((az+180) % 360-180); sp = ss(35, 75, abs(ph)); bl = ss(20, 60, yy); lo = ss(5, -45, el)
-        t = 12+2.0*sp+7.5*ga((yy+34)/26)*ga((ph+4)/42)-4*bl*ss(0, -30, el); t -= 5*ga(q/4.5)*ss(10, -30, yy)*ss(-75, -50, yy); t *= 1-.60*ss(-5, -42, el)*ss(88, 112, A)
+        t = 12+2.0*sp+13.5*ga((yy+36)/27)*ga((ph+2)/38)-4*bl*ss(0, -30, el); t -= 5*ga(q/4.5)*ss(10, -30, yy)*ss(-75, -50, yy); t *= 1-.60*ss(-5, -42, el)*ss(88, 112, A)
         psi = abs(q)-SW(yy); g1 = rg(r(psi*180/15+16*S(r(yy*2.3+q)))); g2 = rg(r(psi*180/5+22*S(r(yy*3.1))))
         az_ = az+5*S(r(el*4+az*2)); g1 += (rg(r(az_*180/13))-g1)*bl; g2 += (rg(r(az_*180/4.5))-g2)*bl; am = ss(.02, .25, u)*(1-.85*ss(.6, .95, u)*bl)*(1-.35*sp)
         kc = (.80-.42*sp)*(1-.30*bl*(1-sp)); return kc*t+am*(.55+.45*kc)*(3.0*(g1-1)+.9*(g2-1))
@@ -164,24 +164,26 @@ def rambut(s):
     J([(-14, 61, 9), (-24, 56.5, 9), (-31.5, 49, 8), (-35.5, 40, 4), (-36, 33, 1.4)], 1.5); J([(26, 57, 9), (36, 49, 8), (43, 38, 6), (47.5, 24, 5), (50, 9, 2.4)], 3.0); J([(20, 58, 9), (31, 52, 8), (39, 42, 6.5), (43.5, 31, 3), (45, 23, 1.3)], 1.9)
 
 def mata(s, sg, jenis, lirik, X=20.5, Y=1):
-    a, H = s.sementara, s.kpl; hit = mat(GELAP, .3, 0, .4); rx, up, lo = {'buka': (9.6, 7.4, 6.2), 'lebar': (10.8, 11.0, 9.5), 'sipit': (9.6, 3.8, 3.8)}[jenis]
-    f = lambda x: max(0, 1-abs(x/rx)**2.3)**.62; hi = lambda x: up*f(x)+.6*sg*x/rx; lw = lambda x: -lo*f(x)+.6*sg*x/rx; xs = [-rx+2*rx*i/22 for i in range(23)]
-    a.append(tempel([(x, hi(x)) for x in xs]+[(x, lw(x)) for x in xs[-2:0:-1]], sg*X, Y, mat('#FFFFFF', .22, 0, .5), H, .002, .008))
+    a, H = s.sementara, s.kpl; hit = mat(GELAP, .3, 0, .4); rx, up, lo = {'buka': (10.0, 7.0, 5.5), 'lebar': (10.8, 11.0, 9.5), 'sipit': (9.6, 3.8, 3.8)}[jenis]
+    f = lambda x: max(0, 1-abs(x/rx)**2.3)**.62; hi = lambda x: up*f(x)+1.25*sg*x/rx; lw = lambda x: -lo*f(x)+1.25*sg*x/rx; xs = [-rx+2*rx*i/22 for i in range(23)]
+    a.append(tempel([(x, hi(x)) for x in xs]+[(x, lw(x)) for x in xs[-2:0:-1]], sg*X, Y, mat('#FAF7F4', .22, 0, .5), H, .002, .008))
     lx, ly = lirik; cx, cy = max(-3.4, min(3.4, lx*.8))-sg*.6, max(-3, min(3, ly*.8))
     def bulat(q, m, o, x0=0, y0=0, n=36):
         P = [(cx+x0+q*Co(t), cy+y0+q*1.12*S(t)) for t in (2*pi*i/n for i in range(n))]; P = [(max(-rx+.3, min(rx-.3, x)), y) for x, y in P]; P = [(x, max(lw(x)+.1, min(hi(x)-.1, y))) for x, y in P]; mx, my = sum(p[0] for p in P)/n, sum(p[1] for p in P)/n
         a.append(tempel([(x-mx, y-my) for x, y in P], sg*X+mx, Y+my, m, H, o, .0008, 4))
     bulat(5.9, mat('#1E120C', .25), .0105); bulat(5.0, mat('#5A331D', .22, 0, .6), .0118); bulat(2.9, hit, .0131); bulat(1.35, mat('#FFFFFF', .2, emit=.8), .0146, 1.7, 2.1 if jenis != 'sipit' else .8, 16)
-    a.append(garis([(sg*X+x*1.03, Y+hi(x)+.5) for x in (-rx, -rx*.7, -rx*.3, rx*.15, rx*.6, rx*.9, rx*1.04)], .0098, hit, H, .009, .45)); a.append(garis([(sg*X+x, Y+lw(x)-.1) for x in (-rx*.8, -rx*.3, rx*.3, rx*.8)], .0032, mat('#8A5138', .6), H, .006, .3))
+    a.append(garis([(sg*X+x*1.03, Y+hi(x)+.5) for x in (-rx, -rx*.7, -rx*.3, rx*.15, rx*.6, rx*.9, rx*1.04)], .0092, hit, H, .009, .5)); a.append(garis([(sg*X+x, Y+lw(x)-.1) for x in (-rx*.8, -rx*.3, rx*.3, rx*.8)], .0032, mat('#8A5138', .6), H, .006, .3))
     if jenis != 'sipit': a.append(garis([(sg*X+x, Y+hi(x)+3.0) for x in (-rx*.8, -rx*.3, rx*.3, rx*.85)], .0036, mat('#CF9670', .7), H, .001, .2))
 
 def alis(s, sg, y, miring, X=20.5):
-    P = [(-11.5, -1.6), (-9, 1.7), (-2, 3.4), (5, 3.3), (12.5, -.6), (5, .4), (-2, -.2), (-9, -2.0)]; Q = [(p[0], p[1]) for p in catmull([Vector((x, z, 0)) for x, z in P+P[:1]], 5)][:-1]
+    y -= 2.6; P = [(-12.8, -2.0), (-11.6, 2.0), (-2, 3.9), (6, 3.6), (14.2, -1.6), (5.5, -.6), (-2, -1.0), (-10, -2.6)]; Q = [(p[0], p[1]) for p in catmull([Vector((x, z, 0)) for x, z in P+P[:1]], 5)][:-1]
     c = Co(math.radians(miring*26)); n = S(math.radians(miring*26)); s.sementara.append(tempel([(sg*(x*c-z*n), z*c+x*n) for x, z in Q][::sg], sg*X, y, mat(GELAP, .6), s.kpl, .001, .016, 5))
 
 def bibir(s, Y):
-    a, H = s.sementara, s.kpl; m = mat('#E09A88', .42, 0, .2); a.append(tempel([(-10.5, 2.2), (-5.5, 2.2), (-2, 3.2), (0, 2.6), (2, 3.2), (6, 2.6), (11.5, 3.4), (6, -.4), (0, -1.2), (-5.5, -.6)][::-1], 0, Y, m, H, .001, .008, 5))
-    a.append(tempel([(-8.5, 1.4), (-4, 0), (0, -.6), (5, .2), (9.5, 2.0), (6, -2.6), (0, -4.0), (-5.5, -2.8)][::-1], 0, Y-1.0, m, H, .001, .012, 5)); a.append(garis([(-12, Y+2.6), (-6, Y-.1), (0, Y-1.2), (6, Y+.2), (13.2, Y+4.2)], .0058, mat('#9A5546', .5), H, .010, .4))
+    """senyum tipis percaya diri, satu sudut sedikit naik"""
+    a, H = s.sementara, s.kpl; m = mat('#DE9C84', .5, 0, .05); a.append(tempel([(-11, 2.0), (-5.5, 1.5), (-2, 2.2), (0, 1.8), (2, 2.2), (6, 2.0), (12.5, 3.8), (6, .2), (0, -1.0), (-5.5, -.4)][::-1], 0, Y, m, H, .001, .005, 5))
+    a.append(tempel([(-8, .6), (-4, -.4), (0, -.8), (5, .0), (9, 1.4), (6, -2.0), (0, -3.3), (-5, -2.3)][::-1], 0, Y-.8, m, H, .001, .010, 5)); a.append(garis([(-13.5, Y+3.0), (-7, Y+.1), (0, Y-1.0), (7, Y+.6), (15, Y+5.4)], .0068, mat('#7E4232', .5), H, .009, .4))
+    a.append(garis([(15.6, Y+7.6), (16.8, Y+5.6), (16.4, Y+3.4)], .0040, mat('#CF9670', .7), H, .002, .3))
 
 # -------------------------------------------------------------------- sepatu
 def sepatu(s, E):

@@ -7,7 +7,7 @@ import random
 S, Co, pi = math.sin, math.cos, math.pi
 HZ = 1.60                                   # pusat kepala
 GAYA = dict(
-    dio=dict(kulit='#F1C3A0', baju='#173A85', celana='#D9C9B2', sol='#F2552C', sepatu='#1C2F6B', rambut='#17130F', lengan='pendek', nama='DIO'),
+    dio=dict(kulit='#F1C3A0', baju='#173A85', celana='#D9C9B2', sol='#F2552C', sepatu='#1C2F6B', rambut='#17130F', lengan='pendek', nama='DIO', perut=.86),
     hendra=dict(kulit='#EDB58E', baju='#F7F7F5', celana='#20263A', sol='#0C0E13', sepatu='#15171C', rambut='#17130F', lengan='panjang', dasi='#D0121B', perut=1.22),
     rahmat=dict(kulit='#C0825A', baju='#1F8F5B', celana='#5B3B28', sol='#2B1B12', sepatu='#6B4024', rambut='#17130F', lengan='pendek', peci=1, kumis=1, kancing=1, perut=1.08))
 
@@ -71,7 +71,7 @@ class Tokoh:
     def __init__(s, gaya, loc=(0, 0, 0), rot=0, skala=1):
         s.g = g = GAYA[gaya]; s.gaya = gaya; s.G = empty(loc, rot, skala); s.akar = empty(parent=s.G); s.badan = empty(parent=s.akar); s.kpl = empty((0, 0, HZ), parent=s.badan)
         s.k = kulit(g['kulit']); s.sementara = []; AKTIF[0] = gaya == 'dio'; s.bangun_badan(); s.bangun_kepala(); AKTIF[0] = False
-        if gaya == 'dio': s.kpl.location.z = 1.60; s.kpl.scale = (.84,)*3
+        if gaya == 'dio': s.kpl.location.z = 1.59; s.kpl.scale = (.76,)*3
 
     # ---------------------------------------------------------------- badan
     def torso(s, a, z, o=0):
