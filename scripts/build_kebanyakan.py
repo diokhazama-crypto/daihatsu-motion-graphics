@@ -93,6 +93,8 @@ for a in(48.45,50.25,51.95):put(s,a-.1,whoosh(),.07);put(s,a+.55,pop(74),.09)
 for i in range(6):put(s,48.6+i*.27,gelembung(76+i%4),.05)             # busa
 for i in range(3):put(s,50.5+i*.4,gelembung(64+i*3),.06)              # tetes
 put(s,52.1,ding(),.08)                                                # matahari
+for h in(45.6,46.8):
+    for i in range(3):put(s,h+.12+i*.24,pop(67+i*4),.08)              # lompat bergiliran
 # --- adaptasi
 put(s,54.4,pop(74),.08);put(s,56.2,ding(),.08);put(s,56.4,boing(240,.4),.1);put(s,57.0,thud(),.22);put(s,57.02,pop(79),.09)
 # --- laboratorium
@@ -103,7 +105,7 @@ put(s,60.75,boing(170,.4),.1);put(s,61.33,thud(),.3)
 for a in(62.72,62.9):put(s,a,pop(76),.13)
 put(s,64.9,ding(),.06)
 d=np.convolve(np.repeat(env,hop)[:N],np.ones(SR//5)/(SR//5),'same');d=np.pad(d,(0,N-len(d)))
-x=np.tanh(v/np.abs(v).max()*.92+m*(1-.45*d)+s*(1-.3*d));k=SR//4;x[-k:]*=np.linspace(1,0,k)**.7;x*=.9/np.abs(x).max()
+x=np.tanh(v/np.abs(v).max()*.92+m*(1-.45*d)+s*(1-.58*d));k=SR//4;x[-k:]*=np.linspace(1,0,k)**.7;x*=.9/np.abs(x).max()
 with wave.open(os.path.join(ROOT,'public','kebanyakan_audio.wav'),'wb') as o:
     o.setnchannels(1);o.setsampwidth(2);o.setframerate(SR);o.writeframes((x*32767).astype('<i2').tobytes())
 print('ok',NF,DUR)
