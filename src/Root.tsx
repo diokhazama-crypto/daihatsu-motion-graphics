@@ -1,3 +1,4 @@
+import { CuciMuka, cuciMeta } from "./cuci/Cuci";
 import { Belang, belangMeta } from "./belang/Belang";
 import { Foundation, foundationMeta } from "./foundation/Foundation";
 import { Ayla, aylaMeta } from "./ayla/Ayla";
@@ -58,5 +59,8 @@ export const RemotionRoot: React.FC = () => (
     {/* Kenapa tangan belang, 57 dtk. python3 scripts/build_belang.py dulu, render --gl=swangle */}
     <Composition id="Belang" component={Belang} {...belangMeta} width={1080} height={1920} />
     <Composition id="Belang60" component={Belang} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={belangMeta.durationInFrames * 2} width={1080} height={1920} />
+    {/* Kulit ketarik habis cuci muka, 57,4 dtk. python3 scripts/build_cuci.py dulu, render --gl=swangle */}
+    <Composition id="CuciMuka" component={CuciMuka} {...cuciMeta} width={1080} height={1920} />
+    <Composition id="CuciMuka60" component={CuciMuka} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={cuciMeta.durationInFrames * 2} width={1080} height={1920} />
   </>
 );
