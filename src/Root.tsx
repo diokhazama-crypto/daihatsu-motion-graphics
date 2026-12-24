@@ -1,3 +1,4 @@
+import { Berminyak, berminyakMeta } from "./minyak/Berminyak";
 import { Niacinamide, niacinamideMeta } from "./niacinamide/Niacinamide";
 import { Belang, belangMeta } from "./belang/Belang";
 import { Foundation, foundationMeta } from "./foundation/Foundation";
@@ -62,5 +63,8 @@ export const RemotionRoot: React.FC = () => (
     {/* Niacinamide 5% vs 10%, 61 dtk. python3 scripts/build_niacinamide.py dulu, render --gl=swangle */}
     <Composition id="Niacinamide" component={Niacinamide} {...niacinamideMeta} width={1080} height={1920} />
     <Composition id="Niacinamide60" component={Niacinamide} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={niacinamideMeta.durationInFrames * 2} width={1080} height={1920} />
+    {/* Kulit berminyak tetap butuh pelembap, 57 dtk. python3 scripts/build_minyak.py dulu, render --gl=swangle */}
+    <Composition id="Berminyak" component={Berminyak} {...berminyakMeta} width={1080} height={1920} />
+    <Composition id="Berminyak60" component={Berminyak} defaultProps={{ laju: 0.5 }} fps={60} durationInFrames={berminyakMeta.durationInFrames * 2} width={1080} height={1920} />
   </>
 );
