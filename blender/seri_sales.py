@@ -236,14 +236,15 @@ def f5():
 
 DIAM = {'1': 1.6, '2': 1.85, '3': 1.8, '4': 1.36, '5': 1.6}
 FPS = 60; PANJANG = 132          # 2 detik + 0,2 detik untuk transisi
-if __name__ == '__main__':
-    A = sys.argv[1:]; anim = A[0] == 'anim'; A = A[1:] if anim else A
+def jalan(A, G):
+    anim = A[0] == 'anim'; A = A[1:] if anim else A
     d, w, spp = A[0], int(A[2]) if len(A) > 2 else 1080, int(A[3]) if len(A) > 3 else 64; os.makedirs(d, exist_ok=True)
     for i in A[1].split(','):
-        reset(); pose = globals()['f'+i]()
+        reset(); pose = G['f'+i]()
         if not anim: pose(DIAM[i]); render(os.path.abspath(f'{d}/raw{i}.png'), w, w*16//9, spp); continue
         s = bpy.context.scene; s.render.use_persistent_data = True; s.cycles.max_bounces = 4; c = s.cycles; c.diffuse_bounces = 1; c.glossy_bounces = 2; c.caustics_reflective = c.caustics_refractive = False; c.use_light_tree = False; c.adaptive_threshold = .1; c.denoising_quality = 'FAST'; c.denoising_prefilter = 'FAST'; c.seed = 1; e = os.path.abspath(f'{d}/s{i}'); os.makedirs(e, exist_ok=True)
         for f in range(0, PANJANG, int(A[4]) if len(A) > 4 else 1):
             fn = f'{e}/{f:04d}.png'
             if os.path.exists(fn): continue
             pose(f/FPS); render(fn+'.tmp.png', w, w*16//9, spp); os.replace(fn+'.tmp.png', fn)
+if __name__ == '__main__': jalan(sys.argv[1:], globals())
