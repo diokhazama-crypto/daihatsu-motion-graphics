@@ -33,9 +33,9 @@ export const PapanSkor: React.FC = () => {
 
 /** Papan judul ronde di tengah layar. */
 export const JudulRonde: React.FC<{ no: number; judul: string; f: number; lama: number }> = ({ no, judul, f, lama }) => {
-  const k = interpolate(f, [lama - 6, lama], [1, 0], jepit), masuk = pop(f, 9);
+  const u = interpolate(f, [lama - 15, lama], [1, 0], jepit), k = u * u * (3 - 2 * u), masuk = pop(f, 9);
   return (
-    <AbsoluteFill style={{ background: `rgba(10,12,24,${0.55 * Math.min(1, f / 4) * k})`, opacity: k }}>
+    <AbsoluteFill style={{ background: `rgba(10,12,24,${0.55 * Math.min(1, f / 12)})`, opacity: k }}>
       <div style={{ position: "absolute", top: 400, left: 50, right: 90, textAlign: "center", transform: `scale(${masuk}) rotate(-3deg)` }}>
         <div style={{ display: "inline-block", background: "#D3122E", color: "#fff", fontFamily: "Anton", fontSize: 124, lineHeight: 1.1, padding: "8px 54px 14px", borderRadius: 22, border: "9px solid #fff" }}>RONDE {no}</div>
         <div style={{ marginTop: 26, fontFamily: "Anton", fontSize: judul.length > 14 ? 132 : 164, lineHeight: 1.08, color: "#FFD52E", ...garis(24), filter: "drop-shadow(0 10px 10px rgba(0,0,0,.5))" }}>{judul}</div>
