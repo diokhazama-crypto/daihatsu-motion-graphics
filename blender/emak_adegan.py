@@ -191,7 +191,7 @@ def a1():
                 x, y = .75+1.28*k+R.uniform(-.25, .25)+.5*(b % 2), -2.2+1.45*b+R.uniform(-.25, .25)
                 if x < 3.2+(y+19)*.36: L.append((sg, x, y, R.randrange(nj), R.randrange(4), R.uniform(-6, 6), tiruan(P[0, 0], (0, 0, 0), 0), P))
     def g(t):
-        for sg, x, y, j, f, dr, o, P in L: o.instance_collection = P[j, (f+int(t*10)) % 4]; o.location = (sg*(x+max(0, 2.3-t)*2.2), y, 0); o.rotation_euler[2] = math.radians(-sg*(26+dr))
+        for sg, x, y, j, f, dr, o, P in L: o.instance_collection = P[j, (f+int(t*10)) % 4]; o.location = (sg*(x+max(0, 2.3-t)*1.2), y, 0); o.rotation_euler[2] = math.radians(-sg*(26+dr))
     return g
 def a2():
     """adu tatap; petir di Remotion"""
@@ -202,26 +202,31 @@ def a2():
         q = min(1, t/1.2); ps(A, 'nyengir' if t > .8 else None, mata='sipit', alis=.8, naik=-2, condong=(6+7*q, 0, 0), kepala_rot=(-5*q, 0, 0), ki=(-.30, -.16, .80), ka=(.30, -.16, .80), **({} if t > .8 else dict(mulut='datar'))); ps(B, 'cemberut', mata='judes', alis=.9, condong=(5+7*q, 0, 0), kepala_rot=(-8*q, 0, 0), **PINGGANG)
         for T, e in L: ps(T, **(dict(mulut='cemberut', mata='judes', alis=.8, **PINGGANG) if e else dict(mulut='datar', mata='sipit', alis=.7)))
     return g
+def naik_(t, a, b, lebih=.18):
+    """0 ke 1 antara detik a dan b, sedikit kelewatan lalu kembali"""
+    u = min(1, max(0, (t-a)/(b-a))); return u*u*(3-2*u)+lebih*S(pi*u)*u
 def a3():
     """Rp 200 JT"""
     set_adegan('pasar'); kamera(1.98, 84, fok=(0, -.8, 2.2), f=.7)
     if not tokoh_(): return
     A, B = D(-.56, -.4, 8), E('rol', .90, .25, -24); tas(B.badan, TK, 60, .82); H = papan_harga(A.badan, (0, -.47, 1.0), (-8, 0, -3), ('HARGA', 'Rp 200 JT'))
-    def g(t): b = S(2*pi*t*1.6); ps(A, 'tawa' if int(t*7) % 3 else 'e', mata='buka', naik=2, ki=(-.47, -.40, 1.0), ka=(.47, -.40, 1.0), siku_ki=(-1, .2, -.4), siku_ka=(1, .2, -.4), jempol_ki=(0, -.2, 1), jempol_ka=(0, -.2, 1), kepala_rot=(0, 3*b, 6), pinggul=(0, 0, -.01+.012*b)); ps(B, 'datar', mata='sipit', alis=.1, naik=3, lirik=(-3, -1), kepala_rot=(3, 6, -6), **{**PINGGANG, **TASKI})
+    def g(t):
+        b = S(2*pi*t*1.6); u = naik_(t, 2.70, 2.98); z = .66+.24*u+.012*b; H.location = (0, -.50, z); rot_(H, (-8, 3*b*(1-u)+4*S(t*17)*max(0, min(1, (t-2.9)*4))*max(0, 1-(t-2.9)*1.3), 0)); v = naik_(t, 3.05, 3.25, 0)
+        ps(A, 'tawa' if int(t*7) % 3 else 'e', mata='lebar' if 2.7 < t < 3.1 else 'buka', naik=2+2*u, condong=(5*(1-u)-4*u, 0, 3*b), ki=(-.48, -.46, z), ka=(.48, -.46, z), siku_ki=(-1, .2, -.4), siku_ka=(1, .2, -.4), jempol_ki=(0, -.2, 1), jempol_ka=(0, -.2, 1), kepala_rot=(6*(1-u), 4*b, 6-10*S(t*2.1)*(1-u)), pinggul=(0, 0, -.015+.012*b+.05*S(pi*min(1, max(0, (t-2.7)/.35))))); ps(B, 'datar' if t < 3.05 else 'monyong', mata='sipit' if t < 3.05 else 'lebar', alis=.1-.5*v, naik=3+2*v, lirik=(-3, -1), condong=(-7*v, 0, 2*S(t*2.4)), kepala_rot=(3-9*v, 6+3*S(t*2.4), -6+4*S(t*1.7)), **{**PINGGANG, **TASKI})
     return g
 def a4():
     """emak santai, 50.000"""
     set_adegan('pasar'); kamera(2.02, 100, x=.02, fok=(0, -.6, 2.1), f=.5)
     if not tokoh_(): return
-    B = E('rol', -.26, -.3, 0); tas(B.badan, TK, 60, .82); uang(B.badan, (.66, -.36, 1.30), (0, 10, 8), .88)
-    def g(t): b = S(2*pi*t*1.3); ps(B, 'sinis' if t < 1.1 else 'senyum', mata='sipit' if t < 1.1 else 'buka', alis=.2, naik=2, lirik=(-1, 0), **TASKI, ka=(.56, -.27, 1.12+.012*b), siku_ka=(1, .2, -.8), jempol_ka=(0, -1, .1), kepala_rot=(0, 5+3*b, 0))
+    B = E('rol', -.26, -.3, 0); tas(B.badan, TK, 60, .82); U = uang(B.badan, (.66, -.36, 1.30), (0, 10, 8), .88)
+    def g(t): b = S(2*pi*t*1.3); u = naik_(t, .62, .92); k = 9*S(t*15)*u; hx, hz = .44+.12*u, .72+.40*u+.012*b; a = 58-48*u+k; U.location = (hx+.30*Co(math.radians(a))-.19*u, -.36, hz+.06-.30*S(math.radians(a))+.17*u); rot_(U, (0, a, 8)); ps(B, 'sinis' if t < 1.1 else 'senyum', mata='sipit' if t < 1.1 else 'buka', alis=.2, naik=2, lirik=(-1, 0), **TASKI, ka=(hx, -.27, hz), siku_ka=(1, .2, -.8), jempol_ka=(0, -1, .1), kepala_rot=(-3*u, 5+4*b, 8*S(t*1.9)), condong=(-3*u, 0, 3*b), pinggul=(.02*b, 0, 0))
     return g
 def a5():
     """Dio panik"""
     set_adegan('pasar'); kamera(2.05, 104, fok=(0, -.6, 2.2), f=.5)
     if not tokoh_(): return
     A = D(0, -.4, 0)
-    def g(t): b = S(2*pi*t*5); ps(A, 'teriak', mata='lebar', alis=-1.0, naik=4, keringat=3, **KEPALA, kepala_rot=(-4, 5*b, 0), condong=(-3, 3*b, 0), lirik=(1.5*b, 0))
+    def g(t): u = min(1.1, naik_(t, 0, .24)); b = S(2*pi*t*4.2)*min(1, t*3); K_ = {q: tuple(a+(c-a)*u for a, c in zip((-.40 if q == 'ki' else .40, -.20, .80), KEPALA[q])) for q in ('ki', 'ka')}; ps(A, 'teriak', mata='lebar', alis=-1.0, naik=4, keringat=3, **{**KEPALA, **K_}, kepala_rot=(-8*u, 7*b, 9*S(t*6)), condong=(-6*u, 4*b, 0), pinggul=(0, 0, .06*S(pi*min(1, t/.3))), lirik=(1.5*b, 0))
     return g
 def a6():
     """semua emak balik badan"""
