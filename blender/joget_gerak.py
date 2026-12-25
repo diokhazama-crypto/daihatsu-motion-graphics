@@ -5,7 +5,7 @@ Gambar yang keadaannya sama (fase joget, mulut, posisi) hanya digambar sekali; <
 import sys, os, json, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, soundfile as sf
 AKAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-URUT = [0, 120, 255, 300, 390, 480, 555, 645, 690, 735, 810, 870, 960, 990, 1050, 1125, 1140, 1215, 1240, 1260]
+URUT = [0, 120, 255, 300, 390, 480, 555, 645, 690, 735, 810, 870, 960, 990, 1050, 1125, 1140, 1215, 1240, 1560]
 SIKLUS = 26
 
 # ---------------------------------------------------------------- mulut dari suara
@@ -27,11 +27,11 @@ KERAS = {0: 'teriak', 390: 'teriak', 960: 'teriak'}                          # a
 KEDIP = {0: [(84, 1)], 255: [(281, 1)], 300: [(326, 2), (370, 1), (374, 2)], 390: [(412, 2), (450, 1), (466, 2)], 480: [(498, 2), (514, 1), (536, 2), (548, 1)], 645: [(675, 1)], 690: [(726, 1)], 735: [(761, 2), (793, 2)], 810: [(836, 2), (862, 1)], 990: [(1044, 1)]}
 def keadaan(f, M):
     """(adegan, fase, mulut, langkah): satu-satunya masukan gambar"""
-    a = [x for x in URUT[:-1] if x <= f][-1]; kembali = a == 1240; ad = 0 if kembali else a; k = (f-a)/2; fm = a+(f-a)//2*2
-    jk = 1260 if kembali else max(x for x in (0, 555, 870, 1050) if x <= f); P = (f-jk) % SIKLUS; m = '-'
+    a = [x for x in URUT[:-1] if x <= f][-1]; ad = a; k = (f-a)/2; fm = a+(f-a)//2*2
+    jk = 1260 if ad == 1240 else max(x for x in (0, 555, 870, 1050) if x <= f); P = (f-jk) % SIKLUS; m = '-'
     if ad in PEMBICARA:
-        m = None if kembali else M[fm]; m = PEMBICARA[ad][1] if m is None else KERAS[ad] if ad in KERAS and m in 'ae' else m
-        if f == 0 or f >= 1258: m = 'teriak'
+        m = M[fm]; m = PEMBICARA[ad][1] if m is None else KERAS[ad] if ad in KERAS and m in 'ae' else m
+        if f == 0: m = 'teriak'
     X = 0
     if ad == 120: X = min(k, 28)
     elif ad in (390, 960): X = min(k, 6)
@@ -40,12 +40,13 @@ def keadaan(f, M):
     elif ad == 1140: P = (f-1140) % SIKLUS; X = min(max(0, (f-1146)/2), 12)+(20 if 1190 <= f < 1193 else 0)
     elif ad == 1215: P = (f-1215) % SIKLUS; X = min(k, 12)
     if ad == 1140 and X >= 20: X = 20
-    if not kembali: X += next((100*w for a_, w in KEDIP.get(ad, ()) if a_ <= f < a_+4), 0)
+    if ad == 1240: X = min(f-1240, 180)                                     # sesudah 180 frame semua sudah masuk: tinggal siklus joget
+    else: X += next((100*w for a_, w in KEDIP.get(ad, ()) if a_ <= f < a_+4), 0)
     return ad, P, m, X
 nama = lambda q: f'f{q[0]:04d}_{q[1]:02d}_{q[2].replace("-", "x")}_{int(q[3]):02d}'+('' if q[3] == int(q[3]) else 'h')      # h = setengah langkah
 
 def rencana(ad):
-    M = jalur_mulut(); return {f: keadaan(f, M) for i, a in enumerate(URUT[:-1]) if (0 if a == 1240 else a) == ad for f in range(a, URUT[i+1])}
+    M = jalur_mulut(); return {f: keadaan(f, M) for i, a in enumerate(URUT[:-1]) if a == ad for f in range(a, URUT[i+1])}
 
 # ---------------------------------------------------------------- panggung: benda dibuat sekali, sesudahnya hanya digerakkan
 def pasang():
@@ -91,7 +92,8 @@ def letak(T, loc): T.G.location = loc
 def jenis(T): n = type(T).__name__; return 'dio' if n == 'Tokoh' else n
 hal = lambda t: max(0, min(1, t))**2*(3-2*max(0, min(1, t)))
 def geser(n, loc):
-    ad, P, m, X = Q.st; X %= 100
+    ad, P, m, X = Q.st; X = X if ad == 1240 else X % 100
+    if ad == 1240 and n in MASUK: e, sisi = MASUK[n]; return loc[0]+sisi*3.4*(1-hal((X-e)/42)), loc[1], 0
     if ad == 120 and n == 'OB': return (loc[0]+1.75*(1-X/28), loc[1], 0)
     if ad == 870 and n == 'OB': return (loc[0]-.10*hal(X/40), 2.7+3.9*(1-hal((X-1)/22))-.9*hal((X-20)/25), 0)
     return loc
@@ -106,8 +108,8 @@ def kertas(n=9, seed=2, x=1.7, z=(3.0, 4.3)):
     """hujan SPK yang berulang tiap satu siklus joget"""
     import random; R = random.Random(seed)
     for i in range(7):
-        px, py, h, r = -x+2*x*(i+.5)/7+R.uniform(-.15, .15), R.choice((1.0, 2.0, 2.6)), R.random(), [R.uniform(-60, 60) for _ in range(3)]; a = R.choice((-1, 1))
-        for c in range(4): t = (c+(h+Q.st[1]/SIKLUS) % 1)/4; J.spk_(None, (px+.16*si(4*2*pi*t+i), py, 5.4-5.8*t), (r[0]+360*t*a, r[1]+25*si(8*pi*t), r[2]+360*t), .62, f'{1+i % 3} UNIT')
+        ending = Q.st[0] == 1240; px, py, h, r = -x+2*x*(i+.5)/7+R.uniform(-.15, .15), R.choice((1.0, 2.0, 2.6)), R.random(), [R.uniform(-60, 60) for _ in range(3)]; a = R.choice((-1, 1))
+        for c in range(4): t = (c+(h+Q.st[1]/SIKLUS) % 1)/4; G = J.spk_(None, (px+.16*si(4*2*pi*t+i), py, 5.4-5.8*t), (r[0]+360*t*a, r[1]+25*si(8*pi*t), r[2]+360*t), .62, f'{1+i % 3} UNIT'); G.scale = (.62 if not ending or t*104 <= Q.st[3]-76 else 1e-4,)*3; G.location = G.location if G.scale[0] > .1 else (0, -1, 1.5)      # di ending: baru terlihat kalau sudah jatuh dari atas
 
 campur = lambda A, B, t: {k: (tuple(x+(y-x)*t for x, y in zip(A[k], B[k])) if isinstance(A[k], tuple) else A[k]) for k in A}
 def cermin(d):
@@ -118,7 +120,7 @@ def cermin(d):
 plus = lambda k, n, v, d0=(0, 0, 0): k.__setitem__(n, tuple(a+b for a, b in zip(k.get(n, d0), v)))
 
 def pose(T, v=None, **k):
-    ad, P, m, X = Q.st; kd, X = divmod(X, 100); n = jenis(T); s = si(pi*(.5+P/13)); s2 = si(2*pi*(.5+P/13)); joged = 'arah_ki' in k and 'pinggul' in k
+    ad, P, m, X = Q.st; kd, X = divmod(X, 100) if ad != 1240 else (0, X); n = jenis(T); s = si(pi*(.5+P/13)); s2 = si(2*pi*(.5+P/13)); joged = 'arah_ki' in k and 'pinggul' in k
     if ad in PEMBICARA and PEMBICARA[ad][0] == n:
         v, w = (None, m) if m == 'geram' else (m, None)
         if w: k['mulut'] = w
@@ -129,9 +131,13 @@ def pose(T, v=None, **k):
     if hidup > 1 and not joged and not diam: plus(k, 'kepala_rot', (2.2*s2, 0, 0))
     if not joged and not diam: plus(k, 'condong', (0, 1.3*s*hidup, 0)); plus(k, 'kepala_rot', (0, -1.2*s*hidup, 2.0*s*hidup)); plus(k, 'pinggul', (0, 0, -.008*(1+s2)*hidup))
     for t in ('ki', 'ka'):
-        if n == 'dio' and ad in (0, 120, 300) and k.get(t, (0, 0, 0))[2] > 1.30: plus(k, t, (0, 0, .045*s2))
+        if n == 'dio' and ad in (0, 120, 300, 1240) and k.get(t, (0, 0, 0))[2] > 1.30: plus(k, t, (0, 0, .045*s2))
     if ad == 120 and n == 'OB' and X < 28:                                     # berjalan dari kanan
         q = pi*X/3.5; k['kaki_ki'] = (-.13, -.16*si(q), .07*max(0, math.cos(q))); k['kaki_ka'] = (.13, .16*si(q), .07*max(0, -math.cos(q))); plus(k, 'condong', (0, 0, -22*hal((28-X)/6))); plus(k, 'kepala_rot', (0, 0, 14*hal((28-X)/6)))
+    if ad == 1240 and n in MASUK and X < MASUK[n][0]+42:                       # masuk dari samping sambil melangkah, lalu menyatu dengan joget
+        e, sisi = MASUK[n]; c = hal((MASUK[n][0]+42-X)/12); q = pi*(X-e)/7; J_ = {'kaki_ki': (-.17, -.17*si(q), .08*max(0, math.cos(q))), 'kaki_ka': (.17, .17*si(q), .08*max(0, -math.cos(q)))}
+        for a_, b_ in J_.items(): k[a_] = tuple(x+(y-x)*c for x, y in zip(k[a_], b_))
+        plus(k, 'condong', (0, 0, -sisi*24*c)); plus(k, 'kepala_rot', (0, 0, sisi*10*c))
     if ad == 390 and n == 'Hendra':                                            # gebrak meja di awal, lalu telunjuk menggoyang
         t = hal(X/4); k['condong'] = (7+7*(1-t), 0, 0); g = 0 if X < 3 else .05*s2; plus(k, 'ki', (0, 0, -.30*(1-t)+g)); plus(k, 'kepala_rot', (4*(1-t), 0, 0))
     if ad in (480,) and n == 'Hendra': plus(k, 'ki', (0, -.02*s2, .08*s)); plus(k, 'ka', (0, -.02*s2, -.08*s))
@@ -155,6 +161,20 @@ def pose(T, v=None, **k):
     if v: k['mulut'] = ''
     if isinstance(T, J._Haris): k.setdefault('brosur', False)
     T.pose(**{**J.KK, **J.LEPAS, **k}); v and J._asli['bicara'](T, v, J.MULUT_Y.get(type(T))); return T
+
+# ending: siapa masuk, mulai frame ke berapa sesudah 1240, dari sisi mana
+MASUK = {'Aron': (34, -1), 'OB': (48, 1), 'Haris': (74, -1), 'Iqbal': (84, 1), 'Kacab': (108, 1), 'Hendra': (134, -1)}
+def f1240():
+    """ending: Dio lanjut joget, teman-teman masuk satu per satu, SPK berjatuhan"""
+    X = Q.st[3]; ada = lambda n: X >= MASUK[n][0]; j = J.joget; J.set_kantor(); J.dio_awal(J.Tokoh('dio', (0, -1.45, 0), 2, J.K), 'tawa', mata='lebar' if X < 30 else 'senang')
+    if ada('Aron'): J.pose(J.Aron((-1.42, -.55, 0), 8, J.K), 'tawa', **j(1.5, 'angkat', 1.1, mata='senang'))
+    if ada('OB'): J.ob_pel(J.OB((1.50, -.60, 0), -8, J.K), .5)
+    if ada('Haris'): J.pose(J.Haris((-2.25, 1.0, 0), 10, J.K), 'tawa', **j(.5, 'angkat', 1.1, mata='sipit'))
+    if ada('Iqbal'): J.pose(J.Iqbal((2.30, 1.0, 0), -10, J.K), 'tawa', **j(1.5, 'angkat', 1.1, mata='senang'))
+    if ada('Kacab'): J.pose(J.Kacab((.80, 1.55, 0), -4, J.K), 'tawa', **j(1.5, 'gantian', 1.1, mata='sipit', alis=-.4))
+    if ada('Hendra'): J.pose(J.Hendra((-.78, 1.55, 0), 4, J.K), 'nyengir', **j(.5, 'angkat', .9, mata='sipit', alis=-5))
+    if X >= 76: J.kertas_terbang(7, 5)
+    J.kam((0, 0, 2.35), 47, 9, fok=(0, -.6, 2.3), f=1.6)
 
 def pintu(X):
     """daun pintu: berayun terbuka di delapan frame pertama"""
@@ -185,21 +205,22 @@ def main():
     for ad in (int(x.strip('f')) for x in A[1].split(',')):
         L = sorted(set(rencana(ad).values()), key=lambda q: (q[3], q[1], q[2]))[::lg]; L = L[len(L)*bag//jml:len(L)*(bag+1)//jml]; L = [q for q in L if not os.path.exists(f'{A[0]}/{nama(q)}.png')]
         if not L: continue
-        J.reset(); Q.simpan.clear(); sc = bpy.context.scene; sc.render.use_persistent_data = True; latar = None; lp = os.path.abspath(f'{A[0]}/latar_{ad:04d}.png')
+        J.reset(); Q.simpan.clear(); sc = bpy.context.scene; sc.render.use_persistent_data = True; latar = None; isi = -1; lp = os.path.abspath(f'{A[0]}/latar_{ad:04d}.png')
         for q in L:
-            t = time.time(); Q.st = q; Q.n.clear(); getattr(J, f'f{ad}')()
+            t = time.time(); Q.st = q; Q.n.clear(); (f1240 if ad == 1240 else getattr(J, f'f{ad}'))()
             if ad == 870: pintu(q[3] % 100)
             sc.cycles.adaptive_threshold = .05; sc.cycles.seed = 1; tmp = os.path.abspath(f'{A[0]}/tmp_{nama(q)}.png')
             if latar is None:
                 if not os.path.exists(lp):
                     B = bergerak(); [setattr(o, 'hide_render', True) for o in B]; sc.render.use_border = False; J.render(tmp, w, h, 12); os.replace(tmp, lp); [setattr(o, 'hide_render', False) for o in B]
-                latar = cv2.imread(lp); sc.render.use_border = False; J.render(tmp, 36, 64, 1)       # pancing: batas benda baru benar sesudah satu render
+                latar = cv2.imread(lp)
+            if len(Q.simpan) != isi: isi = len(Q.simpan); sc.render.use_border = False; J.render(tmp, 36, 64, 1)       # pancing: batas benda baru benar sesudah satu render
             t1 = time.time(); x0, y0, x1, y1 = kotak(w, h); R = sc.render; R.use_border = R.use_crop_to_border = True; R.border_min_x, R.border_max_x, R.border_min_y, R.border_max_y = (x0+.01)/w, (x1+.01)/w, (y0+.01)/h, (y1+.01)/h
             J.render(tmp, w, h, spp); c = cv2.imread(tmp); assert c.shape[:2] == (y1-y0, x1-x0), (c.shape, (y1-y0, x1-x0)); cv2.imwrite(tmp, tempel_(latar, c, x0, y0, x1, y1, w, h)); os.replace(tmp, f'{A[0]}/{nama(q)}.png'); print('SELESAI', nama(q), 'bangun', round(t1-t, 1), 'render', round(time.time()-t1, 1), 'luas', round((x1-x0)*(y1-y0)/w/h, 2), flush=True)
 
 if __name__ == '__main__':
     if sys.argv[1] == 'rencana':
         N = 0
-        for a in URUT[:-2]: D = rencana(a); u = len(set(D.values())); N += u; print(a, u)
-        print('jumlah gambar', N); json.dump({f: nama(q) for a in URUT[:-2] for f, q in rencana(a).items()}, open(sys.argv[2], 'w')); print(''.join(((x or '.')[0]) for x in jalur_mulut()[0:350]))
+        for a in URUT[:-1]: D = rencana(a); u = len(set(D.values())); N += u; print(a, u)
+        print('jumlah gambar', N); json.dump({f: nama(q) for a in URUT[:-1] for f, q in rencana(a).items()}, open(sys.argv[2], 'w')); print(''.join(((x or '.')[0]) for x in jalur_mulut()[0:350]))
     else: main()

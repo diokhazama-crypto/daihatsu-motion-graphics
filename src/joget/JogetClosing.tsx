@@ -3,7 +3,7 @@ import { AbsoluteFill, Audio, Easing, interpolate, OffthreadVideo, staticFile, u
 import { Subtitle, useHuruf } from "../spv/Adegan";
 import { CHAT, Dering, LayarChat } from "./FrameJoget";
 
-/** "Joget Closing": 1260 frame, 30 fps. Gambar bergerak: gerak.mp4 dari blender/joget_gerak.py lalu scripts/joget_rangkai.py. */
+/** "Joget Closing": 1560 frame, 30 fps. Gambar bergerak: gerak.mp4 dari blender/joget_gerak.py lalu scripts/joget_rangkai.py. */
 const VOL = 0.82; // sama dengan VOL di scripts/joget_audio.py
 
 /** [mulai, selesai, teks] mengikuti waktu kata di transkrip.json. */
@@ -45,6 +45,8 @@ export const JogetClosing: React.FC = () => {
           <Subtitle teks={s[2]} skala={s[0] === 0 ? 1 : interpolate(f - s[0], [0, 7], [0.92, 1], { ...jepit, easing: Easing.out(Easing.cubic) })} />
         </AbsoluteFill>
       ) : null}
+      {/* tutup video: memudar ke hitam bersama musik */}
+      <AbsoluteFill style={{ background: "#000", opacity: interpolate(f, [1515, 1555], [0, 1], { ...jepit, easing: Easing.inOut(Easing.quad) }) }} />
     </AbsoluteFill>
   );
 };

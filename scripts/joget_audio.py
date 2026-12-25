@@ -1,12 +1,12 @@
-"""Audio "Joget Closing" (42 dtk): suara utuh + lagu dipotong di ketukan + efek suara sintetis.
+"""Audio "Joget Closing" (52 dtk): suara utuh + lagu dipotong di ketukan + efek suara sintetis.
 python scripts/joget_audio.py <lagu.wav> <campuran.wav>
 Lagu berhak cipta: musik.wav dan campuran tidak disimpan di repo (.gitignore). Efek suara (public/joget-closing/sfx.wav) seluruhnya dibuat di sini."""
 import sys, os, subprocess, tempfile, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, resample_poly
-SR, FPS, N = 48000, 30, 1260; F = SR//FPS; L = N*F; R = np.random.default_rng(4)
+SR, FPS, N = 48000, 30, 1560; F = SR//FPS; L = N*F; R = np.random.default_rng(4)
 KET, KETUK0, KETUK = 13, .070, .44118                                 # frame per ketukan di video; ketukan pertama dan jarak ketukan di lagu asli
 SUARA = [(0, 71), (120, 210), (256, 287), (300, 348), (391, 426), (481, 547), (646, 668), (691, 729), (811, 859), (961, 979), (991, 1042), (1141, 1169), (1216, 1238)]
-BAGIAN = [(0, 555, 0), (555, 870, 0), (870, 1050, 16), (1050, 1125, 0), (1240, 1260, 32-20/KET)]      # mulai, selesai, ketukan lagu
+BAGIAN = [(0, 555, 0), (555, 870, 0), (870, 1050, 16), (1050, 1125, 0), (1240, 1560, 32-20/KET)]      # mulai, selesai, ketukan lagu
 VOL = .82                                                             # satu volume tetap untuk semua lapisan (suara asli sudah penuh); sama dengan VOL di JogetClosing.tsx
 AKAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'joget-closing')
 saring = lambda x, f, j: sosfilt(butter(2, f, j, fs=SR, output='sos'), x, axis=0)
@@ -24,7 +24,7 @@ def musik(p):
         out[a*F:b*F] += x*e[:, None]
     g = np.full(L, 1.0)                                              # kecil di setiap suara, turun 4 frame sebelumnya, naik 6 frame sesudahnya
     for a, b in SUARA: g = np.minimum(g, np.interp(fr, [a-4, a-1, b+1, b+7], [1, .20, .20, 1]))
-    dasar = kurva([(0, .62), (254, .62), (255, .50), (388, .50), (390, .16), (480, .16), (550, .16), (555, .95), (640, .95), (645, .60), (734, .60), (735, .42), (809, .42), (810, .5), (868, .5), (870, .85), (959, .85), (1049, .85), (1050, 1.0), (1125, 1.0), (1239, .62), (1260, .62)])
+    dasar = kurva([(0, .62), (254, .62), (255, .50), (388, .50), (390, .16), (480, .16), (550, .16), (555, .95), (640, .95), (645, .60), (734, .60), (735, .42), (809, .42), (810, .5), (868, .5), (870, .85), (959, .85), (1049, .85), (1050, 1.0), (1125, 1.0), (1239, .55), (1285, .85), (1505, .95), (1525, .72), (1556, 0), (1560, 0)])
     redam = saring(out, 700, 'low')*1.3; w = kurva([(386, 0), (391, 1), (553, 1), (555, 0)])[:, None]            # rapat: musik terdengar dari jauh
     return (out*(1-w)+redam*w)*(g*dasar)[:, None]
 
@@ -62,11 +62,13 @@ def efek():
     for f in (884, 910, 936, 1062, 1088, 1114): taruh(f, pel(.26), .30, .3)
     taruh(956, jreng(), .75); taruh(1046, cipak(), .4, .4)
     taruh(1125, gores(), .75); taruh(1125, hp(), .55); taruh(1129, getar(), .5); taruh(1139, pop(), .30); taruh(1214, pop(780), .34); taruh(1185, getar(.22), .0)
+    for f, p_ in ((1274, -.6), (1288, .6), (1314, -.6), (1324, .6), (1348, .6), (1374, -.6)): taruh(f, wus(.36), .30, p_)          # teman-teman masuk
+    for f in range(1306, 1500, 26): taruh(f, pel(.26), .22, .4)
     taruh(1237, wus(.14, 300, 3000)[::1], .5)
     return S
 
 if __name__ == '__main__':
-    v, sr = sf.read(f'{AKAR}/vo-joget-closing.wav'); v = resample_poly(v, SR//sr, 1); assert len(v) == L, len(v); db = lambda y: 20*np.log10(np.sqrt(np.mean(y**2))+1e-9)
+    v, sr = sf.read(f'{AKAR}/vo-joget-closing.wav'); v = resample_poly(v, SR//sr, 1); assert len(v) == 1260*F, len(v); v = np.pad(v, (0, L-len(v))); db = lambda y: 20*np.log10(np.sqrt(np.mean(y**2))+1e-9)
     rv = np.sqrt(np.mean(np.concatenate([v[a*F:b*F] for a, b in SUARA])**2))                       # keras suara asli = patokan; suara sendiri tidak disentuh
     e = efek(); g = np.ones(L)
     for a, b in SUARA: g = np.minimum(g, np.interp(fr, [a-1, a+1, b, b+3], [1, .55, .55, 1]))
