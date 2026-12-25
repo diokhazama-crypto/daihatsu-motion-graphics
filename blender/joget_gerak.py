@@ -17,6 +17,8 @@ def jalur_mulut():
         t = w['word'].strip().lower().replace('spk', 'espeka').replace('10', 'sepuluh'); L = [c for c in t if c in 'aiueo']; bibir = t[0] in 'mbp'
         for j, f in enumerate(F): k = min(len(L)-1, j*len(L)//max(1, len(F))); awal = j*len(L)/max(1, len(F))-k; M[f] = 'm' if (bibir and j < 2 and len(F) > 6) or (len(L) > 1 and k and awal < .12) else L[k]
     return M
+# kamera lebih jauh dari gambar persetujuan (permintaan pemilik): badan utuh sampai sepatu, ruang teks di atas kepala; (lensa, tinggi titik pandang, geser x)
+KAMERA = {0: (53, 2.65, 0), 255: (55, 2.6, 0), 300: (55, 2.6, 0), 390: (58, 2.45, 0), 480: (55, 2.6, 0), 645: (55, 2.6, 0), 690: (72, 2.25, 0), 735: (54, 2.6, 0), 810: (55, 2.6, 0), 870: (58, 2.45, 0), 960: (72, 2.25, 0), 990: (55, 2.6, 0), 1125: (53, 2.65, 0), 1140: (64, 1.9, 0), 1215: (64, 1.9, 0)}
 PEMBICARA = {0: ('dio', 'tawa'), 255: ('Polisi', 'm'), 300: ('dio', 'tawa'), 390: ('Hendra', 'geram'), 480: ('Hendra', 'nyengir'), 645: ('Kacab', 'm'), 690: ('Hendra', 'm'), 810: ('Kacab', 'm'), 960: ('Kacab', 'nganga'), 990: ('OB', 'nyengir')}
 KERAS = {0: 'teriak', 390: 'teriak', 960: 'teriak'}                          # adegan berteriak: vokal a dan e dibuka lebar
 
@@ -75,6 +77,7 @@ def pasang():
     J.ember = lambda *a, **k: ingat('ember', lambda: asli['ember'](*a, **k)); J.kipas = lambda *a, **k: ingat('kipas', lambda: asli['kipas'](*a, **k)); J.kain_pel = lambda *a, **k: ingat('pel', lambda: asli['kain_pel'](*a, **k))
     for n in ('set_kantor', 'set_rapat', 'set_jalan'): setattr(J, n, lambda n=n, **k: ingat(n, lambda: (asli[n](**k), 1)[1]))
     def kam(t, *a, fok=None, **k):
+        if Q.st[0] in KAMERA: lensa, z, x = KAMERA[Q.st[0]]; t = (t[0]+x, t[1], z); a = (lensa, *a[1:])
         def buat(): asli['kam'](t, *a, fok=fok, **k); return bpy.context.scene.camera.data.dof.focus_object
         def ubah(o): o.location = fok
         ingat('kam', buat, ubah)
@@ -125,7 +128,7 @@ def pose(T, v=None, **k):
         buka = m not in ('m', 'geram', 'nyengir', 'tawa', 'nganga'); plus(k, 'kepala_rot', (-3 if buka else 0, 0, 0))
         if m in ('m', 'geram', 'nyengir') and ad in (480, 690): plus(k, 'kepala_rot', (2, 0, 0))
     diam = (ad == 555 and n == 'Hendra') or ad in (1125, 1140, 1215) or (ad == 735 and n == 'Hendra') or (ad == 810 and n == 'Hendra')
-    hidup = 1 if ad in (0, 120, 645, 690, 870) else 1.8                       # tokoh yang mendengarkan tetap bergerak
+    hidup = 1 if ad == 120 else 1.8                       # tokoh yang mendengarkan tetap bergerak
     if hidup > 1 and not joged and not diam: plus(k, 'kepala_rot', (2.2*s2, 0, 0))
     if not joged and not diam: plus(k, 'condong', (0, 1.3*s*hidup, 0)); plus(k, 'kepala_rot', (0, -1.2*s*hidup, 2.0*s*hidup)); plus(k, 'pinggul', (0, 0, -.008*(1+s2)*hidup))
     for t in ('ki', 'ka'):
