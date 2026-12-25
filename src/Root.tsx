@@ -32,6 +32,6 @@ export const RemotionRoot: React.FC = () => (
     {/* "Joget Closing": satu frame per adegan untuk persetujuan */}
     <Composition id="JogetClosingFrame" component={FrameJoget} durationInFrames={ADEGAN.length} fps={30} width={1080} height={1920} />
     {/* "Joget Closing" 42 dtk; musik.wav dibuat scripts/joget_audio.py dan tidak ada di repo */}
-    <Composition id="JogetClosing" component={JogetClosing} durationInFrames={1260} fps={30} width={1080} height={1920} />
+    <Composition id="JogetClosing" component={JogetClosing} durationInFrames={2520} fps={60} width={1080} height={1920} />
   </>
 );
