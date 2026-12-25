@@ -50,7 +50,7 @@ def baju_(s):
     for i, c in enumerate(('#15171C', '#B3101F')):
         q = s.torso(.50+.075*i, .985, .011); kapsul(q+Vector((0, 0, -.03)), q+Vector((0, 0, .024)), .0062, mat(c, .3, 0, .5), B); kapsul(q+Vector((0, -.0075, -.018)), q+Vector((0, -.0075, .018)), .0020, mat('gold', .2, .9), B)
     # papan nama merah (kiri layar), bordir merek di atas saku
-    lembar_ = lambda a0, a1, z0, z1, m, o: s.patch(lambda z: (a0, a1), z0, z1, m, o, 12, 4); lembar_(-.93, -.36, 1.000, 1.058, mat('gold', .25, .85), .009); lembar_(-.915, -.375, 1.005, 1.053, mr, .0115); s.tulis('SUPERVISOR', .0215, s.torso(-.645, 1.03, .0135).x+.006, 1.0215, mat('white', .5), .0135)
+    lembar_ = lambda a0, a1, z0, z1, m, o: s.patch(lambda z: (a0, a1), z0, z1, m, o, 12, 4); lembar_(-.93, -.36, 1.000, 1.058, mat('gold', .25, .85), .009); lembar_(-.915, -.375, 1.005, 1.053, mr, .0115); s.tulis(s.papan, .0215 if len(s.papan) > 8 else .026, s.torso(-.645, 1.03, .0135).x+.006, 1.0215, mat('white', .5), .0135)
     s.tulis('DAIHATSU', .025, .176, 1.020, mat('#B3101F', .5), .005); tulis_belakang(s, 'DAIHATSU', .062, 1.035, mat('#B3101F', .5))
     # dasi: simpul agak longgar, mengikuti lengkung perut
     y = lambda z, o: s.torso(0, z, o).y; hull([(sg*w, y(z, .012)-e, z) for w, z in ((.040, 1.176), (.025, 1.095)) for sg in (1, -1) for e in (0, .030)], mr, B, .009)
@@ -71,14 +71,14 @@ def baju_(s):
     box((.082, .016, .056), (0, -.190, .580), mat('gold', .22, .9), B, .008); box((.054, .018, .030), (0, -.192, .593), mat('#1A120E', .32, 0, .4), B, .004)
     for a in (.62, -.62, 1.7, -1.7, 2.6, -2.6): q = f(.244, .184, .580, a); box((.016, .012, .062), q, cel, B, .003, (0, 0, math.degrees(a)))
 
-def rambut_(s):
+def rambut_(s, T=None, kp=None, uban=True, hitam='#1C1715', kilap=(.45, 0, .10), tebal0=.030):
     """pendek, disisir ke belakang, dahi melebar, uban di samping"""
-    H = s.kpl; hit = mat('#1C1715', .45, 0, .10); ub = mat('#4A4542', .5); R = random.Random(4); N, K = 480, 90
-    T = [(0, 40), (9, 41), (20, 47), (31, 50), (41, 44), (50, 32), (57, 16), (64, 3), (71, -8), (79, -9), (86, 3), (94, 3), (103, -16), (114, -31), (130, -37), (180, -39)]
+    kepala_ = kp or globals()['kepala_']; H = s.kpl; hit = mat(hitam, *kilap); ub = mat('#4A4542', .5) if uban else hit; R = random.Random(4); N, K = 480, 90
+    T = T or [(0, 40), (9, 41), (20, 47), (31, 50), (41, 44), (50, 32), (57, 16), (64, 3), (71, -8), (79, -9), (86, 3), (94, 3), (103, -16), (114, -31), (130, -37), (180, -39)]
     batas = lambda az: kurva(T, abs((az+180) % 360-180)); rg = lambda x: 1-(1-abs(S(x)))**2.2
     def tebal(az, el, u):
         A = abs((az+180) % 360-180); a, e = math.radians(az), math.radians(el); x = S(a)*Co(e); sp = ss(48, 75, A); at = ss(20, 60, el)
-        t = .030-.012*sp*(1-at)+.012*g1_(A, 60)*g1_(el-52, 20)-.006*ss(0, -35, el)
+        t = tebal0-.012*sp*(1-at)+.012*g1_(A, 60)*g1_(el-52, 20)-.006*ss(0, -35, el)
         alur = rg(x*26+.6*S(e*5+a)) if True else 0; hl = rg(x*71+S(e*9)); smp = rg(math.radians(az*13+18*S(math.radians(el*5)))); g = alur*at+smp*(1-at)
         return t+ss(.02, .2, u)*(.0085*(g-1)*(.45+.55*at)+.003*(hl-1))
     vs = []; E = []
@@ -126,9 +126,9 @@ def mata_(s, sg, jenis, lirik):
         a.append(tempel([(x-mx, y-my) for x, y in P], sg*X+mx, Y+my, m, H, o, .0008, 4))
     k = .84 if jenis == 'lebar' else .95; bulat(5.2*k, mat('#160D0A', .25), .0105); bulat(4.4*k, mat('#43230F', .3, 0, .15), .0118); bulat(2.3*k, hit, .0131); bulat(1.05, mat('#FFFFFF', .2, emit=.8), .0146, 1.5, 1.3 if jenis != 'sipit' else .3, 16)
     # kelopak atas tebal + garis mata + kantung mata
-    kl = mat('#C98B66', .55); t = lambda x: 3.6*max(0, 1-(x/(rx*1.12))**4); X_ = [-rx*1.08+2.16*rx*i/20 for i in range(21)]; cx_ = lambda x: max(-rx, min(rx, x)); m_ = c0*.7+1.6
+    kl = mat(s.g.get('kelopak', '#C98B66'), .55); t = lambda x: 3.6*max(0, 1-(x/(rx*1.12))**4); X_ = [-rx*1.08+2.16*rx*i/20 for i in range(21)]; cx_ = lambda x: max(-rx, min(rx, x)); m_ = c0*.7+1.6
     a.append(tempel([(x, hi(cx_(x))+t(x)+.2-m_) for x in X_]+[(x, hi(cx_(x))-.2-m_) for x in X_[::-1]], sg*X, Y+m_, kl, H, .002, .017, 5))
-    a.append(garis([(sg*X+x, Y+hi(cx_(x))+.1) for x in (-rx, -rx*.6, -rx*.2, rx*.2, rx*.6, rx)], .0095, hit, H, .012, .5)); a.append(garis([(sg*X+x, Y+lw(x)-.1) for x in (-rx*.85, -rx*.3, rx*.3, rx*.85)], .0042, mat('#8A4C36', .6), H, .006, .3))
+    a.append(garis([(sg*X+x, Y+hi(cx_(x))+.1) for x in (-rx, -rx*.6, -rx*.2, rx*.2, rx*.6, rx)], .0095, hit, H, .012, .5)); a.append(garis([(sg*X+x, Y+lw(x)-.1) for x in (-rx*.85, -rx*.3, rx*.3, rx*.85)], .0042, mat(s.g.get('garis_mata', '#8A4C36'), .6), H, .006, .3))
 
 def alis_(s, sg, y, miring, X=20.5):
     """alis tebal menukik ke hidung; selalu galak, 'miring' hanya menambah"""
@@ -163,20 +163,22 @@ def jadi_spv():
     finally: [setattr(dio, k, v) for k, v in lama.items()]; tokoh.GAYA['dio'] = g
 
 class Spv(Tokoh):
+    jadi = staticmethod(jadi_spv); papan = 'SUPERVISOR'; perut = .112; kumis = True; urat_ = (43, 30)
     def __init__(s, loc=(0, 0, 0), rot=0, skala=1):
-        with jadi_spv(): super().__init__('dio', loc, rot, skala*TINGGI)
+        with s.jadi(): super().__init__('dio', loc, rot, skala*TINGGI)
         bpy.data.objects.remove(s.pinggul)
     def torso(s, a, z, o=0):
-        with jadi_spv(): p = super().torso(a, z, o)
-        p.y -= .112*math.exp(-abs((z-.755)/.165)**2.6)*ss(.592, .700, z)*max(0, Co(a))**.9; return p                        # perut buncit ke depan
+        with s.jadi(): p = super().torso(a, z, o)
+        p.y -= s.perut*math.exp(-abs((z-.755)/.165)**2.6)*ss(.592, .700, z)*max(0, Co(a))**.9; return p                        # perut buncit ke depan
     def pose(s, **k):
-        with jadi_spv(): return super().pose(**{**dict(ki=(-.325, -.10, .655), siku_ki=(-1, .25, .1), ka=(.325, -.10, .655), siku_ka=(1, .25, .1), kaki_ki=(-.16, 0, 0), kaki_ka=(.16, 0, 0), arah_ki=(0, 0, -16), arah_ka=(0, 0, 16)), **k})
+        with s.jadi(): return super().pose(**{**dict(ki=(-.325, -.10, .655), siku_ki=(-1, .25, .1), ka=(.325, -.10, .655), siku_ka=(1, .25, .1), kaki_ki=(-.16, 0, 0), kaki_ka=(.16, 0, 0), arah_ki=(0, 0, -16), arah_ka=(0, 0, 16)), **k})
     def wajah(s, mata='buka', mulut='cemberut', alis=0, naik=0, lirik=(0, 0), urat=0, **k):
         super().wajah(mata=mata, mulut='', alis=alis, naik=naik, lirik=lirik); H, a = s.kpl, s.sementara; Y = -33.5; bb = mat('#A9604A', .55); gl = mat('#3A0B10', .5); gg = mat('#F6F1E6', .25, 0, .4); lid = mat('#D9606A', .45)
         def buka(P, dalam=1):
             """P: tepi mulut (derajat) relatif (0, Y)"""
             my = sum(p[1] for p in P)/len(P); a.append(tempel([(x*1.09, (y-my)*1.13) for x, y in P], 0, Y+my, bb, H, .001, .008)); a.append(tempel([(x, y-my) for x, y in P], 0, Y+my, gl, H, .0065))
         if mulut == 'cemberut': a.append(garis([(-14.5, Y-6.5), (-9.5, Y-1.8), (-3, Y+.4), (3, Y+.4), (9.5, Y-1.8), (14.5, Y-6.5)], .0125, mat('#5E2A20', .5), H, .006, .45)); a.append(tempel([(-8, .8), (0, 2.0), (8, .8), (5, -2.2), (0, -2.9), (-5, -2.2)][::-1], 0, Y-3.4, bb, H, .001, .016, 5))
+        elif mulut == 'senyum': a.append(garis([(-12, Y+3.6), (-7, Y-.2), (0, Y-1.6), (7, Y-.2), (12, Y+3.6)], .0125, mat('#5E2A20', .5), H, .006, .45)); a.append(tempel([(-6, .8), (0, 0), (6, .8), (3.6, -1.6), (0, -2.3), (-3.6, -1.6)][::-1], 0, Y-2.8, bb, H, .001, .013, 5))
         elif mulut == 'sinis': a.append(garis([(-13, Y-4.5), (-6, Y-1.6), (1, Y-.8), (8, Y-1.6), (14.5, Y+1.2)], .0120, mat('#5E2A20', .5), H, .006, .45)); a.append(tempel([(-7, .6), (0, 1.6), (7, .8), (5, -2), (0, -2.6), (-5, -2)][::-1], 0, Y-4.6, bb, H, .001, .014, 5))
         else:
             w, at, bw = (15, 2.2, 8.5) if mulut == 'geram' else (13.5, 2.6, 19); n = 24; f = lambda x, p: max(0, 1-abs(x/w)**p)**(1/p); xs = [-w+2*w*i/n for i in range(n+1)]; dr = lambda x: -5.0*(abs(x)/w)**2; U = lambda x: dr(x)*.75+at*f(x, 3.5); D_ = lambda x: dr(x)*.6-bw*f(x, 3.2)
@@ -186,9 +188,9 @@ class Spv(Tokoh):
                     x0, x1 = -w*.88+1.76*w*i/k+.18, -w*.88+1.76*w*(i+1)/k-.18; Q = [(x0+(x1-x0)*j/4) for j in range(5)]; P = [(x, lo(x)) for x in Q]+[(x, hi(x)) for x in Q[::-1]]; mx, my = sum(p[0] for p in P)/10, sum(p[1] for p in P)/10; a.append(tempel([(x-mx, y-my) for x, y in P], mx, Y+my, gg, H, .0085, .006, 3))
             if mulut == 'geram': md = lambda x: (U(x)+D_(x))/2; gigi(lambda x: md(x)+.15, lambda x: U(x)-.7, 8); gigi(lambda x: D_(x)+.8, lambda x: md(x)-.15, 8)
             else: gigi(lambda x: U(x)-4.6, lambda x: U(x)-.6, 8); gigi(lambda x: D_(x)+.8, lambda x: D_(x)+3.6, 6) if 0 else None; a.append(tempel(oval(w*.60, bw*.26), 0, Y-bw*.66, lid, H, .009, .010))
-        kumis_(s, 1.5 if mulut == 'bentak' else 0)
+        if s.kumis: kumis_(s, 1.5 if mulut == 'bentak' else 0)
         if urat:                                                                  # urat marah ala komik di pelipis
-            m = mat('#D3122E', .4); cx, cy = 43, 30
+            m = mat('#D3122E', .4); cx, cy = s.urat_
             for q in range(4): t = pi/2*q+.35; a.append(garis([(cx+(6.4*Co(t+b)*r), cy+5.4*S(t+b)*r) for b, r in ((.32, 1.0), (.55, .42), (1.02, .42), (1.25, 1.0))], .0105, m, H, .008, .7))
 
 def papan_jalan(s, loc, rot):
