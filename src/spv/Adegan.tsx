@@ -4,7 +4,7 @@ import "@fontsource/montserrat/900.css";
 import "@fontsource/anton/400.css";
 
 // Area aman TikTok pada 1080x1920: jauh dari bar atas, tombol kanan, dan keterangan bawah.
-export const AMAN = { kiri: 90, kanan: 150, atas: 180, bawah: 480 };
+export const AMAN = { kiri: 90, kanan: 150, atas: 180, bawah: 430 };
 
 /** Tahan render sampai huruf selesai dimuat. */
 export const useHuruf = () => {

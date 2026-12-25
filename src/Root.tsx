@@ -25,7 +25,7 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
     />
-    {/* "SPV Baru Kami": satu frame per adegan untuk persetujuan (frame 0-9 = adegan 1-10) */}
-    <Composition id="SpvBaruKamiFrame" component={FrameAdegan} durationInFrames={10} fps={30} width={1080} height={1920} />
+    {/* "SPV Baru Kami": satu frame per shot untuk persetujuan */}
+    <Composition id="SpvBaruKamiFrame" component={FrameAdegan} durationInFrames={18} fps={30} width={1080} height={1920} />
   </>
 );
