@@ -1,11 +1,11 @@
 """Haris: teman sales Dio, paling kalem. Ramping, sawo matang, rambut ikal berdiri, kumis sangat tipis, ransel hitam, brosur di dua tangan.
-  from haris import Haris;  H = Haris(loc, rot, skala);  H.pose(mulut='senyum', ...)      # skala sama dengan Dio; tinggi tambahan sudah dihitung
+  from haris import Haris;  H = Haris(loc, rot, skala);  H.pose(mulut='senyum', ...)      # skala dan tinggi sama dengan Dio
 Memakai kerangka Tokoh/Dio; selama dibangun, bagian modul dio diganti sementara, jadi Dio tidak berubah.
 mulut: 'senyum' (bawaan, tipis), 'datar', 'kaget', 'tertawa'. mata: 'buka' (tenang), 'lebar', 'senang'. brosur=False: tangan bebas (ki=, ka=, bentuk_ki=, ... seperti Tokoh).
 python haris.py <folder> <badan,samping,belakang,senyum,datar,kaget,tertawa,banding,poster> [skala] [sampel]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import contextlib, dio, tokoh; from dio import *
-TINGGI = 1.03
+TINGGI = 1.00                                  # semua sales sama tinggi
 HARIS = dict(kulit='#D49B6F', baju='#173A85', celana='#DCCDB4', sol='#EFE8DA', sepatu='#F3EEE2', rambut='#17130F', lengan='pendek', nama='HARIS')
 BADAN_ = [(.60, .218, .164), (.70, .207, .157), (.85, .212, .160), (1.0, .234, .170), (1.09, .236, .158), (1.16, .182, .132), (1.215, .110, .106)]
 g1_ = lambda x, w: math.exp(-(x/w)**2)
@@ -164,7 +164,7 @@ class Haris(Tokoh):
     def __init__(s, loc=(0, 0, 0), rot=0, skala=1):
         s.br = None
         with jadi(): super().__init__('dio', loc, rot, skala*TINGGI)
-        s.pinggul.scale = (.90, .92, 1)
+        s.pinggul.scale = (.90, .92, 1); s.kpl.scale = (.76*1.12/1.17,)*3                    # puncak kepala (tanpa rambut) sejajar Dio
     def torso(s, a, z, o=0):
         with jadi(): return super().torso(a, z, o)
     def tulis(s, t, size, x, z, m, o=.003):
