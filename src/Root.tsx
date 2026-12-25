@@ -1,6 +1,7 @@
 import { Composition } from "remotion";
 import { GranMaxPromo } from "./GranMaxPromo";
 import { GranMaxIklan } from "./GranMaxIklan";
+import { FrameAdegan } from "./spv/FrameAdegan";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 
@@ -24,5 +25,7 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
     />
+    {/* "SPV Baru Kami": satu frame per adegan untuk persetujuan (frame 0-9 = adegan 1-10) */}
+    <Composition id="SpvBaruKamiFrame" component={FrameAdegan} durationInFrames={10} fps={30} width={1080} height={1920} />
   </>
 );
