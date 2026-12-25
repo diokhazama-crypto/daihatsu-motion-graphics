@@ -1,4 +1,4 @@
-"""Haris: teman sales Dio, paling kalem. Ramping, sawo matang, rambut ikal berdiri, kumis sangat tipis, ransel hitam, brosur di dua tangan.
+"""Haris: teman sales Dio, paling kalem. Ramping, sawo matang cerah, rambut lurus rebah ke belakang, tanpa kumis, ransel hitam, brosur di dua tangan.
   from haris import Haris;  H = Haris(loc, rot, skala);  H.pose(mulut='senyum', ...)      # skala dan tinggi sama dengan Dio
 Memakai kerangka Tokoh/Dio; selama dibangun, bagian modul dio diganti sementara, jadi Dio tidak berubah.
 mulut: 'senyum' (bawaan, tipis), 'datar', 'kaget', 'tertawa'. mata: 'buka' (tenang), 'lebar', 'senang'. brosur=False: tangan bebas (ki=, ka=, bentuk_ki=, ... seperti Tokoh).
@@ -6,7 +6,7 @@ python haris.py <folder> <badan,samping,belakang,senyum,datar,kaget,tertawa,band
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import contextlib, dio, tokoh; from dio import *
 TINGGI = 1.00                                  # semua sales sama tinggi
-HARIS = dict(kulit='#D49B6F', baju='#173A85', celana='#DCCDB4', sol='#EFE8DA', sepatu='#F3EEE2', rambut='#17130F', lengan='pendek', nama='HARIS')
+HARIS = dict(kulit='#E9B892', baju='#173A85', celana='#DCCDB4', sol='#EFE8DA', sepatu='#F3EEE2', rambut='#17130F', lengan='pendek', nama='HARIS')
 BADAN_ = [(.60, .218, .164), (.70, .207, .157), (.85, .212, .160), (1.0, .234, .170), (1.09, .236, .158), (1.16, .182, .132), (1.215, .110, .106)]
 g1_ = lambda x, w: math.exp(-(x/w)**2)
 baju_dio, sepatu_dio = dio.baju, dio.sepatu
@@ -27,52 +27,45 @@ batas_ = lambda az: kurva(SISI, abs((az+180) % 360-180))
 def isi_(az, el):
     """0 = samping pendek, 1 = atas bervolume"""
     A = abs((az+180) % 360-180); b = 30+7*g1_(A-90, 45)-10*ss(120, 180, A); return ss(b-7, b+7, el) if A > 42 else ss(b-7, b+7, el)*(1-ss(28, 42, A))+ss(28, 42, A)*ss(b-7, b+7, el)
-def tinggi_(az, el): A = abs((az+180) % 360-180); return .016+isi_(az, el)*(.026+.125*ss(22, 74, el)+.045*g1_(A, 48)*g1_(el-50, 18))
+def tinggi_(az, el): A = abs((az+180) % 360-180); return .016+isi_(az, el)*(.024+.062*ss(22, 74, el)+.030*g1_(A, 48)*g1_(el-52, 18))
 
 def rambut_(s):
-    """samping dicukur pendek, atas tumpukan ikal tebal yang berdiri"""
-    H = s.kpl; hit = mat('#1B1512', .46, 0, .06); pdk = kain('#2A211D', .80, 210, .30); R = random.Random(12); N, K = 420, 100; vs = []; E = []
+    """samping dicukur pendek, atas rambut lurus yang direbahkan ke belakang"""
+    H = s.kpl; hit = mat('#1B1512', .46, 0, .06); pdk = kain('#241C19', .85, 210, .30); R = random.Random(12); N, K = 420, 100; vs = []; E = []
     for j in range(K+1):
         u = (j/K)**.85
         for i in range(N):
             az = -180+360*i/N; e0 = batas_(az); el = 90-(90-e0)*u; E.append(isi_(az, el)); vs.append(kepala_(az, el, (tinggi_(az, el)*(.80 if E[-1] > .3 else 1)+.0012*S(az*2.6+el*1.1)*(1-E[-1]))*max(0, 1-u**11)**.55-.004*u**20))
     o = mesh(vs, [(j*N+i, j*N+(i+1) % N, (j+1)*N+(i+1) % N, (j+1)*N+i) for j in range(K) for i in range(N)], hit, H, 180); o.data.materials.append(pdk)
-    for p in o.data.polygons: p.material_index = int(E[p.vertices[0]] < .30)
+    for p in o.data.polygons: p.material_index = 1
     def helai(P, w, putar, pipih=.62):
-        """gumpalan ikal: pita tebal beralur helai rambut, meruncing di ujung"""
+        """gumpalan rambut: pita tebal beralur helai rambut, meruncing di ujung"""
         n = len(P); G = 40; V = []; N_ = None
         for i, q in enumerate(P):
             T = (P[min(i+1, n-1)]-P[max(i-1, 0)]).normalized(); N_ = (N_ or (q-Vector((0, 0, -.1)))); N_ = (N_-T*N_.dot(T)).normalized(); B = T.cross(N_); u = i/(n-1); f = w*(ss(-.35, .30, u)*(1-u**2.6)**.62)+.0008
             for g in range(G): t = 2*pi*g/G; c = f*(1-.15*abs(S(4.5*t+putar*u))**3-.05*abs(S(8*t+1+putar*u))); V.append(q+B*c*Co(t)+N_*c*pipih*S(t))
         mesh(V, [(i*G+g, i*G+(g+1) % G, (i+1)*G+(g+1) % G, (i+1)*G+g) for i in range(n-1) for g in range(G)]+[tuple(range(G)), tuple((n-1)*G+g for g in range(G))], hit, H, 180)
-    def ikal(az, el, k):
-        """satu ikal: tumbuh berdiri, meliuk, lalu ujungnya menggulung"""
-        c = kepala_(az, el, tinggi_(az, el)*.78); n = c.normalized(); n = (n+Vector((0, 0, .45))).normalized(); a = n.cross(Vector((0, 0, 1))); a = (a if a.length > .05 else Vector((1, 0, 0))).normalized(); b = n.cross(a); m = 40
-        t0 = R.uniform(0, 6.28); d = a*Co(t0)+b*S(t0); e = n.cross(d)*R.choice((-1, 1)); r = R.uniform(.062, .082)*k; P = []
-        for i in range(m+1):
-            u = i/m; t = 2*pi*(.10+1.05*u); q = r*(1.05-.55*u); P.append(c+d*q*S(t)*1.15+e*q*(1-Co(t))*.9-e*r*.8+n*((.012+.075*u**.8)*k-.020))
-        helai(P, R.uniform(.036, .046)*k, R.uniform(-2, 2))
-    T_ = []; k_ = lambda el: .52+.48*ss(28, 62, el)                          # ikal mengecil ke arah samping supaya menyatu
-    for i in range(560):
-        z = 1-2*(i+.5)/560; el = math.degrees(asin(z)); az = (i*137.508+20) % 360-180
-        if isi_(az, el) > .62 and el > batas_(az)+6: T_.append((az, el))
-    for az, el in T_: ikal(az+R.uniform(-3, 3), el+R.uniform(-2, 2), k_(el))
-    for q in range(2):                                                       # dua baris depan: naik dari garis rambut lalu menggulung ke belakang, tidak jatuh ke dahi
-        for i in range(11-q):
-            az = -38+7.6*(i+.5*q); el = batas_(az)+1+7*q; sg = 1 if (i+q) % 3 else -1; p = kepala_(az, el, .006); n = kepala_(az, el, 0).normalized(); sm = Vector((sg, 0, 0)); u_ = Vector((0, 0, 1)); L = R.uniform(.82, 1.10)*(1-.35*abs(az/42)**2)
-            helai(catmull([p-u_*.006, p+n*.040+u_*.030*L-sm*.016, p+n*.066+u_*.080*L-sm*.022, p+n*.072+u_*.128*L+sm*.004, p+n*.084+u_*.150*L+sm*.044, p+n*.104+u_*.126*L+sm*.066, p+n*.110+u_*.096*L+sm*.050, p+n*.104+u_*.088*L+sm*.026], 7), .037*(.75+.25*L), 1.5)
+    def lurus(az, el, k, w):
+        """satu gumpalan lurus: tumbuh naik lalu rebah halus ke belakang, sedikit ke samping"""
+        dp = g1_((az+180) % 360-180, 60)*(1-ss(48, 78, el)); L = R.uniform(.20, .30)*k*(1-.25*dp); h = R.uniform(.008, .022)*k+.016*dp; P = []; m = 22; q = kepala_(az, el, 0); sb = R.uniform(-.10, .10)
+        for i in range(m+1):                                                 # mengikuti lengkung kepala, ujung sedikit terangkat
+            u = i/m; n = q.normalized(); A, E = math.degrees(math.atan2(n.x, -n.y)), math.degrees(asin(n.z)); P.append(kepala_(A, E, max(.022, tinggi_(A, E)*.78)+h*S(pi*min(1, .15+.75*u))-.030*(1-u)**4+.010*u*u))
+            d = Vector((.30+.25*n.x+sb, 1, .10 if n.y < .3 else -.35)); d = (d-n*d.dot(n)).normalized(); q = q+d*L/m
+        helai(P, w*k, R.uniform(-.4, .4), .55)
+    k_ = lambda el: .50+.50*ss(28, 60, el)                                   # memendek ke arah samping supaya menyatu
+    for i in range(620):
+        z = 1-2*(i+.5)/620; el = math.degrees(asin(z)); az = (i*137.508+20) % 360-180
+        if isi_(az, el) > .62 and el > batas_(az)+5: lurus(az+R.uniform(-3, 3), el+R.uniform(-2, 2), k_(el), R.uniform(.026, .040))
+    for q in range(2):                                                       # baris depan: naik sedikit dari garis rambut lalu rebah ke belakang
+        for i in range(15-q): az = -40+5.7*(i+.5*q); lurus(az, batas_(az)+.5+5*q, 1-.25*abs(az/42)**2, .036)
 
 def kepala_haris(s):
-    H, k = s.kpl, s.k; dl = mat('#A9683F', .7)
+    H, k = s.kpl, s.k; dl = mat('#D0946E', .7)
     for sg in (1, -1):
         ball(.094, kepala_(sg*91, -4, .004), k, H, 4, (.42, .70, 1.08)); ball(.055, kepala_(sg*85, -3, .030), dl, H, 3, (.30, .55, 1.0)); ball(.028, kepala_(sg*90, -15, .02), k, H, 3, (.6, .8, 1))
         P = catmull([kepala_(sg*b, e, .040+h) for b, e, h in ((84, 2, -.012), (88, 9, .006), (94, 9, .012), (99, 2, .010), (99, -7, .006), (95, -15, .002), (89, -17, -.006))], 6); selang(P, [.0120*(.55+.45*S(pi*i/(len(P)-1))) for i in range(len(P))], k, H)
-        tempel(oval(1.35, .65, 14), sg*2.9, -16.2, mat('#6E3A24', .8), H, .002, .0005, 2)
+        tempel(oval(1.35, .65, 14), sg*2.9, -16.2, mat('#844A34', .8), H, .002, .0005, 2)
     rambut_(s)
-    kl, m, R = mat('#A87450', .8), mat('#74503A', .8), random.Random(6); yk = lambda x: -21.5-.020*x*x      # kumis sangat tipis: bayangan halus selebar mulut + helai jarang
-    for sg in (1, -1):
-        tempel([(sg*x, y+22.9) for x, y in [(x, yk(x)+.95*(1-x/12.2)**.5) for x in (.9, 3, 5, 7, 9, 11, 12)]+[(x, yk(x)-.95*(1-x/12.2)**.5) for x in (12, 11, 9, 7, 5, 3, .9)]][::sg], 0, -22.9, kl, H, .0006, .0004, 3)
-        for i in range(18): x = 1.2+.56*i; h = 1.0*(1-x/14)**.6; y = yk(x)+R.uniform(-.2, .2); garis([(sg*x, y+h), (sg*(x+.5), y), (sg*(x+1.2), y-h)], .0013, m, H, .0010, .3)
 
 # -------------------------------------------------------------------- wajah
 def mata_(s, sg, jenis, lirik, X=20, Y=1):
@@ -86,7 +79,7 @@ def mata_(s, sg, jenis, lirik, X=20, Y=1):
         a.append(tempel([(x-mx, y-my) for x, y in P], sg*X+mx, Y+my, m, H, o, .0008, 4))
     k = .90 if jenis == 'lebar' else 1; bulat(5.6*k, mat('#170E0A', .25), .0105); bulat(4.7*k, mat('#3E2313', .3, 0, .15), .0118); bulat(2.6*k, hit, .0131); bulat(1.25, mat('#FFFFFF', .2, emit=.8), .0146, 1.6, 1.6, 16)
     a.append(garis([(sg*X+x*1.03, Y+hi_(max(-rx, min(rx, x)))+.4) for x in (-rx, -rx*.7, -rx*.3, rx*.15, rx*.6, rx*.9, rx*1.03)], .0095, hit, H, .009, .55)); a.append(garis([(sg*X+x, Y+lw(x)-.1) for x in (-rx*.8, -rx*.3, rx*.3, rx*.8)], .0032, mat('#7A4128', .6), H, .006, .3))
-    a.append(garis([(sg*X+x, Y+hi_(x)+(3.4 if jenis == 'buka' else 2.6)) for x in (-rx*.8, -rx*.3, rx*.3, rx*.85)], .0040, mat('#A8693F', .7), H, .001, .2))
+    a.append(garis([(sg*X+x, Y+hi_(x)+(3.4 if jenis == 'buka' else 2.6)) for x in (-rx*.8, -rx*.3, rx*.3, rx*.85)], .0040, mat('#C78A64', .7), H, .001, .2))
 
 def alis_(s, sg, y, miring, X=20):
     """alis hitam lurus, rapi"""
@@ -96,7 +89,7 @@ def alis_(s, sg, y, miring, X=20):
 def bibir_(s, Y):
     """senyum tipis, cool: satu sudut sedikit lebih naik"""
     Y -= 2.2
-    a, H = s.sementara, s.kpl; m = mat('#BE7A5E', .5, 0, .05); a.append(tempel([(-10.5, 1.7), (-5, .7), (-1.8, 1.1), (0, .7), (1.8, 1.1), (5.5, .9), (10.5, 2.4), (5, -.2), (0, -.8), (-5, -.5)][::-1], 0, Y, m, H, .001, .005, 5))
+    a, H = s.sementara, s.kpl; m = mat('#D08B72', .5, 0, .05); a.append(tempel([(-10.5, 1.7), (-5, .7), (-1.8, 1.1), (0, .7), (1.8, 1.1), (5.5, .9), (10.5, 2.4), (5, -.2), (0, -.8), (-5, -.5)][::-1], 0, Y, m, H, .001, .005, 5))
     a.append(tempel([(-7, -.2), (-4, -.7), (0, -1.0), (5, -.4), (8, .3), (5, -2.6), (0, -3.5), (-5, -2.8)][::-1], 0, Y-.6, m, H, .001, .010, 5)); a.append(garis([(-12.4, Y+2.4), (-7, Y+.1), (0, Y-.9), (6, Y+.1), (10, Y+1.9), (13.2, Y+4.3)], .0066, mat('#6A3424', .5), H, .009, .4))
 
 # -------------------------------------------------------------------- baju, ransel, sepatu, brosur
@@ -104,7 +97,7 @@ def baju_(s):
     """seragam sama dengan Dio + nama HARIS + ransel hitam"""
     baju_dio(s); B = s.badan; y = s.torso(0, .76).y-.022; tx = mat('#12275C', .5)
     text('HARIS', .034, (0, y-.0130, .612), tx, B, depth=.0006, bevel=0); box((.112, .001, .016), (0, y-.0124, .583), mat('#E5232E', .4), B, 0)
-    ball(.021, (0, y-.0115, .688), mat('#D49B6F', .6), B, 3, (.85, .05, 1)); ball(.023, (0, y-.0112, .700), mat('#1B1512', .6), B, 3, (.95, .04, .85)); ball(.034, (0, y-.0112, .652), mat('#173A85', .6), B, 3, (1, .04, .45))      # pasfoto kecil
+    ball(.021, (0, y-.0115, .688), mat('#E9B892', .6), B, 3, (.85, .05, 1)); ball(.023, (0, y-.0112, .700), mat('#1B1512', .6), B, 3, (.95, .04, .85)); ball(.034, (0, y-.0112, .652), mat('#173A85', .6), B, 3, (1, .04, .45))      # pasfoto kecil
     kn = kain('#1B1D22', .62, 260, .14); kr = mat('#2B2E35', .55); lg = mat('#0D0E11', .5); pr = mat('#A9AFB8', .3, .85); yb = .150
     def badan_tas(w, h, d, x0, y0, z0, m, p=3.4, n=56, k=20):
         """kantong membulat"""
@@ -187,12 +180,12 @@ class Haris(Tokoh):
         w = BW/2; ball(.066, (sg*(w+.040), .030, -.040), k, G, 4, (.92, .72, 1.05)); q = s.br.inverted() @ Vector(p); kapsul(q, (sg*(w+.050), .032, -.045), .047, k, G, .046)
         for i, z in enumerate((.018, -.014, -.046, -.076)): kapsul((sg*(w+.022), .034, z), (sg*(w-.060), .036, z+.006), .0205, k, G, .019)      # jari di belakang kertas
         selang(catmull([(sg*(w+.052), .004, -.030), (sg*(w+.026), -.026, -.006), (sg*(w-.020), -.027, .014), (sg*(w-.044), -.0255, .020)], 6), [.0235]*13+[.0230, .0222, .0205, .0175, .012, .003], k, G)
-        ball(.0135, (sg*(w-.030), -.0405, .0165), mat('#E0AE8A', .3, 0, .4), G, 3, (1.1, .45, .85))
+        ball(.0135, (sg*(w-.030), -.0405, .0165), mat('#F3D0B6', .3, 0, .4), G, 3, (1.1, .45, .85))
         if sg > 0:
             d = Vector(d).normalized(); n = Vector((-.35*sg, 1, 0)); n = (n-d*n.dot(d)).normalized(); E = empty(parent=s.badan); E.matrix_local = Matrix.Translation(p) @ Matrix((d, n.cross(d), n)).transposed().to_4x4(); dio.jam(s, E)
         a.extend(o for o in bpy.data.objects if o not in ada and o not in a); return G
     def wajah(s, mata='buka', mulut='senyum', alis=0, naik=0, lirik=(0, 0), **k):
-        super().wajah(mata=mata, mulut=mulut if mulut in ('senyum',) else '', alis=alis, naik=naik, lirik=lirik, **k); H, a = s.kpl, s.sementara; bb, gl, gg, lid = mat('#B06A50', .5), mat('#3A0B10', .5), mat('#FBF8F0', .22, 0, .5), mat('#E0656E', .45); Y = -31
+        super().wajah(mata=mata, mulut=mulut if mulut in ('senyum',) else '', alis=alis, naik=naik, lirik=lirik, **k); H, a = s.kpl, s.sementara; bb, gl, gg, lid = mat('#C67E66', .5), mat('#3A0B10', .5), mat('#FBF8F0', .22, 0, .5), mat('#E0656E', .45); Y = -31
         if mulut == 'datar': a.append(tempel([(-8.5, .2), (-4, 1.2), (0, 1.0), (4, 1.2), (8.5, .2), (5, -2.4), (0, -3.2), (-5, -2.4)][::-1], 0, Y, bb, H, .001, .009, 5)); a.append(garis([(-10.5, Y-.7), (-4, Y-.5), (0, Y-.7), (4, Y-.5), (10.5, Y-.9)], .0066, mat('#6A3424', .5), H, .009, .4))
         elif mulut == 'kaget': a.append(tempel(oval(6.6, 7.8), 0, Y-2.8, bb, H, .001, .009)); a.append(tempel(oval(4.9, 6.0), 0, Y-2.8, gl, H, .0100)); a.append(tempel(oval(3.4, 1.9, 24), 0, Y-6.4, lid, H, .0115, .003))
         elif mulut == 'tertawa':
