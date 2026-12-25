@@ -117,7 +117,7 @@ def kepala_ilham(s):
 
 def mata_(s, sg, jenis, lirik, X=20, Y=1):
     """mata ramah: kelopak atas melengkung, bawah terangkat senyum, sudut luar sedikit turun"""
-    a, H = s.sementara, s.kpl; hit = mat(GELAP, .3, 0, .4); rx, up, lo = {'buka': (9.3, 7.4, 4.2), 'lebar': (10.4, 11.2, 9.0), 'sipit': (9.2, 4.2, 2.6)}[jenis]
+    a, H = s.sementara, s.kpl; hit = mat(GELAP, .3, 0, .4); rx, up, lo = {'buka': (9.3, 7.4, 4.2), 'lebar': (10.4, 11.2, 9.0), 'sipit': (9.2, 4.2, 2.6)}[jenis]; up, lo = up*dio.KELOPAK[0], lo*dio.KELOPAK[0]
     f = lambda x: max(0, 1-abs(x/rx)**2.1)**.66; mr = lambda x: -.9*sg*x/rx; hi = lambda x: up*f(x)+mr(x); lw = lambda x: -lo*f(x)+mr(x); xs = [-rx+2*rx*i/24 for i in range(25)]
     a.append(tempel([(x, hi(x)) for x in xs]+[(x, lw(x)) for x in xs[-2:0:-1]], sg*X, Y, mat('#FAF6F0', .22, 0, .5), H, .002, .008))
     lx, ly = lirik; cx, cy = max(-3.4, min(3.4, lx*.8))-sg*.5, max(-3, min(3, ly*.8))+(.9 if jenis != 'lebar' else 0)

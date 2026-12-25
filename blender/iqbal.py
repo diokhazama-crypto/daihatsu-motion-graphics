@@ -79,7 +79,7 @@ def kepala_iqb(s):
 
 def mata_(s, sg, jenis, lirik, X=20, Y=.5):
     """mata bulat ramah: kelopak bawah sedikit terangkat oleh pipi"""
-    a, H = s.sementara, s.kpl; hit = mat(GELAP, .3, 0, .4); rx, up, lo = {'buka': (9.4, 8.2, 4.6), 'lebar': (10.6, 11.2, 9.2), 'sipit': (9.6, 4.4, 2.2)}[jenis]; dt = getattr(s, 'datar', 0)
+    a, H = s.sementara, s.kpl; hit = mat(GELAP, .3, 0, .4); rx, up, lo = {'buka': (9.4, 8.2, 4.6), 'lebar': (10.6, 11.2, 9.2), 'sipit': (9.6, 4.4, 2.2)}[jenis]; up, lo = up*dio.KELOPAK[0], lo*dio.KELOPAK[0]; dt = getattr(s, 'datar', 0)
     f = lambda x: max(0, 1-abs(x/rx)**2.1)**.60; hi = lambda x: min(up*f(x), 4.3 if dt else 99)+(.1 if dt else -.5)*sg*x/rx; lw = lambda x: -lo*max(0, 1-abs(x/rx)**2.8)**.7-.5*sg*x/rx; xs = [-rx+2*rx*i/24 for i in range(25)]
     a.append(tempel([(x, hi(x)) for x in xs]+[(x, lw(x)) for x in xs[-2:0:-1]], sg*X, Y, mat('#FAF7F4', .22, 0, .5), H, .002, .008))
     lx, ly = lirik; cx, cy = max(-3.4, min(3.4, lx*.8))-sg*.5, max(-3, min(3, ly*.8))+(0 if dt else .9 if jenis == 'buka' else 0)
