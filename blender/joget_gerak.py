@@ -19,7 +19,7 @@ def jalur_mulut():
         for j, f in enumerate(F): k = min(len(L)-1, j*len(L)//max(1, len(F))); awal = j*len(L)/max(1, len(F))-k; M[f] = 'm' if (bibir and j < 2 and len(F) > 6) or (len(L) > 1 and k and awal < .12) else L[k]
     return M
 # kamera lebih jauh dari gambar persetujuan (permintaan pemilik): badan utuh sampai sepatu, ruang teks di atas kepala; (lensa, tinggi titik pandang, geser x)
-KAMERA = {0: (53, 2.65, 0), 120: (57, 2.5, 0), 555: (52, 2.45, 0), 1050: (52, 2.45, 0), 255: (55, 2.6, 0), 300: (55, 2.6, 0), 390: (58, 2.45, 0), 480: (55, 2.6, 0), 645: (55, 2.6, 0), 690: (72, 2.25, 0), 735: (54, 2.6, 0), 810: (55, 2.6, 0), 870: (58, 2.45, 0), 960: (72, 2.25, 0), 990: (55, 2.6, 0), 1125: (53, 2.65, 0), 1140: (64, 1.9, 0), 1215: (64, 1.9, 0)}
+KAMERA = {0: (53, 2.65, 0), 120: (57, 2.5, 0), 555: (52, 2.45, 0, 7), 1050: (52, 2.45, 0, 8), 255: (55, 2.6, 0), 300: (55, 2.6, 0), 390: (58, 2.45, 0), 480: (55, 2.6, 0), 645: (55, 2.6, 0), 690: (72, 2.25, 0), 735: (54, 2.6, 0), 810: (55, 2.6, 0), 870: (58, 2.45, 0), 960: (72, 2.25, 0), 990: (55, 2.6, 0), 1125: (53, 2.65, 0), 1140: (64, 1.9, 0), 1215: (64, 1.9, 0)}
 PEMBICARA = {0: ('dio', 'tawa'), 255: ('Polisi', 'm'), 300: ('dio', 'tawa'), 390: ('Hendra', 'geram'), 480: ('Hendra', 'nyengir'), 645: ('Kacab', 'm'), 690: ('Hendra', 'm'), 810: ('Kacab', 'm'), 960: ('Kacab', 'nganga'), 990: ('OB', 'nyengir')}
 KERAS = {0: 'teriak', 390: 'teriak', 960: 'teriak'}                          # adegan berteriak: vokal a dan e dibuka lebar
 
@@ -74,7 +74,7 @@ def pasang():
     J.ember = lambda *a, **k: ingat('ember', lambda: asli['ember'](*a, **k)); J.kipas = lambda *a, **k: ingat('kipas', lambda: asli['kipas'](*a, **k)); J.kain_pel = lambda *a, **k: ingat('pel', lambda: asli['kain_pel'](*a, **k))
     for n in ('set_kantor', 'set_rapat', 'set_jalan'): setattr(J, n, lambda n=n, **k: ingat(n, lambda: (asli[n](**k), 1)[1]))
     def kam(t, *a, fok=None, **k):
-        if Q.st[0] in KAMERA: lensa, z, x = KAMERA[Q.st[0]]; t = (t[0]+x, t[1], z); a = (lensa, *a[1:])
+        if Q.st[0] in KAMERA: lensa, z, x, *el = KAMERA[Q.st[0]]; t = (t[0]+x, t[1], z); a = (lensa, *(el or a[1:2]), *a[2:])
         def buat(): asli['kam'](t, *a, fok=fok, **k); return bpy.context.scene.camera.data.dof.focus_object
         def ubah(o): o.location = fok
         ingat('kam', buat, ubah)
@@ -139,7 +139,7 @@ def pose(T, v=None, **k):
     if ad == 690 and n == 'Hendra': plus(k, 'ka', (0, -.05*max(0, s2), 0))     # menepuk dada
     if n == 'Hendra' and ad in (735, 810):                                     # senam kaku: patah-patah ke kiri dan kanan
         gerak = {q: k.pop(q) for q in list(k) if q in ('ki', 'ka', 'siku_ki', 'siku_ka', 'jempol_ki', 'jempol_ka', 'condong', 'pinggul', 'kaki_ki', 'kaki_ka', 'arah_ki', 'arah_ka', 'kepala_rot')}; gerak = {**dict(arah_ki=(0, 0, -12), arah_ka=(0, 0, 12), kepala_rot=(0, 0, 0)), **gerak}
-        b = P/13; t = hal((b % 1)/.42); t = t if b < 1 else 1-t; t = 1-t; k |= campur(cermin(gerak), gerak, t); k['pinggul'] = (k['pinggul'][0], 0, -.03-.05*si(pi*t))
+        b = P/13; t = hal((b % 1)/.88); t = t if b < 1 else 1-t; t = 1-t; k |= campur(cermin(gerak), gerak, t); k['pinggul'] = (k['pinggul'][0], 0, -.03-.05*si(pi*t))
     if ad == 960 and n == 'Kacab': t = hal(X/3); plus(k, 'condong', (-10*(1-t), 0, 0)); plus(k, 'pinggul', (0, 0, .05*si(pi*min(1, X/5))))
     if ad == 960: k['naik'] = k.get('naik', 0)*hal((X+1)/3)
     if ad == 870 and n == 'Hendra': k['kepala_rot'] = (0, 0, 20*hal((X+2)/5)); k['naik'] = 3*hal(X/5)
@@ -193,7 +193,7 @@ def main():
             if latar is None:
                 if not os.path.exists(lp):
                     B = bergerak(); [setattr(o, 'hide_render', True) for o in B]; sc.render.use_border = False; J.render(tmp, w, h, 12); os.replace(tmp, lp); [setattr(o, 'hide_render', False) for o in B]
-                latar = cv2.imread(lp)
+                latar = cv2.imread(lp); sc.render.use_border = False; J.render(tmp, 36, 64, 1)       # pancing: batas benda baru benar sesudah satu render
             t1 = time.time(); x0, y0, x1, y1 = kotak(w, h); R = sc.render; R.use_border = R.use_crop_to_border = True; R.border_min_x, R.border_max_x, R.border_min_y, R.border_max_y = (x0+.01)/w, (x1+.01)/w, (y0+.01)/h, (y1+.01)/h
             J.render(tmp, w, h, spp); c = cv2.imread(tmp); assert c.shape[:2] == (y1-y0, x1-x0), (c.shape, (y1-y0, x1-x0)); cv2.imwrite(tmp, tempel_(latar, c, x0, y0, x1, y1, w, h)); os.replace(tmp, f'{A[0]}/{nama(q)}.png'); print('SELESAI', nama(q), 'bangun', round(t1-t, 1), 'render', round(time.time()-t1, 1), 'luas', round((x1-x0)*(y1-y0)/w/h, 2), flush=True)
 

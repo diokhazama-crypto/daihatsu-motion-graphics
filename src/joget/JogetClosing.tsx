@@ -37,7 +37,7 @@ export const JogetClosing: React.FC = () => {
       <Audio src={staticFile("joget-closing/sfx.wav")} />
       <Audio src={staticFile("joget-closing/musik.wav")} />
       <OffthreadVideo muted src={staticFile("joget-closing/gerak.mp4")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-      {f >= 1125 && f < 1138 && f % 6 < 4 ? <Dering x={470} y={1105} /> : null}
+      {f >= 1125 && f < 1138 && f % 6 < 4 ? <div style={{ position: "absolute", left: 495, top: 1195, transform: "scale(.55)" }}><Dering x={0} y={0} /></div> : null}
       {f >= 1138 && f < 1252 ? <LayarChat naik={naik} pesan={CHAT.slice(0, f >= 1215 ? 2 : 1)} /> : null}
       {/* teks di ruang kosong di atas kepala supaya badan tokoh tidak tertutup */}
       {s ? (
