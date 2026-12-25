@@ -36,8 +36,8 @@ def keadaan(f, M):
     elif ad in (390, 960): X = min(k, 6)
     elif ad == 870: X = k
     elif ad == 1125: P = 0; X = min(k, 3)
-    elif ad == 1140: P = 0; X = min(max(0, (f-1146)//2), 12)+(20 if 1190 <= f < 1193 else 0)
-    elif ad == 1215: P = 0; X = min(k, 9)
+    elif ad == 1140: P = (f-1140) % SIKLUS; X = min(max(0, (f-1146)//2), 12)+(20 if 1190 <= f < 1193 else 0)
+    elif ad == 1215: P = (f-1215) % SIKLUS; X = min(k, 12)
     if ad == 1140 and X >= 20: X = 20
     if not kembali: X += next((100*w for a_, w in KEDIP.get(ad, ()) if a_ <= f < a_+4), 0)
     return ad, P, m, X
@@ -151,8 +151,9 @@ def pose(T, v=None, **k):
         if X == 20: k['mata'] = 'sipit'
         else: t = hal(X/12); k['kepala_rot'] = (2+12*t, 0, 5*t); k['condong'] = (1+7*t, 0, 0); k['pinggul'] = (0, 0, -.05*t); k['alis'] = -.3-.7*t; k['ki'] = (-.12, -.42, .98-.02*t); v = 'nganga' if X < 4 else 'protes'
         if X == 20: k['kepala_rot'] = (14, 0, 5); k['condong'] = (8, 0, 0); k['pinggul'] = (0, 0, -.05); v = 'protes'
+    if ad == 1140: plus(k, 'kepala_rot', (1.2*s2, 1.5*s, 2.5*s)); plus(k, 'condong', (.8*s2, 1.6*s, 0)); plus(k, 'pinggul', (.012*s, 0, -.006*(1+s2)))      # napas dan goyang lemas
     if ad == 1215:                                                             # kaget, lalu melompat senang
-        t = hal((X-2)/4); k['ka'] = tuple(a+(b-a)*t for a, b in zip((.20, -.40, .98), k['ka'])); k['naik'] = 5*hal(X/2); v = 'nganga' if X < 3 else 'tawa'; k['angkat'] = .16*max(0, si(pi*(X-2)/5)) if 2 < X < 7 else 0; k['kepala_rot'] = (10-9*hal(X/3), 0, 0)
+        t = hal((X-2)/4); k['ka'] = tuple(a+(b-a)*t for a, b in zip((.20, -.40, .98), k['ka'])); k['naik'] = 5*hal(X/2); v = 'nganga' if X < 3 else 'tawa'; k['angkat'] = .16*max(0, si(pi*(X-2)/5)) if 2 < X < 7 else 0; k['kepala_rot'] = (10-9*hal(X/3)+2*s2*hal(X/6), 4*s*hal(X/6), 3*s*hal(X/6)); plus(k, 'condong', (0, 3*s*hal(X/6), 0)); plus(k, 'ka', (0, 0, .05*s2*hal(X/6)))
     if kd and kd == (1 if ad in PEMBICARA and PEMBICARA[ad][0] == n else 2) and k.get('mata', 'buka') in ('buka', 'lebar', 'sipit') and not (ad == 735 and n == 'Hendra'): k['mata'] = 'senang'
     if v: k['mulut'] = ''
     if isinstance(T, J._Haris): k.setdefault('brosur', False)

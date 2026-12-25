@@ -3,7 +3,7 @@ import { AbsoluteFill, Audio, Easing, interpolate, OffthreadVideo, staticFile, u
 import { Subtitle, useHuruf } from "../spv/Adegan";
 import { CHAT, Dering, LayarChat } from "./FrameJoget";
 
-/** "Joget Closing": 42 dtk, 60 fps. Gambar bergerak: gerak.mp4 dari blender/joget_gerak.py lalu scripts/joget_halus.py. */
+/** "Joget Closing": 1260 frame, 30 fps. Gambar bergerak: gerak.mp4 dari blender/joget_gerak.py lalu scripts/joget_halus.py. */
 const VOL = 0.82; // sama dengan VOL di scripts/joget_audio.py
 
 /** [mulai, selesai, teks] mengikuti waktu kata di transkrip.json. */
@@ -27,7 +27,7 @@ const jepit = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 export const JogetClosing: React.FC = () => {
   useHuruf();
-  const f = useCurrentFrame() / 2; // semua waktu ditulis dalam hitungan 30 fps; video 60 fps
+  const f = useCurrentFrame();
   const kembali = f >= 1240;
   const s = SUB.find(([m, n]) => f >= m && f < n);
   const naik = kembali ? interpolate(f, [1240, 1252], [1, 0], { ...jepit, easing: Easing.in(Easing.cubic) }) : interpolate(f, [1138, 1154], [0, 1], { ...jepit, easing: Easing.out(Easing.back(1.1)) });
