@@ -22,10 +22,13 @@ def potongan(n, f, mode='RGB', g=38):
         if im is None: im = Image.new('RGBA', (864, 1536)); im.paste(q, (x, y)); continue
         w, h = q.size; w0, h0 = im.size; a, b = np.arange(w), np.arange(h); gg = g if ls else 14; i = np.minimum(a/gg if x > 0 else 9e9, a[::-1]/gg if x+w < w0 else 9e9)*np.ones(w); j = np.minimum(b/gg if y > 0 else 9e9, b[::-1]/gg if y+h < h0 else 9e9)*np.ones(h); im.paste(q, (x, y), Image.fromarray((np.clip(np.minimum(i[None], j[:, None]), 0, 1)*255).astype('u1')))
     return im
+TEPI_JALAN = 1362                                                       # baris tepi jauh aspal pada gambar mobil
 def pandang(t):
     """pemandangan bergeser di belakang mobil"""
-    p = simpan('pem', lambda: Image.open(sys.argv[2]).convert('RGB').resize((8640, 1296), Image.LANCZOS)); u = seg(t, 42.4, 7.9); x = lerp(300, 8640-W-300, u*.75+.25*io(u)); im = Image.new('RGB', (W, H)); x0 = int(x); c = p.crop((x0-12, 0, x0+W+12, 1296)); a = np.asarray(c, 'f4'); k = 13; cs = np.cumsum(np.pad(a, ((0, 0), (k, 0), (0, 0))), 1); a = (cs[:, k:]-cs[:, :-k])/k; c = Image.fromarray(a.astype('u1')).crop((12, 0, W+12, 1296)); jl = 1332                     # tepi jauh aspal
-    tp = c.crop((0, 0, W, 1)).resize((W, jl-1186+1)); im.paste(tp, (0, 0)); im.paste(c, (0, jl-1186)); return im
+    kp = 1.6; p = simpan('pem', lambda: Image.open(sys.argv[2]).convert('RGB').resize((int(6400*kp), int(960*kp)), Image.LANCZOS)); u = seg(t, 42.4, 7.9); x0 = int(lerp(700, 6400*kp-W-1000, u)); hh = p.height; dsr = int(868*kp); c = p.crop((x0-12, 0, x0+W+12, hh)); a = np.asarray(c, 'f4'); k = 13; cs = np.cumsum(np.pad(a, ((0, 0), (k, 0), (0, 0))), 1); a = (cs[:, k:]-cs[:, :-k])/k; c = Image.fromarray(a.astype('u1')).crop((12, 0, W+12, hh)); y = TEPI_JALAN-dsr; im = Image.new('RGB', (W, H)); im.paste(c.crop((0, 0, W, 1)).resize((W, max(1, y+1))), (0, 0)); im.paste(c, (0, y)); return im
+def mobil_jalan(sf):
+    """lapisan mobil dan aspal; aspal diteruskan sampai bawah layar"""
+    c = potongan('s8', sf, 'RGBA').resize((W, H), Image.LANCZOS); y = int(.86*H)-6; c.paste(c.crop((0, y-6, W, y)).resize((9, 1), Image.BOX).resize((W, H-y), Image.BICUBIC), (0, y)); return c
 # ---------------------------------------------------------------- efek 2D
 rg = np.random.default_rng(3); TT = [(rg.uniform(0, W), rg.uniform(0, 1), rg.uniform(.6, 1.4), rg.uniform(26, 60)) for _ in range(230)]
 def hujan(im, t, g):
@@ -74,7 +77,7 @@ def sebar(t):
     return im
 def adegan(n, f):
     t = f/30; sf = sumber(n, f); a, b = SHOT[n]; u = seg(t, a-.3, b-a+.6)
-    if n == 's8': c = simpan(('s8', sf), lambda: potongan('s8', sf, 'RGBA').resize((W, H), Image.LANCZOS), 100); im = pandang(t); im.paste(c, (0, 0), c); im = im.filter(ImageFilter.UnsharpMask(1.5, 40, 2)); e = seg(t, 42.4, 3.0); im = warnai(im, (lerp(.98, 1, e), lerp(.84, 1, e), lerp(.80, 1, e)), (lerp(16, 0, e), lerp(4, 0, e), 0)); return Z(im, lerp(1, 1.16, io(seg(t, 47.8, 2.2))), .18, .50)
+    if n == 's8': c = simpan(('s8', sf), lambda: mobil_jalan(sf), 40); im = pandang(t); im.paste(c, (0, 0), c); im = im.filter(ImageFilter.UnsharpMask(1.5, 40, 2)); e = seg(t, 42.4, 3.0); im = warnai(im, (lerp(.98, 1, e), lerp(.84, 1, e), lerp(.80, 1, e)), (lerp(16, 0, e), lerp(4, 0, e), 0)); return Z(im, lerp(1, 1.75, io(seg(t, 47.6, 2.5))), .22, .64)
     if n == 's11' and t >= 82.1:
         q = io(seg(t, 82.1, .6))
         if q >= 1: return sebar(t)

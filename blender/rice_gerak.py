@@ -9,7 +9,7 @@ DASAR = dict(DASAR, jempol_ki=(0, -1, 0), jempol_ka=(0, -1, 0)); HH = dict(HH, j
 FPS, PIN = 30, .6; P3 = 1/3
 SHOT = dict(s1=(0, 7.6), s2=(7.6, 20.6), s3=(20.6, 24.7), s4=(24.7, 33.0), s5=(33.0, 36.2), s6=(36.2, 39.2), s7=(39.2, 42.7), s8=(42.7, 50.0), s9=(50.0, 58.95), s10=(58.95, 78.0), s11=(78.0, 84.1), s12=(84.1, 90.1), s13=(90.1, 93.1), s14=(93.1, 100.2), s15=(100.2, 106.3), s16=(106.3, 117.2))
 ULANG = dict(s1=[(-.6, 4.0)], s2=[], s4=[], s5=[], s8=[(42.0, 50.6)], s9=[(50.6, 55.3)], s10=[(61.0, 65.6)], s11=[(79.4, 84.5)], s12=[(83.6, 90.6)], s14=[(92.6, 100.6)], s15=[(100.8, 106.8)])
-KOTAK = dict(s1=(0, .30, 1, .86), s2=(0, .30, 1, .88), s3=(0, .30, 1, .86), s4=(0, .34, 1, .88), s5=(0, .30, 1, .86), s6=(0, .30, 1, .90), s7=(0, .30, 1, .90), s8=(0, .30, 1, .90), s9=(0, .36, 1, .88), s10=(0, .30, 1, .92), s11=(0, .33, 1, .92), s12=(0, .33, 1, .92), s13=(0, .33, 1, .92), s14=(.10, .36, .95, .90), s15=(0, .33, 1, .92), s16=(0, .30, 1, .92))
+KOTAK = dict(s1=(0, .30, 1, .86), s2=(0, .30, 1, .88), s3=(0, .30, 1, .86), s4=(0, .34, 1, .88), s5=(0, .30, 1, .86), s6=(0, .30, 1, .90), s7=(0, .30, 1, .90), s8=(0, .50, 1, .86), s9=(0, .36, 1, .88), s10=(0, .30, 1, .92), s11=(0, .33, 1, .92), s12=(0, .33, 1, .92), s13=(0, .33, 1, .92), s14=(.10, .36, .95, .90), s15=(0, .33, 1, .92), s16=(0, .30, 1, .92))
 def rentang(n): a, b = SHOT[n]; return max(0, round((a-PIN/2)*30)), min(3516, round((b+PIN/2)*30)+1)
 def sumber(n, f):
     """frame gambar yang dipakai untuk frame video f"""
@@ -112,14 +112,14 @@ def s6():
 def grup_kunci(p):
     g = empty((0, 0, 0), parent=p); m = mat('#D8DDE4', .2, .9); o = selang([Vector((.03*Co(a), 0, .03*S(a))) for a in (2*pi*i/20 for i in range(20))], [.005]*20, m, g, 3); o.data.splines[0].use_cyclic_u = True; box((.045, .022, .085), (0, 0, -.12), mat('#17191E', .4), g, .008); return g
 def s7():
-    G, D = set_subuh(); Q = Sopir((0, 0, 0), 0, 1.30); naik(Q, G, .22, -.38, 1.30, 58); x0 = MB[0]
+    G, D = set_subuh(); Q = Sopir((0, 0, 0), 0, 1.12); naik(Q, G, .03, -.36, 1.12, 58); x0 = MB[0]
     def pose(t):
         u = max(0, t-40.5); x = .5*2.6*u*u; G.location.x = x0+x; r = seg(t, 39.6, .15)*(1-.5*seg(t, 40.4, .4)); G.location.z = .008*r*S2(t, 11); G.rotation_euler[1] = math.radians(-.9*io(seg(t, 40.4, .35))*(1-.6*seg(t, 41.4, .6))); mobil_sigra.drive(G, x)
         tidur(D, t, kepala_rot=(10, 13-9*io(seg(t, 40.45, .4)), 3)); k = jalur(t, dict(DASAR, mata='buka', ki=(-.22, -.50, .98), ka=(.22, -.50, .98), kepala_rot=(0, 0, 10)), (39.9, .4, dict(kepala_rot=(4, 0, 0)), 'io')); hd(k, t, 1, .6); pasang_pose(Q, k, kedip(t, 39.8, 41.2), SN); polos(Q)
     return pose
 def s8():
     """hanya mobil dan jalan; pemandangan digeser saat menyusun"""
-    d = None; cahaya_siang(4.7); bpy.context.scene.render.film_transparent = True; G, E_ = sigra_(MB); D = DioS((0, 0, 0), 0, SD, duduk=True); naik(D, G, -.72, -.17, SD); kap(D, nyala=5); Q = Sopir((0, 0, 0), 0, 1.30); naik(Q, G, .22, -.38, 1.30, 58); l = lampu_titik((0, 0, 0), 26, '#FFE2BC', .2); l.parent = G; l.location = (-.57, -.54, 1.40); box((60, 7.2, .1), (4, -1.6, -.1), mat('#5B6068', .85), None, 0); kam((4.75, 0, 2.55), 9.0, 3)
+    d = None; cahaya_siang(4.7); bpy.context.scene.render.film_transparent = True; G, E_ = sigra_(MB); D = DioS((0, 0, 0), 0, SD, duduk=True); naik(D, G, -.72, -.17, SD); D.G.location.z -= .085; kap(D, nyala=5); Q = Sopir((0, 0, 0), 0, 1.12); naik(Q, G, .03, -.36, 1.12, 58); l = lampu_titik((0, 0, 0), 26, '#FFE2BC', .2); l.parent = G; l.location = (-.57, -.54, 1.40); box((60, 32, .1), (4, -14, -.1), mat('#5B6068', .85), None, 0); kam((5.75, 0, 4.7), 19.5, 3)
     def pose(t):
         G.location.z = .012*S2(t, 5*P3)+.006*S2(t, 11*P3); G.rotation_euler[1] = math.radians(.35*S2(t, 4*P3, 1)); mobil_sigra.drive(G, (t-42)*2*pi*.345*CS*7/3)
         tidur(D, t); tambah_ = .5*S2(t, 5*P3); k = dict(DASAR, mata='buka', ki=(-.22, -.50, .98), ka=(.22, -.50, .98), kepala_rot=(4+tambah_, 3*S2(t, 2*P3), 0)); hd(k, t, 1, .6); pasang_pose(Q, k, kd(t), SN); polos(Q)
@@ -269,6 +269,6 @@ if __name__ == '__main__':
             if ls and ls not in ada:
                 lt = f'{e}/latar_{ls}.kunci'; ada.add(ls)
                 if not os.path.exists(lt): open(lt, 'w').close(); kosongkan(True); s.render.use_border = False; render(f'{e}/latar_{ls}.tmp.png', W, Hh, 24); os.replace(f'{e}/latar_{ls}.tmp.png', f'{e}/latar_{ls}.png'); kosongkan(False)
-            x0, y0, x1, y1 = KOTAK[n]; B = kotak_gerak(n, W, Hh) if ls else [(0, 0, W, Hh)] if n in ('s7', 's8') and f == a else [(int(x0*W), int(y0*Hh), int(x1*W), int(y1*Hh))]
+            x0, y0, x1, y1 = KOTAK[n]; B = kotak_gerak(n, W, Hh) if ls else [(0, 0, W, Hh)] if n == 's7' and f == a else [(int(x0*W), int(y0*Hh), int(x1*W), int(y1*Hh))]
             if not ls and n not in ('s8',) and f'p{n}' not in ada and not os.path.exists(f'{e}/penuh.png'): ada.add(f'p{n}'); s.render.use_border = False; render(f'{e}/penuh.tmp.png', W, Hh, 14); os.replace(f'{e}/penuh.tmp.png', f'{e}/penuh.png')
             t2 = time.time(); [gambar(e, f'{f:04d}', W, Hh, spp, q) for q in B]; open(tanda, 'w').close(); print(n, f, round(t2-t1, 2), round(time.time()-t2, 2), len(B), round(sum((q[2]-q[0])*(q[3]-q[1]) for q in B)/W/Hh, 2), flush=True)
