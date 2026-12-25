@@ -56,7 +56,7 @@ export const Dering: React.FC<{ x: number; y: number }> = ({ x, y }) => (
   </svg>
 );
 
-const CHAT = [{ teks: "Mas, nggak jadi ya", jam: "16.02" }, { teks: "Eh, jadi deng", jam: "16.02" }];
+export const CHAT = [{ teks: "Mas, nggak jadi ya", jam: "16.02" }, { teks: "Eh, jadi deng", jam: "16.02" }];
 
 export const FrameJoget: React.FC = () => {
   useHuruf();
