@@ -20,6 +20,8 @@ def jalur_mulut():
 PEMBICARA = {0: ('dio', 'tawa'), 255: ('Polisi', 'm'), 300: ('dio', 'tawa'), 390: ('Hendra', 'geram'), 480: ('Hendra', 'nyengir'), 645: ('Kacab', 'm'), 690: ('Hendra', 'm'), 810: ('Kacab', 'm'), 960: ('Kacab', 'nganga'), 990: ('OB', 'nyengir')}
 KERAS = {0: 'teriak', 390: 'teriak', 960: 'teriak'}                          # adegan berteriak: vokal a dan e dibuka lebar
 
+# kedip: adegan -> [(frame mulai, siapa)]; lamanya 4 frame. 1 = pembicara, 2 = tokoh lain
+KEDIP = {0: [(84, 1)], 255: [(281, 1)], 300: [(326, 2), (370, 1), (374, 2)], 390: [(412, 2), (450, 1), (466, 2)], 480: [(498, 2), (514, 1), (536, 2), (548, 1)], 645: [(675, 1)], 690: [(726, 1)], 735: [(761, 2), (793, 2)], 810: [(836, 2), (862, 1)], 990: [(1044, 1)]}
 def keadaan(f, M):
     """(adegan, fase, mulut, langkah): satu-satunya masukan gambar"""
     a = [x for x in URUT[:-1] if x <= f][-1]; kembali = a == 1240; ad = 0 if kembali else a; k = (f-a)//2
@@ -35,6 +37,7 @@ def keadaan(f, M):
     elif ad == 1140: P = 0; X = min(max(0, (f-1146)//2), 12)+(20 if 1190 <= f < 1193 else 0)
     elif ad == 1215: P = 0; X = min(k, 9)
     if ad == 1140 and X >= 20: X = 20
+    if not kembali: X += next((100*w for a_, w in KEDIP.get(ad, ()) if a_ <= f < a_+4), 0)
     return ad, P, m, X
 nama = lambda q: f'f{q[0]:04d}_{q[1]:02d}_{q[2].replace("-", "x")}_{q[3]:02d}'
 
@@ -88,7 +91,7 @@ def letak(T, loc): T.G.location = loc
 def jenis(T): n = type(T).__name__; return 'dio' if n == 'Tokoh' else n
 hal = lambda t: max(0, min(1, t))**2*(3-2*max(0, min(1, t)))
 def geser(n, loc):
-    ad, P, m, X = Q.st
+    ad, P, m, X = Q.st; X %= 100
     if ad == 120 and n == 'OB': return (loc[0]+1.75*(1-X/28), loc[1], 0)
     if ad == 870 and n == 'OB': return (loc[0]-.10*hal(X/40), 2.7+3.9*(1-hal((X-1)/22))-.9*hal((X-20)/25), 0)
     return loc
@@ -115,21 +118,23 @@ def cermin(d):
 plus = lambda k, n, v, d0=(0, 0, 0): k.__setitem__(n, tuple(a+b for a, b in zip(k.get(n, d0), v)))
 
 def pose(T, v=None, **k):
-    ad, P, m, X = Q.st; n = jenis(T); s = si(pi*(.5+P/13)); s2 = si(2*pi*(.5+P/13)); joged = 'arah_ki' in k and 'pinggul' in k
+    ad, P, m, X = Q.st; kd, X = divmod(X, 100); n = jenis(T); s = si(pi*(.5+P/13)); s2 = si(2*pi*(.5+P/13)); joged = 'arah_ki' in k and 'pinggul' in k
     if ad in PEMBICARA and PEMBICARA[ad][0] == n:
         v, w = (None, m) if m == 'geram' else (m, None)
         if w: k['mulut'] = w
         buka = m not in ('m', 'geram', 'nyengir', 'tawa', 'nganga'); plus(k, 'kepala_rot', (-3 if buka else 0, 0, 0))
         if m in ('m', 'geram', 'nyengir') and ad in (480, 690): plus(k, 'kepala_rot', (2, 0, 0))
     diam = (ad == 555 and n == 'Hendra') or ad in (1125, 1140, 1215) or (ad == 735 and n == 'Hendra') or (ad == 810 and n == 'Hendra')
-    if not joged and not diam: plus(k, 'condong', (0, 1.3*s, 0)); plus(k, 'kepala_rot', (0, -1.2*s, 2.0*s)); plus(k, 'pinggul', (0, 0, -.008*(1+s2)))
+    hidup = 1 if ad in (0, 120, 645, 690, 870) else 1.8                       # tokoh yang mendengarkan tetap bergerak
+    if hidup > 1 and not joged and not diam: plus(k, 'kepala_rot', (2.2*s2, 0, 0))
+    if not joged and not diam: plus(k, 'condong', (0, 1.3*s*hidup, 0)); plus(k, 'kepala_rot', (0, -1.2*s*hidup, 2.0*s*hidup)); plus(k, 'pinggul', (0, 0, -.008*(1+s2)*hidup))
     for t in ('ki', 'ka'):
         if n == 'dio' and ad in (0, 120, 300) and k.get(t, (0, 0, 0))[2] > 1.30: plus(k, t, (0, 0, .045*s2))
     if ad == 120 and n == 'OB' and X < 28:                                     # berjalan dari kanan
         q = pi*X/3.5; k['kaki_ki'] = (-.13, -.16*si(q), .07*max(0, math.cos(q))); k['kaki_ka'] = (.13, .16*si(q), .07*max(0, -math.cos(q))); plus(k, 'condong', (0, 0, -22*hal((28-X)/6))); plus(k, 'kepala_rot', (0, 0, 14*hal((28-X)/6)))
     if ad == 390 and n == 'Hendra':                                            # gebrak meja di awal, lalu telunjuk menggoyang
         t = hal(X/4); k['condong'] = (7+7*(1-t), 0, 0); g = 0 if X < 3 else .05*s2; plus(k, 'ki', (0, 0, -.30*(1-t)+g)); plus(k, 'kepala_rot', (4*(1-t), 0, 0))
-    if ad in (480,) and n == 'Hendra': plus(k, 'ki', (0, 0, .05*s)); plus(k, 'ka', (0, 0, -.05*s))
+    if ad in (480,) and n == 'Hendra': plus(k, 'ki', (0, -.02*s2, .08*s)); plus(k, 'ka', (0, -.02*s2, -.08*s))
     if ad == 255 and n == 'Polisi': plus(k, 'ki', (0, -.03*s2, .03*s2))
     if ad == 690 and n == 'Hendra': plus(k, 'ka', (0, -.05*max(0, s2), 0))     # menepuk dada
     if n == 'Hendra' and ad in (735, 810):                                     # senam kaku: patah-patah ke kiri dan kanan
@@ -145,6 +150,7 @@ def pose(T, v=None, **k):
         if X == 20: k['kepala_rot'] = (14, 0, 5); k['condong'] = (8, 0, 0); k['pinggul'] = (0, 0, -.05); v = 'protes'
     if ad == 1215:                                                             # kaget, lalu melompat senang
         t = hal((X-2)/4); k['ka'] = tuple(a+(b-a)*t for a, b in zip((.20, -.40, .98), k['ka'])); k['naik'] = 5*hal(X/2); v = 'nganga' if X < 3 else 'tawa'; k['angkat'] = .16*max(0, si(pi*(X-2)/5)) if 2 < X < 7 else 0; k['kepala_rot'] = (10-9*hal(X/3), 0, 0)
+    if kd and kd == (1 if ad in PEMBICARA and PEMBICARA[ad][0] == n else 2) and k.get('mata', 'buka') in ('buka', 'lebar', 'sipit') and not (ad == 735 and n == 'Hendra'): k['mata'] = 'senang'
     if v: k['mulut'] = ''
     if isinstance(T, J._Haris): k.setdefault('brosur', False)
     T.pose(**{**J.KK, **J.LEPAS, **k}); v and J._asli['bicara'](T, v, J.MULUT_Y.get(type(T))); return T
@@ -162,7 +168,7 @@ def main():
         J.reset(); Q.simpan.clear(); sc = bpy.context.scene; sc.render.use_persistent_data = True
         for q in L:
             t = time.time(); Q.st = q; Q.n.clear(); getattr(J, f'f{ad}')()
-            if ad == 870: pintu(q[3])
+            if ad == 870: pintu(q[3] % 100)
             sc.cycles.adaptive_threshold = .05; sc.cycles.seed = 1; t1 = time.time(); p = os.path.abspath(f'{A[0]}/{nama(q)}'); J.render(p+'.tmp.png', round(1080*sk), round(1920*sk), spp); os.replace(p+'.tmp.png', p+'.png'); print('SELESAI', nama(q), 'bangun', round(t1-t, 1), 'render', round(time.time()-t1, 1), flush=True)
 
 if __name__ == '__main__':

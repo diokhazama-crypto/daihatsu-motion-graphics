@@ -28,7 +28,7 @@ const jepit = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 /** Kamera: hentakan kecil di tiap ketukan saat musik keras, dorongan pelan saat dialog penting. Frame 0 dan 1260 sama (skala 1). */
 const zum = (f: number) => {
   for (const [a, b, kuat] of [[555, 645, 0.03], [1050, 1125, 0.035], [870, 960, 0.015]]) if (f >= a && f < b) return 1 + kuat * Math.exp(-((f - a) % 13) / 4);
-  for (const [a, b, kuat] of [[390, 440, 0.05], [690, 735, 0.05], [960, 990, 0.08], [1140, 1190, 0.05]]) if (f >= a && f < (a === 1140 ? 1215 : a === 390 ? 480 : b)) return 1 + kuat * interpolate(f, [a, b], [0, 1], { ...jepit, easing: Easing.out(Easing.quad) });
+  for (const [a, b, kuat] of [[390, 440, 0.05], [690, 735, 0.05], [960, 990, 0.05], [1140, 1190, 0.05]]) if (f >= a && f < (a === 1140 ? 1215 : a === 390 ? 480 : b)) return 1 + kuat * interpolate(f, [a, b], [0, 1], { ...jepit, easing: Easing.out(Easing.quad) });
   return 1;
 };
 
