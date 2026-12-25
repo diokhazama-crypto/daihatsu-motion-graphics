@@ -86,12 +86,12 @@ def dalam():
         for d in (0, 1.17): x = -3.9+d; y1 = y-.1; meja_putih((x, y1, 0)); kursi_krem((x, y1+1.02, 0), 3*(-1)**i); kursi_krem((x, y1-1.02, 0), 180-4*(-1)**i)
     gelas((3.32, .75, 1.40)); gelas((3.55, 1.95, 1.40), isi='#7FB06A'); gelas((-2.55, .75, 1.40), isi='#5A2F1A'); gelas((-3.9, 4.0, 1.40)); gelas((3.4, 4.2, 1.40), isi='#E2A0B8'); cyl(.17, .02, (-3.0, .45, 1.40), mat('#FFFFFF', .2, 0, .5), None, .005, n=32); ball(.10, (-3.0, .45, 1.46), mat('#DD9A45', .45), None, 3, (1.2, .8, .6))
     palem((-5.0, -1.2, 0), 1.25, 1); palem((-5.0, 9.9, 0), 1.2, 2); palem((4.9, 11.0-.4, 0), .01, 3); return lambda t: None
-def rapat():
-    """ruang meja panjang lantai atas"""
-    YB, XR, H = 7.6, 4.6, 6.3; bidang(-12, 40, -16, YB, 0, marmer()); ab, nv, pt = plester('#A79F9B', .35), mat(NAVY, .7), mat('#EDE8DF', .85); bidang(-12, 40, -16, YB, H, pt)
-    x0, x1, z0, z1 = -5.6, 2.9, 2.05, 4.55; [mesh([(a, YB, c), (b, YB, c), (b, YB, d), (a, YB, d)], [(0, 1, 2, 3)], m) for a, b, c, d, m in ((-12, XR, 0, z0, ab), (-12, x0, z0, z1, ab), (x1, XR, z0, z1, ab), (-12, XR, z1, 4.62, ab), (-12, XR, 4.62, H, nv))]
+def rapat(kumpul=None):
+    """ruang meja panjang lantai atas; kumpul = daftar kursi (x, y, rot) untuk adegan duduk (meja lebih pendek dan rendah)"""
+    YB, XR, H = 7.6, 4.6, 6.3; bidang(-40, 40, -16, YB, 0, marmer()); ab, nv, pt = plester('#A79F9B', .35), mat(NAVY, .7), mat('#EDE8DF', .85); bidang(-40, 40, -16, YB, H, pt)
+    x0, x1, z0, z1 = -5.6, 2.9, 2.05, 4.55; [mesh([(a if a > -12 else -40, YB, c), (b, YB, c), (b, YB, d), (a if a > -12 else -40, YB, d)], [(0, 1, 2, 3)], m) for a, b, c, d, m in ((-12, XR, 0, z0, ab), (-12, x0, z0, z1, ab), (x1, XR, z0, z1, ab), (-12, XR, z1, 4.62, ab), (-12, XR, 4.62, H, nv))]
     for a, b, c, d in ((XR, YB, XR, 3.2), (XR, 3.2, 40, 3.2)): [mesh([(a, b, p), (c, d, p), (c, d, q), (a, b, q)], [(0, 1, 2, 3)], m) for p, q, m in ((0, 4.62, ab), (4.62, H, nv))]
-    box((17, .06, .16), (-3.9, YB-.03, 0), mat('#23272F', .5), None, 0); box((.06, 4.4, .16), (XR-.03, 5.4, 0), mat('#23272F', .5), None, 0); box((35.4, .06, .16), (XR+17.7, 3.17, 0), mat('#23272F', .5), None, 0)
+    box((44.6, .06, .16), (-17.7, YB-.03, 0), mat('#23272F', .5), None, 0); box((.06, 4.4, .16), (XR-.03, 5.4, 0), mat('#23272F', .5), None, 0); box((35.4, .06, .16), (XR+17.7, 3.17, 0), mat('#23272F', .5), None, 0)
     # jendela + pohon di luar
     fr = mat('#E9ECEE', .4, 0, .2); kc = mat('#E4F0F5', .02, 0, .4, 0, .95); g = empty((0, YB+.05, 0)); [box((x1-x0+.2, .22, .12), ((x0+x1)/2, 0, z), fr, g, .01) for z in (z0-.06, z1-.06)]; n = 3; w = (x1-x0)/n
     for i in range(n+1): box((.12, .22, z1-z0), (x0+w*i, 0, z0), fr, g, .01)
@@ -100,12 +100,14 @@ def rapat():
         for sd, xx, rt in ((0, X, -38 if i != 1 else -52), (1, X+w-.12, 38)): q = empty((xx, .08, z0+.06), rt*(-1), 1, g); s = 1 if sd == 0 else -1; L_ = w/2-.10; [box((.07, .06, z1-z0-.2), (s*(.035+(L_-.07)*k), 0, 0), fr, q, .005) for k in (0, 1)]; [box((L_, .06, .07), (s*L_/2, 0, z), fr, q, .005) for z in (0, z1-z0-.27)]; box((L_-.1, .015, z1-z0-.3), (s*L_/2, 0, .06), kc, q, 0)
     box((90, .1, 34), (0, 40, -8), mat('#EAF4FB', emit=1.5), None, 0); [pohon((x, y, -4.2), k, i) for i, (x, y, k) in enumerate(((-9, 17, 1.15), (-4.5, 15, 1.05), (.2, 17, 1.1), (4.6, 15.5, 1.0), (-13, 20, 1.3), (9, 21, 1.4)))]; l = bpy.data.lights.new('s', 'SUN'); l.energy = 5; l.color = lin('#FFF3D8'); o = bpy.data.objects.new('s', l); bpy.context.scene.collection.objects.link(o); o.rotation_euler = Vector((.35, 1, -.75)).to_track_quat('-Z', 'Y').to_euler(); atap = box((60, 30, .1), (0, -7.0, 6.6), pt, None, 0); atap.visible_camera = False
     # meja panjang bercelah di tengah (memanjang ke belakang)
-    G = empty((-1.9, 3.1, 0)); k = mat('#5B3524', .32, 0, .35); kg = mat('#6A4030', .30, 0, .4); Lm, Wm = 7.0, 2.3; [box(((Wm-.16)/2, Lm, .24), (s*(Wm+.16)/4, 0, 1.24), k, G, .015) for s in (1, -1)]; [box((.18, .85, .24), (0, s*(Lm/2-.425), 1.24), k, G, .0) for s in (1, -1)]; box((.17, Lm-1.7, .14), (0, 0, 1.24), mat('#2A1712', .6), G, 0); [box(((Wm-.2)/2, Lm-.05, .004), (s*(Wm+.16)/4, 0, 1.480), kg, G, 0) for s in (1, -1)]; box((1.15, Lm-1.2, 1.24), (0, 0, 0), mat('#6B6764', .7), G, .01)
-    for i in range(5): y = -2.75+1.38*i; kursi_kulit((-1.28, y, 0), 90+4*(-1)**i, G); kursi_kulit((1.28, y, 0), -90+5*(-1)**(i+1), G)
-    for y in (1.55, 4.75):                                                                               # dua lampu kotak panjang
-        box((.30, 2.5, .28), (-1.9, y, 4.35), mat('#E7E3DC', .45), None, .01); box((.22, 2.4, .02), (-1.9, y, 4.335), mat('#FFF1D2', emit=4.5), None, 0); [tabung([(-1.9, y+d, 4.6), (-1.9, y+d, H)], .025, mat('#E7E3DC', .45), None) for d in (-.9, .9)]; lampu_area((-1.9, y, 4.25), 1.6, 60, '#FFE9C4', (-1.9, y, 0))
+    G = empty((-1.9, 3.1, 0)); k = mat('#5B3524', .32, 0, .35); kg = mat('#6A4030', .30, 0, .4); Lm, Wm = (4.6, 1.9) if kumpul else (7.0, 2.3); G.scale.z = .82 if kumpul else 1; G.rotation_euler[2] = pi/2 if kumpul else 0; [box(((Wm-.16)/2, Lm, .24), (s*(Wm+.16)/4, 0, 1.24), k, G, .015) for s in (1, -1)]; [box((.18, .85, .24), (0, s*(Lm/2-.425), 1.24), k, G, .0) for s in (1, -1)]; box((.17, Lm-1.7, .14), (0, 0, 1.24), mat('#2A1712', .6), G, 0); [box(((Wm-.2)/2, Lm-.05, .004), (s*(Wm+.16)/4, 0, 1.480), kg, G, 0) for s in (1, -1)]; box((Wm/2, Lm-1.2, 1.24), (0, 0, 0), mat('#6B6764', .7), G, .01)
+    for x, y, rt in kumpul or (): kursi_kulit((y, -x, 0), rt-90, G)
+    for i in range(0 if kumpul else 5): y = -2.75+1.38*i; kursi_kulit((-1.28, y, 0), 90+4*(-1)**i, G); kursi_kulit((1.28, y, 0), -90+5*(-1)**(i+1), G)
+    for q in ((-3.45, 3.1), (-.35, 3.1)) if kumpul else ((-1.9, 1.55), (-1.9, 4.75)):                          # dua lampu kotak panjang
+        g = empty((*q, 0), 90 if kumpul else 0); lz = 4.75 if kumpul else 4.35; box((.30, 2.5, .28), (0, 0, lz), mat('#E7E3DC', .45), g, .01); box((.22, 2.4, .02), (0, 0, lz-.015), mat('#FFF1D2', emit=4.5), g, 0); [tabung([(0, d, lz+.25), (0, d, H)], .025, mat('#E7E3DC', .45), g) for d in (-.9, .9)]; lampu_area((*q, lz-.1), 1.6, 60, '#FFE9C4', (*q, 0))
     [(cyl(.15, .02, (x, y, H-.02), pt, None, .005, n=28), cyl(.11, .02, (x, y, H-.03), mat('#FFE9C4', emit=7), None, 0, n=28)) for x, y in ((-5, .5), (-5, 5), (2.2, 1), (2.2, 5), (6, 1.5))]
     g = empty((XR+1.5, 3.08, 2.85)); box((.62, .26, .52), (0, 0, 0), mat('#F7F8F8', .3, 0, .4), g, .05); ball(.05, (0, -.135, .27), mat('#8FA0B0', .2, 0, .5), g, 3, (.8, .2, 1.5)); box((.36, .10, .05), (0, -.02, -.04), mat('#FFFFFF', .8), g, .01); palem((XR+.95, 2.45, 0), 1.1, 4)
+    if kumpul: return lambda t: None
     for x, y, c in ((-2.5, 1.0, '#B07A4A'), (-1.25, 2.4, '#5A2F1A'), (-2.45, 3.8, '#7FB06A')): gelas((x, y, 1.485), isi=c)
     g = empty((-1.25, .95, 1.485), -70); box((.62, .44, .025), (0, 0, 0), mat('#B9BEC5', .3, .7), g, .01); q = empty((0, .21, .02), parent=g); q.rotation_euler[0] = -.35; box((.62, .02, .42), (0, 0, 0), mat('#B9BEC5', .3, .7), q, .01); box((.57, .005, .37), (0, -.013, .025), mat('#2F6FD0', .3, emit=.7), q, 0); return lambda t: None
 def langit_senja():
