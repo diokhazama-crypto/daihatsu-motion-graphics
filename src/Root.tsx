@@ -2,6 +2,7 @@ import { Composition } from "remotion";
 import { GranMaxPromo } from "./GranMaxPromo";
 import { GranMaxIklan } from "./GranMaxIklan";
 import { FrameAdegan } from "./spv/FrameAdegan";
+import { ADEGAN, FrameJoget } from "./joget/FrameJoget";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 
@@ -27,5 +28,7 @@ export const RemotionRoot: React.FC = () => (
     />
     {/* "SPV Baru Kami": satu frame per adegan untuk persetujuan (frame 0-9 = adegan 1-10) */}
     <Composition id="SpvBaruKamiFrame" component={FrameAdegan} durationInFrames={10} fps={30} width={1080} height={1920} />
+    {/* "Joget Closing": satu frame per adegan untuk persetujuan */}
+    <Composition id="JogetClosingFrame" component={FrameJoget} durationInFrames={ADEGAN.length} fps={30} width={1080} height={1920} />
   </>
 );

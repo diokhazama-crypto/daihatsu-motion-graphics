@@ -1,0 +1,692 @@
+{
+ "text": " Pak, saya nggak bisa berhenti. Di kantor ini, siapa yang dapat SPK badannya joget sendiri? Mas, kamu mabuk. Closing, Pak. Dio, rapat yang sopan. Bulan ini, saya 10 SPK, Pak. Kok kamu nggak joget? Jogetnya di dalam hati, Pak. Itu senam lansia, Hendra. Kamu jual berapa? Dua belas, Pak, sambil ngepel. Mas, nggak jadi ya? Eh, jadi deng.",
+ "segments": [
+  {
+   "id": 0,
+   "seek": 0,
+   "start": 0.0,
+   "end": 1.92,
+   "text": " Pak, saya nggak bisa berhenti.",
+   "tokens": [
+    50365,
+    11543,
+    11,
+    9160,
+    28631,
+    14386,
+    5948,
+    71,
+    23012,
+    13,
+    50461
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2963882042811467,
+   "compression_ratio": 1.4450867052023122,
+   "no_speech_prob": 1.2906509194721139e-11,
+   "words": [
+    {
+     "word": " Pak,",
+     "start": 0.0,
+     "end": 0.14,
+     "probability": 0.7450628280639648
+    },
+    {
+     "word": " saya",
+     "start": 0.74,
+     "end": 0.92,
+     "probability": 0.9911348819732666
+    },
+    {
+     "word": " nggak",
+     "start": 0.92,
+     "end": 1.1,
+     "probability": 0.5621026158332825
+    },
+    {
+     "word": " bisa",
+     "start": 1.1,
+     "end": 1.38,
+     "probability": 0.999184787273407
+    },
+    {
+     "word": " berhenti.",
+     "start": 1.38,
+     "end": 1.92,
+     "probability": 0.9990333517392477
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "seek": 0,
+   "start": 3.48,
+   "end": 6.88,
+   "text": " Di kantor ini, siapa yang dapat SPK badannya joget sendiri?",
+   "tokens": [
+    50564,
+    8789,
+    44055,
+    284,
+    7408,
+    11,
+    1511,
+    7961,
+    5581,
+    35161,
+    8420,
+    42,
+    1578,
+    24225,
+    9464,
+    302,
+    39536,
+    30,
+    50709
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2963882042811467,
+   "compression_ratio": 1.4450867052023122,
+   "no_speech_prob": 1.2906509194721139e-11,
+   "words": [
+    {
+     "word": " Di",
+     "start": 3.48,
+     "end": 4.08,
+     "probability": 0.9860559701919556
+    },
+    {
+     "word": " kantor",
+     "start": 4.08,
+     "end": 4.38,
+     "probability": 0.9997771978378296
+    },
+    {
+     "word": " ini,",
+     "start": 4.38,
+     "end": 4.6,
+     "probability": 0.999687910079956
+    },
+    {
+     "word": " siapa",
+     "start": 4.9,
+     "end": 5.1,
+     "probability": 0.9978021383285522
+    },
+    {
+     "word": " yang",
+     "start": 5.1,
+     "end": 5.2,
+     "probability": 0.9993059635162354
+    },
+    {
+     "word": " dapat",
+     "start": 5.2,
+     "end": 5.4,
+     "probability": 0.904979407787323
+    },
+    {
+     "word": " SPK",
+     "start": 5.4,
+     "end": 5.82,
+     "probability": 0.9948956668376923
+    },
+    {
+     "word": " badannya",
+     "start": 5.82,
+     "end": 6.32,
+     "probability": 0.7257384061813354
+    },
+    {
+     "word": " joget",
+     "start": 6.32,
+     "end": 6.58,
+     "probability": 0.997989147901535
+    },
+    {
+     "word": " sendiri?",
+     "start": 6.58,
+     "end": 6.88,
+     "probability": 0.99959796667099
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "seek": 0,
+   "start": 8.1,
+   "end": 9.56,
+   "text": " Mas, kamu mabuk.",
+   "tokens": [
+    50789,
+    5224,
+    11,
+    20705,
+    275,
+    455,
+    2034,
+    13,
+    50844
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2963882042811467,
+   "compression_ratio": 1.4450867052023122,
+   "no_speech_prob": 1.2906509194721139e-11,
+   "words": [
+    {
+     "word": " Mas,",
+     "start": 8.1,
+     "end": 8.7,
+     "probability": 0.9944762587547302
+    },
+    {
+     "word": " kamu",
+     "start": 8.94,
+     "end": 9.18,
+     "probability": 0.9984245300292969
+    },
+    {
+     "word": " mabuk.",
+     "start": 9.18,
+     "end": 9.56,
+     "probability": 0.9442103902498881
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "seek": 0,
+   "start": 10.24,
+   "end": 11.18,
+   "text": " Closing, Pak.",
+   "tokens": [
+    50879,
+    2033,
+    6110,
+    11,
+    11543,
+    13,
+    50927
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2963882042811467,
+   "compression_ratio": 1.4450867052023122,
+   "no_speech_prob": 1.2906509194721139e-11,
+   "words": [
+    {
+     "word": " Closing,",
+     "start": 10.24,
+     "end": 10.84,
+     "probability": 0.9827553331851959
+    },
+    {
+     "word": " Pak.",
+     "start": 11.02,
+     "end": 11.18,
+     "probability": 0.8662869334220886
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "seek": 0,
+   "start": 12.76,
+   "end": 14.16,
+   "text": " Dio, rapat yang sopan.",
+   "tokens": [
+    51015,
+    413,
+    1004,
+    11,
+    5099,
+    267,
+    5581,
+    370,
+    6040,
+    13,
+    51074
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2963882042811467,
+   "compression_ratio": 1.4450867052023122,
+   "no_speech_prob": 1.2906509194721139e-11,
+   "words": [
+    {
+     "word": " Dio,",
+     "start": 12.76,
+     "end": 13.2,
+     "probability": 0.9627900421619415
+    },
+    {
+     "word": " rapat",
+     "start": 13.58,
+     "end": 13.86,
+     "probability": 0.998910665512085
+    },
+    {
+     "word": " yang",
+     "start": 13.86,
+     "end": 13.92,
+     "probability": 0.7488016486167908
+    },
+    {
+     "word": " sopan.",
+     "start": 13.92,
+     "end": 14.16,
+     "probability": 0.9926352798938751
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "seek": 0,
+   "start": 15.76,
+   "end": 18.2,
+   "text": " Bulan ini, saya 10 SPK, Pak.",
+   "tokens": [
+    51166,
+    19825,
+    282,
+    7408,
+    11,
+    9160,
+    1266,
+    8420,
+    42,
+    11,
+    11543,
+    13,
+    51278
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2963882042811467,
+   "compression_ratio": 1.4450867052023122,
+   "no_speech_prob": 1.2906509194721139e-11,
+   "words": [
+    {
+     "word": " Bulan",
+     "start": 15.76,
+     "end": 16.36,
+     "probability": 0.9946008026599884
+    },
+    {
+     "word": " ini,",
+     "start": 16.36,
+     "end": 16.7,
+     "probability": 0.9997233748435974
+    },
+    {
+     "word": " saya",
+     "start": 17.04,
+     "end": 17.2,
+     "probability": 0.9983718991279602
+    },
+    {
+     "word": " 10",
+     "start": 17.2,
+     "end": 17.54,
+     "probability": 0.8519352078437805
+    },
+    {
+     "word": " SPK,",
+     "start": 17.54,
+     "end": 18.02,
+     "probability": 0.9994168281555176
+    },
+    {
+     "word": " Pak.",
+     "start": 18.14,
+     "end": 18.2,
+     "probability": 0.995091438293457
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "seek": 0,
+   "start": 21.0,
+   "end": 22.3,
+   "text": " Kok kamu nggak joget?",
+   "tokens": [
+    51416,
+    36915,
+    20705,
+    28631,
+    9464,
+    302,
+    30,
+    51480
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2963882042811467,
+   "compression_ratio": 1.4450867052023122,
+   "no_speech_prob": 1.2906509194721139e-11,
+   "words": [
+    {
+     "word": " Kok",
+     "start": 21.0,
+     "end": 21.6,
+     "probability": 0.993016242980957
+    },
+    {
+     "word": " kamu",
+     "start": 21.6,
+     "end": 21.8,
+     "probability": 0.999546229839325
+    },
+    {
+     "word": " nggak",
+     "start": 21.8,
+     "end": 21.9,
+     "probability": 0.9971420168876648
+    },
+    {
+     "word": " joget?",
+     "start": 21.9,
+     "end": 22.3,
+     "probability": 0.9999002814292908
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "seek": 0,
+   "start": 22.82,
+   "end": 24.2,
+   "text": " Jogetnya di dalam hati, Pak.",
+   "tokens": [
+    51514,
+    508,
+    664,
+    302,
+    7457,
+    1026,
+    23063,
+    2385,
+    72,
+    11,
+    11543,
+    13,
+    51578
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2963882042811467,
+   "compression_ratio": 1.4450867052023122,
+   "no_speech_prob": 1.2906509194721139e-11,
+   "words": [
+    {
+     "word": " Jogetnya",
+     "start": 22.82,
+     "end": 23.42,
+     "probability": 0.9950575083494186
+    },
+    {
+     "word": " di",
+     "start": 23.42,
+     "end": 23.52,
+     "probability": 0.9979288578033447
+    },
+    {
+     "word": " dalam",
+     "start": 23.52,
+     "end": 23.7,
+     "probability": 0.9998704195022583
+    },
+    {
+     "word": " hati,",
+     "start": 23.7,
+     "end": 24.04,
+     "probability": 0.9999263882637024
+    },
+    {
+     "word": " Pak.",
+     "start": 24.1,
+     "end": 24.2,
+     "probability": 0.9993962049484253
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "seek": 0,
+   "start": 26.6,
+   "end": 28.4,
+   "text": " Itu senam lansia, Hendra.",
+   "tokens": [
+    51695,
+    39109,
+    3151,
+    335,
+    287,
+    599,
+    654,
+    11,
+    389,
+    27332,
+    13,
+    51786
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2963882042811467,
+   "compression_ratio": 1.4450867052023122,
+   "no_speech_prob": 1.2906509194721139e-11,
+   "words": [
+    {
+     "word": " Itu",
+     "start": 26.6,
+     "end": 27.2,
+     "probability": 0.9885730743408203
+    },
+    {
+     "word": " senam",
+     "start": 27.2,
+     "end": 27.5,
+     "probability": 0.9083490669727325
+    },
+    {
+     "word": " lansia,",
+     "start": 27.5,
+     "end": 27.96,
+     "probability": 0.9647724628448486
+    },
+    {
+     "word": " Hendra.",
+     "start": 28.12,
+     "end": 28.4,
+     "probability": 0.94776651263237
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "seek": 3000,
+   "start": 31.659999999999997,
+   "end": 32.6,
+   "text": " Kamu jual berapa?",
+   "tokens": [
+    50365,
+    11934,
+    84,
+    361,
+    901,
+    5948,
+    7961,
+    30,
+    50495
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2670001983642578,
+   "compression_ratio": 1.0121951219512195,
+   "no_speech_prob": 9.092853206493778e-12,
+   "words": [
+    {
+     "word": " Kamu",
+     "start": 31.659999999999997,
+     "end": 32.22,
+     "probability": 0.9886345565319061
+    },
+    {
+     "word": " jual",
+     "start": 32.22,
+     "end": 32.34,
+     "probability": 0.9908618927001953
+    },
+    {
+     "word": " berapa?",
+     "start": 32.34,
+     "end": 32.6,
+     "probability": 0.9994392991065979
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "seek": 3000,
+   "start": 32.92,
+   "end": 34.68,
+   "text": " Dua belas, Pak, sambil ngepel.",
+   "tokens": [
+    50517,
+    413,
+    4398,
+    989,
+    296,
+    11,
+    11543,
+    11,
+    47822,
+    388,
+    297,
+    432,
+    20071,
+    13,
+    50599
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2670001983642578,
+   "compression_ratio": 1.0121951219512195,
+   "no_speech_prob": 9.092853206493778e-12,
+   "words": [
+    {
+     "word": " Dua",
+     "start": 32.92,
+     "end": 33.24,
+     "probability": 0.7762535810470581
+    },
+    {
+     "word": " belas,",
+     "start": 33.24,
+     "end": 33.52,
+     "probability": 0.997731477022171
+    },
+    {
+     "word": " Pak,",
+     "start": 33.64,
+     "end": 33.7,
+     "probability": 0.6181628108024597
+    },
+    {
+     "word": " sambil",
+     "start": 34.08,
+     "end": 34.34,
+     "probability": 0.9993070960044861
+    },
+    {
+     "word": " ngepel.",
+     "start": 34.34,
+     "end": 34.68,
+     "probability": 0.9903913338979086
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "seek": 3000,
+   "start": 37.64,
+   "end": 38.92,
+   "text": " Mas, nggak jadi ya?",
+   "tokens": [
+    50750,
+    5224,
+    11,
+    28631,
+    19399,
+    2478,
+    30,
+    50813
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2670001983642578,
+   "compression_ratio": 1.0121951219512195,
+   "no_speech_prob": 9.092853206493778e-12,
+   "words": [
+    {
+     "word": " Mas,",
+     "start": 37.64,
+     "end": 38.2,
+     "probability": 0.9983652234077454
+    },
+    {
+     "word": " nggak",
+     "start": 38.52,
+     "end": 38.62,
+     "probability": 0.5722653269767761
+    },
+    {
+     "word": " jadi",
+     "start": 38.62,
+     "end": 38.8,
+     "probability": 0.9993218183517456
+    },
+    {
+     "word": " ya?",
+     "start": 38.8,
+     "end": 38.92,
+     "probability": 0.9345172643661499
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "seek": 3000,
+   "start": 40.26,
+   "end": 41.26,
+   "text": " Eh, jadi deng.",
+   "tokens": [
+    50888,
+    9663,
+    11,
+    19399,
+    1441,
+    70,
+    13,
+    50930
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2670001983642578,
+   "compression_ratio": 1.0121951219512195,
+   "no_speech_prob": 9.092853206493778e-12,
+   "words": [
+    {
+     "word": " Eh,",
+     "start": 40.26,
+     "end": 40.62,
+     "probability": 0.9987512826919556
+    },
+    {
+     "word": " jadi",
+     "start": 40.9,
+     "end": 41.06,
+     "probability": 0.9993882179260254
+    },
+    {
+     "word": " deng.",
+     "start": 41.06,
+     "end": 41.26,
+     "probability": 0.9189712107181549
+    }
+   ]
+  }
+ ],
+ "language": "id"
+}
