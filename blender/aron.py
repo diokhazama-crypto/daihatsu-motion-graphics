@@ -1,12 +1,12 @@
-"""Aron: teman sales Dio. Kulit lebih putih, poni ikal, ceria, hobi bola, KIDAL. Sedikit lebih tinggi dan lebih ramping dari Dio.
-  from aron import Aron, bola;  A = Aron(loc, rot, skala);  A.pose(mulut='lebar', ...);  A.pegang_bola()      # skala sama dengan Dio; tinggi tambahan sudah dihitung
+"""Aron: teman sales Dio. Kulit lebih putih, poni ikal, ceria, hobi bola, KIDAL. Setinggi Dio, sedikit lebih ramping.
+  from aron import Aron, bola;  A = Aron(loc, rot, skala);  A.pose(mulut='lebar', ...);  A.pegang_bola()      # skala sama dengan Dio
 Memakai kerangka Tokoh/Dio; selama dibangun, bagian wajah, badan, baju dan sepatu di modul dio diganti sementara, jadi Dio tidak berubah.
 Tangan/kaki KIRI Aron = sisi +X = 'ka' (kanan layar). Jam tangan di pergelangan kanan karena kidal.
 mulut: 'senyum' (bawaan), 'lebar', 'kaget', 'gol', 'kecewa'. mata: 'buka', 'lebar', 'sipit' (mata tersenyum).
 python aron.py <folder> <badan,samping,belakang,senyum,kaget,gol,kecewa,tinggi,tendang,poster> [skala] [sampel]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import contextlib, dio, tokoh; from dio import *
-TINGGI = 1.06
+TINGGI = 1.0                                 # semua sales sama tinggi
 ARON = dict(kulit='#FFDEC2', baju=NAVY, celana='#E2D4BB', sol='#15171C', sepatu='#F6F6F4', rambut='#14110F', lengan='pendek', nama='ARON')
 BADAN_ = [(z, x*.935, y*.94) for z, x, y in dio.BADAN[:-1]]+[dio.BADAN[-1]]
 g1_ = lambda x, w: math.exp(-(x/w)**2)
@@ -169,6 +169,7 @@ def jadi_aron():
 class Aron(Tokoh):
     def __init__(s, loc=(0, 0, 0), rot=0, skala=1):
         with jadi_aron(): super().__init__('dio', loc, rot, skala*TINGGI)
+        s.kpl.location.z += .76*(dio.bentuk_kepala(0, 90).z-kepala_(0, 90).z)          # puncak kepala (tanpa rambut) sejajar Dio
     def torso(s, a, z, o=0):
         with jadi_aron(): return super().torso(a, z, o)
     def tangan(s, p, d, up, bentuk, sg):
@@ -211,12 +212,12 @@ if __name__ == '__main__':
             bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value *= .7
             B = Aron((x, -2.6, 0), 8, 1.5); B.pose(**TELAPAK, ki=(-.33, -.02, .74), siku_ki=(-1, .5, .1), kaki_ki=(-.16, .02, 0), kaki_ka=(.17, -.05, 0), arah_ki=(0, 0, -16), arah_ka=(0, 0, 20), mulut='lebar', mata='buka', naik=1, condong=(-2, 2, 0), kepala_rot=(0, -4, -5)); B.pegang_bola()
             lampu_area((x-3.8, -7.0, 5.0), 1.7, 330, '#FFDDB0', (x, -2.6, 2.1)); lampu_area((x+3.0, -.2, 4.6), 1.1, 380, '#FFC27E', (x, -2.6, 2.6)); lampu_area((x-3.0, -.4, 4.2), 1.1, 200, '#9CC4FF', (x, -2.6, 2.5))
-            camera((x+.05, -2.6, 2.06), 12.5, 0, 5.5, 95); c = bpy.context.scene.camera.data; c.dof.use_dof = True; c.dof.focus_object = empty((x, -3.0, 2.4)); c.dof.aperture_fstop = .5; render(os.path.abspath(f'{A[0]}/{n}.png'), round(1080*k), round(1920*k), spp); continue
+            camera((x+.05, -2.6, 1.96), 12.5, 0, 5.5, 100); c = bpy.context.scene.camera.data; c.dof.use_dof = True; c.dof.focus_object = empty((x, -3.0, 2.4)); c.dof.aperture_fstop = .5; render(os.path.abspath(f'{A[0]}/{n}.png'), round(1080*k), round(1920*k), spp); continue
         stage('#DCE3EC', power=1.45, fill=.55); B = Aron((0, 0, 0), {'samping': 90, 'belakang': 180, 'tinggi': 6, 'tendang': 38}.get(n, 0)); w, h = 800, 1200
         if n in ('badan', 'samping', 'belakang'): B.pose(mulut='lebar' if n == 'badan' else 'senyum'); camera((0, 0, 1.10), 9, 0, 4, 122)
         elif n == 'tendang': B.pose(kaki_ka=(.13, -.56, .30), arah_ka=(-32, 0, 4), kaki_ki=(-.12, .06, 0), lutut=(0, -1, .1), ki=(-.62, -.16, 1.16), siku_ki=(-.2, .4, -1), bentuk_ki='buka', jempol_ki=(0, 0, 1), ka=(.55, .26, .95), siku_ka=(.5, .5, -1), bentuk_ka='buka', jempol_ka=(0, 0, 1), condong=(9, 0, 0), kepala_rot=(-8, 0, 0), **EKSPRESI['gol']); bola((.15, -1.02, .62), .165, B.G, (20, 30, 0)); camera((.30, 0, 1.10), 9, 0, 4, 122); w = 1200
         elif n == 'tinggi':
             B.G.location = (.50, 0, 0); B.pose(**TELAPAK, mulut='lebar', lirik=(-2, 0), kepala_rot=(0, 0, -8)); B.pegang_bola(); D = Tokoh('dio', (-.52, 0, 0), 6); D.pose(ki=(-.27, -.12, .68), siku_ki=(-1, .25, .1), ka=(.27, -.12, .68), siku_ka=(1, .25, .1), kaki_ki=(-.13, 0, 0), kaki_ka=(.13, 0, 0), arah_ki=(0, 0, -12), arah_ka=(0, 0, 12)); camera((.05, 0, 1.10), 9, 0, 4, 122); w = 1200
-            bpy.context.view_layer.update(); q = lambda T: max((o.matrix_world @ Vector(c)).z for o in bpy.data.objects if o.type == 'MESH' and (o.parent == T.kpl) for c in o.bound_box); print('TINGGI dio %.3f aron %.3f' % (q(D), q(B)))
-        else: B.pose(**EKSPRESI.get(n, {})); camera((0, 0, 1.86), 8, 0, 2, 222); h = 800
+            bpy.context.view_layer.update(); q = lambda T, f: (T.kpl.matrix_world @ f(0, 90)).z; print('TINGGI puncak kepala dio %.4f aron %.4f' % (q(D, dio.bentuk_kepala), q(B, kepala_)))
+        else: B.pose(**EKSPRESI.get(n, {})); camera((0, 0, 1.76), 8, 0, 2, 235); h = 800
         render(os.path.abspath(f'{A[0]}/{n}.png'), round(w*k), round(h*k), spp)
