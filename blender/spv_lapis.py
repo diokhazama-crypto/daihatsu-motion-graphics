@@ -6,7 +6,7 @@ import json, time, spv_kambing as m, tokoh, jenderal
 from spv_kambing import *
 from bpy_extras.object_utils import world_to_camera_view as wc
 LEBIH = 1.148; W0, H0 = 1240, 2204                                                    # kanvas dilebihkan supaya tepi tidak kelihatan saat bergerak
-BINGKAI = dict(a1=(6.9, 0), a1b=(4.3, -.05), a2=(6.9, 0), a3=(5.9, -.25), a4a=(5.0, 1.0), a4b=(6.1, .05), a4c=(5.9, -.20), a5=(5.8, 0), a6a=(4.7, 0), a6b=(5.8, 0), a7=(7.1, -.05), a8a=(6.6, 0), a8b=(3.5, -.25), a9a=(3.5, .1), a9b=(6.2, 0), a10a=(6.0, -.1), a10b=(5.0, -.15), a10c=(5.0, -.2))      # tinggi bidang, geser sasaran z
+BINGKAI = dict(a1=(6.9, 0), a1b=(4.3, -.05), a2=(6.9, 0), a3=(5.9, -.25), a4a=(5.0, 1.0), a4b=(6.1, .05), a4c=(5.9, -.20), a5=(5.8, 0), a6a=(4.7, 0), a6b=(5.8, 0), a7=(7.1, -.05), a8a=(6.6, 0), a8b=(4.5, -.35), a9a=(3.5, .1), a9b=(6.2, 0), a10a=(6.0, -.1), a10b=(5.0, -.15), a10c=(5.0, -.2))      # tinggi bidang, geser sasaran z
 TAG = {}; TOKOH_ = {}; SEBELUM = {}; TANDA = {}; NAMA = ['']
 def tandai(nama, f):
     def g(*a, **k):
@@ -15,7 +15,7 @@ def tandai(nama, f):
             if o not in ada and o not in TAG: TAG[o] = nama
         return r
     return g
-for f in ('meja_spv', 'laptop', 'kresek_uang', 'cangkir'): setattr(m, f, tandai('depan', getattr(m, f)))
+for f in ('meja_spv', 'laptop', 'kresek_uang'): setattr(m, f, tandai('depan', getattr(m, f)))
 for f in ('pancar', 'ledak', 'gerak', 'meja_gebrak'): setattr(m, f, tandai('efek', getattr(m, f)))
 m.spk = tandai('spk', m.spk); m.tarik_dasi = tandai('dasi', m.tarik_dasi); m.kursi_spv = tandai('kursi', m.kursi_spv)
 _gepok, _rumput, _grup, _selang = m.gepok, m.rumput, m.grup, tokoh.selang
@@ -59,9 +59,9 @@ def seling(n, f):
     else:
         p, q = (jenderal.POSE[x] for x in (('angkat', 'gebrak_spv') if n == 'a1b' else ('cap_turun', 'cap_spk'))); jenderal.POSE['seling'] = {s: tuple(l(p[s][i], q[s][i]) for i in range(3)) for s in (-1, 1)}
         def J(loc, rot, sk, pose, buka, *a): return J_(loc, rot, sk, 'seling', f if n == 'a1b' else buka, *a)
-    m.Jenderal = J
+    m.Jenderal = J; spk_ = m.spk; m.spk = (lambda *a: spk_(*a[:-1], False)) if n == 'a9a' else spk_                  # cap belum menempel di SPK
     try: getattr(m, n)()
-    finally: m.Jenderal = J_
+    finally: m.Jenderal, m.spk = J_, spk_
 def pilah():
     """bagi semua benda ke lapisan"""
     L = {}; arti = {}
@@ -157,7 +157,7 @@ if __name__ == '__main__':
             return B+L.get('dasi', [])*(q != 'dasi')
         def simpan(q, obs, tepi=26, tahan=(), kk=None):
             t = time.time(); D[q] = dict(k=potret(F+q+'.png', obs, kk or kotak(obs, round(tepi*k)), tahan, spp, True, singkir(q))); print(n_, q, D[q]['k'], round(time.time()-t), 'dtk', flush=True)
-        if antara is None: t = time.time(); potret(F+'latar.png', L['latar']+(L.get('kursi', []) if dilatar else []), (0, 0, W_, H_), (), max(12, spp*2//3), False, orang.get('jenderal', []) if dilatar else (), LTR); D['latar'] = dict(k=[0, 0, W_, H_]); print(n_, 'latar', round(time.time()-t), 'dtk', flush=True)
+        if antara is None: t = time.time(); potret(F+'latar.png', L['latar']+(L.get('kursi', []) if dilatar else []), (0, 0, W_, H_), (), max(12, spp*2//3), False, [o for v in orang.values() for o in v]+([] if dilatar else L.get('kursi', []))+[o for q in ('dasi', 'jatuh', 'genggam', 'spk', 'efek') for o in L.get(q, [])], LTR); D['latar'] = dict(k=[0, 0, W_, H_]); print(n_, 'latar', round(time.time()-t), 'dtk', flush=True)
         if n == 'a10a' and antara is not None: q = [o for x in ('kepala', 'rahang', 'telki', 'telka') for o in L['jenderal.'+x]]; simpan('jenderal.kepala', q); L = {}
         for q, obs in L.items():
             nm, _, bag = q.partition('.')

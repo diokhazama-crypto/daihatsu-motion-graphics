@@ -81,12 +81,12 @@ def ding(f=1318): t = tt(1.0); return sum(np.sin(2*pi*f*k*t)*np.exp(-t*(3+2*k))*
 # ---- efek per shot
 s = S0; taruh(efek, embek(.62, 270, 8.6), .02, .42); taruh(efek, gebrak(), .55, .85); [taruh(efek, pop(300+60*i), s['a1']+.02*i, .10) for i in range(3)]
 taruh(efek, wus(.5, False), s['a2']-.2, .30); [taruh(efek, detik(), s['a2']+.10+.17*i*(1-.03*i), .16) for i in range(9)]
-taruh(efek, gebrak(.4), s['a3']+.06, .62); z = s['a4a']; [taruh(efek, plak(), z+t, .30) for t in (.0, .4, .8)]
+taruh(efek, gebrak(.4), s['a3']+.07, .62); [taruh(efek, gebrak(.35), T('Satu', q), .34) for q in (1.02, 1.5)]; z = s['a4a']; [taruh(efek, plak(), z+t, .30) for t in (.0, .4, .8)]
 [taruh(efek, ketik(), s['a4b']+.05+t, .13) for t in np.cumsum(R.uniform(.05, .13, 11))]; taruh(efek, wus(.18), s['a4c']-.08, .20)
 taruh(efek, kresek_(), s['a5']-.05, .22); taruh(efek, kresek_(.35), s['a6a']-.10, .20); taruh(efek, ding(), s['a6a']+.12, .20); taruh(efek, ding(1760), s['a6a']+.24, .14); taruh(efek, hentak(), s['a6a']+.05, .45)
 taruh(efek, wus(.22), T('Dio cuma', -.12), .22); taruh(efek, plak(), T('Dio cuma', .02), .22); [taruh(efek, pop(520+160*i), T('Ambil', .35+.2*i), .20) for i in range(2)]
-taruh(efek, hentak(), s['a8b'], .50); taruh(efek, embek(.55, 215, 7.4, .15), akhir('Pikapnya')+.02, .26)
-taruh(efek, wus(.16), s['a9a']-.06, .18); taruh(efek, gebrak(.3), s['a9a']+.03, .62); taruh(efek, wus(.2), s['a9b']-.02, .14)
+taruh(efek, wus(.3), T('Saya SPV', -.22), .26); taruh(efek, wus(.4), s['a8a']-.02, .24); taruh(efek, hentak(), s['a8b'], .50); taruh(efek, embek(.55, 215, 7.4, .15), akhir('Pikapnya')+.02, .26)
+taruh(efek, wus(.16), s['a9a']+.04, .18); taruh(efek, gebrak(.3), s['a9a']+.18, .62); taruh(efek, wus(.2), s['a9b']-.02, .14)
 taruh(efek, kresek_(.4), s['a10a']+.05, .12); taruh(efek, embek(.42, 300, 9.5), akhir('Bos, ini')+.02, .30)
 taruh(efek, hentak(), s['a10b'], .48); taruh(efek, kunyah(5), s['a10b']+.05, .34); taruh(efek, wus(.18), s['a10c']-.06, .14); taruh(efek, kunyah(7), K[-1]['b']-.05, .30); taruh(efek, embek(.95, 235, 7.8), K[-1]['b']+.55, .42)
 
