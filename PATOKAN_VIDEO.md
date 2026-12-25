@@ -9,7 +9,7 @@ Acuan: `out/seri_sales.mp4`, gerak di `blender/seri_sales.py`. Kata pemilik: "Ak
 - Lebih dekat (pinggang ke atas) hanya untuk satu-dua punchline, masuk dengan gerak pelan.
 
 **Gerak**
-- 60 fps, pose dihitung tiap frame. Jangan menukar gambar diam.
+- 30 fps (permintaan pemilik, supaya render tidak lama), pose dihitung tiap frame. Jangan menukar gambar diam.
 - Tokoh bergerak terus: napas, kedip, kepala, tangan, lompat, reaksi. Gerak besar memakai ancang-ancang dan sedikit lewat lalu kembali.
 
 **Tempo**
