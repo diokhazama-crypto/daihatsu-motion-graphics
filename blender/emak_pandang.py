@@ -79,7 +79,7 @@ def p3():
     A, B = D(-1.12, -.6, 10), E('rol', .56, -.4, -16); tas(B.badan, TK, 60, .82); H = papan_harga(A.G, (0, -.5, .8), (0, 0, 0), ('HARGA', 'Rp 200 JT')); U = uang(B.badan, (.6, -.36, 1), (0, 0, 0), .88)
     def g(t):
         z = lerp(.70, .98, pegas((t-7.12)/.5) if t > 7.12 else -.10*S(pi*seg(t, 6.95, .17)))+.008*S(t*5); f = max(0, t-9.72); lp = seg(t, 9.72, .42)
-        H.location = (0, -.52-.30*lp, max(.03, z-4.9*f*f/1.5) if lp else z); rot_(H, (-6-78*io(lp), 4*S(t*15)*max(0, 1-abs(t-7.7)*1.6), 10*lp)); h = dict(ki=(-.48, -.47, z), ka=(.48, -.47, z), siku_ki=(-1, .2, -.4), siku_ka=(1, .2, -.4), jempol_ki=(0, -.2, 1), jempol_ka=(0, -.2, 1))
+        H.location = (0, -.57-.30*lp, max(.03, z-4.9*f*f/1.5) if lp else z); rot_(H, (-6-78*io(lp), 4*S(t*15)*max(0, 1-abs(t-7.7)*1.6), 10*lp)); h = dict(ki=(-.48, -.47, z), ka=(.48, -.47, z), siku_ki=(-1, .2, -.4), siku_ka=(1, .2, -.4), jempol_ki=(0, -.2, 1), jempol_ka=(0, -.2, 1))
         main(A, t, 0, (0, {**h, 'v': 'tawa' if t < 6.35 else NGOMONG, 'kepala_rot': (6, 0, 12*S(t*1.6))}, 1), (7.12, {**h, 'v': NGOMONG if t < 8.15 else 'tawa', 'mata': 'buka', 'naik': 4, 'condong': (-4, 0, 0), 'kepala_rot': (-3, 5*S(t*5), 14), 'pinggul': (0, 0, .02)}, .5), (9.25, {**h, 'v': 'o', 'mata': 'lebar', 'naik': 5, 'alis': -1, 'condong': (-7, 0, 0), 'kepala_rot': (-5, 0, 20)}, .4),
              (9.80, lambda t: {**KEPALA, 'v': 'teriak', 'mata': 'lebar', 'alis': -1, 'naik': 4, 'keringat': 3, 'condong': (-5, 6*S(t*11), 0), 'kepala_rot': (-6, 9*S(t*11), 10*S(t*5)), 'pinggul': (0, 0, .02*S(t*22))}, .4))
         k = pegas((t-9.02)/.5) if t > 9.02 else 0; hx, hz = .40+.18*k, .78+.36*k; a = math.radians(50-40*min(1.1, k)+8*S(t*10)*min(1, k)); U.location = (hx+.30*Co(a)-.16*k, -.36, hz+.05-.30*S(a)+.16*k); U.rotation_euler = (0, a, .12); sembunyi(U, t < 8.72)
@@ -219,6 +219,7 @@ def p16():
     return g
 
 def bangun(n, lapis, var=0): LAPIS[0] = lapis; VAR[0] = var; reset(); _ST.clear(); return globals()[f'p{n}']()
+def batas_(n): r = bpy.context.scene.render; r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, .08, {7: 1, 12: .92, 13: .74, 5: .74}.get(n, .69)  # di atas kepala selalu kosong
 def simpan(p, akhir, **k): from PIL import Image; im = Image.open(p+'.png'); (im.convert('RGB') if akhir == 'jpg' else im).save(p+'.tmp', 'JPEG' if akhir == 'jpg' else 'WEBP', **k); os.rename(p+'.tmp', f'{p}.{akhir}'); os.remove(p+'.png')
 if __name__ == '__main__':
     cara, F, daftar, *S_ = sys.argv[1:]; F = os.path.abspath(F); os.makedirs(F, exist_ok=True)
@@ -235,5 +236,5 @@ if __name__ == '__main__':
                 if os.path.exists(p+'.webp'): continue
                 try: os.close(os.open(p+'.kunci', os.O_CREAT | os.O_EXCL))
                 except FileExistsError: continue
-                g = g or bangun(n, 'tokoh'); g(a+f/60); rupa(p+'.png', 1, 6, True); simpan(p, 'webp', quality=90, method=2); os.remove(p+'.kunci'); b += 1
+                g = g or bangun(n, 'tokoh'); batas_(n); g(a+f/60); rupa(p+'.png', 1, 5, True); simpan(p, 'webp', quality=90, method=2); os.remove(p+'.kunci'); b += 1
         print('SELESAI', cara, q, b, 'detik', round(time.time()-t0), flush=True)

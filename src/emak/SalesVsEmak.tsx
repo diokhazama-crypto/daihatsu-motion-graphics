@@ -29,7 +29,7 @@ const Pandangan: React.FC<{ n: number; t: number }> = ({ n, t }) => {
       {n === 5 ? <SiangMalam t={t} /> : null}
       {k === undefined ? null : <Img src={berkas(`${id}_${String(k).padStart(4, "0")}.webp`)} style={penuh} />}
       {n === 1 ? <Debu f={f} n={34} y={1560} kuat={0.6} /> : null}
-      {n === 4 && t > 12.4 && t < 14.2 ? <Debu f={f} n={16} y={1560} kuat={0.6 * halus(t, 12.4, 12.8) * (1 - halus(t, 13.6, 14.2))} /> : null}
+      {n === 4 && t > 12.4 && t < 14.2 ? <Debu f={f} n={16} y={1560} kuat={0.38 * halus(t, 12.4, 12.8) * (1 - halus(t, 13.6, 14.2))} /> : null}
       {n === 5 && t > 22.4 && t < 23.7 ? <Kilau f={pada(t, 22.4)} titik={[[150, 900], [420, 850], [130, 1120], [460, 1060]]} /> : null}
       {n === 7 ? <><PromoTerbang f={pada(t, 28.75)} /><Ledakan f={pada(t, 34)} x={400} y={1130} s={0.95} /></> : null}
       {n === 14 ? <Debu f={f} n={22} y={1480} kuat={0.7 * halus(t, 57.8, 58.8)} /> : null}
