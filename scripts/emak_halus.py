@@ -24,7 +24,9 @@ def antara(q):
         u = cv2.remap(a, X-t*F[..., 0], Y-t*F[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); v = cv2.remap(b, X-(1-t)*G[..., 0], Y-(1-t)*G[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         e = cv2.GaussianBlur(np.abs(u-v).max(2), (0, 0), 4); m = np.clip((e-14)/22, 0, 1)[..., None]  # bagian yang tidak cocok: ambil gambar terdekat, jangan dicampur
         c = (1-t)*u+t*v; c = c*(1-m)+(u if t < .5 else v)*m
-        if e[a[..., 3]+b[..., 3] > 0].mean() > 26: c = a if t < .5 else b  # pose melompat (ganti adegan kecil)
+        r = e[a[..., 3]+b[..., 3] > 0].mean()
+        if r > 9 and k == keluar[len(keluar)//2][1]: print('CEPAT', os.path.basename(p0), os.path.basename(p1), round(float(r), 1), flush=True)
+        if r > 26: c = a if t < .5 else b  # pose melompat (ganti adegan kecil)
         tulis(k, c)
     return len(keluar)
 if __name__ == '__main__':

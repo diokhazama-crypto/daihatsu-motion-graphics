@@ -232,7 +232,7 @@ if __name__ == '__main__':
             for x in w: g(float(x)); p = f'{F}/p{n:02d}_{round(float(x)*100):05d}'; rupa(p+'.png', float(S_[0]), int(S_[1]), True); simpan(p, 'webp', quality=90)
         else:
             a, z = rentang(n); g = None
-            for f in range(0, math.ceil((z-a)*60)+int(S_[0]), int(S_[0])):
+            for f in (range(*map(int, w[0].split('-')), int(S_[0])) if w else range(0, math.ceil((z-a)*60)+int(S_[0]), int(S_[0]))):  # no@awal-akhir: rapatkan rentang yang geraknya cepat
                 p = f'{F}/p{n:02d}_{f:04d}'
                 if os.path.exists(p+'.webp'): continue
                 try: os.close(os.open(p+'.kunci', os.O_CREAT | os.O_EXCL))
