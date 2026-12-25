@@ -1,4 +1,5 @@
-"""Gerak "Joget Closing": memakai adegan joget.py (tata letak yang sudah disetujui) lalu menganimasikannya tiap 2 frame.
+"""Gerak "Joget Closing": memakai adegan joget.py (tata letak yang sudah disetujui) lalu menganimasikannya di setiap frame (30 fps).
+Latar digambar sekali per adegan; tiap frame hanya kotak di sekitar tokoh yang dirender.
 python joget_gerak.py <folder> <f0,f120,...> [skala] [sampel] [bagian/jumlah] [langkah]
 Gambar yang keadaannya sama (fase joget, mulut, posisi) hanya digambar sekali; <folder>/peta.json = frame video -> nama gambar."""
 import sys, os, json, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -18,7 +19,7 @@ def jalur_mulut():
         for j, f in enumerate(F): k = min(len(L)-1, j*len(L)//max(1, len(F))); awal = j*len(L)/max(1, len(F))-k; M[f] = 'm' if (bibir and j < 2 and len(F) > 6) or (len(L) > 1 and k and awal < .12) else L[k]
     return M
 # kamera lebih jauh dari gambar persetujuan (permintaan pemilik): badan utuh sampai sepatu, ruang teks di atas kepala; (lensa, tinggi titik pandang, geser x)
-KAMERA = {0: (53, 2.65, 0), 255: (55, 2.6, 0), 300: (55, 2.6, 0), 390: (58, 2.45, 0), 480: (55, 2.6, 0), 645: (55, 2.6, 0), 690: (72, 2.25, 0), 735: (54, 2.6, 0), 810: (55, 2.6, 0), 870: (58, 2.45, 0), 960: (72, 2.25, 0), 990: (55, 2.6, 0), 1125: (53, 2.65, 0), 1140: (64, 1.9, 0), 1215: (64, 1.9, 0)}
+KAMERA = {0: (53, 2.65, 0), 120: (57, 2.5, 0), 555: (52, 2.45, 0), 1050: (52, 2.45, 0), 255: (55, 2.6, 0), 300: (55, 2.6, 0), 390: (58, 2.45, 0), 480: (55, 2.6, 0), 645: (55, 2.6, 0), 690: (72, 2.25, 0), 735: (54, 2.6, 0), 810: (55, 2.6, 0), 870: (58, 2.45, 0), 960: (72, 2.25, 0), 990: (55, 2.6, 0), 1125: (53, 2.65, 0), 1140: (64, 1.9, 0), 1215: (64, 1.9, 0)}
 PEMBICARA = {0: ('dio', 'tawa'), 255: ('Polisi', 'm'), 300: ('dio', 'tawa'), 390: ('Hendra', 'geram'), 480: ('Hendra', 'nyengir'), 645: ('Kacab', 'm'), 690: ('Hendra', 'm'), 810: ('Kacab', 'm'), 960: ('Kacab', 'nganga'), 990: ('OB', 'nyengir')}
 KERAS = {0: 'teriak', 390: 'teriak', 960: 'teriak'}                          # adegan berteriak: vokal a dan e dibuka lebar
 
@@ -26,29 +27,25 @@ KERAS = {0: 'teriak', 390: 'teriak', 960: 'teriak'}                          # a
 KEDIP = {0: [(84, 1)], 255: [(281, 1)], 300: [(326, 2), (370, 1), (374, 2)], 390: [(412, 2), (450, 1), (466, 2)], 480: [(498, 2), (514, 1), (536, 2), (548, 1)], 645: [(675, 1)], 690: [(726, 1)], 735: [(761, 2), (793, 2)], 810: [(836, 2), (862, 1)], 990: [(1044, 1)]}
 def keadaan(f, M):
     """(adegan, fase, mulut, langkah): satu-satunya masukan gambar"""
-    a = [x for x in URUT[:-1] if x <= f][-1]; kembali = a == 1240; ad = 0 if kembali else a; k = (f-a)//2
+    a = [x for x in URUT[:-1] if x <= f][-1]; kembali = a == 1240; ad = 0 if kembali else a; k = (f-a)/2; fm = a+(f-a)//2*2
     jk = 1260 if kembali else max(x for x in (0, 555, 870, 1050) if x <= f); P = (f-jk) % SIKLUS; m = '-'
     if ad in PEMBICARA:
-        m = None if kembali else M[f]; m = PEMBICARA[ad][1] if m is None else KERAS[ad] if ad in KERAS and m in 'ae' else m
+        m = None if kembali else M[fm]; m = PEMBICARA[ad][1] if m is None else KERAS[ad] if ad in KERAS and m in 'ae' else m
         if f == 0 or f >= 1258: m = 'teriak'
     X = 0
     if ad == 120: X = min(k, 28)
     elif ad in (390, 960): X = min(k, 6)
     elif ad == 870: X = k
     elif ad == 1125: P = 0; X = min(k, 3)
-    elif ad == 1140: P = (f-1140) % SIKLUS; X = min(max(0, (f-1146)//2), 12)+(20 if 1190 <= f < 1193 else 0)
+    elif ad == 1140: P = (f-1140) % SIKLUS; X = min(max(0, (f-1146)/2), 12)+(20 if 1190 <= f < 1193 else 0)
     elif ad == 1215: P = (f-1215) % SIKLUS; X = min(k, 12)
     if ad == 1140 and X >= 20: X = 20
     if not kembali: X += next((100*w for a_, w in KEDIP.get(ad, ()) if a_ <= f < a_+4), 0)
     return ad, P, m, X
-nama = lambda q: f'f{q[0]:04d}_{q[1]:02d}_{q[2].replace("-", "x")}_{q[3]:02d}'
+nama = lambda q: f'f{q[0]:04d}_{q[1]:02d}_{q[2].replace("-", "x")}_{int(q[3]):02d}'+('' if q[3] == int(q[3]) else 'h')      # h = setengah langkah
 
-def rencana(ad, langkah=2):
-    M = jalur_mulut(); D = {}
-    for i, a in enumerate(URUT[:-1]):
-        if (0 if a == 1240 else a) != ad: continue
-        for f in range(a, URUT[i+1]): g = 1259 if f >= 1258 else a+(f-a)//langkah*langkah; g = 1258 if g == 1259 else g; D[f] = keadaan(g, M)
-    return D
+def rencana(ad):
+    M = jalur_mulut(); return {f: keadaan(f, M) for i, a in enumerate(URUT[:-1]) if (0 if a == 1240 else a) == ad for f in range(a, URUT[i+1])}
 
 # ---------------------------------------------------------------- panggung: benda dibuat sekali, sesudahnya hanya digerakkan
 def pasang():
@@ -163,17 +160,42 @@ def pintu(X):
     """daun pintu: berayun terbuka di delapan frame pertama"""
     D = Q.simpan.setdefault('pintu', next((o for o in bpy.data.objects if o.type == 'EMPTY' and abs(o.location.x-(J.PX_-.72)) < 1e-4 and abs(o.location.y-4.62) < 1e-3), None)); D.rotation_euler[2] = math.radians(84*hal(X/5)-6*si(pi*hal((X-5)/5)))
 
+def bergerak():
+    """semua benda yang bergerak: tokoh beserta bawaannya, kertas, pel, daun pintu"""
+    P = [v.G if hasattr(v, 'badan') else v for (k, v) in Q.simpan.items() if k != 'pel_' and k[0] not in ('kam', 'ember', 'set_kantor', 'set_rapat', 'set_jalan')]+([Q.simpan['pel_'][0]] if 'pel_' in Q.simpan else []); P = [o for o in P if isinstance(o, bpy.types.Object)]; O = set(P)
+    for o in P: O |= set(o.children_recursive)
+    return [o for o in O if o.type in ('MESH', 'CURVE', 'FONT', 'SURFACE')]
+def kotak(w, h):
+    from bpy_extras.object_utils import world_to_camera_view as w2c
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); sc = bpy.context.scene; X, Y = [], []
+    for o in bergerak():
+        if o.name.startswith('jh'): continue                                    # jahitan: batasnya jauh lebih besar dari bentuknya
+        e = o.evaluated_get(dg)
+        for c in e.bound_box: p = w2c(sc, sc.camera, e.matrix_world @ Vector(c)); X.append(p.x); Y.append(p.y)
+    return max(0, int(min(X)*w)-34), max(0, int(min(Y)*h)-46), min(w, int(max(X)*w)+34), min(h, int(max(Y)*h)+30)
+def tempel_(latar, potong, x0, y0, x1, y1, w, h, p=26):
+    """potongan (y dari bawah) di atas latar, tepinya dibaurkan"""
+    n, m = y1-y0, x1-x0; a = lambda k, awal, akhir: np.minimum(np.clip((np.arange(k)+.5)/p, 0, 1) if awal else 1, np.clip((k-np.arange(k)-.5)/p, 0, 1) if akhir else 1)*np.ones(k)
+    A = (a(n, y1 < h, y0 > 0)[:, None]*a(m, x0 > 0, x1 < w)[None])[..., None]; o = latar.copy(); t = h-y1; o[t:t+n, x0:x1] = np.clip(potong[..., :3]*A+latar[t:t+n, x0:x1]*(1-A)+.5, 0, 255).astype(np.uint8); return o
+
 def main():
-    A = sys.argv[1:]; sk = float(A[2]) if len(A) > 2 else .6667; spp = int(A[3]) if len(A) > 3 else 8; bag, jml = map(int, (A[4] if len(A) > 4 else '0/1').split('/')); lg = int(A[5]) if len(A) > 5 else 1; os.makedirs(A[0], exist_ok=True); pasang()
+    import cv2
+    A = sys.argv[1:]; sk = float(A[2]) if len(A) > 2 else .6667; spp = int(A[3]) if len(A) > 3 else 6; bag, jml = map(int, (A[4] if len(A) > 4 else '0/1').split('/')); lg = int(A[5]) if len(A) > 5 else 1; os.makedirs(A[0], exist_ok=True); pasang(); w, h = round(1080*sk), round(1920*sk)
     for n in ('Tokoh', 'Aron', 'Haris', 'Ilham', 'Iqbal', 'Hendra', 'Polisi', 'Kacab', 'OB'): setattr(J, n, BUAT[n])
     for ad in (int(x.strip('f')) for x in A[1].split(',')):
         L = sorted(set(rencana(ad).values()), key=lambda q: (q[3], q[1], q[2]))[::lg]; L = L[len(L)*bag//jml:len(L)*(bag+1)//jml]; L = [q for q in L if not os.path.exists(f'{A[0]}/{nama(q)}.png')]
         if not L: continue
-        J.reset(); Q.simpan.clear(); sc = bpy.context.scene; sc.render.use_persistent_data = True
+        J.reset(); Q.simpan.clear(); sc = bpy.context.scene; sc.render.use_persistent_data = True; latar = None; lp = os.path.abspath(f'{A[0]}/latar_{ad:04d}.png')
         for q in L:
             t = time.time(); Q.st = q; Q.n.clear(); getattr(J, f'f{ad}')()
             if ad == 870: pintu(q[3] % 100)
-            sc.cycles.adaptive_threshold = .05; sc.cycles.seed = 1; t1 = time.time(); p = os.path.abspath(f'{A[0]}/{nama(q)}'); J.render(p+'.tmp.png', round(1080*sk), round(1920*sk), spp); os.replace(p+'.tmp.png', p+'.png'); print('SELESAI', nama(q), 'bangun', round(t1-t, 1), 'render', round(time.time()-t1, 1), flush=True)
+            sc.cycles.adaptive_threshold = .05; sc.cycles.seed = 1; tmp = os.path.abspath(f'{A[0]}/tmp_{nama(q)}.png')
+            if latar is None:
+                if not os.path.exists(lp):
+                    B = bergerak(); [setattr(o, 'hide_render', True) for o in B]; sc.render.use_border = False; J.render(tmp, w, h, 12); os.replace(tmp, lp); [setattr(o, 'hide_render', False) for o in B]
+                latar = cv2.imread(lp)
+            t1 = time.time(); x0, y0, x1, y1 = kotak(w, h); R = sc.render; R.use_border = R.use_crop_to_border = True; R.border_min_x, R.border_max_x, R.border_min_y, R.border_max_y = (x0+.01)/w, (x1+.01)/w, (y0+.01)/h, (y1+.01)/h
+            J.render(tmp, w, h, spp); c = cv2.imread(tmp); assert c.shape[:2] == (y1-y0, x1-x0), (c.shape, (y1-y0, x1-x0)); cv2.imwrite(tmp, tempel_(latar, c, x0, y0, x1, y1, w, h)); os.replace(tmp, f'{A[0]}/{nama(q)}.png'); print('SELESAI', nama(q), 'bangun', round(t1-t, 1), 'render', round(time.time()-t1, 1), 'luas', round((x1-x0)*(y1-y0)/w/h, 2), flush=True)
 
 if __name__ == '__main__':
     if sys.argv[1] == 'rencana':

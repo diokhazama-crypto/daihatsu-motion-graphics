@@ -3,7 +3,7 @@ import { AbsoluteFill, Audio, Easing, interpolate, OffthreadVideo, staticFile, u
 import { Subtitle, useHuruf } from "../spv/Adegan";
 import { CHAT, Dering, LayarChat } from "./FrameJoget";
 
-/** "Joget Closing": 1260 frame, 30 fps. Gambar bergerak: gerak.mp4 dari blender/joget_gerak.py lalu scripts/joget_halus.py. */
+/** "Joget Closing": 1260 frame, 30 fps. Gambar bergerak: gerak.mp4 dari blender/joget_gerak.py lalu scripts/joget_rangkai.py. */
 const VOL = 0.82; // sama dengan VOL di scripts/joget_audio.py
 
 /** [mulai, selesai, teks] mengikuti waktu kata di transkrip.json. */
