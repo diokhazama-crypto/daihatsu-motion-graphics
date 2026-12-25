@@ -118,6 +118,7 @@ def kepala_spv(s):
 def mata_(s, sg, jenis, lirik):
     """melotot: kelopak atas memotong miring ke arah hidung"""
     a, H = s.sementara, s.kpl; X, Y = 20.5, 1.5; hit = mat(GELAP, .3, 0, .4); rx, up, lo, c0, c1 = {'buka': (10.2, 8.2, 6.0, 3.6, 3.4), 'lebar': (11.2, 11.5, 9.0, 6.4, 4.0), 'sipit': (9.8, 6.0, 3.6, 1.5, 2.2)}[jenis]
+    q = dio.KELOPAK[0]; up, lo, c0, c1 = up*q, lo*q, c0*q-(1-q)*1.5, c1*q
     f = lambda x: max(0, 1-abs(x/rx)**2.3)**.62; U = lambda x: sg*x/rx; lw = lambda x: -lo*f(x)+.6*U(x); hi = lambda x: max(lw(x)+.02, min(up*f(x), c0+c1*U(x))); xs = [-rx+2*rx*i/26 for i in range(27)]
     a.append(tempel([(x, hi(x)) for x in xs]+[(x, lw(x)) for x in xs[-2:0:-1]], sg*X, Y, mat('#F8F1EC', .22, 0, .5), H, .002, .008))
     lx, ly = lirik; cx, cy = max(-3.4, min(3.4, lx*.8))-sg*.9, max(-3, min(3, ly*.8))-.9

@@ -207,8 +207,10 @@ def rambut(s):
     J([(-20, 60, 9), (-29, 55, 9), (-36, 47, 9), (-40, 37, 6), (-41, 27, 3.4), (-39.5, 18, 1.3)], 2.5); J([(-25, 58, 9), (-34, 51, 8.5), (-41, 42, 8), (-44.5, 31, 5), (-45.5, 21, 2.8), (-45, 12, 1.2)], 2.6)
     J([(-14, 61, 9), (-24, 56.5, 9), (-31.5, 49, 8), (-35.5, 40, 4), (-36, 33, 1.4)], 1.5); J([(26, 57, 9), (36, 49, 8), (43, 38, 6), (47.5, 24, 5), (50, 9, 2.4)], 3.0); J([(20, 58, 9), (31, 52, 8), (39, 42, 6.5), (43.5, 31, 3), (45, 23, 1.3)], 1.9)
 
+KELOPAK = [1.]                                                                            # bukaan mata untuk animasi kedip: 1 terbuka, .12 tertutup
 def mata(s, sg, jenis, lirik, X=20.5, Y=1):
     a, H = s.sementara, s.kpl; hit = mat(GELAP, .3, 0, .4); rx, up, lo = {'buka': (10.0, 7.0, 5.5), 'lebar': (10.8, 11.0, 9.5), 'sipit': (9.6, 3.8, 3.8)}[jenis]
+    up, lo = up*KELOPAK[0], lo*KELOPAK[0]
     f = lambda x: max(0, 1-abs(x/rx)**2.3)**.62; hi = lambda x: up*f(x)+1.25*sg*x/rx; lw = lambda x: -lo*f(x)+1.25*sg*x/rx; xs = [-rx+2*rx*i/22 for i in range(23)]
     a.append(tempel([(x, hi(x)) for x in xs]+[(x, lw(x)) for x in xs[-2:0:-1]], sg*X, Y, mat('#FAF7F4', .22, 0, .5), H, .002, .008))
     lx, ly = lirik; cx, cy = max(-3.4, min(3.4, lx*.8))-sg*.6, max(-3, min(3, ly*.8))
