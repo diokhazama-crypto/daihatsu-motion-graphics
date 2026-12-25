@@ -7,6 +7,7 @@ from jenderal import Jenderal, kursi, meja, jejak, cangkir, MJ
 from aron import Aron; from haris import Haris; from hendra import Hendra; from ilham import Ilham; from iqbal import Iqbal; from juragan import Juragan
 import seri_sales
 from mathutils import Matrix, Vector
+VARIAN = 'varian' in sys.argv                                                          # mode mulut: tambahkan kata varian di akhir perintah
 K = 1.5; MEJA_Z = MJ*K+.03                                                            # skala adegan, tinggi muka meja SPV
 MATA_BULAT = dio.mata; ilham.ransel = lambda s: None                                                          # di kantor tanpa ransel
 jenderal.POSE['gebrak_spv'] = {-1: ((-.430, -.26, 1.04), (-.29, -.70, .915), (.03, -.10, -1)), 1: ((.43, -.18, 1.00), (.32, -.66, .915), (-.05, -.15, -1))}
@@ -29,8 +30,11 @@ def konteks(T): return {Hendra: hendra.jadi_hendra, Juragan: juragan.jadi_juraga
 BIBIR = {Hendra: '#A9604A', Juragan: '#8E4B38', Ilham: '#A85F4A', Iqbal: '#C67E66', Haris: '#C67E66', Aron: '#DB8478'}
 VOKAL = dict(     # w, tepi atas, kedalaman, lengkung sudut, tinggi gigi, lidah
     a=(11.5, 3.0, 14, 1.2, 4.6, 1), e=(14, 1.2, 8, 3.2, 4.4, 1), i=(14.5, .8, 5.6, 3.6, 3.8, 0), o=(7.2, 5.0, 11, 0, 0, 1), u=(5.2, 3.6, 7, 0, 0, 0), teriak=(14, 4, 20, -1.5, 5, 1), protes=(13, 4.5, 13, -4.5, 4.6, 1), nganga=(8.5, 6, 17, 0, 0, 1), tawa=(16, 1.2, 15, 5.2, 5, 1), nyengir=(16.5, .8, 8, 5.6, 7.0, 0), datar=(8.5, 1.2, 5.5, -.5, 2.6, 0))
+BICARA = {}                                                                            # tokoh -> benda mulut yang sedang terpasang
 def bicara(T, v, Y=None):
     """pasang bentuk mulut v (panggil sesudah T.pose(mulut=''))"""
+    n0 = len(T.sementara); _bicara(T, v, Y); BICARA[T] = T.sementara[n0:]
+def _bicara(T, v, Y):
     a, H = T.sementara, T.kpl; Y = (-35.5 if type(T) is Juragan else -30) if Y is None else Y; bb = mat(BIBIR.get(type(T), '#DE9C84'), .5, 0, .05); gl, gg, lid = mat('#47101A', .5), mat('#FCF8F0', .22, 0, .4), mat('#E0656E', .45)
     with konteks(T):
         tokoh.AKTIF[0] = True
@@ -193,7 +197,7 @@ def a2():
     set_(); cahaya_(); kursi_spv(0, .05); meja_spv(nama=.06); kam((.02, 0, 1.76), 6.0, 13, fok=(0, -.3, 2), f=.5)
 def a3():
     """Pak Hendra gebrak papan target yang kosong"""
-    set_(); cahaya_(); papan_kosong((-.45, .30, 2.72), 2.45, 2.05, True); H = Hendra((.92, -.42, 0), -20, K); P(H, mulut='bentak', mata='lebar', alis=.5, urat=1, ki=(-.60, .16, 1.24), siku_ki=(-.4, -.6, -1), bentuk_ki='buka', jempol_ki=(0, 0, 1), ka=(.30, -.13, .66), siku_ka=(1, .3, .2), condong=(4, -5, 0), kepala_rot=(3, 0, 4)); p = Vector((-.26, .20, 2.20))
+    set_(); cahaya_(); papan_kosong((-.45, .30, 2.72), 2.45, 2.05, True); H = Hendra((.92, -.42, 0), -20, K); P(H, 'teriak' if VARIAN else None, mulut='bentak', mata='lebar', alis=.5, urat=1, ki=(-.60, .16, 1.24), siku_ki=(-.4, -.6, -1), bentuk_ki='buka', jempol_ki=(0, 0, 1), ka=(.30, -.13, .66), siku_ka=(1, .3, .2), condong=(4, -5, 0), kepala_rot=(3, 0, 4)); p = Vector((-.26, .20, 2.20))
     for a in range(9): t = 2*pi*a/9+.2; d = Vector((Co(t), -.15, S(t))); tokoh.selang([p+d*.30, p+d*.50], [.022, .003], mat('#FFC21F', .5, emit=.6), None, 5)
     kam((.12, 0, 2.10), 4.8, 1.5, fok=(.5, -.6, 2.6))
 def bapak_kresek(loc, rot, **k):
@@ -300,8 +304,32 @@ def a10c():
     makan_dasi(); lampu_area((-1.5, -8, 3.6), 1.6, 60, '#FFE6C8', (.5, -3, 2.3))
     P(Tokoh('dio', (.60, -3.1, 0), -8, K), 'datar', mata='sipit', alis=0, lirik=(0, 0), ki=(-.12, -.30, .92), ka=(.12, -.30, .86), siku_ki=(-1, .2, -.3), siku_ka=(1, .2, -.3), jempol_ki=(0, 0, 1), jempol_ka=(0, 0, 1), kepala_rot=(2, 0, 4)); kam((.10, -3, 2.05), 3.7, 3, fok=(.6, -3.5, 2.4), f=.42)
 
+def varian(folder, n, w, h, spp):
+    """render hanya kotak wajah untuk tiap bentuk mulut -> n_<tokoh>_<vokal>.png dan n_varian.json"""
+    import json, time
+    from bpy_extras.object_utils import world_to_camera_view as wc
+    s = bpy.context.scene; r = s.render; r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100; kotak = {}
+    for T, lama in list(BICARA.items()):
+        nm = type(T).__name__.replace('Tokoh', 'Dio').lower(); bpy.context.view_layer.update(); M = T.kpl.matrix_world; P_ = [wc(s, s.camera, M @ (tokoh_titik(T, x, y))) for x in (-34, 0, 34) for y in (-60, -34, -6)]; X = [p.x for p in P_]; Y = [p.y for p in P_]
+        x0, x1, y0, y1 = max(0, min(X)-.012), min(1, max(X)+.012), max(0, min(Y)-.006), min(1, max(Y)+.004)
+        if x1-x0 < .03: continue
+        r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0, x1, y0, y1; kotak[nm] = [x0, 1-y1, x1-x0, y1-y0]
+        for v in ('m', 'a', 'e', 'o', 'u'):
+            q = time.time()
+            for o in BICARA[T]: T.sementara.remove(o); bpy.data.objects.remove(o)
+            bicara(T, v); render(os.path.abspath(f'{folder}/{n}_{nm}_{v}.png'), w, h, spp); print(n, nm, v, round(time.time()-q), 'dtk', flush=True)
+        r.use_border = False
+    json.dump(kotak, open(f'{folder}/{n}_varian.json', 'w'))
+def tokoh_titik(T, az, el):
+    with konteks(T):
+        tokoh.AKTIF[0] = True
+        try: return tokoh.kepala(az, el, .02)
+        finally: tokoh.AKTIF[0] = False
+
 if __name__ == '__main__':
     A = sys.argv[1:]; k = float(A[2]) if len(A) > 2 else 1; spp = int(A[3]) if len(A) > 3 else 48; jenderal.PADAT = float(A[4]) if len(A) > 4 else 1; os.makedirs(A[0], exist_ok=True)
     import time
     for n in A[1].split(','):
-        t = time.time(); reset(); globals()[n](); s = bpy.context.scene; s.cycles_curves.shape = 'RIBBONS'; s.cycles.adaptive_threshold = .03; render(os.path.abspath(f'{A[0]}/{n}.png'), round(1080*k), round(1920*k), spp); print(n, round(time.time()-t), 'dtk', flush=True)
+        t = time.time(); reset(); BICARA.clear(); globals()[n](); s = bpy.context.scene; s.cycles_curves.shape = 'RIBBONS'; s.cycles.adaptive_threshold = .03
+        if VARIAN: varian(A[0], n, round(1080*k), round(1920*k), spp); continue
+        render(os.path.abspath(f'{A[0]}/{n}.png'), round(1080*k), round(1920*k), spp); print(n, round(time.time()-t), 'dtk', flush=True)
