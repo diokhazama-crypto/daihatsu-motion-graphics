@@ -1,6 +1,7 @@
 import React from "react";
-import { AbsoluteFill, Audio, Easing, interpolate, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Img, Easing, interpolate, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import jadwal from "./jadwal.json";
+import mulut from "./mulut.json";
 import { DuaPikap, Gambar, Subtitle, TigaJam, useHuruf } from "./Adegan";
 
 type Gerak = {
@@ -18,7 +19,7 @@ const GERAK: Record<string, Gerak> = {
   a1: { z: [1.06, 1], pusat: [50, 45], guncang: [0, 16] },
   a2: { z: [1.04, 1.1], pusat: [50, 45] },
   a3: { z: [1, 1.06], pusat: [60, 32], guncang: [0.06, 26] },
-  a4a: { z: [1.05, 1], pusat: [45, 85], guncang: [0.12, 5] },
+  a4a: { z: [1.05, 1], pusat: [45, 85], guncang: [0.02, 5] },
   a4b: { z: [1, 1.05], pusat: [50, 40] },
   a4c: { z: [1, 1.05], pusat: [55, 35], hentak: 0.05, kuat: 0.05 },
   a5: { z: [1, 1.06], pusat: [50, 50] },
@@ -27,7 +28,7 @@ const GERAK: Record<string, Gerak> = {
   a7: { z: [1, 1.05], pusat: [50, 38] },
   a8a: { z: [1, 1.06], pusat: [50, 45] },
   a8b: { z: [1, 1.1], pusat: [50, 35], hentak: 0, kuat: 0.14 },
-  a9a: { z: [1, 1.04], pusat: [52, 66], guncang: [0.16, 18], hentak: 0.16 },
+  a9a: { z: [1, 1.04], pusat: [52, 66], guncang: [0.03, 22], hentak: 0.03 },
   a9b: { z: [1, 1.05], pusat: [62, 52] },
   a10a: { z: [1, 1.06], pusat: [40, 38] },
   a10b: { z: [1, 1.08], pusat: [45, 42], hentak: 0, kuat: 0.13 },
@@ -38,6 +39,68 @@ const GERAK: Record<string, Gerak> = {
 const lonjak = (t: number, k: number) =>
   t < 0 ? 0 : interpolate(t, [0, 0.13, 0.4], [0, k, k * 0.55], { extrapolateRight: "clamp", easing: Easing.out(Easing.quad) });
 
+/** Siapa yang mengucapkan tiap kalimat (urut sesuai jadwal). null = suara dari luar gambar. */
+const SUARA: (string | null)[] = [
+  "dio", null, "hendra", "hendra", "hendra", "hendra", "dio", "juragan", "aron", "juragan", "juragan", "hendra", "hendra", "dio",
+  "juragan", "juragan", "dio", "dio", "hendra", "hendra", "dio",
+];
+
+/** Bentuk mulut dari huruf kata: tiap vokal dibuka bergantian, konsonan bibir menutup. */
+const HURUF: Record<string, string> = { a: "a", e: "e", i: "e", o: "o", u: "u", m: "m", b: "m", p: "m" };
+const ANGKA: Record<string, string> = { spk: "espeka", spv: "espeve", ac: "ase", "dp-nya": "depenya", "spv-nya": "espevenya" };
+const bentuk = (t: number): { siapa: string; v: string } | null => {
+  for (let i = 0; i < jadwal.kalimat.length; i++) {
+    const k = jadwal.kalimat[i];
+    const siapa = SUARA[i];
+    if (!siapa || t < k.a - 0.04 || t > k.b + 0.06) continue;
+    const w = k.kata.find((q) => t >= q.a - 0.02 && t < q.b);
+    if (!w) return { siapa, v: "m" };
+    const bersih = w.t.toLowerCase().replace(/[^a-z-]/g, "");
+    const urut = [...(ANGKA[bersih] ?? bersih)].map((c) => HURUF[c]).filter(Boolean);
+    if (!urut.length) return { siapa, v: "e" };
+    // bentuk mulut berganti paling cepat tiap 2 frame
+    return { siapa, v: urut[Math.min(urut.length - 1, Math.floor(((t - w.a) / Math.max(0.12, w.b - w.a)) * urut.length))] ?? "e" };
+  }
+  return null;
+};
+const KOTAK = mulut as Record<string, Record<string, number[]>>;
+const tepi = "linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent)";
+const Mulut: React.FC<{ nama: string; t: number }> = ({ nama, t }) => {
+  const m = bentuk(t);
+  const k = KOTAK[nama];
+  if (!k) return null;
+  // semua bentuk dimuat sejak awal shot supaya tidak ada kedipan
+  return (
+    <>
+      {Object.entries(k).flatMap(([siapa, [x, y, w, h]]) =>
+        ["m", "a", "e", "o", "u"].map((v) => (
+          <Img
+            key={siapa + v}
+            src={staticFile(`spv-kambing/mulut/${nama}_${siapa}_${v}.jpg`)}
+            style={{
+              position: "absolute", left: x, top: y, width: w, height: h, opacity: m && m.siapa === siapa && m.v === v ? 1 : 0,
+              maskImage: tepi, WebkitMaskImage: tepi, maskComposite: "intersect", WebkitMaskComposite: "source-in",
+            }}
+          />
+        )),
+      )}
+    </>
+  );
+};
+
+/** Pose kedua: kapan (detik dalam shot) gambar "_0" dipakai. */
+const POSE0: Record<string, (t: number) => boolean> = {
+  a1b: (t) => t < 0.55,
+  a3: (t) => t < 0.07,
+  a4a: (t) => t % 0.8 > 0.4,
+  a6b: (t) => t % 0.27 < 0.135,
+  a9a: (t) => t < 0.34,
+  a10a: (t) => t < 0.95,
+  a10b: (t) => t % 0.27 < 0.12,
+};
+/** a10b: hanya moncong Jenderal yang diganti (kunyahan), supaya wajah Hendra tetap utuh. */
+const MONCONG = "radial-gradient(ellipse 230px 190px at 330px 1010px, #000 70%, transparent)";
+
 const Shot: React.FC<{ nama: string; a: number; b: number }> = ({ nama, a, b }) => {
   const { fps } = useVideoConfig();
   const f = useCurrentFrame();
@@ -45,6 +108,7 @@ const Shot: React.FC<{ nama: string; a: number; b: number }> = ({ nama, a, b }) 
   const g = GERAK[nama];
   const u = Math.min(1, Math.max(0, t / (b - a)));
   const skala = 1.02 * (g.z[0] + (g.z[1] - g.z[0]) * u) + (g.hentak === undefined ? 0 : lonjak(t - g.hentak, g.kuat ?? 0.1));
+  const nol = POSE0[nama]?.(t) ?? false;
   const s = g.guncang ? t - g.guncang[0] : -1;
   const amp = s >= 0 && g.guncang ? g.guncang[1] * Math.exp(-s * 7) : 0;
   const x = amp * (random(`x${f}`) * 2 - 1);
@@ -52,6 +116,10 @@ const Shot: React.FC<{ nama: string; a: number; b: number }> = ({ nama, a, b }) 
   return (
     <AbsoluteFill style={{ transform: `translate(${x * 0.5}px, ${y * 0.5}px) scale(${skala + amp * 0.0006})`, transformOrigin: `${g.pusat[0]}% ${g.pusat[1]}%` }}>
       <Gambar nama={nama} gaya={nama === "a2" ? { filter: "blur(5px) saturate(.45)" } : undefined} />
+      {POSE0[nama] ? (
+        <AbsoluteFill style={{ opacity: nol ? 1 : 0, ...(nama === "a10b" ? { maskImage: MONCONG, WebkitMaskImage: MONCONG } : {}) }}><Gambar nama={`${nama}_0`} /></AbsoluteFill>
+      ) : null}
+      <Mulut nama={nama} t={t + a} />
     </AbsoluteFill>
   );
 };

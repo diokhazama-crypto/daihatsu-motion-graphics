@@ -189,22 +189,23 @@ def a1():
     """Jenderal gebrak meja; semua berdiri memberi hormat"""
     set_(); cahaya_(); kursi_spv(0, .05); z = meja_spv(nama=.06); Jenderal((0, 0, 0), 0, K, 'gebrak_spv', 1, (-7, 0, 0), 0, 1); meja_gebrak(z); H = HORMAT
     P(hormat(Tokoh('dio', (-.90, 1.0, 0), 8, K)), 'teriak', mata='lebar', alis=.15, **H); P(hormat_ka(Ilham((.98, 1.0, 0), -8, K)), mulut='tawa', mata='lebar', **HORMAT_KA); P(hormat(Aron((-.44, 3.6, 0), 2, K)), mulut='gol', mata='lebar', **H); P(hormat_ka(Haris((.52, 3.6, 0), -2, K)), 'teriak', mata='lebar', **HORMAT_KA); kam((.02, 0, 1.76), 6.0, 13, fok=(0, -.3, 2.4), f=.8)
-def a1b():
+jenderal.POSE['angkat'] = {-1: ((-.44, -.12, 1.10), (-.42, -.40, 1.36), (.05, -.35, -1)), 1: ((.44, -.12, 1.10), (.42, -.38, 1.33), (-.05, -.35, -1))}
+def a1b(f=1):
     """close-up Jenderal murka"""
-    set_(); cahaya_(); kursi_spv(0, .05); z = meja_spv(nama=.06); Jenderal((0, 0, 0), 0, K, 'gebrak_spv', 1, (-4, 0, 7), 0, 1); meja_gebrak(z); kam((0, 0, 1.92), 2.85, 3, fok=(0, -.45, 2.3), f=.6)
+    set_(); cahaya_(); kursi_spv(0, .05); z = meja_spv(nama=.06); Jenderal((0, 0, 0), 0, K, 'gebrak_spv' if f else 'angkat', f, (-4, 0, 7), 0, 1); f and meja_gebrak(z); kam((0, 0, 1.92), 2.85, 3, fok=(0, -.45, 2.3), f=.6)
 def a2():
     """kursi SPV kosong, tiga jam sebelumnya"""
     set_(); cahaya_(); kursi_spv(0, .05); meja_spv(nama=.06); kam((.02, 0, 1.76), 6.0, 13, fok=(0, -.3, 2), f=.5)
-def a3():
+def a3(f=1):
     """Pak Hendra gebrak papan target yang kosong"""
-    set_(); cahaya_(); papan_kosong((-.45, .30, 2.72), 2.45, 2.05, True); H = Hendra((.92, -.42, 0), -20, K); P(H, 'teriak' if VARIAN else None, mulut='bentak', mata='lebar', alis=.5, urat=1, ki=(-.60, .16, 1.24), siku_ki=(-.4, -.6, -1), bentuk_ki='buka', jempol_ki=(0, 0, 1), ka=(.30, -.13, .66), siku_ka=(1, .3, .2), condong=(4, -5, 0), kepala_rot=(3, 0, 4)); p = Vector((-.26, .20, 2.20))
-    for a in range(9): t = 2*pi*a/9+.2; d = Vector((Co(t), -.15, S(t))); tokoh.selang([p+d*.30, p+d*.50], [.022, .003], mat('#FFC21F', .5, emit=.6), None, 5)
+    set_(); cahaya_(); papan_kosong((-.45, .30, 2.72), 2.45, 2.05, True); H = Hendra((.92, -.42, 0), -20, K); P(H, 'teriak' if VARIAN else None, mulut='bentak', mata='lebar', alis=.5, urat=1, ki=(-.60, .16, 1.24) if f else (-.46, -.22, 1.42), siku_ki=(-.4, -.6, -1) if f else (-1, .1, -.4), bentuk_ki='buka', jempol_ki=(0, 0, 1), ka=(.30, -.13, .66), siku_ka=(1, .3, .2), condong=(4, -5, 0), kepala_rot=(3, 0, 4)); p = Vector((-.26, .20, 2.20))
+    for a in range(9*f): t = 2*pi*a/9+.2; d = Vector((Co(t), -.15, S(t))); tokoh.selang([p+d*.30, p+d*.50], [.022, .003], mat('#FFC21F', .5, emit=.6), None, 5)
     kam((.12, 0, 2.10), 4.8, 1.5, fok=(.5, -.6, 2.6))
 def bapak_kresek(loc, rot, **k):
     B = P(Juragan(loc, rot, K), **{**dict(mulut='senyum', ki=(-.36, -.16, .80), siku_ki=(-1, .3, -.2), jempol_ki=(1, -.3, 0)), **k}); q = k.get('ki', (-.36, -.16, .80)); G = empty((q[0]-.02, q[1]-.03, q[2]-.43), parent=B.badan); kresek(G, (0, 0, 0), .17, .30, 3, 0); rumput(110, G, .10, .19, (0, 0, .23)); return B
-def a4a():
+def a4a(f=1):
     """sorot sandal jepit: langkah pertama bapak, wajah belum kelihatan"""
-    set_(False); cahaya_(z=1); bapak_kresek((.08, -.6, 0), 8, kaki_ki=(-.13, -.20, .06), kaki_ka=(.13, .16, 0), arah_ki=(-16, 0, -10), ka=(.36, .05, .72), siku_ka=(1, .3, 0)); kam((-.04, -.6, .80), 2.25, 5, 8, fok=(0, -.95, .35), f=.45)
+    set_(False); cahaya_(z=1); langkah = dict(kaki_ki=(-.13, -.20, .06), kaki_ka=(.13, .16, 0), arah_ki=(-16, 0, -10)) if f else dict(kaki_ki=(-.13, .14, 0), kaki_ka=(.13, -.20, .06), arah_ka=(-16, 0, 10)); bapak_kresek((.08, -.6, 0), 8, **langkah, ka=(.36, .05, .72), siku_ka=(1, .3, 0)); kam((-.04, -.6, .80), 2.25, 5, 8, fok=(0, -.95, .35), f=.45)
 def a4b():
     """sales pura-pura sibuk; bapak bengong di tengah"""
     set_(); cahaya_(); z = meja_spv(-1.0, .20, -.68); bapak_kresek((.02, 2.3, 0), -2, ka=(.44, -.18, 1.38), siku_ka=(1, .1, -.5), bentuk_ka='buka', jempol_ka=(-1, 0, 0), kepala_rot=(-2, 0, 0))
@@ -234,12 +235,12 @@ def a6a():
     R = random.Random(3)
     for i in range(16): l = rumput(1, None, .001, .17, (q.x+R.uniform(-.42, .25), q.y-.05+R.uniform(-.1, .1), q.z-R.uniform(.15, .62)), 40+i, .4); l.rotation_euler = (R.uniform(0, 6), R.uniform(0, 6), 0)
     kam((.0, -.5, 1.66), 3.6, 19, fok=(0, -1.0, 1.8), f=.8)
-def a6b():
+def a6b(f=1):
     """Aron langsung memijat: Ayah!"""
     set_(); cahaya_(); z = meja_spv(-1.05, nama=.0); kresek_uang(z, .66, -.98, .86)
     for x, y, h, r in ((-.62, -1.05, 0, 10), (-.60, -1.05, .108, -6), (-.63, -1.05, .216, 9)): gepok(None, (x, y, z+h), (0, 0, r), 1.45)
     B = P(Juragan((-.14, -.10, -.36), 0, K), mulut='', mata='sipit', ki=(-.40, -.30, .97), siku_ki=(-1, .2, 0), ka=(.40, -.30, .97), siku_ka=(1, .2, 0), kepala_rot=(-1, -7, -8)); bicara(B, 'nyengir')
-    A_ = P(jari(Aron((.38, .34, .30), -8, K), ki=(-.25, -.75, -.62), ka=(-.10, -.75, -.66)), 'tawa', mata='sipit', ki=(-.515, -.36, .86), ka=(-.03, -.40, .855), siku_ki=(-1, .1, .6), siku_ka=(1, .1, .5), bentuk_ki='buka', bentuk_ka='buka', jempol_ki=(1, 0, 0), jempol_ka=(-1, 0, 0), kepala_rot=(4, 11, 4), condong=(2, 4, 0))
+    A_ = P(jari(Aron((.38, .34, .30), -8, K), ki=(-.25, -.75, -.62), ka=(-.10, -.75, -.66)), 'tawa', mata='sipit', ki=(-.515, -.36, .86 if f else .90), ka=(-.03, -.40, .855 if f else .825), siku_ki=(-1, .1, .6), siku_ka=(1, .1, .5), bentuk_ki='buka', bentuk_ka='buka', jempol_ki=(1, 0, 0), jempol_ka=(-1, 0, 0), kepala_rot=(4, 11, 4), condong=(2, 4, 0))
     for q, a0, a1 in ((dunia(A_, (-.515, -.45, .84)), 110, 200), (dunia(A_, (-.03, -.49, .84)), -30, 60)): gerak(q, .20, a0, a1)
     P(Tokoh('dio', (-1.02, .50, 0), 20, K), 'nganga', mata='lebar', naik=4, alis=-.5, lirik=(3, -2), kepala_rot=(4, 0, 4)); kam((-.08, 0, 1.70), 4.75, 6, fok=(0, -.4, 2.2), f=.8)
 def a7():
@@ -257,10 +258,11 @@ def a8b():
     """close-up Jenderal: tenang, sangat bos"""
     set_(); cahaya_(); kursi_spv(0, -.50, 0); Jenderal((0, -.55, 0), 0, K, 'duduk', 0, (-9, 0, 9), .15); kam((0, -.5, 2.28), 2.15, -3, fok=(0, -1.0, 2.5), f=.45)
 jenderal.POSE['cap_spk'] = {-1: ((-.42, -.24, 1.02), (.0, -.70, 1.045), (.06, -.12, -1)), 1: ((.42, -.18, .98), (.42, -.50, .915), (-.05, -.15, -1))}
-def a9a():
+jenderal.POSE['cap_turun'] = {-1: ((-.40, -.30, 1.02), (.055, -.80, .915), (.0, -.02, -1)), 1: jenderal.POSE['cap_spk'][1]}
+def a9a(f=1):
     """close-up cap kuku di SPK"""
-    set_(False); cahaya_(); kursi_spv(0, .05); z = meja_spv(x=0, nama=-.72); Jenderal((0, 0, 0), 0, K, 'cap_spk', 0, (16, 0, -4), 0, .4); spk(None, (-.02, -1.02, z+.008), (-90, 0, 0), 1.18); E = empty((-.12, -.80, z), 0, 1)
-    box((.27, .19, .033), (.50, -1.08, z), mat('#22252A', .4), None, .008); box((.23, .15, .008), (.50, -1.08, z+.033), mat('#C01523', .8), None, .002); pancar((.08, -1.24, z+.02), 9, (.13, .26), 0, 2-2/9, .013, 1, .12); kam((0, -.75, 1.42), 2.5, 28, fok=(0, -1.0, 1.35), f=.8)
+    set_(False); cahaya_(); kursi_spv(0, .05); z = meja_spv(x=0, nama=-.72); Jenderal((0, 0, 0), 0, K, 'cap_spk' if f else 'cap_turun', 0, (16, 0, -4), 0, .4); spk(None, (-.02, -1.02, z+.008), (-90, 0, 0), 1.18, bool(f)); E = empty((-.12, -.80, z), 0, 1)
+    box((.27, .19, .033), (.50, -1.08, z), mat('#22252A', .4), None, .008); box((.23, .15, .008), (.50, -1.08, z+.033), mat('#C01523', .8), None, .002); f and pancar((.08, -1.24, z+.02), 9, (.13, .26), 0, 2-2/9, .013, 1, .12); kam((0, -.75, 1.42), 2.5, 28, fok=(0, -1.0, 1.35), f=.8)
 jenderal.POSE['sodor'] = {-1: ((-.40, -.24, 1.02), (-.27, -.62, .915), (0, -.10, -1)), 1: ((.40, -.22, .98), (.34, -.62, 1.08), (.9, -.25, .10))}
 def a9b():
     """SPK bercap kuku disodorkan ke Dio"""
@@ -286,31 +288,36 @@ def tarik_dasi(H, ujung):
         i = min(f.vertices)//5
         if i % 6 == 3: f.material_index = 1
 
-def a10a():
+def a10a(f=1):
     """Hendra menyogok dengan rumput; Jenderal buang muka"""
-    set_(); cahaya_(); kursi_spv(-.62, -.55, -8); Jenderal((-.62, -.60, 0), -8, K, 'duduk', 0, (-8, 0, -34), -.3)
+    set_(); cahaya_(); kursi_spv(-.62, -.55, -8); Jenderal((-.62, -.60, 0), -8, K, 'duduk', 0, (-8, 0, -34) if f else (2, 0, 16), -.3 if f else .5)
     H = P(Hendra((.88, -.30, 0), -34, K), mulut='', mata='sipit', alis=-7, naik=3, lirik=(-3, -1), ki=(-.10, -.45, 1.02), siku_ki=(-1, .2, -.5), ka=(.10, -.45, 1.02), siku_ka=(1, .2, -.5), jempol_ki=(0, 0, 1), jempol_ka=(0, 0, 1), condong=(12, -4, 0), kepala_rot=(-6, 0, -4)); bicara(H, 'nyengir')
     G = empty((0, -.55, 1.03), parent=H.badan); rumput(200, G, .055, .34, (0, 0, .02), 5, .75); g2 = rumput(70, G, .045, .16, (0, 0, -.02), 6, .6); g2.rotation_euler[0] = pi; kam((.05, 0, 1.90), 5.0, 4, fok=(0, -.8, 2.3), f=.7)
-def makan_dasi():
-    set_(); cahaya_(); kursi_spv(-.72, -.62, 30); J = Jenderal((-.72, -.67, 0), 30, K, 'duduk', .30, (0, 0, 14), .5)
+def makan_dasi(buka=.30):
+    set_(); cahaya_(); kursi_spv(-.72, -.62, 30); J = Jenderal((-.72, -.67, 0), 30, K, 'duduk', buka, (0, 0, 14), .5)
     H = P(panik(Hendra((.66, -.42, 0), -20, K)), mulut='', mata='lebar', alis=-9, naik=5, lirik=(-3, -3), ka=(.42, -.30, 1.16), siku_ka=(1, .1, -.7), ki=(-.40, -.02, 1.36), siku_ki=(-1, .3, -.6), bentuk_ki='buka', jempol_ki=(1, 0, 0), condong=(5, -7, 0), kepala_rot=(-6, 8, -2), keringat=3); bicara(H, 'protes')
     G = empty((.43, -.38, 1.16), parent=H.badan); rumput(170, G, .045, .30, (0, 0, .02), 5, .75); g2 = rumput(60, G, .035, .14, (0, 0, -.02), 6, .6); g2.rotation_euler[0] = pi
     bpy.context.view_layer.update(); tarik_dasi(H, J.kpl.matrix_world @ Vector((.03, -.275, -.090))); return J, H
-def a10b():
+def a10b(f=1):
     """dasi Hendra dikunyah, dari dekat"""
-    makan_dasi(); kam((-.06, -.5, 2.24), 3.95, 1, fok=(0, -.75, 2.3), f=.7)
+    makan_dasi(.30 if f else .10); kam((-.06, -.5, 2.24), 3.95, 1, fok=(0, -.75, 2.3), f=.7)
 def a10c():
     """Dio datar: Dia nggak bisa disogok, Pak."""
     makan_dasi(); lampu_area((-1.5, -8, 3.6), 1.6, 60, '#FFE6C8', (.5, -3, 2.3))
     P(Tokoh('dio', (.60, -3.1, 0), -8, K), 'datar', mata='sipit', alis=0, lirik=(0, 0), ki=(-.12, -.30, .92), ka=(.12, -.30, .86), siku_ki=(-1, .2, -.3), siku_ka=(1, .2, -.3), jempol_ki=(0, 0, 1), jempol_ka=(0, 0, 1), kepala_rot=(2, 0, 4)); kam((.10, -3, 2.05), 3.7, 3, fok=(.6, -3.5, 2.4), f=.42)
 
+# pose kedua: nama shot + '_0'
+for q_ in ('a1b', 'a3', 'a4a', 'a6b', 'a9a', 'a10a', 'a10b'): globals()[q_+'_0'] = lambda f=globals()[q_]: f(0)
+SUARA = dict(a3=['hendra'], a4c=['hendra'], a5=['dio'], a6a=['juragan'], a6b=['aron', 'juragan'], a7=['juragan', 'hendra', 'dio'], a8a=['juragan'], a9b=['dio'], a10a=['hendra'], a10b=['hendra'], a10c=['dio'])
 def varian(folder, n, w, h, spp):
     """render hanya kotak wajah untuk tiap bentuk mulut -> n_<tokoh>_<vokal>.png dan n_varian.json"""
     import json, time
     from bpy_extras.object_utils import world_to_camera_view as wc
     s = bpy.context.scene; r = s.render; r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100; kotak = {}
     for T, lama in list(BICARA.items()):
-        nm = type(T).__name__.replace('Tokoh', 'Dio').lower(); bpy.context.view_layer.update(); M = T.kpl.matrix_world; P_ = [wc(s, s.camera, M @ (tokoh_titik(T, x, y))) for x in (-34, 0, 34) for y in (-60, -34, -6)]; X = [p.x for p in P_]; Y = [p.y for p in P_]
+        nm = type(T).__name__.replace('Tokoh', 'Dio').lower()
+        if nm not in SUARA.get(n, ()): continue
+        bpy.context.view_layer.update(); M = T.kpl.matrix_world; P_ = [wc(s, s.camera, M @ (tokoh_titik(T, x, y))) for x in (-34, 0, 34) for y in (-60, -34, -6)]; X = [p.x for p in P_]; Y = [p.y for p in P_]
         x0, x1, y0, y1 = max(0, min(X)-.012), min(1, max(X)+.012), max(0, min(Y)-.006), min(1, max(Y)+.004)
         if x1-x0 < .03: continue
         r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0, x1, y0, y1; kotak[nm] = [x0, 1-y1, x1-x0, y1-y0]
