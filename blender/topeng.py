@@ -45,6 +45,39 @@ def topeng(H, jenis, v):
             for x, s_, h in ((.175, 1, .15), (.095, -1, .085)): P = [Vector((sg*(x+.02*u*u), -.545+.95*x*x-.035*S(pi*u), -.285+.55*x*x+s_*(-.055+h*u))) for u in (i/12 for i in range(13))]; selang(P, [.024*max(.05, 1-i/12)**.7 for i in range(13)], gd, H, 6)
         for i in range(6): x = -.125+.05*i; box((.040, .02, .042), (x, -.485+.95*x*x, -.272+.55*x*x), gd, H, .008)
         kristal((0, -.545, .27), .034, .115, mat('#FFB02E', .1, 0, 1, 1), H)
+V['perunggu'] = dict(luar='#136B43', dalam='#12201B', emas='#DDA83E', sarung='#2A2018', mata='#6DFF8A')
+def perunggu(H, v):
+    """topeng perunggu ukir: alis menukik, mulut cemberut, kumis dan janggut sulur emas"""
+    Nx, Nz, z0, z1 = 300, 330, -.55, .45; lb = lambda z: .44*max(0, 1-abs((z+.05)/.50)**2.8)**.5*(1-.26*ss(-.05, -.5, z)); em = mat('#F0B848', .22, .9); br = mat('#8A5A2C', .34, .92); ht = mat('#1A130E', .45, .6)
+    ec = lambda sg, t: (sg*(.190+.128*Co(t)), .040+.42*.128*Co(t)+(.050 if S(t) > 0 else .040)*S(t)*(1-.25*Co(t)))
+    def mt(x, z): a = abs(x)-.190; q = z-.040-.42*a; return 1-(a/.128)**2-(q/((.050 if q > 0 else .040)*(1-.25*a/.128)))**2
+    bz = lambda a: .100+.60*(a-.07)-.55*max(0, a-.27); mz = lambda x: -.290-1.25*x*x
+    def y(x, z):
+        a = abs(x); r = .53-.95*x*x-.22*z*z; al = g1_(z-bz(a), .046)*ss(.0, .06, a)*ss(.43, .35, a)
+        r += .080*al-.030*g1_(a-.19, .12)*g1_(z-.035, .075)+.125*g1_(x, .042+.022*ss(.05, -.12, z))*ss(.17, .02, z)*ss(-.165, -.120, z)+.040*g1_(a-.062, .030)*g1_(z+.118, .030)+.052*g1_(a-.285, .085)*g1_(z+.085, .060)-.030*g1_(a-.25, .07)*g1_(z+.24, .08)
+        r += (.034*g1_(z-mz(x)-.030, .026)+.038*g1_(z-mz(x)+.034, .028))*ss(.185, .12, a)+.060*g1_(x, .10)*g1_(z+.455, .07)+.030*g1_(a-.055, .018)*g1_(z-.10, .05)
+        r += .020*(1-abs(((z-.20-.35*a)*16) % 1*2-1))**2*ss(.17, .20, z-.35*a+.04)*ss(.13, .17, a)*ss(.36, .28, a)*ss(.44, .38, z)
+        return -r
+    vs = [((2*i/Nx-1)*lb(z), 0, z) for z in (z0+(z1-z0)*j/Nz for j in range(Nz+1)) for i in range(Nx+1)]; vs = [(x, y(x, z), z) for x, _, z in vs]; fs = []; mi = []
+    for j in range(Nz):
+        for i in range(Nx):
+            k = j*(Nx+1)+i; x, _, z = vs[k]; a = abs(x); e = mt(x, z)
+            if e > .06: continue
+            fs.append((k, k+1, k+Nx+2, k+Nx+1)); mi.append(0)
+    o = mesh(vs, fs, br, H, 180); o.data.materials.append(ht)
+    if len(o.data.polygons) == len(mi): [setattr(p, 'material_index', q) for p, q in zip(o.data.polygons, mi)]
+    q = o.modifiers.new('t', 'SOLIDIFY'); q.thickness = .030; q.offset = -1 if sum(p.normal.y for p in o.data.polygons) < 0 else 1
+    pt = lambda x, z, o=.004: Vector((x, y(x, z)-o, z)); g = lambda Q, r, m=em, o=.004: selang([pt(x, z, o) for x, z in Q], r if isinstance(r, list) else [r]*len(Q), m, H, 5); ram = lambda r, n, p=.8: [r*max(.08, S(pi*(.10+.88*i/(n-1))))**p for i in range(n)]
+    for sg in (1, -1):
+        Q = [ec(sg, 2*pi*i/60) for i in range(61)]; g(Q, .0115)                                      # bingkai mata
+        Q = [(sg*a, bz(a)+.004) for a in (.035+.345*i/30 for i in range(31))]; g(Q, [.027*max(.12, 1-(i/30)**2.2)**.6*min(1, .5+i/8) for i in range(31)], em, -.004)                                   # alis emas
+        Q = [(sg*(.030+.020*u+.215*u), -.205-.075*S(pi*u*.62)+.020*u) for u in (i/16 for i in range(17))]; x0, zz = Q[-1]; Q += [(x0+sg*(.052*S(2*pi*1.15*t))*(1-.7*t), zz+(.052-.052*Co(2*pi*1.15*t))*(1-.35*t)) for t in (i/26 for i in range(1, 27))]; g(Q, [.021*max(.25, 1-i/(len(Q)-1))**.8 for i in range(len(Q))])                          # kumis sulur
+        for x0, q0, w, ar in ((.300, .035, .050, 1), (.235, .285, .050, 1)): Q = [(sg*(x0+x), q0-.07*(q0 < .1)*1.6+z) for x, z in ukel((0, 0), ar, w, 34)]; g([q for q in Q if abs(q[0]) < lb(q[1])-.012], ram(.0085, len([q for q in Q if abs(q[0]) < lb(q[1])-.012])))
+        for d in (.040, .085): Q = [(sg*(d+.02*S(3*u)), -.395-(.125-.5*d)*u) for u in (i/14 for i in range(15))]; g(Q, [.018*(1-u)**.7+.002 for u in (i/14 for i in range(15))])
+    g([(x, mz(x)) for x in (-.165+.33*i/30 for i in range(31))], ram(.0095, 31, .5), ht, -.002); g([(.012*S(4*u), -.385-.150*u) for u in (i/16 for i in range(17))], [.024*(1-u)**.7+.002 for u in (i/16 for i in range(17))])
+    E = [(-lb(z), z) for z in (z0+.004+(z1-z0-.008)*i/80 for i in range(81))]; E += [(-x, z) for x, z in E[::-1]]; g(E+E[:1], .0125)
+    for q, (w, h, z) in enumerate(((.105, .085, .165), (.075, .085, .225), (.045, .10, .285))): g([(w*(1-abs(2*t-1))**0*(2*t-1), z+h*(1-abs(2*t-1)**1.6)) for t in (i/20 for i in range(21))], .0095)
+    p = pt(0, .235, .012); hull([p+Vector((x*.030, 0 if abs(x)+abs(z) else -.028, z*.046)) for x, z in ((1, 0), (-1, 0), (0, 1), (0, -1), (0, 0))], mat(v['mata'], .08, 0, 1, 1.3), H, 0, 1)
 def kepala_t(s):
     H, v, j = s.kpl, V[GL.JENIS], GL.JENIS; gl = mat('#070608', .9)
     ball(.445, (0, .03, 0), gl, H, 5, (1, .92, 1.12)); e = mat(v['mata'], .5, emit=5)
@@ -55,6 +88,7 @@ def kepala_t(s):
     if j == 'bayangan':
         N = 14; f = lambda x: -.235+1.15*x*x; Z = [Vector((x, -.478+.7*x*x, f(x)+(.030 if i % 2 else -.030)*(1-(x/.25)**2))) for i, x in enumerate(-.25+.5*i/N for i in range(N+1))]; o = tube(Z, .010, mat(v['mata'], .5, emit=2.6), H, smooth=False)
         for sg in (1, -1): selang([Vector((x, -.474+.7*x*x, f(x)+sg*.040*(1-(x/.25)**2))) for x in (-.25+.5*i/20 for i in range(21))], [.007]*21, mat(v['mata'], .5, emit=2.2), H, 4)
+    elif j == 'perunggu': perunggu(H, v)
     else: topeng(H, j, v)
     # tudung: bibir depan sampai ujung lancip di belakang
     N, K = 96, 40; lu, dl, em = kain(v['luar'], .75, 260, .2), kain(v['dalam'], .75, 260, .2), mat(v['emas'], .26, .85); P = []
@@ -73,25 +107,47 @@ def baju_t(s):
     N = 80; f = lambda z, o, a: s.torso(a, .62, o)+Vector((0, 0, z-.62)); q = [f(z, o, 2*pi*i/N) for z, o in ((.560, .012), (.572, .026), (.625, .032), (.678, .026), (.690, .012)) for i in range(N)]; mesh(q, [(j*N+i, j*N+(i+1) % N, (j+1)*N+(i+1) % N, (j+1)*N+i) for j in range(4) for i in range(N)], mat(v['sarung'], .7), B, 180)
     for z in (.580, .670): selang([f(z, .030, 2*pi*i/N) for i in range(N+1)], [.0065]*(N+1), em, B, 3)
     for i in range(18): p = f(.625, .035, 2*pi*(i+.5)/18); hull([p+Vector((x*.017*Co(2*pi*(i+.5)/18), x*.017*S(2*pi*(i+.5)/18), z*.020)) for x, z in ((1, 0), (-1, 0), (0, 1), (0, -1))]+[p*1.0+Vector((.008*S(2*pi*(i+.5)/18), -.008*Co(2*pi*(i+.5)/18), 0))], em, B, 0, 1)
+    if GL.JENIS == 'perunggu': gerhana(B, s.torso(0, .625, .045), .075)
     # lipatan tudung di bahu + kancing kristal
     n, K = 110, 16; C_ = catmull([Vector(p) for p in ((.20, 0, 1.33), (.33, 0, 1.30), (.43, 0, 1.20), (.455, 0, 1.09), (.44, 0, 1.03))], 4); vs = []
     for c in C_:
         w = ss(1.33, 1.05, c.z)
         for i in range(n): a = 2*pi*i/n; k = 1+w*.035*S(a*9+S(a*2)); vs.append((c.x*k*S(a), -c.x*k*.80*Co(a), c.z-.06*w*g1_((a+pi) % (2*pi)-pi, .5)))
     m = len(C_); o = mesh(vs, [(j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i) for j in range(m-1) for i in range(n)], lu, B, 180); o.modifiers.new('t', 'SOLIDIFY').thickness = .016; E = [Vector(p) for p in vs[-n:]]; selang(E+E[:1], [.0105]*(n+1), em, B, 4)
-    p = Vector((0, -.395, 1.075)); cyl(.066, .020, p, em, B, .004, (90, 0, 0), 8); o = kristal(p+Vector((0, -.030, -.060)), .036, .12, mat(v['mata'], .1, 0, 1, 1.0), B)
+    p = Vector((0, -.395, 1.075)) if GL.JENIS != 'perunggu' else s.torso(0, .985, .02); cyl(.066, .020, p, em, B, .004, (90, 0, 0), 8); o = kristal(p+Vector((0, -.030, -.060)), .036, .12, mat(v['mata'], .1, 0, 1, 1.0), B)
 def sepatu_t(s, E):
     """sepatu bot berujung melengkung"""
     add, v = s.sementara.append, V[GL.JENIS]; m, em = mat(v['sarung'], .45, 0, .3), mat(v['emas'], .26, .85); add(ball(.1, (0, -.085, .070), m, E, 4, (.95, 1.45, .74))); P = catmull([(0, -.17, .055), (0, -.245, .075), (0, -.275, .135), (0, -.235, .165)], 6); add(selang(P, [.066*(1-.82*i/(len(P)-1)) for i in range(len(P))], m, E, 6)); add(ball(.024, P[-1], em, E, 3)); add(cyl(.082, .22, (0, .035, .06), m, E, .01, r2=.100)); add(cyl(.110, .045, (0, .035, .27), em, E, .01)); add(hull([(.092*Co(t), -.075+.175*S(t), z) for t in (2*pi*i/36 for i in range(36)) for z in (0, .028)], mat('#0D0B0E', .7), E, .006))
+rok_panjang = GL.rok
+def rok_pendek(a, z, kibar=0): p = rok_panjang(a, z, kibar); p.z = .64-(.64-p.z)*.56; return p
+def bot(s, E):
+    """sepatu bot kulit tinggi berlis emas"""
+    add, v = s.sementara.append, V[GL.JENIS]; m, m2, em = mat('#4A3220', .5, 0, .25), mat('#2A1C13', .55, 0, .2), mat(v['emas'], .26, .85); add(ball(.1, (0, -.085, .072), m, E, 4, (1.0, 1.5, .78))); add(hull([(.100*Co(t), -.078+.180*S(t), z) for t in (2*pi*i/36 for i in range(36)) for z in (0, .032)], mat('#0D0B0E', .7), E, .006))
+    add(cyl(.090, .30, (0, .030, .05), m, E, .01, r2=.112)); add(cyl(.128, .085, (0, .030, .315), m2, E, .012, r2=.138))
+    for z, r in ((.318, .132), (.396, .140), (.105, .102)): add(selang([Vector((r*Co(2*pi*i/32), .030+r*S(2*pi*i/32), z)) for i in range(33)], [.0085]*33, em, E, 4))
+    for z in (.165, .215, .265): add(selang([Vector(((.098+.03*(z-.05))*S(a), .030-(.098+.03*(z-.05))*Co(a), z+.018*abs(S(a)))) for a in (-1.2+2.4*i/14 for i in range(15))], [.0075]*15, m2, E, 4))
+    c = Vector((0, .030-.140, .357)); add(hull([c+Vector((x*.026, 0 if abs(x)+abs(z) else -.018, z*.034)) for x, z in ((1, 0), (-1, 0), (0, 1), (0, -1), (0, 0))], em, E, 0, 1))
 class Topeng(Gulita):
+    def tangan(s, p, d, up, bentuk, sg):
+        if s.jenis != 'perunggu': return super().tangan(p, d, up, bentuk, sg)
+        k = s.k; s.k = kain('#33241A', .55, 300, .14); E = Tokoh.tangan(s, p, d, up, bentuk, sg); s.k = k; add = s.sementara.append; em = emas(); s.tgn[sg] = Vector(p)+Vector(d).normalized()*.09; M = 36; ku, k2 = mat('#4A3220', .5, 0, .25), mat('#2A1C13', .55, 0, .2)
+        def cincin(R, m): vs = [Vector((x, r*Co(2*pi*i/M), r*S(2*pi*i/M))) for x, r in R for i in range(M)]; add(mesh(vs, [(j*M+i, j*M+(i+1) % M, (j+1)*M+(i+1) % M, (j+1)*M+i) for j in range(len(R)-1) for i in range(M)], m, E, 180))
+        cincin([(-.225, .070), (-.225, .098), (-.13, .090), (-.02, .078), (-.02, .050)], ku)
+        for x, r in ((-.225, .100), (-.02, .080)): add(selang([Vector((x, r*Co(2*pi*i/M), r*S(2*pi*i/M))) for i in range(M+1)], [.0085]*(M+1), em, E, 4))
+        for q in (0, 1): add(selang([Vector((-.205+.165*u, (.099-.014*u)*Co(2*pi*(1.5*u*(1 if q else -1))+pi/2*0), (.099-.014*u)*S(2*pi*(1.5*u*(1 if q else -1))))) for u in (i/50 for i in range(51))], [.0065]*51, k2, E, 4))
+        return E
     def __init__(s, jenis, loc=(0, 0, 0), rot=0, skala=1):
         v = V[jenis]; s.jenis = jenis; s.siap(); GL.GUL = dict(GL.GUL, kulit=v['sarung'], baju=v['luar'], lis=v['luar'], manset=v['luar']); super().__init__(loc, rot, skala); s.kpl.scale = (1.02,)*3; s.kpl.location.z = 1.665
+        if jenis == 'perunggu': sx, sz = 1.14, .80; s.akar.scale = (sx, sx, sz); s.kpl.scale = (1.06/sx, 1.06/sx, 1.06/sz); s.kpl.location.z = 1.72
     def siap(s):
-        v = V[s.jenis]; GL.JENIS = s.jenis; GL.MARUN, GL.HITAM, GL.EMAS = v['dalam'], v['luar'], v['emas']; GL.UNGU = v['mata']; GL.kepala_ = lambda az, el, o=0: (lambda a, e: Vector((S(a)*Co(e), -Co(a)*Co(e), S(e)))*(.36+o))(math.radians(az), math.radians(el)); GL.kepala_gul, GL.baju_, GL.sepatu_ = kepala_t, baju_t, sepatu_t
+        v = V[s.jenis]; GL.JENIS = s.jenis; GL.MARUN, GL.HITAM, GL.EMAS = v['dalam'], v['luar'], v['emas']; GL.UNGU = v['mata']; GL.kepala_ = lambda az, el, o=0: (lambda a, e: Vector((S(a)*Co(e), -Co(a)*Co(e), S(e)))*(.36+o))(math.radians(az), math.radians(el)); GL.kepala_gul, GL.baju_, GL.sepatu_ = kepala_t, baju_t, sepatu_t; pd = s.jenis == 'perunggu'; GL.rok = rok_pendek if pd else rok_panjang; GL.sepatu_ = bot if pd else sepatu_t; GL.GUL = dict(GL.GUL, celana='#17130F') if pd else GL.GUL
     def wajah(s, **k): pass
     def pose(s, **k): s.siap(); return super().pose(**{**dict(ki=(-.44, -.10, .66), siku_ki=(-1, .25, .1), ka=(.47, -.34, .92), siku_ka=(.8, .4, -.7), bentuk_ka='buka', jempol_ka=(1, 0, .3), arah_ki=(0, 0, -16), arah_ka=(0, 0, 16), kaki_ki=(-.13, -.06, 0), kaki_ka=(.13, -.06, 0), kibar=.30, kepala_rot=(4, 0, 0)), **k})
 if __name__ == '__main__':
     A = sys.argv[1:]; k = float(A[2]) if len(A) > 2 else 1; os.makedirs(A[0], exist_ok=True)
     for n in A[1].split(','):
         reset(); stage('#4A4658', power=.5, fill=.32); t = (0, 0, 1.5); lampu_area((-2.8, -4.5, 4.2), 1.6, 330, '#FFE6CF', t); lampu_area((2.6, 2.4, 3.6), 1, 330, V[n]['mata'], t); lampu_area((-2.8, 2.2, 3.4), 1, 220, '#B9A6FF', t); lampu_area((2.8, -4, 1.6), 1.6, 60, '#BFD0FF', t)
-        Topeng(n, rot=14).pose(); camera((.02, 0, 1.52), 11.6, 0, 5, 108); render(os.path.abspath(f'{A[0]}/{n}.png'), round(800*k), round(1000*k), int(A[3]) if len(A) > 3 else 40)
+        Topeng(n, rot=14).pose(); camera((.02, 0, 1.52), 11.6, 0, 5, 108)
+        if n == 'perunggu': bpy.context.scene.camera.data.lens = 122; aim(bpy.context.scene.camera, (.02, 0, 1.36), 11.6, 0, 5)
+        if 'dekat' in sys.argv: bpy.context.scene.camera.data.lens = 235; aim(bpy.context.scene.camera, (0, 0, 1.92), 11.6, 4, 2); n += '_dekat'
+        render(os.path.abspath(f'{A[0]}/{n}.png'), round(800*k), round(1000*k), int(A[3]) if len(A) > 3 else 40)

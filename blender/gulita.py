@@ -166,7 +166,7 @@ def gerhana(B, p, r):
     """lambang gerhana: cakram kristal gelap, sinar emas"""
     G = empty(p, parent=B); em = emas(); cyl(r*.80, .012, (0, .0, 0), em, G, .003, (90, 0, 0), 40)
     for i in range(16): a = 2*pi*i/16; l = r*(1.32 if i % 2 == 0 else 1.08); hull([(r*.70*Co(a+d), y, r*.70*S(a+d)) for d in (-.13, .13) for y in (0, -.010)]+[(l*Co(a), -.004, l*S(a))], em, G, 0, 1)
-    ball(r*.62, (0, -.010, 0), mat('#7A35E0', .06, 0, 1, 1.3), G, 4, (1, .42, 1)); ball(r*.50, (r*.14, -.014-r*.16, r*.10), mat('#0D0716', .08, 0, 1), G, 4, (1, .30, 1)); return G
+    ball(r*.62, (0, -.010, 0), mat(UNGU if UNGU != '#8C4BE0' else '#7A35E0', .06, 0, 1, 1.3), G, 4, (1, .42, 1)); ball(r*.50, (r*.14, -.014-r*.16, r*.10), mat('#0D0716', .08, 0, 1), G, 4, (1, .30, 1)); return G
 
 def rok(a, z, kibar=0):
     """permukaan jubah bawah; a 0 = depan; z tinggi pada kerangka badan (lantai = -.20)"""
