@@ -36,9 +36,9 @@ def s3():
 def s4():
     """Dio bangga membawa SPK, SPV di belakangnya melotot"""
     siapkan('marketing'); lampu3(); H = Hendra((.62, -.35, 0), -16, 1.5); H.pose(ki=(-.30, -.13, .66), siku_ki=(-1, .3, .2), ka=(.30, -.13, .66), siku_ka=(1, .3, .2), mulut='bentak', mata='lebar', alis=.5, urat=1, condong=(10, 0, 0), kepala_rot=(6, 0, -10), lirik=(-3, -1.5))
-    D = Tokoh('dio', (-.62, -1.5, 0), 10, 1.5); D.pose(ki=(-.22, -.42, 1.02), siku_ki=(-1, .3, -.4), ka=(.22, -.42, 1.02), siku_ka=(1, .3, -.4), mulut='gelombang', mata='lebar', alis=-.8, naik=1, lirik=(4, 1), keringat=1, kepala_rot=(0, 2, 6), **BIASA); spk(D.badan, (0, -.43, .92), (-6, 0, 0), .80, False); kamera((-.05, 0, 2.2), 6.0, 2.5, fok=(0, -1.0, 2.4), f=.9)
+    D = Tokoh('dio', (-.62, -1.5, 0), 10, 1.5); D.pose(ki=(-.22, -.42, 1.02), siku_ki=(-1, .3, -.4), ka=(.22, -.42, 1.02), siku_ka=(1, .3, -.4), mulut='gelombang', mata='lebar', alis=-.8, naik=1, lirik=(4, 1), keringat=1, kepala_rot=(0, 2, 6), **BIASA); spk(D.badan, (0, -.43, .92), (-6, 0, 0), .80, False, ('1 AYLA', 'MERAH')); kamera((-.05, 0, 2.2), 6.0, 2.5, fok=(0, -1.0, 2.4), f=.9)
 def kartu():
-    reset(); stage('#D9DCE1', power=1.35, fill=.5); D = Tokoh('dio'); D.pose(ki=(-.27, -.12, .68), siku_ki=(-1, .25, .1), ka=(.27, -.12, .68), siku_ka=(1, .25, .1)); camera((0, 0, .66), 8, 0, 2, 520)
+    reset(); stage('#D9DCE1', power=1.35, fill=.5); D = Tokoh('dio'); D.pose(ki=(-.27, -.12, .68), siku_ki=(-1, .25, .1), ka=(.27, -.12, .68), siku_ka=(1, .25, .1)); camera((0, 0, .84), 8, 0, 2, 520)
 
 if __name__ == '__main__':
     A = sys.argv[1:]; k = float(A[2]) if len(A) > 2 else 1; spp = int(A[3]) if len(A) > 3 else 36; os.makedirs(A[0], exist_ok=True)

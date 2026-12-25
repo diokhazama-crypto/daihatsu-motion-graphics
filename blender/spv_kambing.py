@@ -90,11 +90,11 @@ def gepok(parent, loc, rot=(0, 0, 0), s=1):
     for i in range(9): box((.30+R.uniform(-.004, .004), .135+R.uniform(-.004, .004), .0068), (R.uniform(-.003, .003), R.uniform(-.003, .003), .0074*i), mat('#D9536A' if i % 2 else '#C94259', .7), G, 0, (0, 0, R.uniform(-.8, .8)))
     box((.052, .142, .072), (0, 0, -.002), mat('#FAF6EA', .7), G, .003); box((.27, .108, .002), (0, 0, .0664), mat('#EC8C99', .7), G, 0); box((.052, .142, .003), (0, 0, .068), mat('#FAF6EA', .7), G, 0); cyl(.030, .002, (.085, 0, .068), mat('#F8D4D4', .7), G, 0, n=24); text('Rp', .045, (-.085, -.016, .0692), mat('#8E1C30', .6), G, (0, 0, 0), .0008, bevel=0); return G
 
-def spk(parent, loc, rot, s=1, cap=True):
+def spk(parent, loc, rot, s=1, cap=True, isi=('2 PIKAP', 'JENDERAL')):
     """lembar SPK; muka = -Y lokal"""
     G = empty(loc, 0, s, parent); G.rotation_euler = [math.radians(a) for a in rot]; box((.46, .006, .62), (0, 0, -.31), mat('#FDFDFB', .6), G, 0); y = -.0045; g = mat('#AEB5BF', .7); t = lambda q, z, x, h, c='#1A2230', a='CENTER', w=900: text(q, z, (x, y, h), mat(c, .5), G, (90, 0, 0), .0006, w=w, align=a, bevel=0)
     box((.46, .002, .075), (0, y+.001, .235), mat(MERAH, .5), G, 0); text('SPK', .070, (0, y-.0015, .248), mat('white', .5), G, (90, 0, 0), .0006, bevel=0); t('SURAT PESANAN KENDARAAN', .0225, 0, .195)
-    for i, (q, v) in enumerate((('Unit', '2 PIKAP'), ('Pemesan', 'JENDERAL'))): t(q, .030, -.205, .132-.056*i, '#5B6470', 'LEFT', 800); t(v, .043, -.055, .128-.056*i, '#1F4FA8', 'LEFT')
+    for i, (q, v) in enumerate((('Unit', isi[0]), ('Pemesan', isi[1]))): t(q, .030, -.205, .132-.056*i, '#5B6470', 'LEFT', 800); t(v, .043, -.055, .128-.056*i, '#1F4FA8', 'LEFT')
     for i in range(4): box((.40 if i % 2 else .34, .001, .008), (-.0 if i % 2 else -.03, y, .035-.032*i), g, G, 0)
     if cap: E = empty((.09, y-.002, -.185), parent=G); E.rotation_euler = (pi/2, math.radians(12), 0); jejak(E, (0, 0, 0), 1.75)
     return G
