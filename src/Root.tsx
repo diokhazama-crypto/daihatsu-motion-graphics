@@ -35,6 +35,6 @@ export const RemotionRoot: React.FC = () => (
     {/* "Joget Closing" 42 dtk; musik.wav dibuat scripts/joget_audio.py dan tidak ada di repo */}
     <Composition id="JogetClosing" component={JogetClosing} durationInFrames={1260} fps={30} width={1080} height={1920} />
     {/* "1000 Sales vs 1000 Emak-Emak" 70,5 dtk; gambar dari blender/emak_adegan.py, campuran.wav dari scripts/emak_audio.py */}
-    <Composition id="SalesVsEmak" component={SalesVsEmak} durationInFrames={2115} fps={30} width={1080} height={1920} />
+    <Composition id="SalesVsEmak" component={SalesVsEmak} durationInFrames={4230} fps={60} width={1080} height={1920} />
   </>
 );

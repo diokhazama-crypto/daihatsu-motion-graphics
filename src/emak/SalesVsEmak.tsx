@@ -14,8 +14,8 @@ const berkas = (n: string) => staticFile(`sales-vs-emak/adegan/${n}`);
 const PINTU = [0, 10, 18, 25, 31, 36, 40, 44, 48, 52, 56, 60];
 
 const Tokoh: React.FC<{ n: number; t: number }> = ({ n, t }) => {
-  const id = `a${String(n).padStart(2, "0")}`, L = D[id] ?? [], k = [...L].reverse().find((x) => x <= t) ?? L[0];
-  return k === undefined ? null : <Img src={berkas(`${id}_tokoh_${String(k).padStart(3, "0")}.webp`)} style={{ position: "absolute", width: "100%", height: "100%" }} />;
+  const id = `a${String(n).padStart(2, "0")}`, L = D[id] ?? [], q = Math.floor(t * 2 + 0.001), k = L.reduce((b, x) => (x <= q ? x : b), L[0]);
+  return k === undefined ? null : <Img src={berkas(`${id}_${String(k).padStart(4, "0")}.webp`)} style={{ position: "absolute", width: "100%", height: "100%" }} />;
 };
 
 const guncang = (n: number, t: number) => {
@@ -27,11 +27,11 @@ const ZOOM: Record<number, [number, number]> = { 1: [1, 1.12], 2: [1, 1.16], 4: 
 
 export const SalesVsEmak: React.FC = () => {
   useHuruf();
-  const f = useCurrentFrame();
+  const f = useCurrentFrame() / 2; // komposisi 60 fps, waktu.json dalam frame 30 fps
   const i = A.reduce((a, s, k) => (f >= s.mulai ? k : a), 0), a = A[i], t = f - a.mulai, akhir = A[i + 1]?.mulai ?? waktu.durasi, n = a.no, m = Math.min(n, 28);
-  const tt = n === 29 ? f - A[27].mulai : t, g = guncang(n, t), z = ZOOM[n] ?? [1, 1.03], zoom = interpolate(t, [0, akhir - a.mulai], z, jepit) * g.z;
+  const tt = n === 29 ? f - A[27].mulai : t, g = guncang(n, Math.floor(t)), z = ZOOM[n] ?? [1, 1.03], zoom = interpolate(t, [0, akhir - a.mulai], z, jepit) * g.z;
   const pintu = PINTU.reduce((x, p, k) => (t >= p ? k : x), 0), latar = n === 18 ? `a18v${Math.min(3, pintu % 4)}` : `a${String(m).padStart(2, "0")}`;
-  const tPintu = n === 18 ? Math.round(((t - PINTU[pintu]) / ((PINTU[pintu + 1] ?? 70) - PINTU[pintu])) * 10) : tt;
+  const tPintu = n === 18 ? ((t - PINTU[pintu]) / ((PINTU[pintu + 1] ?? 70) - PINTU[pintu])) * 9.9 : tt;
   const s = waktu.sub.find(([p, q]) => f >= (p as number) && f < (q as number)) as [number, number, string] | undefined, r = waktu.ronde.find((x) => f >= x.mulai && f < x.selesai);
   return (
     <AbsoluteFill style={{ background: "#111" }}>

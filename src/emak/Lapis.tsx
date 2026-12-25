@@ -11,7 +11,7 @@ const NAVY = "#173A85", PINK = "#D81E6B";
 
 /** Papan skor kecil di atas; angka yang baru berubah membesar sebentar. */
 export const PapanSkor: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useCurrentFrame() / 2;
   const i = waktu.skor.reduce((a, s, k) => (f >= s.mulai ? k : a), 0);
   const s = waktu.skor[i], lama = waktu.skor[Math.max(0, i - 1)], u = f - s.mulai;
   const besar = (n: "sales" | "emak") => (i > 0 && s[n] !== lama[n] ? interpolate(u, [0, 5, 14, 26], [1, 1.9, 1.5, 1], jepit) : 1);

@@ -2,7 +2,7 @@
 python emak_adegan.py <folder> <no[@detik],...> [skala 1=1080x1920] [sampel] [latar,tokoh]
 Tiap adegan dirender dua lapis dari kamera yang sama: latar (jpg) dan tokoh transparan berikut bayangannya (webp), lalu disusun di src/emak/."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import time, joget as JG, pasar as PS, kafe, latar
+import json, time, joget as JG, pasar as PS, kafe, latar
 from joget import *
 from emak import Emak, tas
 from lib import tree, bush
@@ -445,8 +445,29 @@ def a28():
 CONTOH = {1: 1.7, 2: 1.23, 3: 2.6, 4: .9, 5: .4, 6: 1.45, 7: 1.2, 8: .72, 9: 3.2, 10: .62, 11: .95, 12: .72, 13: 3.0, 14: 2.1, 15: .62, 16: .72, 17: 3.8, 18: .20, 19: 1.2, 20: .72, 21: 3.75, 22: 1.35, 23: 2.35, 24: .75, 25: 1.05, 26: 2.9, 27: 1.2, 28: 1.25}
 
 def rupa(path, k, spp, tembus):
-    s = bpy.context.scene; s.render.film_transparent = tembus; s.cycles.adaptive_threshold = .03; s.render.use_persistent_data = True; render(path, round(1080*k), round(1920*k), spp)
-if __name__ == '__main__':
+    s = bpy.context.scene; s.render.film_transparent = tembus; s.cycles.adaptive_threshold = .05 if tembus else .03; s.render.use_persistent_data = True
+    if tembus: s.cycles.diffuse_bounces = s.cycles.glossy_bounces = 2
+    render(path, round(1080*k), round(1920*k), spp)
+def durasi(n):
+    """panjang adegan dalam frame 60 fps; adegan 28 berlanjut sampai akhir (29)"""
+    w = json.load(open(os.path.join(HERE, '..', 'src', 'emak', 'waktu.json'))); M = {a['no']: a['mulai'] for a in w['adegan']}
+    return 2*((w['durasi'] if n == 28 else M[n+1])-M[n])
+def lapis_video(folder, daftar, lompat):
+    """semua frame tokoh kelipatan `lompat` (60 fps), 1080x1920; yang sudah ada atau sedang dikerjakan proses lain dilewati"""
+    from PIL import Image; os.makedirs(folder, exist_ok=True)
+    for n in daftar:
+        F = list(range(20)) if n == 18 else [f for f in range(0, durasi(n)+4, lompat)]; g = None; t0 = time.time(); b = 0
+        for f in F:
+            p = os.path.abspath(f'{folder}/a{n:02d}_{f:04d}')
+            if os.path.exists(p+'.webp'): continue
+            try: os.close(os.open(p+'.kunci', os.O_CREAT | os.O_EXCL))
+            except FileExistsError: continue
+            if g is None: LAPIS[0] = 'tokoh'; VAR[0] = 0; reset(); _ST.clear(); g = globals()[f'a{n}']()
+            g(f/60); rupa(p+'.png', 1, 6, True); Image.open(p+'.png').save(p+'.tmp', 'WEBP', quality=90, method=2); os.rename(p+'.tmp', p+'.webp'); os.remove(p+'.png'); os.remove(p+'.kunci'); b += 1
+        print('SELESAI', n, 'lompat', lompat, 'gambar', b, 'detik', round(time.time()-t0), flush=True)
+if __name__ == '__main__' and sys.argv[1] == 'video':  # python emak_adegan.py video <folder> <no,...> <lompat>
+    lapis_video(sys.argv[2], [int(x) for x in sys.argv[3].split(',')], int(sys.argv[4]))
+elif __name__ == '__main__':
     A = sys.argv[1:]; k = float(A[2]) if len(A) > 2 else 1; spp = int(A[3]) if len(A) > 3 else 32; ly = A[4].split(',') if len(A) > 4 else ('latar', 'tokoh'); os.makedirs(A[0], exist_ok=True); from PIL import Image
     for q in A[1].split(','):
         n, *w = q.split('@'); n, _, v = n.partition('v'); n = int(n); VAR[0] = int(v or 0)
