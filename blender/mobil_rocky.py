@@ -453,7 +453,7 @@ def kabin(G, T, J, bodi, hitam, doff, celah, krom):
         tempel(K, 'P', seg3, hitam, o=.005, tebal=.012, r=[.03, .04, .03, .02, .004, .004], step=.03, sg=sg, G=G, bevel=.003)
         J('S', [(-.285, zb(-.28)+.012), (-.300, 1.530)], .006, K=K, sg=sg, o=.0065); J('S', [(-1.165, zb(-1.16)), (-1.165, 1.27), (-1.045, 1.512), (-.94, 1.541)], .005, K=K, sg=sg)
         tempel(K, 'S', [(-.840, zb(-.84)+.03), (-.825, 1.475), (-.842, 1.475), (-.862, zb(-.84)+.03)], satin, o=.002, tebal=.004, r=0, sg=sg, G=G, bevel=0)     # sekat kaca pintu belakang
-        tempel(K, 'S', [(.12, 1.505), (.02, 1.536), (-.93, 1.533), (-1.02, 1.500), (-.975, 1.468), (.10, 1.474)], hitam, o=.020, tebal=.017, r=.015, step=.03, sg=sg, G=G, bevel=.005)   # talang air
+        tempel(K, 'S', [(.12, 1.500), (.02, 1.526), (-.93, 1.524), (-1.02, 1.496), (-.975, 1.468), (.10, 1.474)], hitam, o=.020, tebal=.017, r=.015, step=.03, sg=sg, G=G, bevel=.005)   # talang air
         selang(K, 'S', [(.70, zb(.7)+.014), (.3, zb(.3)+.013), (-.3, zb(-.3)+.013), (-1.10, zb(-1.1)+.014)], .007, doff, .004, G, sg)
     # spoiler atap + lampu rem ketiga
     def sp(u, k): x = -1.52-.17*k-.0+.055*(abs(u)/.56)**2.5*(.4+.6*k); return x, u*(1-.05*k), 1.561-.026*k-.030*(abs(u)/.56)**2
@@ -500,6 +500,8 @@ def adegan(n):
     reset(); studio(); G = rocky(steer=22 if n in ('depan_serong', 'detail_velg') else 0, lights=.35); t, d, az, el, lensa, asp = PANDANG[n]
     latar = [o for o in bpy.data.objects if o.name.startswith('m') and o.data and hasattr(o.data, 'polygons') and max((abs(v.co.x) for v in o.data.vertices), default=0) > 150]
     for o in latar: o.rotation_euler[2] = rad(az)                                                # layar latar selalu di belakang mobil
+    for o in bpy.data.objects:                                                                   # lampu di seberang kamera tidak dipantulkan atap, warna bodi tetap terbaca
+        if o.type == 'LIGHT' and o.data.type == 'AREA' and 'serong' in n and (o.location.x*math.sin(rad(az))-o.location.y*math.cos(rad(az)) < -2 or o.location.z > 5): o.visible_glossy = False
     camera(t, d, az, el, lensa)
 def poster(jalur, w, spp):
     """Rocky di panggung showroom, Dio di sampingnya"""
