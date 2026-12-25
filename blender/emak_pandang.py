@@ -220,6 +220,7 @@ def p16():
 
 def bangun(n, lapis, var=0): LAPIS[0] = lapis; VAR[0] = var; reset(); _ST.clear(); return globals()[f'p{n}']()
 def batas_(n): r = bpy.context.scene.render; r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, .08, {7: 1, 12: .92, 13: .74, 5: .74}.get(n, .69)  # di atas kepala selalu kosong
+def cepat(p): s = bpy.context.scene; s.render.film_transparent = True; s.render.use_persistent_data = True; s.cycles.adaptive_threshold = .05; s.cycles.diffuse_bounces = s.cycles.glossy_bounces = 1; s.world.cycles.sampling_method = 'NONE'; render(p, 1080, 1920, 3)
 def simpan(p, akhir, **k): from PIL import Image; im = Image.open(p+'.png'); (im.convert('RGB') if akhir == 'jpg' else im).save(p+'.tmp', 'JPEG' if akhir == 'jpg' else 'WEBP', **k); os.rename(p+'.tmp', f'{p}.{akhir}'); os.remove(p+'.png')
 if __name__ == '__main__':
     cara, F, daftar, *S_ = sys.argv[1:]; F = os.path.abspath(F); os.makedirs(F, exist_ok=True)
@@ -236,5 +237,5 @@ if __name__ == '__main__':
                 if os.path.exists(p+'.webp'): continue
                 try: os.close(os.open(p+'.kunci', os.O_CREAT | os.O_EXCL))
                 except FileExistsError: continue
-                g = g or bangun(n, 'tokoh'); batas_(n); g(a+f/60); rupa(p+'.png', 1, 5, True); simpan(p, 'webp', quality=90, method=2); os.remove(p+'.kunci'); b += 1
+                g = g or bangun(n, 'tokoh'); batas_(n); g(a+f/60); cepat(p+'.png'); simpan(p, 'webp', quality=90, method=2); os.remove(p+'.kunci'); b += 1
         print('SELESAI', cara, q, b, 'detik', round(time.time()-t0), flush=True)
