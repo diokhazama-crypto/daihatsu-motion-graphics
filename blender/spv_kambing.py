@@ -238,7 +238,7 @@ def a6b():
     """Aron langsung memijat: Ayah!"""
     set_(); cahaya_(); z = meja_spv(-1.05, nama=.0); kresek_uang(z, .66, -.98, .86)
     for x, y, h, r in ((-.62, -1.05, 0, 10), (-.60, -1.05, .108, -6), (-.63, -1.05, .216, 9)): gepok(None, (x, y, z+h), (0, 0, r), 1.45)
-    B = P(Juragan((-.14, -.10, -.36), 0, K), mulut='', mata='sipit', ki=(-.40, -.30, .97), siku_ki=(-1, .2, 0), ka=(.40, -.30, .97), siku_ka=(1, .2, 0), kepala_rot=(-6, -7, -3)); bicara(B, 'nyengir')
+    B = P(Juragan((-.14, -.10, -.36), 0, K), mulut='', mata='sipit', ki=(-.40, -.30, .97), siku_ki=(-1, .2, 0), ka=(.40, -.30, .97), siku_ka=(1, .2, 0), kepala_rot=(-1, -7, -8)); bicara(B, 'nyengir')
     A_ = P(jari(Aron((.38, .34, .30), -8, K), ki=(-.25, -.75, -.62), ka=(-.10, -.75, -.66)), 'tawa', mata='sipit', ki=(-.515, -.36, .86), ka=(-.03, -.40, .855), siku_ki=(-1, .1, .6), siku_ka=(1, .1, .5), bentuk_ki='buka', bentuk_ka='buka', jempol_ki=(1, 0, 0), jempol_ka=(-1, 0, 0), kepala_rot=(4, 11, 4), condong=(2, 4, 0))
     for q, a0, a1 in ((dunia(A_, (-.515, -.45, .84)), 110, 200), (dunia(A_, (-.03, -.49, .84)), -30, 60)): gerak(q, .20, a0, a1)
     P(Tokoh('dio', (-1.02, .50, 0), 20, K), 'nganga', mata='lebar', naik=4, alis=-.5, lirik=(3, -2), kepala_rot=(4, 0, 4)); kam((-.08, 0, 1.70), 4.75, 6, fok=(0, -.4, 2.2), f=.8)
