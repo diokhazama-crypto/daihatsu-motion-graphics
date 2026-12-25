@@ -73,7 +73,7 @@ def sebar(t):
     ps = 1+.18*abs(S(2*pi*1.2*u))*math.exp(-1.0*max(0, u-.4)); ikon_hati(q, 90, 856, 34*ps, (226, 44, 62)); jm = int(20000*io(seg(u, .3, 1.5))); q.text((142, 832), f'{jm:,}'.replace(',', '.')+' suka', font=FT(38), fill=(25, 27, 34)); q.text((52, 922), 'Beli mobil, bonusnya lengkap!', font=FT(33), fill=(25, 27, 34)); [q.rounded_rectangle((52, 990+44*i, 52+w, 1010+44*i), 10, fill=(226, 229, 234)) for i, w in enumerate((470, 390, 300))]
     b = b.resize((int(640*s), int(1180*s)), Image.LANCZOS); im.paste(b, (int(W/2-b.width/2), int(300+590-b.height/2)), b)
     for i in range(9):
-        q = (u*.42+i*.137) % 1; g = S(pi*q); d = ImageDraw.Draw(im); g > .15 and ikon_hati(d, 120+840*((i*.37) % 1)+24*S(5*q+i), 1700-1300*q, 26*g, (255, 255, 255) if i % 2 else (226, 44, 62))
+        q = (u*.42+i*.137) % 1; g = S(pi*q); d = ImageDraw.Draw(im); g > .15 and ikon_hati(d, (70 if i % 2 else W-70)+(1 if i % 2 else -1)*110*((i*.37) % 1)+16*S(5*q+i), 1700-1300*q, 26*g, (255, 255, 255) if i % 2 else (226, 44, 62))
     return im
 def adegan(n, f):
     t = f/30; sf = sumber(n, f); a, b = SHOT[n]; u = seg(t, a-.3, b-a+.6)
@@ -103,7 +103,7 @@ def bagi():
         ws = k['kata']; grp = []; n = 0
         for i, w in enumerate(ws):
             grp.append(w); n += len(w['t'])+1; sisa = len(' '.join(v['t'] for v in ws[i+1:]))
-            if i == len(ws)-1 or (n >= 9 and w['t'][-1] in ',.') or n >= 20 and sisa > 7 or n >= 27: O.append([grp[0]['a'], grp[-1]['b'], ' '.join(v['t'] for v in grp)]); grp = []; n = 0
+            if i == len(ws)-1 or (n >= 9 and w['t'][-1] in ',.') or w['t'].lower() != 'rice' and (n >= 20 and sisa > 7 or n >= 27): O.append([grp[0]['a'], grp[-1]['b'], ' '.join(v['t'] for v in grp)]); grp = []; n = 0
     for i, o in enumerate(O): o[1] = min(o[1]+.45, O[i+1][0] if i+1 < len(O) else 117.15); o[0] -= .04
     return O
 TK = bagi(); POKOK = ('rice cooker', 'nasi', 'bonus', 'hilang', '20 sales', '20 mobil', 'hajatan', 'pulas', 'berangkat')
