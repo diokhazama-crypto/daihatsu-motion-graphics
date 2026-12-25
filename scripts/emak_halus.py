@@ -1,5 +1,5 @@
 """Mengisi gambar tokoh di antara dua gambar hasil render (arus optik dua arah) supaya gerak menjadi 60 fps.
-python scripts/emak_halus.py <folder_render> <folder_keluar> [no,...] ; nama berkas: aNN_FFFF.webp (F = frame 60 fps di dalam adegan)"""
+python scripts/emak_halus.py <folder_render> <folder_keluar> [no,...] ; nama berkas: pNN_FFFF.webp (F = frame 60 fps di dalam pandangan)"""
 import glob, os, re, shutil, sys
 from concurrent.futures import ProcessPoolExecutor
 import cv2, numpy as np
@@ -23,11 +23,11 @@ def antara(q):
     return len(keluar)
 if __name__ == '__main__':
     A, B = sys.argv[1:3]; pilih = sys.argv[3].split(',') if len(sys.argv) > 3 else None; os.makedirs(B, exist_ok=True); d = {}; J = []
-    for p in sorted(glob.glob(f'{A}/a*_*.webp')):
-        n, f = re.search(r'a(\d+)_(\d+)\.webp', p).groups()
+    for p in sorted(glob.glob(f'{A}/p*_*.webp')):
+        n, f = re.search(r'p(\d+)_(\d+)\.webp', p).groups()
         if not pilih or str(int(n)) in pilih: d.setdefault(n, []).append((int(f), p))
     for n, L in d.items():
         for f, p in L:
-            k = f'{B}/a{n}_{f:04d}.webp'; os.path.exists(k) or shutil.copy(p, k)
-        if n != '18': J += [(p, q, [((x-f)/(g-f), f'{B}/a{n}_{x:04d}.webp') for x in range(f+1, g)]) for (f, p), (g, q) in zip(L, L[1:]) if g-f > 1]
+            k = f'{B}/p{n}_{f:04d}.webp'; os.path.exists(k) or shutil.copy(p, k)
+        J += [(p, q, [((x-f)/(g-f), f'{B}/p{n}_{x:04d}.webp') for x in range(f+1, g)]) for (f, p), (g, q) in zip(L, L[1:]) if g-f > 1]
     with ProcessPoolExecutor(4) as E: print('gambar antara:', sum(E.map(antara, J, chunksize=2)))

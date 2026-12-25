@@ -1,66 +1,70 @@
 import React from "react";
 import { AbsoluteFill, Audio, Img, interpolate, random, staticFile, useCurrentFrame } from "remotion";
-import { Subtitle, useHuruf } from "../spv/Adegan";
+import { useHuruf } from "../spv/Adegan";
 import daftar from "./gambar.json";
-import { Bagian, Debu, Hitungan, HujanStiker, JudulRonde, Kalender, KembangApi, Kilau, Konfeti, Ledakan, PapanSkor, Pembuka, Penutup, Petir, PromoTerbang, SiangMalam, jepit } from "./Lapis";
+import { Bagian, Debu, Hitungan, JudulRonde, Kalender, KembangApi, Kilau, Konfeti, Ledakan, PapanSkor, Pembuka, Penutup, Petir, PromoTerbang, SiangMalam, Subtitle, Tolak, jepit } from "./Lapis";
+import pandang from "./pandang.json";
 import waktu from "./waktu.json";
 
-/** "1000 Sales vs 1000 Emak-Emak". Gambar 3D: blender/emak_adegan.py; suara: scripts/emak_audio.py; waktu adegan dan subtitle: waktu.json. */
+/** "1000 Sales vs 1000 Emak-Emak", 60 fps. Gambar 3D: blender/emak_pandang.py lalu scripts/emak_halus.py; suara: scripts/emak_audio.py.
+ *  Waktu di berkas ini = detik pada VO. Perpindahan antarpandangan melarut 0,6 detik; kamera hanya mendekat sangat pelan. */
 const D: Record<string, number[]> = daftar;
-const A = waktu.adegan;
-const berkas = (n: string) => staticFile(`sales-vs-emak/adegan/${n}`);
+const { batas, larut } = pandang;
+const berkas = (n: string) => staticFile(`sales-vs-emak/pandang/${n}`);
+const penuh: React.CSSProperties = { position: "absolute", width: "100%", height: "100%" };
+const halus = (t: number, a: number, b: number) => interpolate(t, [a, b], [0, 1], { ...jepit, easing: (x) => x * x * (3 - 2 * x) });
+const pada = (t: number, s: number) => (t - s) * 30;
 
-/** Frame (di dalam adegan 18) saat pintu berganti; makin lama makin cepat. */
-const PINTU = [0, 10, 18, 25, 31, 36, 40, 44, 48, 52, 56, 60];
-
-const Tokoh: React.FC<{ n: number; t: number }> = ({ n, t }) => {
-  const id = `a${String(n).padStart(2, "0")}`, L = D[id] ?? [], q = Math.floor(t * 2 + 0.001), k = L.reduce((b, x) => (x <= q ? x : b), L[0]);
-  return k === undefined ? null : <Img src={berkas(`${id}_${String(k).padStart(4, "0")}.webp`)} style={{ position: "absolute", width: "100%", height: "100%" }} />;
+const Pandangan: React.FC<{ n: number; t: number }> = ({ n, t }) => {
+  const mulai = Math.max(0, batas[n - 1] - larut / 2), selesai = Math.min(70.5, batas[n] + larut / 2);
+  const id = `p${String(n).padStart(2, "0")}`, L = D[id] ?? [], q = Math.floor((t - mulai) * 60 + 0.01), k = L.reduce((b, x) => (x <= q ? x : b), L[0]);
+  const zoom = interpolate(t, [mulai, selesai], [1, n === 2 ? 1.05 : 1.025]), f = t * 30;
+  const kuat = n === 16 && t > 63.9 && t < 65.2 ? 5 * halus(t, 63.9, 64.3) : n === 7 && t > 33.9 && t < 34.5 ? 7 * (1 - halus(t, 33.9, 34.5)) : 0;
+  const x = kuat * Math.sin(t * 47), y = kuat * Math.sin(t * 61 + 1);
+  const PINTU = [40.95, 41.47, 41.99];
+  return (
+    <AbsoluteFill style={{ transform: `translate(${x}px, ${y}px) scale(${zoom + kuat / 500})`, transformOrigin: "50% 62%" }}>
+      <Img src={berkas(n === 10 ? "p10v0.jpg" : `${id}.jpg`)} style={penuh} />
+      {n === 10 ? PINTU.map((p, i) => <Img key={p} src={berkas(`p10v${i + 1}.jpg`)} style={{ ...penuh, opacity: halus(t, p - 0.14, p + 0.14) }} />) : null}
+      {n === 5 ? <SiangMalam t={t} /> : null}
+      {k === undefined ? null : <Img src={berkas(`${id}_${String(k).padStart(4, "0")}.webp`)} style={penuh} />}
+      {n === 1 ? <Debu f={f} n={34} y={1560} kuat={0.6} /> : null}
+      {n === 4 && t > 12.4 && t < 14.2 ? <Debu f={f} n={16} y={1560} kuat={0.6 * halus(t, 12.4, 12.8) * (1 - halus(t, 13.6, 14.2))} /> : null}
+      {n === 5 && t > 22.4 && t < 23.7 ? <Kilau f={pada(t, 22.4)} titik={[[150, 900], [420, 850], [130, 1120], [460, 1060]]} /> : null}
+      {n === 7 ? <><PromoTerbang f={pada(t, 28.75)} /><Ledakan f={pada(t, 34)} x={400} y={1130} s={0.95} /></> : null}
+      {n === 14 ? <Debu f={f} n={22} y={1480} kuat={0.7 * halus(t, 57.8, 58.8)} /> : null}
+      {n === 15 && t > 61.9 ? <Kilau f={pada(t, 61.9)} titik={[[110, 900], [430, 850], [90, 1130], [470, 1080]]} /> : null}
+      {n === 16 && t < 65.4 ? <Debu f={f} n={18} y={1590} kuat={0.6 * (1 - halus(t, 65.1, 65.4))} /> : null}
+    </AbsoluteFill>
+  );
 };
-
-const guncang = (n: number, t: number) => {
-  const k = n === 27 ? 20 : n === 15 ? (t < 22 ? 5 + t * 0.6 : Math.max(0, 40 - (t - 22) * 2.2)) : n === 1 ? 7 : n === 18 && PINTU.some((p) => t - p >= 5 && t - p < 8) ? 12 : n === 23 && t < 56 ? 7 : n === 25 && t > 45 && t < 52 ? 18 : n === 2 && t % 27 < 6 ? 12 : 0;
-  return { x: (random(`x${n}${t}`) - 0.5) * 2 * k, y: (random(`y${n}${t}`) - 0.5) * 2 * k, z: 1 + k / 380 };
-};
-/** Gerak kamera pelan: zoom awal dan akhir adegan, titik tumpu. */
-const ZOOM: Record<number, [number, number]> = { 1: [1, 1.12], 2: [1, 1.16], 4: [1, 1.09], 5: [1.12, 1], 8: [1.08, 1], 10: [1, 1.06], 12: [1.08, 1], 16: [1.08, 1], 17: [1, 1.07], 19: [1, 1.08], 20: [1.08, 1], 24: [1.1, 1], 26: [1, 1.07] };
 
 export const SalesVsEmak: React.FC = () => {
   useHuruf();
-  const f = useCurrentFrame() / 2; // komposisi 60 fps, waktu.json dalam frame 30 fps
-  const i = A.reduce((a, s, k) => (f >= s.mulai ? k : a), 0), a = A[i], t = f - a.mulai, akhir = A[i + 1]?.mulai ?? waktu.durasi, n = a.no, m = Math.min(n, 28);
-  const tt = n === 29 ? f - A[27].mulai : t, g = guncang(n, Math.floor(t)), z = ZOOM[n] ?? [1, 1.03], zoom = interpolate(t, [0, akhir - a.mulai], z, jepit) * g.z;
-  const pintu = PINTU.reduce((x, p, k) => (t >= p ? k : x), 0), latar = n === 18 ? `a18v${Math.min(3, pintu % 4)}` : `a${String(m).padStart(2, "0")}`;
-  const tPintu = n === 18 ? ((t - PINTU[pintu]) / ((PINTU[pintu + 1] ?? 70) - PINTU[pintu])) * 9.9 : tt;
+  const f = useCurrentFrame() / 2, t = f / 30; // waktu.json dalam frame 30 fps
+  const n = batas.findIndex((b, i) => i > 0 && t < b) < 0 ? batas.length - 1 : batas.findIndex((b, i) => i > 0 && t < b);
+  const awal = batas[n - 1], akhir = batas[n];
+  const lain = n > 1 && t < awal + larut / 2 ? { bawah: n - 1, atas: n, u: halus(t, awal - larut / 2, awal + larut / 2) } : n < batas.length - 1 && t > akhir - larut / 2 ? { bawah: n, atas: n + 1, u: halus(t, akhir - larut / 2, akhir + larut / 2) } : { bawah: n, atas: 0, u: 0 };
   const s = waktu.sub.find(([p, q]) => f >= (p as number) && f < (q as number)) as [number, number, string] | undefined, r = waktu.ronde.find((x) => f >= x.mulai && f < x.selesai);
+  const muncul = (a: number, b: number, isi: React.ReactNode) => (t >= a && t < b ? <AbsoluteFill style={{ opacity: Math.min(halus(t, a, a + 0.25), 1 - halus(t, b - 0.25, b)) }}>{isi}</AbsoluteFill> : null);
+  const ditolak = Math.round(interpolate(t, [40.6, 41, 41.5, 42.1], [1, 60, 420, 1000], jepit));
   return (
     <AbsoluteFill style={{ background: "#111" }}>
       <Audio src={staticFile("sales-vs-emak/campuran.wav")} />
-      <AbsoluteFill style={{ transform: `translate(${g.x}px, ${g.y}px) scale(${zoom})`, transformOrigin: "50% 45%" }}>
-        <Img src={berkas(`${latar}_latar.jpg`)} style={{ position: "absolute", width: "100%", height: "100%", filter: n === 28 || n === 29 ? "saturate(.8)" : undefined }} />
-        {n === 9 ? <SiangMalam f={t} /> : null}
-        <Tokoh n={m} t={tPintu} />
-        {n === 1 ? <Debu f={t} n={40} y={1640} kuat={0.75} /> : null}
-        {n === 7 ? <Debu f={t} n={22} y={1500} kuat={0.8} /> : null}
-        {n === 10 ? <Kilau f={t} titik={[[190, 640], [470, 560], [250, 1000], [520, 900]]} /> : null}
-        {n === 13 && !r ? <PromoTerbang f={t - 62} /> : null}
-        {n === 14 ? <HujanStiker f={t} /> : null}
-        {n === 15 ? <><Ledakan f={t - 22} x={540} y={900} s={1.15} /><Ledakan f={t - 29} x={200} y={560} s={0.6} /><Ledakan f={t - 33} x={880} y={620} s={0.6} /></> : null}
-        {n === 20 || n === 24 ? <Konfeti f={t} /> : null}
-        {n === 25 ? <Debu f={t} n={30} y={1450} kuat={interpolate(t, [10, 40], [0.2, 1], jepit)} /> : null}
-        {n === 26 && t > 64 ? <Kilau f={t} titik={[[110, 640], [430, 560], [90, 900], [470, 860]]} /> : null}
-        {n === 27 ? <Debu f={t} n={26} y={1560} /> : null}
-      </AbsoluteFill>
-      {n === 2 ? <Petir f={t} /> : null}
-      {n === 24 ? <KembangApi f={t} /> : null}
-      {n === 9 && t >= 106 ? <Bagian nama={t < 129 ? "MESIN" : t < 148 ? "JOK" : "BAUT"} f={t < 129 ? t - 106 : t < 148 ? t - 129 : t - 148} /> : null}
-      {n === 17 && t >= 96 ? <Kalender f={t - 96} /> : null}
-      {n === 18 ? <Hitungan n={[1, 7, 24, 61, 118, 205, 342, 480, 615, 760, 890, 1000][pintu]} /> : null}
-      {n === 1 ? <Pembuka f={t} /> : null}
-      {n >= 3 && n <= 24 ? <PapanSkor /> : null}
+      <Pandangan n={lain.bawah} t={t} />
+      {lain.atas ? <AbsoluteFill style={{ opacity: lain.u }}><Pandangan n={lain.atas} t={t} /></AbsoluteFill> : null}
+      {muncul(2.9, 4.4, <Petir f={pada(t, 2.9)} />)}
+      {muncul(20.2, 22.45, <Bagian nama={t < 20.95 ? "MESIN" : t < 21.6 ? "JOK" : "BAUT"} f={pada(t, t < 20.95 ? 20.2 : t < 21.6 ? 20.95 : 21.6)} />)}
+      {muncul(38.35, 39.3, <Tolak f={pada(t, 38.35)} />)}
+      {muncul(39.2, 40.6, <Kalender f={pada(t, 39.3)} />)}
+      {muncul(40.4, 42.75, <Hitungan n={ditolak} />)}
+      {muncul(43.9, 46.6, <Konfeti f={pada(t, 43.9)} />)}
+      {muncul(55.3, 57.5, <><Konfeti f={pada(t, 55.3)} /><KembangApi f={pada(t, 55.3)} /></>)}
+      {muncul(-1, 2.75, <Pembuka f={f} />)}
+      {muncul(4.4, 57.4, <PapanSkor />)}
       {r ? <JudulRonde no={r.no} judul={r.judul} f={f - r.mulai} lama={r.selesai - r.mulai} /> : null}
-      {n === 29 ? <Penutup f={t} /> : null}
-      {s ? <Subtitle teks={s[2]} skala={f < 3 ? 1 : interpolate(f - s[0], [0, 3, 6], [0.8, 1.06, 1], jepit)} /> : null}
+      {t >= 67.45 ? <Penutup f={pada(t, 67.45)} /> : null}
+      {s ? <Subtitle teks={s[2]} skala={f < 3 ? 1 : interpolate(f - s[0], [0, 4], [0.92, 1], jepit)} bawah={t < 2.6} /> : null}
     </AbsoluteFill>
   );
 };

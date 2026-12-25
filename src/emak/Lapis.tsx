@@ -36,7 +36,7 @@ export const JudulRonde: React.FC<{ no: number; judul: string; f: number; lama: 
   const k = interpolate(f, [lama - 6, lama], [1, 0], jepit), masuk = pop(f, 9);
   return (
     <AbsoluteFill style={{ background: `rgba(10,12,24,${0.55 * Math.min(1, f / 4) * k})`, opacity: k }}>
-      <div style={{ position: "absolute", top: 640, left: 70, right: 130, textAlign: "center", transform: `scale(${masuk}) rotate(-3deg)` }}>
+      <div style={{ position: "absolute", top: 400, left: 50, right: 90, textAlign: "center", transform: `scale(${masuk}) rotate(-3deg)` }}>
         <div style={{ display: "inline-block", background: "#D3122E", color: "#fff", fontFamily: "Anton", fontSize: 124, lineHeight: 1.1, padding: "8px 54px 14px", borderRadius: 22, border: "9px solid #fff" }}>RONDE {no}</div>
         <div style={{ marginTop: 26, fontFamily: "Anton", fontSize: judul.length > 14 ? 132 : 164, lineHeight: 1.08, color: "#FFD52E", ...garis(24), filter: "drop-shadow(0 10px 10px rgba(0,0,0,.5))" }}>{judul}</div>
       </div>
@@ -63,30 +63,29 @@ export const Debu: React.FC<{ f: number; n?: number; y?: number; kuat?: number; 
 );
 
 export const Petir: React.FC<{ f: number }> = ({ f }) => {
-  const t = Math.floor(f / 2), nyala = f < 3 || (f > 5 && f % 9 < 6);
-  const jalur = (s: string, y0: number, y1: number, a: number) => Array.from({ length: 13 }, (_, i) => `${i ? "L" : "M"} ${505 + (random(`${s}${t}${i}`) - 0.5) * a * (i === 0 || i === 12 ? 0.3 : 1)} ${y0 + ((y1 - y0) * i) / 12}`).join(" ");
+  const t = Math.floor(f / 4), nyala = Math.floor(f / 12) % 2 === 0 || f % 12 < 9;
+  const jalur = (s: string, y0: number, y1: number, a: number) => Array.from({ length: 13 }, (_, i) => `${i ? "L" : "M"} ${540 + (random(`${s}${t}${i}`) - 0.5) * a * (i === 0 || i === 12 ? 0.3 : 1)} ${y0 + ((y1 - y0) * i) / 12}`).join(" ");
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{ background: "rgba(12,16,50,.42)" }} />
+      <AbsoluteFill style={{ background: "rgba(12,16,50,.30)" }} />
       {nyala ? (
         <svg width={1080} height={1920} style={{ position: "absolute", filter: "drop-shadow(0 0 26px #79C6FF) drop-shadow(0 0 60px #4F8DFF)" }}>
-          {[0, 1, 2].map((k) => (<path key={k} d={jalur(`p${k}`, 150 + 60 * k, 1190 - 50 * k, 150 + 60 * k)} fill="none" stroke={k ? "#BFE6FF" : "#fff"} strokeWidth={k ? 9 : 24} strokeLinejoin="round" strokeLinecap="round" />))}
+          {[0, 1, 2].map((k) => (<path key={k} d={jalur(`p${k}`, 330 + 60 * k, 1500 - 60 * k, 110 + 50 * k)} fill="none" stroke={k ? "#BFE6FF" : "#fff"} strokeWidth={k ? 9 : 24} strokeLinejoin="round" strokeLinecap="round" />))}
         </svg>
       ) : null}
-      <AbsoluteFill style={{ background: "#fff", opacity: f % 27 < 5 ? 0.75 - 0.17 * (f % 27) : 0 }} />
     </AbsoluteFill>
   );
 };
 
-/** Siang-malam berganti cepat: warna, matahari, bulan. */
-export const SiangMalam: React.FC<{ f: number }> = ({ f }) => {
-  const u = (f / 26) % 1, malam = Math.max(0, Math.sin(2 * Math.PI * (u - 0.5)));
-  const lintas = (v: number, isi: React.ReactNode) => (v > 0 && v < 1 ? <div style={{ position: "absolute", left: -120 + 1300 * v, top: 520 - 190 * Math.sin(Math.PI * v) }}>{isi}</div> : null);
+/** Siang-malam: tiga putaran pelan dari detik 18,3 sampai 22,3. */
+export const SiangMalam: React.FC<{ t: number }> = ({ t }) => {
+  const v = interpolate(t, [18.3, 22.3], [0, 3], jepit), u = v % 1, malam = v >= 3 ? 0 : Math.max(0, Math.sin(2 * Math.PI * (u - 0.5)));
+  const lintas = (w: number, isi: React.ReactNode) => (w > 0 && w < 1 && v < 3 ? <div style={{ position: "absolute", left: -160 + 1360 * w, top: 760 - 190 * Math.sin(Math.PI * w), opacity: Math.min(1, 5 * Math.sin(Math.PI * w)) }}>{isi}</div> : null);
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{ background: "#101C58", mixBlendMode: "multiply", opacity: 0.8 * malam }} />
-      {lintas(u * 2, <div style={{ width: 150, height: 150, borderRadius: 99, background: "radial-gradient(circle,#FFF6C2 30%,#FFD23F 60%)", boxShadow: "0 0 90px 40px rgba(255,214,80,.7)" }} />)}
-      {lintas(u * 2 - 1, <div style={{ width: 132, height: 132, borderRadius: 99, boxShadow: "inset -34px -12px 0 0 #FFF7D8, 0 0 60px rgba(255,247,216,.35)" }} />)}
+      <AbsoluteFill style={{ background: "#1B2A70", mixBlendMode: "multiply", opacity: 0.72 * malam }} />
+      {lintas(u * 2, <div style={{ width: 130, height: 130, borderRadius: 99, background: "radial-gradient(circle,#FFF6C2 30%,#FFD23F 60%)", boxShadow: "0 0 80px 34px rgba(255,214,80,.6)" }} />)}
+      {lintas(u * 2 - 1, <div style={{ width: 116, height: 116, borderRadius: 99, boxShadow: "inset -30px -10px 0 0 #FFF7D8, 0 0 50px rgba(255,247,216,.35)" }} />)}
     </AbsoluteFill>
   );
 };
@@ -97,7 +96,7 @@ const GAMBAR: Record<string, React.ReactNode> = {
   BAUT: (<g stroke="#14213D" strokeWidth={9} strokeLinejoin="round"><path d="M58 14h76l22 34-22 32H58L36 48z" fill="#E3B341" /><path d="M72 80h48v96l-24 16-24-16z" fill="#C9D2DE" /><path d="M72 104l48-12M72 128l48-12M72 152l48-12" /></g>),
 };
 export const Bagian: React.FC<{ nama: string; f: number }> = ({ nama, f }) => (
-  <div style={{ position: "absolute", left: 330, top: 372, width: 330, transform: `scale(${pop(f)}) rotate(${interpolate(f, [0, 8], [-14, -4], jepit)}deg)`, background: "#fff", borderRadius: 40, padding: "22px 0 16px", textAlign: "center", border: "9px solid #FFD52E", boxShadow: "0 18px 34px rgba(0,0,0,.35)" }}>
+  <div style={{ position: "absolute", left: 375, top: 575, width: 330, transformOrigin: "50% 0", transform: `scale(${0.8 * pop(f)}) rotate(${interpolate(f, [0, 8], [-14, -4], jepit)}deg)`, background: "#fff", borderRadius: 40, padding: "22px 0 16px", textAlign: "center", border: "9px solid #FFD52E", boxShadow: "0 18px 34px rgba(0,0,0,.35)" }}>
     <svg width={190} height={196} viewBox="0 0 200 200">{GAMBAR[nama]}</svg>
     <div style={{ fontFamily: "Anton", fontSize: 72, lineHeight: 1.1, color: "#14213D" }}>{nama}</div>
   </div>
@@ -110,15 +109,15 @@ export const Kilau: React.FC<{ f: number; titik: [number, number][]; warna?: str
 );
 
 const Chat: React.FC<{ isi: string }> = ({ isi }) => (
-  <div style={{ background: "#fff", border: "5px solid #2A5FC4", borderRadius: "26px 26px 26px 6px", padding: "12px 24px 14px", whiteSpace: "nowrap", boxShadow: "0 10px 18px rgba(0,0,0,.28)", fontFamily: "Montserrat", fontWeight: 900, fontSize: 40, color: "#14213D" }}>
+  <div style={{ background: "#fff", border: "5px solid #2A5FC4", borderRadius: "26px 26px 26px 6px", padding: "12px 24px 14px", whiteSpace: "nowrap", boxShadow: "0 10px 18px rgba(0,0,0,.28)", fontFamily: "Montserrat", fontWeight: 900, fontSize: 32, color: "#14213D" }}>
     <span style={{ background: "#D3122E", color: "#fff", borderRadius: 10, padding: "2px 14px", marginRight: 12 }}>PROMO</span>{isi}
   </div>
 );
 export const PromoTerbang: React.FC<{ f: number }> = ({ f }) => (
   <AbsoluteFill>
-    {Array.from({ length: 34 }, (_, i) => {
-      const m = 4 + i * 3.1, u = (f - m) / 24; if (u < 0 || u > 1) return null;
-      const r = random(`c${i}`), q = random(`q${i}`), x = -40 + 720 * u + 60 * (q - 0.5), y = 860 - 300 * Math.sin(Math.PI * u) - 240 * r + 160 * u;
+    {Array.from({ length: 26 }, (_, i) => {
+      const m = i * 1.9, u = (f - m) / 34; if (u < 0 || u > 1) return null;
+      const r = random(`c${i}`), q = random(`q${i}`), x = 130 + 470 * u + 60 * (q - 0.5), y = 1130 - (300 + 200 * r) * Math.sin(Math.PI * u) - 120 * u;
       return <div key={i} style={{ position: "absolute", left: x, top: y, transform: `scale(${interpolate(u, [0, 0.2, 0.85, 1], [0.3, 1, 1, 0.5], jepit)}) rotate(${-10 + 20 * q}deg)`, opacity: interpolate(u, [0.88, 1], [1, 0], jepit) }}><Chat isi={["Bu!", "DP ringan", "Hari ini!", "Diskon, Bu", "Ready!"][i % 5]} /></div>;
     })}
   </AbsoluteFill>
@@ -139,7 +138,6 @@ export const Ledakan: React.FC<{ f: number; x: number; y: number; s?: number }> 
   const u = f / 26, k = Easing.out(Easing.cubic)(Math.min(1, f / 7)), duri = (n: number, a: number, b: number, g: string) => Array.from({ length: n * 2 }, (_, i) => { const t = (Math.PI * i) / n, r = (i % 2 ? b : a) * (0.86 + 0.28 * random(`${g}${i}`)); return `${i ? "L" : "M"}${Math.cos(t) * r} ${Math.sin(t) * r}`; }).join("") + "Z";
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{ background: "#fff", opacity: f < 5 ? 0.9 - 0.18 * f : 0 }} />
       <svg width={1080} height={1920} style={{ position: "absolute", opacity: interpolate(u, [0.55, 1], [1, 0], jepit) }}>
         <g transform={`translate(${x} ${y}) scale(${s * k * (1 + 0.25 * u)})`}>
           <path d={duri(13, 400, 235, "a")} fill="#E8301E" stroke="#111318" strokeWidth={12} /><path d={duri(12, 300, 180, "b")} fill="#FF9B1F" /><path d={duri(11, 200, 120, "c")} fill="#FFE45C" />
@@ -157,7 +155,7 @@ export const Kalender: React.FC<{ f: number }> = ({ f }) => {
   const muka = (k: number) => (<><div style={{ background: "#D3122E", color: "#fff", fontSize: 56, padding: "12px 0 16px", borderRadius: "20px 20px 0 0" }}>{H[k]}</div><div style={{ fontSize: 210, lineHeight: 1.12, color: "#14213D" }}>{k + 1}</div></>);
   const kotak: React.CSSProperties = { position: "absolute", inset: 0, background: "#fff", borderRadius: 24, textAlign: "center", fontFamily: "Anton", boxShadow: "0 16px 30px rgba(0,0,0,.3)" };
   return (
-    <div style={{ position: "absolute", left: 590, top: 400, width: 330, height: 352, transform: `scale(${pop(f, 7)}) rotate(5deg)` }}>
+    <div style={{ position: "absolute", left: 560, top: 640, width: 330, height: 352, transform: `scale(${0.95 * pop(f, 7)}) rotate(5deg)` }}>
       <div style={{ ...kotak, top: 16, left: 12, background: "#D9DDE6" }} /><div style={kotak}>{muka(Math.min(6, i + (f / 4 < 6 ? 1 : 0)))}</div>
       {f / 4 < 6 ? <div style={{ ...kotak, transform: `translate(${190 * u * u}px, ${-240 * u}px) rotate(${50 * u}deg)`, opacity: 1 - u * 0.8 }}>{muka(i)}</div> : null}
     </div>
@@ -165,8 +163,8 @@ export const Kalender: React.FC<{ f: number }> = ({ f }) => {
 };
 
 export const Hitungan: React.FC<{ n: number }> = ({ n }) => (
-  <div style={{ position: "absolute", top: 372, left: 60, right: 120, textAlign: "center", fontFamily: "Anton", lineHeight: 1 }}>
-    <div style={{ fontSize: 74, color: "#fff", ...garis(18) }}>DITOLAK</div><div style={{ fontSize: 190, color: "#FF4B3E", ...garis(28) }}>{n}<span style={{ fontSize: 95 }}>x</span></div>
+  <div style={{ position: "absolute", top: 590, left: 60, right: 60, textAlign: "center", fontFamily: "Anton", lineHeight: 1 }}>
+    <div style={{ fontSize: 60, color: "#fff", ...garis(16) }}>DITOLAK</div><div style={{ fontSize: 150, color: "#FF4B3E", ...garis(28) }}>{n}<span style={{ fontSize: 80 }}>x</span></div>
   </div>
 );
 
@@ -192,4 +190,18 @@ export const Penutup: React.FC<{ f: number }> = ({ f }) => (
       {[["1000 APA", 7, "#7DB4FF"], ["lawan", 14, "#fff"], ["1000 APA?", 20, "#FF8DBB"]].map(([t, m, c], i) => (<div key={i} style={{ fontSize: i === 1 ? 96 : 208, color: c as string, ...garis(i === 1 ? 20 : 30), transform: `scale(${pop(f - (m as number), 9)})` }}>{t}</div>))}
     </div>
   </AbsoluteFill>
+);
+
+/** Subtitle di ruang kosong di atas kepala tokoh. Kata di antara *bintang* berwarna kuning. */
+export const Subtitle: React.FC<{ teks: string; skala?: number; bawah?: boolean }> = ({ teks, skala = 1, bawah }) => (
+  <div style={{ position: "absolute", left: 70, right: 130, top: bawah ? 1290 : 335, height: 230, display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <div style={{ fontFamily: "Montserrat", fontWeight: 900, fontSize: 82, lineHeight: 1.08, textAlign: "center", color: "#fff", letterSpacing: -1, ...garis(18), filter: "drop-shadow(0 8px 10px rgba(0,0,0,.45))", transform: `scale(${skala})` }}>
+      {teks.split("*").map((x, i) => (<span key={i} style={{ color: i % 2 ? "#FFD52E" : "#fff" }}>{x}</span>))}
+    </div>
+  </div>
+);
+
+/** Jawaban dari balik pintu. */
+export const Tolak: React.FC<{ f: number }> = ({ f }) => (
+  <div style={{ position: "absolute", left: 560, top: 700, transform: `scale(${pop(f)}) rotate(4deg)`, transformOrigin: "80% 100%", background: "#fff", border: "8px solid #14213D", borderRadius: "40px 40px 6px 40px", padding: "14px 40px 20px", fontFamily: "Anton", fontSize: 92, color: "#D3122E" }}>NGGAK!</div>
 );

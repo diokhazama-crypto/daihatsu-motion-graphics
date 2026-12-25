@@ -49,20 +49,22 @@ def lerp(a, b, u): return a+(b-a)*u
 def sembunyi(G, y): [setattr(o, 'hide_render', y) for o in (G, *G.children_recursive)]
 
 # ---------------------------------------------------------------- pandangan
+LARI_S = lambda T, p, i: ps(T, 'teriak', **lari(p, 'kepal' if i % 2 else None), mata='lebar', alis=0)
+LARI_E = lambda T, p, i: ps(T, 'teriak' if i % 2 else 'tawa', **lari(p, 'kepal' if i % 2 else None), mata='lebar' if i % 2 else 'senang', alis=.4)
 def p1():
-    set_adegan('lapangan'); kamera(3.0, 46, 9, d=24, y=5, fok=(0, 2, 1.5), f=16)
+    set_adegan('arena', dx=3.3, dy=20, s=2.1); kamera(3.0, 46, 9, d=24, y=5, fok=(0, 2, 1.5), f=16)
     if not tokoh_(): return
-    Q = pustaka('s', None), pustaka('e', None); R = random.Random(1); L = []
+    Q = pustaka('s', LARI_S, 8), pustaka('e', LARI_E, 8); R = random.Random(1); L = []
     for sg, P, nj in ((-1, Q[0], 5), (1, Q[1], 6)):
-        for b in range(40):
+        for b in range(19):
             for k in range(25):
                 x, y = .75+1.28*k+R.uniform(-.25, .25)+.5*(b % 2), -2.2+1.45*b+R.uniform(-.25, .25)
-                if x < 3.6+(y+19)*.38: L.append((sg, x, y, R.randrange(nj), R.randrange(4), R.uniform(-6, 6), tiruan(P[0, 0], (0, 0, 0), 0), P))
+                if x < 3.6+(y+19)*.38: L.append((sg, x, y, R.randrange(nj), R.randrange(8), R.uniform(-6, 6), tiruan(P[0, 0], (0, 0, 0), 0), P))
     def g(t):
-        for sg, x, y, j, f, dr, o, P in L: o.instance_collection = P[j, (f+int(t*8)) % 4]; o.location = (sg*(x+max(0, 2.9-t)*.95), y, 0); o.rotation_euler[2] = math.radians(-sg*(26+dr))
+        for sg, x, y, j, f, dr, o, P in L: o.instance_collection = P[j, (f+int(t*15+.01)) % 8]; o.location = (sg*(x+max(0, 2.9-t)*.95), y, 0); o.rotation_euler[2] = math.radians(-sg*(26+dr))
     return g
 def p2():
-    set_adegan('lapangan'); jauh(3, 57, 2.65)
+    set_adegan('arena'); jauh(3, 57, 2.65)
     if not tokoh_(): return
     A, B = D(-1.0, -.3, 58), E('rol', 1.0, -.3, -58); L = [(SL(i, -1.75-(i % 2)*.55, 1.0+1.0*i, 45), 0, i) for i in range(3)]+[(E(GAYA_E[i], 1.75+(i % 2)*.55, 1.0+1.0*i, -45), 1, i) for i in range(3)]
     def g(t):
@@ -72,7 +74,7 @@ def p2():
         for T, e, i in L: main(T, t, i+2+e*3, (0, dict(PG, v='cemberut', mata='judes', alis=.8) if e else dict(v='datar', mata='sipit', alis=.7, ki=(-.32, -.16, .80), ka=(.32, -.16, .80)), 1), (3.9+.1*i, dict(PG, v='teriak', mata='judes', alis=1, condong=(8, 0, 0)) if e else dict(v='teriak', mata='sipit', alis=.8, ki=(-.44, -.12, 1.40), ka=(.32, -.16, .80), condong=(8, 0, 0)), .4))
     return g
 def p3():
-    set_adegan('pasar'); jauh(3)
+    set_adegan('arena', dx=2.2, satu=('ayla', (-3.4, 5.2, 0), -38)); jauh(3)
     if not tokoh_(): return
     A, B = D(-1.12, -.6, 10), E('rol', .56, -.4, -16); tas(B.badan, TK, 60, .82); H = papan_harga(A.G, (0, -.5, .8), (0, 0, 0), ('HARGA', 'Rp 200 JT')); U = uang(B.badan, (.6, -.36, 1), (0, 0, 0), .88)
     def g(t):
@@ -86,7 +88,7 @@ def p3():
              (8.85, {**TASKI, **w, 'v': 'sinis' if t < 9.15 else ('senyum', 'o', 'senyum', 'tawa') if t < 9.95 else 'tawa', 'mata': 'sipit' if t < 9.95 else 'senang', 'alis': .2, 'naik': 3, 'condong': (-3, 4*S(t*4), 0), 'kepala_rot': (-4, 7*S(t*4), -8)}, .4))
     return g
 def p4():
-    set_adegan('pasar'); jauh(5)
+    set_adegan('arena', dx=2.2, satu=('ayla', (-3.4, 5.2, 0), -38)); jauh(5)
     if not tokoh_(): return
     L = [(E(g_, x, y, 0), i) for i, (g_, x, y) in enumerate((('rol', 0, -.35), ('bergo', -1.02, .45), ('keriting', 1.02, .45), ('cepol', -.55, 1.6), ('pashmina', .58, 1.6), ('senam', 1.72, 1.8), ('cepol', -1.72, 1.8)))]; A = [(D(), 0, -1.62, -1.55, 66), (SL(0), 1, 1.64, -1.50, -66), (SL(1), 2, -2.35, -.35, 60), (SL(2), 3, 2.38, -.35, -60)]
     def g(t):
@@ -119,10 +121,10 @@ def ramai(emak, set_):
         for T, i in L: main(T, t, i, (0, RIANG(i, 1), 1)); isinstance(T, Haris) and None
     return g
 def p6(): return ramai(True, 'depan')
-def p8(): return ramai(True, 'lapangan')
-def p11(): return ramai(False, 'lapangan')
+def p8(): return ramai(True, 'arena')
+def p11(): return ramai(False, 'arena')
 def p7():
-    set_adegan('lapangan'); jauh(5)
+    set_adegan('arena', dx=3.6); jauh(5)
     if not tokoh_(): return
     A = [(D(-1.0, -1.0, 34), 0)]+[(SL(i, *p, 34), i+1) for i, p in enumerate(((-1.95, .0), (-.80, .55), (-1.85, 1.6)))]; HA = [pegang_hp(T) for T, _ in A]; B = [(E(g_, *p, -34), i+4) for i, (g_, p) in enumerate((('rol', (1.10, -.8)), ('bergo', (2.0, .3)), ('keriting', (.95, .85)), ('cepol', (1.95, 1.8))))]; HB = [pegang_hp(T) for T, _ in B]
     H = hp_besar(None, (0, 0, -9), (6, 0, 0), 1); R = random.Random(5); L = []
@@ -179,14 +181,14 @@ def p12():
              (b, lambda t: dict(v='teriak', mata='lebar', alis=-1, naik=5, keringat=3, ki=(-.50, -.22, 1.28+.10*q), ka=(.50, -.22, 1.24-.10*q), siku_ki=(-1, .1, -.5), siku_ka=(1, .1, -.5), bentuk_ki='buka', bentuk_ka='buka', kaki_ki=(-.16, -.16*q, .05), kaki_ka=(.16, .16*q, .05), kepala_rot=(0, 26, 0)), .35))
     return g
 def p13():
-    set_adegan('lapangan'); jauh(3)
+    set_adegan('arena', dx=3.4, dy=3); jauh(3)
     if not tokoh_(): return
     B = E('rol', -.15, -1.0, 0); PI = piala_panci(B.badan, (.66, -.20, 1.42), .95); L = [(E(g_, *p, 0), i+1) for i, (g_, p) in enumerate((('bergo', (-1.35, -.1)), ('keriting', (1.75, .1)), ('cepol', (-.75, 1.2)), ('pashmina', (.55, 1.4)), ('senam', (-2.0, 1.5))))]
     def g(t):
         h = 1.36+.06*S(t*7); PI.location = (.66, -.20, h+.06); rot_(PI, (0, 5*S(t*7), 0)); main(B, t, 0, (0, lambda t: {**sorak(t*1.6, .7), 'v': 'tawa', 'mata': 'senang', 'naik': 3, 'ki': (-.42, -.10, 1.42), 'ka': (.60, -.18, h), 'siku_ka': (1, .1, -.6), 'jempol_ka': (-1, -.3, .2), 'kepala_rot': (0, -5, 0), 'bentuk_ki': 'kepal'}, 1)); [main(T, t, i, (0, RIANG(i), 1)) for T, i in L]
     return g
 def p14():
-    set_adegan('lapangan', spanduk=False); jauh(8, 50, 2.55, fok=(0, 0, 1.8), f=4)
+    set_adegan('arena', dx=3.4, dy=9, umbul=False); jauh(8, 50, 2.55, fok=(0, 0, 1.8), f=4)
     if not tokoh_(): return
     from mathutils import Quaternion; n = 9; L = []
     for i in range(n): p = (-1.45+.44*i, -1.5+1.05*i, -24); T = D(*p) if i == 0 else SL(i, *p); L.append(T); T.G.rotation_mode = 'QUATERNION'; T.dasar = Quaternion((0, 0, 1), math.radians(-24))
@@ -196,7 +198,7 @@ def p14():
             main(T, t, i, (0, dict(LESU, mata='sipit'), 1), (a-.25, lambda t: dict(v='nganga', mata='lebar' if i % 2 else 'rapat', alis=-1, naik=4, ki=(-.46, -.16, 1.10+.10*S(t*15)), ka=(.46, -.16, 1.10-.10*S(t*15)), bentuk_ki='buka', bentuk_ka='buka'), .3))
     return g
 def p15():
-    set_adegan('lapangan', mobil=True, spanduk=False); jauh(6, f=4)
+    set_adegan('arena', dx=3.2, dy=14, s=1.35, baris=3, umbul=False); jauh(6, f=4)
     if not tokoh_(): return
     A, B = D(-1.05, -.9, 18), E('rol', .85, -.8, -14); tas(B.badan, (.345, -.115, .645), -60, .82); TS = dict(ka=(.34, -.10, .66), siku_ka=(1, .25, .1))
     def g(t):
@@ -204,7 +206,7 @@ def p15():
         main(B, t, 1, (0, {**TS, 'v': 'senyum', 'mata': 'sipit', 'ki': (-.285, -.10, .80), 'siku_ki': (-1, .45, 0), 'kepala_rot': (0, 0, -8)}, 1), (60.55, {**TS, 'v': ('senyum', 'o', 'tawa', 'monyong'), 'mata': 'buka', 'naik': 2, 'ki': (-.36, -.32, 1.0), 'siku_ki': (-1, .3, -.3), 'bentuk_ki': 'buka', 'jempol_ki': (0, 0, 1), 'kepala_rot': (0, 4, -10)}, .5), (61.3, lambda t: {**TS, 'v': ('senyum', 'o', 'tawa') if t < 62.45 else 'tawa', 'mata': 'sipit' if t < 62.4 else 'senang', 'naik': 3, 'ki': (-.58+.03*S(t*5), .06, 1.42), 'siku_ki': (-1, .3, -.3), 'bentuk_ki': 'tunjuk', 'jempol_ki': (0, -.6, .8), 'kepala_rot': (-3, 6, -10), 'condong': (-4, 0, 0)}, .5))
     return g
 def p16():
-    set_adegan('lapangan', mobil=True, spanduk=False); jauh(6, f=4)
+    set_adegan('arena', dx=3.2, dy=14, s=1.35, baris=3, umbul=False); jauh(6, f=4)
     if not tokoh_(): return
     L = [(D(0, -.45, 0) if i == 0 else SL(i-1, *p, -5*p[0]), i) for i, p in enumerate(((0, -.45), (-1.25, .1), (1.25, .1), (-.68, 1.35), (.70, 1.35), (-2.05, 1.6), (2.05, 1.6)))]; B = E('rol', -9, -1.75, 90-14); GL = empty((-9, -1.75, .31)); G2 = galon(GL, (0, 0, 0), 1.5, True); BK = 65.22
     def g(t):

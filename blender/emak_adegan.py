@@ -121,13 +121,13 @@ def lapangan(mobil=False, spanduk=True):
     for q, (y, z) in enumerate(((7, 7.0), (11, 8.2))):
         P = [Vector((-9+18*i/30, y, z-.9*S(pi*(i % 15)/15))) for i in range(31)]; selang(P, [.015]*31, mat('#3A3D47', .6), None, 4); [mesh([p+Vector((-.24, 0, 0)), p+Vector((.24, 0, 0)), p+Vector((0, .04, -.55))], [(0, 1, 2)], mat(('#D3222F', '#F0A020', '#2E9B5B', '#2F6FD0', '#E2447F')[i % 5], .8)) for i, p in enumerate(P) if i % 15]
     if mobil: barisan_mobil()
-def barisan_mobil():
+def barisan_mobil(baris=9):
     from mobil_ayla import ayla; from mobil_sigra import sigra; from mobil_granmax import granmax
     ada = set(bpy.data.objects); L = [ayla((0, 0, 0), 0, 1), sigra((0, 0, 0), 0, 1), granmax((0, 0, 0), 0, 1)]; C_ = []
     for G in L:
         c = bpy.data.collections.new('mobil'); q = [G]+list(G.children_recursive); [(c.objects.link(o), [k.objects.unlink(o) for k in list(o.users_collection) if k is not c]) for o in q]; C_.append(c)
     n = 0
-    for b in range(9):
+    for b in range(baris):
         for k in range(7):
             o = bpy.data.objects.new('i', None); o.instance_type = 'COLLECTION'; o.instance_collection = C_[(k+b) % 3]; bpy.context.scene.collection.objects.link(o); o.location = (-9.6+3.2*k+(.0 if b % 2 else 0), 4.6+5.6*b, 0); o.rotation_euler[2] = math.radians(-90-24); o.scale = (1.38,)*3; n += 1
 def jalan_pintu(warna='#2E8B57', no='12'):
@@ -140,13 +140,30 @@ def cahaya_lapangan(): PS.cahaya_pasar(); bpy.context.scene.view_settings.exposu
 def set_adegan(n, **k):
     """latar + cahaya; pada lapis tokoh: hanya cahaya dan lantai penangkap bayangan"""
     luar = n in ('lapangan', 'teras')
-    if not tokoh_(): dict(lapangan=lapangan, teras=jalan_pintu, pasar=lambda: PS.pasar(False, False), depan=depan_, kantor=marketing)[n](**k)
-    dict(lapangan=cahaya_lapangan, teras=cahaya_lapangan, pasar=PS.cahaya_pasar, depan=cahaya_depan, kantor=lambda: (cahaya_marketing(), cahaya_()))[n]()
+    if not tokoh_(): dict(lapangan=lapangan, arena=arena, teras=jalan_pintu, pasar=lambda: PS.pasar(False, False), depan=depan_, kantor=marketing)[n](**k)
+    dict(lapangan=cahaya_lapangan, arena=cahaya_depan, teras=cahaya_lapangan, pasar=PS.cahaya_pasar, depan=cahaya_depan, kantor=lambda: (cahaya_marketing(), cahaya_()))[n]()
     if n == 'kantor': bpy.context.scene.view_settings.exposure = -.22
-    if n == 'depan': bpy.context.scene.view_settings.exposure = -.10
+    if n in ('depan', 'arena'): bpy.context.scene.view_settings.exposure = -.10
     if tokoh_(): bidang(-60, 60, -30, 60, .002, mat('#A89A88', .9)).is_shadow_catcher = True
 def depan_():
     import ruang; ruang.depan(False); from mobil_sigra import sigra; sigra((.55, 2.6, .03), -24, 1.38)
+def arena(dx=3.3, dy=5, s=1, baris=0, satu=None, umbul=True):
+    """halaman dealer yang luas untuk pertandingan: gedung digeser mundur, lantai paving, umbul-umbul; baris = jumlah baris mobil, satu = (jenis, posisi, arah)"""
+    import ruang; ruang.depan(False); bpy.context.view_layer.update()
+    for o in [o for o in bpy.data.objects if o.parent is None]:
+        if o.type == 'MESH' and not o.children:
+            q = [o.matrix_world @ Vector(c) for c in o.bound_box]
+            if max(c.z for c in q) < .2 and min(c.y for c in q) < 3: bpy.data.objects.remove(o); continue
+        o.location = (o.location.x*s+dx*s, o.location.y*s+dy, o.location.z*s); o.scale = tuple(c*s for c in o.scale)
+        if o.type == 'LIGHT': o.data.energy *= s*s
+    m = bpy.data.materials.new('paving'); m.use_nodes = True; t = m.node_tree; N = t.nodes.new; b = t.nodes['Principled BSDF'].inputs; g, k, n, c = N('ShaderNodeTexCoord'), N('ShaderNodeTexBrick'), N('ShaderNodeTexNoise'), N('ShaderNodeMix')
+    k.inputs['Color1'].default_value, k.inputs['Color2'].default_value, k.inputs['Mortar'].default_value = [(*lin(h), 1) for h in ('#B9B4AB', '#A6A29B', '#7F7C77')]; k.inputs['Scale'].default_value = 1; k.inputs['Mortar Size'].default_value = .012; k.inputs['Brick Width'].default_value = .9; k.inputs['Row Height'].default_value = .45; n.inputs['Scale'].default_value = .35
+    t.links.new(g.outputs['Object'], k.inputs['Vector']); t.links.new(g.outputs['Object'], n.inputs['Vector']); c.data_type = 'RGBA'; c.blend_type = 'MULTIPLY'; c.inputs[0].default_value = .22; t.links.new(k.outputs['Color'], c.inputs[6]); t.links.new(n.outputs[0], c.inputs[7]); t.links.new(c.outputs[2], b['Base Color']); b['Roughness'].default_value = .85; bidang(-70, 70, -30, 7*s+dy, .001, m)
+    if umbul:
+        for y, z in ((4.5, 6.9), (8, 8.2)):
+            P = [Vector((-9+18*i/30, y, z-.9*S(pi*(i % 15)/15))) for i in range(31)]; selang(P, [.015]*31, mat('#3A3D47', .6), None, 4); [mesh([p+Vector((-.24, 0, 0)), p+Vector((.24, 0, 0)), p+Vector((0, .04, -.55))], [(0, 1, 2)], mat(('#D3222F', '#F0A020', '#2E9B5B', '#2F6FD0', '#E2447F')[i % 5], .8)) for i, p in enumerate(P) if i % 15]
+    if baris: barisan_mobil(baris)
+    if satu: from grogot import unit; unit(satu[0], satu[1], satu[2], 1.38)
 def kamera(z=1.98, lens=84, el=2.5, x=0, d=13, fok=(0, -.5, 2.0), f=1.2, y=0): kam((x, y, z), lens, el, d=d, fok=fok, f=f)
 
 # ---------------------------------------------------------------- kerumunan
@@ -164,7 +181,7 @@ def buang(T): [bpy.data.objects.remove(o) for o in list(T.G.children_recursive)+
 def tiruan(c, loc, rot, s=K): o = bpy.data.objects.new('i', None); o.instance_type = 'COLLECTION'; o.instance_collection = c; bpy.context.scene.collection.objects.link(o); o.location = loc; o.rotation_euler[2] = math.radians(rot); o.scale = (s,)*3; return o
 def pustaka(sisi, posef, fase=4, jenis=None):
     """{(jenis, fase): koleksi}"""
-    P = {}; import tempfile; simpan = os.path.join(tempfile.gettempdir(), f'pustaka_emak_{sisi}.blend')
+    P = {}; import tempfile; simpan = os.path.join(tempfile.gettempdir(), f'pustaka_emak_{sisi}{fase}.blend')
     if os.path.exists(simpan) and not jenis:  # membangunnya beberapa menit; hapus berkas ini kalau tokoh atau pose lari berubah
         with bpy.data.libraries.load(simpan) as (a, b): b.collections = [c for c in a.collections if c.startswith('kr_')]
         for c in b.collections: _, i, f = c.name.split('.')[0].split('_'); P[int(i), int(f)] = c

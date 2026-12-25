@@ -95,27 +95,26 @@ def krik(): t = T(.5); return nada(t, 4300)*(np.sin(2*np.pi*38*t) > 0)*(np.sin(2
 
 def efek():
     B = np.zeros((L, 2)); p = lambda s, x, g=1, q=0: taruh(B, s, x, g, q)
-    p(0, lari(2.5), .8); p(.1, sorak(2.2, False), .35, -.6); p(.15, sorak(2.2), .35, .6); p(2.46, petir(), .9); p(3.35, petir(), .6)
+    p(0, lari(2.5), .8); p(.1, sorak(2.2, False), .35, -.6); p(.15, sorak(2.2), .35, .6); p(2.95, petir(), .7); p(3.75, petir(), .5)
     for r in W['ronde']: p(r['mulai']/30-.05, gebrak(), .6); p(r['selesai']/30-.12, wus(), .45)
-    p(6.42, wus(.2), .5); p(7.2, ting(1046), .5); p(8.24, wus(.25), .5); p(9.18, ting(1568), .4); p(9.96, boing(), .5); p(10.9, wus(.3), .5); p(11.9, wus(.5, 300, 3500), 1.0); p(12.28, gebrak(), .6); p(12.6, lari(2.0), .8)
+    p(6.42, wus(.2), .5); p(7.2, ting(1046), .5); p(8.24, wus(.25), .5); p(9.18, ting(1568), .4); p(9.96, boing(), .5); p(10.9, wus(.3), .5); p(11.15, wus(.6, 300, 3500), .9); p(12.35, lari(1.6), .8)
     for s, e in ((14.72, 1), (25.4, 1), (34.6, 1), (44.1, 0), (55.5, 1)): p(s, sorak(1.35, bool(e)), .8 if e else .9); p(s+.02, ting(1318), .6); p(s, gebrak(), .4)
     for i in range(6): p(18.3+.62*i, wus(.3, 900, 6000), .28, .5-.2*i)
     for i in range(12): p(18.4+.33*i, saring(R.standard_normal(700), 2500, 'high')*np.exp(-np.arange(700)/90), .22, .35)                 # kuaci
     for s in (20.25, 21.02, 21.7): p(s, pop(700), .5)
-    p(22.4, pop(), .35); p(22.75, berkilau(), .6); p(23.3, gores(), .5); p(23.5, motor(1.5), .6, .5); p(24.75, klakson(), .8, .3); p(24.95, klakson(), .8, .3)
+    p(22.4, pop(), .35); p(22.75, berkilau(), .6); p(22.75, motor(1.4), .6, .5); p(23.5, klakson(), .7, .3); p(23.7, klakson(), .7, .3); p(23.95, wus(.3), .5); p(24.4, boing(), .4); p(24.55, motor(1.0), .6, -.4)
     for i in range(15): p(28.75+.115*i, wus(.16, 900, 7000), .28, R.uniform(-.8, .8)); p(28.8+.115*i, pop(R.uniform(600, 1000)), .22, R.uniform(-.8, .8))
     for i in range(40): p(30.6+.06*i, pop(R.uniform(420, 1300)), .16+.004*i, R.uniform(-.9, .9))
-    p(33.1, getar(.72), .9); p(33.84, ledak(), 1.0); p(34.0, ledak(), .5, -.5); p(34.12, ledak(), .5, .5)
-    p(38.7, ketuk(), .9); p(38.82, pintu(), .9); p(39.3, wus(.25), .5); [p(39.35+.13*i, saring(R.standard_normal(1600), [1200, 6000], 'band')*np.exp(-np.arange(1600)/350), .35) for i in range(7)]
-    s, d = 40.35, .34
-    while s < 41.75: p(s, ketuk(), .6); p(s+min(.1, d*.4), pintu(), .75, R.uniform(-.5, .5)); s += d; d = max(.055, d*.8)
-    p(41.8, ting(1760), .7); p(42.5, boing(), .3); p(43.7, ting(2093), .6)
-    for s in (48.6, 49.75, 51.1): p(s, wus(.35), .6); p(s+.12, boing(), .35)
-    p(51.5, glek(), .8); p(51.66, glek(), .6); p(51.8, glek(), .5); p(52.75, gebrak(), .8); p(53.0, gebrak(), .5); p(54.55, gores(), .5); p(54.7, wus(.45, 300, 4000), .9); p(55.02, sorak(.45), .4)
+    p(33.1, getar(.88), .9); p(33.98, ledak(), .85); p(34.12, ledak(), .4, -.5); p(34.24, ledak(), .4, .5)
+    p(37.6, ketuk(), .7); p(38.38, pintu(), .8); p(39.15, wus(.4), .5); [p(39.35+.13*i, saring(R.standard_normal(1600), [1200, 6000], 'band')*np.exp(-np.arange(1600)/350), .35) for i in range(7)]
+    for i in range(3): p(40.42+.52*i, ketuk(), .6); p(40.55+.52*i, pintu(), .7, .3)
+    for i in range(18): p(40.62+.082*i, pop(500+45*i), .16)
+    p(42.12, ting(1760), .7); p(42.5, boing(), .3); p(43.7, ting(2093), .6)
+    for s in (47.75, 49.2, 50.6): p(s, wus(.35), .6); p(s+.12, boing(), .35)
+    p(51.2, glek(), .7); p(51.4, glek(), .6); p(51.6, glek(), .5); p(52.6, lari(.7), .8); p(53.3, gebrak(), .8); p(54.35, wus(.6, 300, 4000), .9); p(54.85, sorak(.5), .4)
     for s, q in ((55.75, -.4), (56.3, .5), (56.85, 0)): p(s, kembang_api(), .55, q)
-    s, d = 57.5, .13
-    while s < 58.85: p(s, ketuk(), .75, (s-58.1)*1.1); s += d; d = max(.045, d*.93)
-    p(58.8, gebrak(), .9); p(59.05, krik(), .7, .4); p(61.8, berkilau(), .8); [p(62.05+.14*i, pop(700+130*i), .35) for i in range(4)]; p(62.35, sorak(.75, False), .7)
+    for i in range(9): p(57.77+.115*i, gebrak() if i > 5 else ketuk(), .6, .5-.12*i)
+    p(59.05, krik(), .7, .4); p(61.8, berkilau(), .8); [p(62.05+.14*i, pop(700+130*i), .35) for i in range(4)]; p(62.35, sorak(.75, False), .7)
     p(63, gemuruh(2.2), .8); p(63.0, sorak(2.2, False), .5); [p(63+KT*i, gebrak(), .35) for i in range(5)]
     p(65.17, gores(), 1.0); p(65.55, guling(2.0), .75, .2); p(67.55, wus(.3), .4); return B
 
