@@ -269,7 +269,7 @@ class Tokoh:
             def di(l): k = max(1, next((x for x, y in enumerate(L) if y >= l), n-1)); return P[k-1].lerp(P[k], (l-L[k-1])/(L[k]-L[k-1]))
             u = (Q[-1]-Q[-2]).normalized()
             if s.gaya == 'dio': a.append(selang([di(uj-.007), di(uj-.001)], [R[-1]+.0022]*2, mat('white', .6), s.badan)); [a.append(selang([di(uj-h), di(uj-h+.0022)], [R[-1]+.0012]*2, mat(g.get('lis', '#0F2759'), .7), s.badan)) for h in (.030, .036)]
-            if pj: a.append(selang([Q[-1]-u*.03, Q[-1]+u*.012], [R[-1]+.006]*2, mat('white', .55), s.badan))
+            if pj: a.append(selang([Q[-1]-u*.03, Q[-1]+u*.012], [R[-1]+.006]*2, mat(g.get('manset', 'white'), .55), s.badan))
             s.tangan(b, b-P[-3], jp, bt, sg)
         M = Matrix.Translation(Vector(pinggul)) @ s.badan.rotation_euler.to_matrix().to_4x4()
         for sg, f, ar in ((-1, kaki_ki, arah_ki), (1, kaki_ka, arah_ka)):
