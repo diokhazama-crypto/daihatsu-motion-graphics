@@ -23,7 +23,7 @@ def kepala_(az, el, o=0):
     """wajah membulat ramah: pipi penuh karena sering tersenyum, dagu lebar, hidung agak lebar"""
     a, e = math.radians(az), math.radians(el); x, y, z = S(a)*Co(e), -Co(a)*Co(e), S(e); p = 2.45; A = (az+180) % 360-180; B = abs(A)
     lebar = .912+.022*g1_(z+.36, .26)-.125*ss(-.42, -.95, z)
-    r = 1/((abs(x)/lebar)**p+(abs(y)/.95)**p+(abs(z)/1.11)**p)**(1/p)+.042*g1_(A, 18)*g1_(el+56, 13)
+    r = 1/((abs(x)/lebar)**p+(abs(y)/.95)**p+(abs(z)/1.12)**p)**(1/p)+.042*g1_(A, 18)*g1_(el+56, 13)
     if B < 70:
         r += .026*g1_(B-34, 13)*g1_(el+15, 10)                                                          # pipi
         r += .122*g1_(A, 5.8)*g1_(el+10, 4.9)+.050*g1_(A, 3.8)*g1_(el-1, 9)+.066*g1_(B-7.6, 3.1)*g1_(el+12, 3.3)     # hidung, cuping
