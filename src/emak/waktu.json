@@ -1,0 +1,442 @@
+{
+ "fps": 30,
+ "durasi": 2115,
+ "adegan": [
+  {
+   "no": 1,
+   "mulai": 0,
+   "nama": "Seribu lawan seribu"
+  },
+  {
+   "no": 2,
+   "mulai": 74,
+   "nama": "Adu tatap"
+  },
+  {
+   "no": 3,
+   "mulai": 131,
+   "nama": "Rp 200 JT"
+  },
+  {
+   "no": 4,
+   "mulai": 247,
+   "nama": "50.000"
+  },
+  {
+   "no": 5,
+   "mulai": 299,
+   "nama": "Dio panik"
+  },
+  {
+   "no": 6,
+   "mulai": 327,
+   "nama": "Balik badan"
+  },
+  {
+   "no": 7,
+   "mulai": 377,
+   "nama": "Sales mengejar"
+  },
+  {
+   "no": 8,
+   "mulai": 440,
+   "nama": "Skor 0-1"
+  },
+  {
+   "no": 9,
+   "mulai": 501,
+   "nama": "Mesin, jok, baut"
+  },
+  {
+   "no": 10,
+   "mulai": 670,
+   "nama": "Emak mengangguk"
+  },
+  {
+   "no": 11,
+   "mulai": 701,
+   "nama": "Ojek jemputan"
+  },
+  {
+   "no": 12,
+   "mulai": 761,
+   "nama": "Skor 0-2"
+  },
+  {
+   "no": 13,
+   "mulai": 794,
+   "nama": "Seribu promo"
+  },
+  {
+   "no": 14,
+   "mulai": 915,
+   "nama": "Selamat Pagi"
+  },
+  {
+   "no": 15,
+   "mulai": 992,
+   "nama": "HP meledak"
+  },
+  {
+   "no": 16,
+   "mulai": 1036,
+   "nama": "Skor 0-3"
+  },
+  {
+   "no": 17,
+   "mulai": 1082,
+   "nama": "Ngambek 7 hari"
+  },
+  {
+   "no": 18,
+   "mulai": 1209,
+   "nama": "Ditolak 1000 kali"
+  },
+  {
+   "no": 19,
+   "mulai": 1274,
+   "nama": "Follow up besok"
+  },
+  {
+   "no": 20,
+   "mulai": 1321,
+   "nama": "Skor 1-3"
+  },
+  {
+   "no": 21,
+   "mulai": 1377,
+   "nama": "Karpet, payung"
+  },
+  {
+   "no": 22,
+   "mulai": 1516,
+   "nama": "Galon kantor"
+  },
+  {
+   "no": 23,
+   "mulai": 1582,
+   "nama": "SPV Galak digotong"
+  },
+  {
+   "no": 24,
+   "mulai": 1664,
+   "nama": "Juara, skor 1-4"
+  },
+  {
+   "no": 25,
+   "mulai": 1718,
+   "nama": "Domino"
+  },
+  {
+   "no": 26,
+   "mulai": 1771,
+   "nama": "Seribu unit"
+  },
+  {
+   "no": 27,
+   "mulai": 1890,
+   "nama": "Joget, gempa"
+  },
+  {
+   "no": 28,
+   "mulai": 1956,
+   "nama": "Tanya suami dulu"
+  },
+  {
+   "no": 29,
+   "mulai": 2026,
+   "nama": "Berikutnya"
+  }
+ ],
+ "sub": [
+  [
+   0,
+   45,
+   "Seribu *sales* lawan"
+  ],
+  [
+   45,
+   73,
+   "seribu *emak-emak*"
+  ],
+  [
+   74,
+   99,
+   "*Lima ronde*,"
+  ],
+  [
+   99,
+   126,
+   "siapa yang *menang?*"
+  ],
+  [
+   192,
+   216,
+   "Sales bilang,"
+  ],
+  [
+   216,
+   247,
+   "*200 juta*, Bu"
+  ],
+  [
+   247,
+   275,
+   "Emak-emak jawab,"
+  ],
+  [
+   275,
+   298,
+   "*50 ribu*"
+  ],
+  [
+   299,
+   326,
+   "*Nggak bisa*, Bu!"
+  ],
+  [
+   327,
+   375,
+   "Emak-emak langsung *balik badan*"
+  ],
+  [
+   377,
+   409,
+   "Seribu sales *panik*"
+  ],
+  [
+   410,
+   439,
+   "\"Bu, Bu, *sini dulu*, Bu!\""
+  ],
+  [
+   440,
+   482,
+   "*1-0*, emak-emak"
+  ],
+  [
+   545,
+   578,
+   "Sales menjelaskan mobil"
+  ],
+  [
+   578,
+   604,
+   "*tiga jam*"
+  ],
+  [
+   607,
+   629,
+   "*Mesinnya*,"
+  ],
+  [
+   629,
+   648,
+   "*joknya*,"
+  ],
+  [
+   648,
+   669,
+   "sampai *bautnya*"
+  ],
+  [
+   670,
+   700,
+   "Emak-emak *mengangguk*"
+  ],
+  [
+   701,
+   759,
+   "\"Oh, saya cuma nunggu *jemputan*\""
+  ],
+  [
+   761,
+   789,
+   "*2-0*"
+  ],
+  [
+   861,
+   914,
+   "Sales mengirim *seribu promo*"
+  ],
+  [
+   915,
+   945,
+   "Emak-emak membalas"
+  ],
+  [
+   945,
+   992,
+   "*sejuta stiker* Selamat Pagi"
+  ],
+  [
+   992,
+   1035,
+   "HP sales *meledak semua*"
+  ],
+  [
+   1036,
+   1070,
+   "*3-0*"
+  ],
+  [
+   1142,
+   1176,
+   "Emak-emak ditolak *sekali*,"
+  ],
+  [
+   1177,
+   1208,
+   "langsung *ngambek seminggu*"
+  ],
+  [
+   1209,
+   1254,
+   "Sales ditolak *seribu kali*,"
+  ],
+  [
+   1256,
+   1274,
+   "masih bilang"
+  ],
+  [
+   1274,
+   1320,
+   "\"Siap, Bu, saya *follow up* besok\""
+  ],
+  [
+   1321,
+   1370,
+   "Sales menang, *3-1*"
+  ],
+  [
+   1430,
+   1476,
+   "Minta *karpet*, dikasih"
+  ],
+  [
+   1477,
+   1515,
+   "Minta *payung*, dikasih"
+  ],
+  [
+   1516,
+   1552,
+   "Minta *galon kantor*,"
+  ],
+  [
+   1553,
+   1581,
+   "*ikut diangkut*"
+  ],
+  [
+   1582,
+   1637,
+   "*SPV Galak* dateng mau marah,"
+  ],
+  [
+   1638,
+   1664,
+   "*ikut diangkut* juga"
+  ],
+  [
+   1664,
+   1714,
+   "*4-1*, emak-emak *juara*"
+  ],
+  [
+   1722,
+   1768,
+   "Seribu sales *tumbang*"
+  ],
+  [
+   1771,
+   1820,
+   "Tiba-tiba emak-emak berkata,"
+  ],
+  [
+   1822,
+   1876,
+   "\"Ya sudah, saya ambil *seribu unit*\""
+  ],
+  [
+   1891,
+   1926,
+   "Seribu sales *joget*,"
+  ],
+  [
+   1926,
+   1953,
+   "satu kota *gempa*"
+  ],
+  [
+   1960,
+   2022,
+   "\"Tapi saya *tanya suami* dulu, ya\""
+  ]
+ ],
+ "ronde": [
+  {
+   "no": 1,
+   "judul": "ADU NAWAR",
+   "mulai": 131,
+   "selesai": 191
+  },
+  {
+   "no": 2,
+   "judul": "ADU SABAR",
+   "mulai": 501,
+   "selesai": 544
+  },
+  {
+   "no": 3,
+   "judul": "ADU KIRIM WA",
+   "mulai": 794,
+   "selesai": 860
+  },
+  {
+   "no": 4,
+   "judul": "ADU TAHAN DITOLAK",
+   "mulai": 1082,
+   "selesai": 1141
+  },
+  {
+   "no": 5,
+   "judul": "ADU BONUS",
+   "mulai": 1377,
+   "selesai": 1430
+  }
+ ],
+ "skor": [
+  {
+   "mulai": 0,
+   "sales": 0,
+   "emak": 0
+  },
+  {
+   "mulai": 440,
+   "sales": 0,
+   "emak": 1
+  },
+  {
+   "mulai": 761,
+   "sales": 0,
+   "emak": 2
+  },
+  {
+   "mulai": 1036,
+   "sales": 0,
+   "emak": 3
+  },
+  {
+   "mulai": 1321,
+   "sales": 1,
+   "emak": 3
+  },
+  {
+   "mulai": 1664,
+   "sales": 1,
+   "emak": 4
+  }
+ ]
+}

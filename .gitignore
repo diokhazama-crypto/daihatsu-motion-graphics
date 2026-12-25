@@ -10,3 +10,7 @@ assets/
 frames*/raw*.png
 __pycache__/
 .venv/
+public/sales-vs-emak/musik.wav
+public/sales-vs-emak/sfx.wav
+public/sales-vs-emak/campuran.wav
+public/sales-vs-emak/adegan/
