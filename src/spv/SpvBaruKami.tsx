@@ -99,7 +99,7 @@ const POSE0: Record<string, (t: number) => boolean> = {
   a10b: (t) => t % 0.27 < 0.12,
 };
 /** a10b: hanya moncong Jenderal yang diganti (kunyahan), supaya wajah Hendra tetap utuh. */
-const MONCONG = "radial-gradient(ellipse 230px 190px at 330px 1010px, #000 70%, transparent)";
+const MONCONG = "radial-gradient(ellipse 250px 170px at 400px 1050px, #000 60%, transparent)";
 
 const Shot: React.FC<{ nama: string; a: number; b: number }> = ({ nama, a, b }) => {
   const { fps } = useVideoConfig();
@@ -117,7 +117,7 @@ const Shot: React.FC<{ nama: string; a: number; b: number }> = ({ nama, a, b }) 
     <AbsoluteFill style={{ transform: `translate(${x * 0.5}px, ${y * 0.5}px) scale(${skala + amp * 0.0006})`, transformOrigin: `${g.pusat[0]}% ${g.pusat[1]}%` }}>
       <Gambar nama={nama} gaya={nama === "a2" ? { filter: "blur(5px) saturate(.45)" } : undefined} />
       {POSE0[nama] ? (
-        <AbsoluteFill style={{ opacity: nol ? 1 : 0, ...(nama === "a10b" ? { maskImage: MONCONG, WebkitMaskImage: MONCONG } : {}) }}><Gambar nama={`${nama}_0`} /></AbsoluteFill>
+        <AbsoluteFill style={{ opacity: nol ? 1 : 0, ...(nama === "a10b" ? { maskImage: MONCONG, WebkitMaskImage: MONCONG, transform: "translateY(7px)" } : {}) }}><Gambar nama={`${nama}_0`} /></AbsoluteFill>
       ) : null}
       <Mulut nama={nama} t={t + a} />
     </AbsoluteFill>
