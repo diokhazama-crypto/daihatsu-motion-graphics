@@ -153,11 +153,10 @@ def s10():
 def kunci_besar(p):
     g = empty((0, 0, 0), parent=p); m = mat('gold', .25, .9); o = selang([Vector((.13*Co(a), 0, .13*S(a)+.32)) for a in (2*pi*i/36 for i in range(36))], [.032]*36, m, g, 6); o.data.splines[0].use_cyclic_u = True; cyl(.030, .42, (0, 0, -.20), m, g, .005, n=20); [box((.12, .035, .05), (.07, 0, z), m, g, .008) for z in (-.17, -.07)]; return g
 def s11():
-    B = rumah_pembeli(meja=False); sigra_((1.5, 1.7, 0)); D = DioS((0, -1.7, 0), 0, K); kap(D, nyala=5); D.beri_nasi(); A = Kakek((-1.25, -1.6, 0), 14, K); I = Emak('bergo', (1.28, -1.6, 0), -14, K); kam((0, 0, 2.75), 9.2, 3); ky = kunci_besar(A.badan)
+    B = rumah_pembeli(meja=False); sigra_((1.5, 1.7, 0)); D = DioS((.66, -1.7, 0), -4, K); kap(D, nyala=5); D.beri_nasi(); A = Kakek((-.78, -1.6, 0), 8, K); kam((0, 0, 2.75), 9.2, 3); ky = kunci_besar(A.badan)
     def pose(t):
         k = jalur(t, dict(DS, **PEL, kepala_rot=(8, 0, -12), alis=-1, naik=1, lirik=(-2, -1), keringat=2), (78.7, .5, dict(kepala_rot=(0, 3, 0), lirik=(0, 0), alis=-.4, naik=3), 'pegas')); hd(k, t, 0, .8); pasang_pose(D, k, kd(t), [('i', .8), ('senyum', .5)])
         k = jalur(t, dict(DASAR, mata='buka', ka=(.33, -.36, 1.06), siku_ka=(1, .1, -.5), jempol_ka=(0, 0, 1), kepala_rot=(0, 0, 16)), (78.9, .5, dict(kepala_rot=(0, 4, -4), ki=(-.38, -.32, 1.36), siku_ki=(-1, .1, -1)), 'pegas')); t > 78.9 and k.update(bentuk_ki='jempol'); hd(k, t, 1); pasang_pose(A, k, kd(t, .8), [('tawa', 1)]); ky.location = Vector(k['ka'])+Vector((0, -.07, .06)); ky.rotation_euler = (0, .22+.05*S2(t, P3), 0)
-        k = dict(DASAR, ka=(.42, -.22, 1.38), siku_ka=(1, .1, -.8), bentuk_ka='damai', jempol_ka=(-1, 0, 0), kepala_rot=(0, -4, 4)); hd(k, t, 2.2); I.pose(**{**k, 'mata': 'senang', 'mulut': 'tawa'})
     return pose
 
 # ---------------------------------------------------------------- showroom, kantor, parkiran
