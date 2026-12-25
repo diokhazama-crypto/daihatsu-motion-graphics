@@ -76,7 +76,7 @@ HANTAM = 1.10
 def b1():
     """Jenderal menggebrak meja, semua sales melompat memberi hormat"""
     panggung(); kursi_spv(0, .05); z = meja_spv(nama=.06); G = Kambing((0, 0, 0), 0, 'gebrak_spv', 1); P_ = jenderal.POSE; X = []
-    for x, y, r, v, w in ((-.80, -1.00, 14, (-1.0, .3, 3.3), 220), (-.62, -.92, -20, (-.5, .5, 4.1), -160), (.72, -1.0, 24, (.9, .2, 3.6), 190)): o = box((.34, .46, .006), (x, y, z+.006), mat('white', .7), None, 0, (0, 0, r)); X.append((o, Vector((x, y, z+.006)), Vector(v), w, r))
+    for x, y, r, v, w in ((-.80, -1.00, 14, (-1.0, .3, 3.3), 220), (-.62, -.92, -20, (-.5, .5, 4.1), -160), (.72, -1.0, 24, (.9, .2, 3.6), 190)): o = box((.34, .46, .006), (x, y, z+.006), mat('white', .7), None, 0, (0, 0, r)); X.append((o, Vector((x, y, z+.006+.009*len(X))), Vector(v), w, r))
     C = grup(cangkir, (0, 0, 0), loc=(.88, -.80, z), s=1.4); L = grup(lambda: (ledak((-.44, -1.10, z+.02), 105, 200), ledak((.48, -1.06, z+.02), -20, 75)))
     O = {'dio': hormat(Tokoh('dio', (-1.30, .65, 0), 12, K)), 'ilham': hormat_ka(Ilham((1.36, .65, 0), -12, K)), 'aron': hormat(Aron((-.72, 2.7, 0), 5, K)), 'haris': hormat_ka(Haris((.80, 2.7, 0), -5, K))}
     def pose(t):
@@ -139,7 +139,7 @@ def b5():
 def b6():
     """rumput di kresek, ternyata uang di bawahnya, Aron memijat: Ayah!"""
     panggung(); z = meja_spv(-1.0, nama=-.74); U = kresek_uang(z, .30, -1.02, 1.12); g_ = empty((0, 0, 0)); rumput(330, g_, .24, .52, (0, 0, 0), 5, .75); g2 = rumput(130, g_, .10, .24, (0, 0, .02), 6, .5); g2.rotation_euler[0] = pi
-    B = jari(Juragan((-.42, .02, 0), 8, K)); D = Tokoh('dio', (1.36, .02, 0), -20, K); A = Aron((-3.2, .62, 0), 60, K); R = random.Random(3); H0 = Vector((.30, -1.02, z+.50)); H1 = Vector((.34, -.62, 2.42)); X = []
+    B = jari(Juragan((-.42, .02, 0), 8, K)); D = Tokoh('dio', (1.36, .02, 0), -20, K); A = Aron((-4.1, .62, 0), 60, K); R = random.Random(3); H0 = Vector((.30, -1.02, z+.50)); H1 = Vector((.34, -.62, 2.42)); X = []
     for i in range(16): o = rumput(1, None, .001, .17, (0, 0, -5), 40+i, .4); X.append((o, Vector((R.uniform(-.25, .3), R.uniform(-.1, .1), R.uniform(-.1, .1))), Vector((R.uniform(-.5, .5), R.uniform(-.2, .1), R.uniform(.2, 1.1))), R.uniform(-6, 6), 12.95+R.uniform(0, .30)))
     def pose(t):
         u = 0 if t < 12.80 else lembut((t-12.86)/.50); ambil = io(seg(t, 12.40, .34)); ln = io(seg(t, 14.15, .5)); titik = H0.lerp(H1, u); titik.x += .25*S(pi*min(1, u))*.4; titik += Vector((.02*S2(t, 1.1), 0, .035*S2(t, 1.5))); 
@@ -150,7 +150,7 @@ def b6():
             q = t-a; tampil(o, 0 < q < 1.1); o.location = H0.lerp(H1, .8)+p+v*max(0, q)+Vector((.10*S(6*q), 0, -2.2*q*q)); o.location.z = max(z+.03, o.location.z) if o.location.y < -.6 else o.location.z; o.rotation_euler = (w*q, w*q*.7, 0)
         k = jalur(t, dict(HADAP, lirik=(-3, -2), kepala_rot=(6, 4, -4), naik=1), (11.15, .5, dict(ka=(.33, -.16, 1.60), siku_ka=(1, 0, -.5), alis=-.5, naik=2, kepala_rot=(4, 10, -6), condong=(3, 0, 0)), 'pegas'), (11.55, .4, dict(ki=(-.26, -.40, 1.04), siku_ki=(-1, .3, -.4), kepala_rot=(2, 6, -10), lirik=(-3, 1)), 'pegas'), (12.95, .16, dict(pinggul=(0, 0, -.04)), 'io'), (13.05, .45, dict(ki=(-.36, -.18, 1.16), ka=(.36, -.18, 1.16), siku_ki=(-1, .2, -.6), siku_ka=(1, .2, -.6), naik=5, kepala_rot=(8, 0, -8), lirik=(-3, -3), condong=(-6, 0, 0), pinggul=(0, 0, 0)), 'pegas'), (13.95, .4, dict(lirik=(-3, 2), kepala_rot=(0, 0, -14), alis=-.2), 'io'), (14.7, .5, dict(ki=(-.27, -.14, .72), ka=(.27, -.14, .72), siku_ki=(-1, .25, .1), siku_ka=(1, .25, .1), condong=(0, 0, 0), naik=3, kepala_rot=(0, 7, -10)), 'io'))
         bentuk(k, t, (11.2, dict(bentuk_ka='tunjuk', jempol_ka=(-1, 0, 0), keringat=1)), (11.6, dict(bentuk_ki='buka', jempol_ki=(-1, 0, .2))), (12.98, dict(mata='lebar', bentuk_ka='buka', jempol_ka=(0, -1, 0))), (14.85, dict(bentuk_ki='kepal', bentuk_ka='kepal', jempol_ki=(0, -1, 0)))); g = seg(t, 11.5, .2)*(1-seg(t, 12.8, .15)); tambah(k, ka=(.012*g*S2(t, 3), 0, .014*g*S2(t, 3, 1))); hop(k, t, 13.06, .30, .13); n = seg(t, 13.0, .12); atur(D, k, t, 'dio', [('datar', 1-n), ('nganga', n*(1-.6*seg(t, 14.9, .3))), ('kaget', .6*seg(t, 14.9, .3))])
-        k = jalur(t, dict(HADAP, mata='sipit', alis=-.2, naik=1), (13.98, .35, dict(kepala_rot=(3, 5, 4), condong=(4, 5, 0)), 'pegas')); j, x = berjalan(A, k, t, ((-3.2, .62), (-1.50, .16)), 13.20, .62, 80, 28, .30); pg = seg(t, 13.70, .20); p = S2(t, 3.2); tambah(k, pinggul=(0, 0, .014*pg*S2(t, 3.2, 1)), kepala_rot=(3*pg*S2(t, 1.6), 4*pg*S2(t, 1.6, 1), 0))
+        k = jalur(t, dict(HADAP, mata='sipit', alis=-.2, naik=1), (13.98, .35, dict(kepala_rot=(3, 5, 4), condong=(4, 5, 0)), 'pegas')); j, x = berjalan(A, k, t, ((-4.1, .62), (-1.50, .16)), 13.02, .80, 80, 28, .30); pg = seg(t, 13.70, .20); p = S2(t, 3.2); tambah(k, pinggul=(0, 0, .014*pg*S2(t, 3.2, 1)), kepala_rot=(3*pg*S2(t, 1.6), 4*pg*S2(t, 1.6, 1), 0))
         if pg > 0:
             M_ = B.badan.matrix_world; k0 = dict(k); q = {}
             for sd, l, f in (('ki', (-.13, -.10, 1.20), p), ('ka', (-.24, .02, 1.17), -p)): kk = dict(k0); tangan_di(A, kk, M_ @ Vector(l)+Vector((0, 0, .035*f+.02)), sd); q[sd] = tuple(lerp(a, b, io(pg)) for a, b in zip(k0[sd], kk[sd]))
