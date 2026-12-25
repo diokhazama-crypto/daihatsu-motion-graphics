@@ -5,7 +5,9 @@ from concurrent.futures import ProcessPoolExecutor
 import cv2, numpy as np
 cv2.setNumThreads(1)
 def baca(p):
-    a = cv2.imread(p, cv2.IMREAD_UNCHANGED).astype(np.float32); a[..., :3] *= a[..., 3:]/255
+    a = cv2.imread(p, cv2.IMREAD_UNCHANGED).astype(np.float32); h = a.shape[0]
+    r = np.clip((h*.918-np.arange(h))/(h*.105), 0, 1)[:, None]; r = r*r*(3-2*r); l = np.clip((a[..., 3]-90)/60, 0, 1); a[..., 3] *= r+(1-r)*l  # bayangan lantai memudar sebelum batas bawah kotak render
+    a[..., :3] *= a[..., 3:]/255
     t = cv2.dilate(a[..., 3], np.ones((3, 3)))-cv2.erode(a[..., 3], np.ones((3, 3))); m = np.clip((t-90)/80, 0, 1)[..., None]; return a*(1-m)+cv2.GaussianBlur(a, (3, 3), .7)*m  # haluskan tepi bergerigi
 def tulis(k, c):
     al = np.maximum(c[..., 3:], 1e-3); o = np.dstack([np.clip(c[..., :3]*255/al, 0, 255), c[..., 3]]).round().astype(np.uint8); o[o[..., 3] == 0] = 0
