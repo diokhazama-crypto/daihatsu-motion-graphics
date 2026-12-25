@@ -1,4 +1,4 @@
-"""Haris: teman sales Dio, paling kalem. Ramping, sawo matang cerah, rambut lurus rebah ke belakang, tanpa kumis, ransel hitam, brosur di dua tangan.
+"""Haris: teman sales Dio, paling kalem. Sawo matang cerah, rambut lurus rebah ke belakang, tanpa kumis, ransel hitam, brosur di dua tangan.
   from haris import Haris;  H = Haris(loc, rot, skala);  H.pose(mulut='senyum', ...)      # skala dan tinggi sama dengan Dio
 Memakai kerangka Tokoh/Dio; selama dibangun, bagian modul dio diganti sementara, jadi Dio tidak berubah.
 mulut: 'senyum' (bawaan, tipis), 'datar', 'kaget', 'tertawa'. mata: 'buka' (tenang), 'lebar', 'senang'. brosur=False: tangan bebas (ki=, ka=, bentuk_ki=, ... seperti Tokoh).
@@ -7,7 +7,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import contextlib, dio, tokoh; from dio import *
 TINGGI = 1.00                                  # semua sales sama tinggi
 HARIS = dict(kulit='#E9B892', baju='#173A85', celana='#DCCDB4', sol='#EFE8DA', sepatu='#F3EEE2', rambut='#17130F', lengan='pendek', nama='HARIS')
-BADAN_ = [(.60, .218, .164), (.70, .207, .157), (.85, .212, .160), (1.0, .234, .170), (1.09, .236, .158), (1.16, .182, .132), (1.215, .110, .106)]
+BADAN_ = list(dio.BADAN)                       # ukuran badan sama dengan Dio
 g1_ = lambda x, w: math.exp(-(x/w)**2)
 baju_dio, sepatu_dio = dio.baju, dio.sepatu
 
@@ -157,7 +157,7 @@ class Haris(Tokoh):
     def __init__(s, loc=(0, 0, 0), rot=0, skala=1):
         s.br = None
         with jadi(): super().__init__('dio', loc, rot, skala*TINGGI)
-        s.pinggul.scale = (.90, .92, 1); s.kpl.scale = (.76*1.12/1.17,)*3                    # puncak kepala (tanpa rambut) sejajar Dio
+        s.kpl.scale = (.783, .770, .76*1.12/1.17)                    # puncak kepala (tanpa rambut) sejajar Dio
     def torso(s, a, z, o=0):
         with jadi(): return super().torso(a, z, o)
     def tulis(s, t, size, x, z, m, o=.003):
@@ -170,8 +170,6 @@ class Haris(Tokoh):
             s.br = Matrix.Translation(br) @ __import__('mathutils').Euler([math.radians(x) for x in br_rot]).to_matrix().to_4x4()
             for sg, n in ((-1, 'ki'), (1, 'ka')): d[n] = tuple(s.br @ Vector((sg*(BW/2+.088), .048, -.075))); d['siku_'+n] = (sg, .35, -.55); d['bentuk_'+n] = 'pegang'
         with jadi(): super().pose(**{**d, **k})
-        for o in s.sementara:                                                                     # kaki lebih ramping
-            if o.parent == s.akar: o.scale.x *= .92; o.location.x *= .92; o.scale.y *= .94
         return s
     def tangan(s, p, d, up, bentuk, sg):
         if bentuk != 'pegang': return super().tangan(p, d, up, bentuk, sg)
@@ -200,7 +198,7 @@ if __name__ == '__main__':
         if n == 'poster':
             showroom(); cahaya_showroom(); vw.exposure = -.34; H = Haris((0, -1, .02), 7, 1.5); H.pose(kepala_rot=(-1, 3, -5), condong=(0, 0, 0), kaki_ki=(-.13, 0, 0), kaki_ka=(.14, -.03, 0)); t = (0, -1, 2.3)
             lampu_area((-3.4, -6, 4.8), 1.8, 230, '#FFE0B8', t); lampu_area((2.7, 1.3, 4.8), 1.1, 250, '#FFC98F', (0, -1, 2.7)); lampu_area((-2.8, 1.0, 4.2), 1.0, 130, '#A9CBFF', (0, -1, 2.6))
-            camera((0, 0, 2.10), 13, 0, 1.8, 84); c = bpy.context.scene.camera.data; c.dof.use_dof = True; c.dof.focus_object = empty((0, -1.4, 2.4)); c.dof.aperture_fstop = .5; render(os.path.abspath(f'{A[0]}/{n}.png'), round(1080*k), round(1920*k), spp); continue
+            camera((0, 0, 1.82), 13, 0, 1.8, 104); c = bpy.context.scene.camera.data; c.dof.use_dof = True; c.dof.focus_object = empty((0, -1.4, 2.4)); c.dof.aperture_fstop = .5; render(os.path.abspath(f'{A[0]}/{n}.png'), round(1080*k), round(1920*k), spp); continue
         stage('#D9DCE1', power=1.45, fill=.55); H = Haris((0, 0, 0), {'samping': 90, 'belakang': 180, 'banding': -4}.get(n, 0)); w, h = 800, 1200
         if n in ('badan', 'samping', 'belakang'): H.pose(); camera((0, 0, 1.145), 9, 0, 4, 119)
         elif n == 'banding': H.G.location = (.50, 0, 0); H.pose(); D = Tokoh('dio', (-.50, 0, 0), 6); D.pose(ki=(-.27, -.12, .68), siku_ki=(-1, .25, .1), ka=(.36, -.06, .68), kaki_ki=(-.14, 0, 0), kaki_ka=(.14, 0, 0), arah_ki=(0, 0, -12), arah_ka=(0, 0, 14)); camera((0, 0, 1.145), 9, 0, 4, 119); w = 1200
