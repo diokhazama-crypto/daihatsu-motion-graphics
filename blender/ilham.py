@@ -1,5 +1,6 @@
 """Daeng Ilham: teman sales Dio, paling ramah dan heboh, selalu mengajak swafoto. Tokoh kartun, bukan potret.
   from ilham import Ilham;  I = Ilham(loc, rot, skala);  I.pose(mulut='tawa', ...)      # skala dan tinggi sama dengan Dio
+  Ilham(..., songkok=True) = versi bersongkok recca (songkok Bugis); di baris perintah pakai awalan 'songkok_', misalnya songkok_badan
 Memakai kerangka Tokoh/Dio; selama dibangun, bagian wajah, badan, baju dan sepatu di modul dio diganti sementara, jadi Dio tidak berubah.
 mulut: 'senyum' (bawaan, lebar kelihatan gigi), 'tawa', 'kaget', 'bingung'. mata: 'buka', 'lebar', 'sipit', 'senang' (terpejam gembira). bentuk tangan tambahan: 'damai' (dua jari).
 python ilham.py <folder> <badan,samping,belakang,senyum,tawa,kaget,bingung,banding,poster> [skala] [sampel]"""
@@ -47,6 +48,7 @@ def rambut_(s):
     for v in o.data.vertices:
         c = v.co.normalized(); az, el = math.degrees(math.atan2(c.x, -c.y)), math.degrees(asin(c.z)); A = abs(az); bw = kurva([(0, 30), (60, 0), (80, -12), (100, -8), (180, -30)], A); f = ss(bw-9, bw+38, el); f = .30+.70*f if A < 60 or el > bt(az)+1 else .30+.6*f
         f = min(1, max(.25, f+R.uniform(-.035, .035))); at.data[v.index].color = (*[p+(q-p)*f**.55 for p, q in zip(c0, c1)], 1)
+    if s.songkok: return songkok_(s)
     # massa atas
     T2 = [(0, 41), (25, 42.5), (38, 42), (48, 40), (60, 40), (90, 43), (125, 44), (180, 36)]; b2 = lambda az: kurva(T2, abs((az+180) % 360-180)); N, K = 420, 90; vs = []
     def tebal(az, el, u):
@@ -72,6 +74,28 @@ def rambut_(s):
         for i in range(n):
             ph = (-50+100*(i+.5+(.25 if yy % 2 else -.25))/n)*(1-.10*(yy < -30)); helai(ph+R.uniform(-1.5, 1.5), yy+R.uniform(-3, 3), L*R.uniform(.88, 1.12)*(1-.22*(abs(ph)/50)**2), w*R.uniform(.85, 1.1), hit2 if R.random() < .16 else hit)
     for i in range(70): helai(R.uniform(-46, 46), R.uniform(-42, 36), R.uniform(.14, .19), R.uniform(.004, .008), hit2, .014)
+
+def songkok_(s):
+    """songkok recca khas Bugis: anyaman serat lontar hitam, pinggiran benang emas bermotif wajik dan pucuk"""
+    sp = lambda x: math.copysign(abs(x)**.87, x)                          # penampang agak persegi, mengikuti kepala
+    H = s.kpl; m = bpy.data.materials.new('songkok'); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']
+    for nm, k, ke in (('warna', 'Color', 'Base Color'), ('emas', 'Fac', 'Metallic')): v = t.nodes.new('ShaderNodeAttribute'); v.attribute_name = nm; t.links.new(v.outputs[k], b.inputs[ke])
+    b.inputs['Roughness'].default_value = .36
+    PR = [(.396, .412, .222), (.402, .418, .232), (.399, .415, .300), (.386, .402, .400), (.371, .387, .490), (.359, .375, .530), (.338, .352, .553), (.300, .312, .562), (.15, .156, .567), (.002, .002, .568)]; L = [0]
+    for p, q in zip(PR, PR[1:]): L.append(L[-1]+math.dist(p, q))
+    L = [x/L[-1] for x in L]; TG = L[5]; N, K = 1152, 230; vs, W = [], []; em, em2, ht, ht2 = lin('#E9B23C'), lin('#C98A22'), lin('#1B1310'), lin('#33241B')
+    for j in range(K+1):
+        u = j/K; rx, ry, z = (kurva([(l, p[i]) for l, p in zip(L, PR)], u) for i in range(3)); v = u/TG; bk = int(u*92)
+        for i in range(N):
+            a = 2*pi*i/N; ring = abs(S(pi*u*92))**.6; kol = i//6; any_ = 1 if (kol+bk) % 2 else 0; d = .0024*ring+.0013*any_*ring; vs.append(((rx+d)*sp(S(a)), -(ry+d)*sp(Co(a)), z+(d if u > .8 else 0)))
+            f = abs((i/N*32) % 1-.5)*2; q = f+abs(v-.245)/.125; pc = v < .47+.13*(1-f)                      # wajik di pita, pucuk di tepi atas
+            e = pc and v > .02 and not .080 < v < .100 and not .395 < v < .415 and not .74 < q < 1.0 and not q < .30
+            W.append((*[x*(1 if any_ else .80) for x in (em if any_ else em2)], 1) if e else (*(ht2 if any_ else ht), 1))
+            if not e: W[-1] = (*W[-1][:3], 0)
+    o = mesh(vs, [(j*N+i, j*N+(i+1) % N, (j+1)*N+(i+1) % N, (j+1)*N+i) for j in range(K) for i in range(N)], m, H, 180); c = o.data.color_attributes.new('warna', 'FLOAT_COLOR', 'POINT'); e = o.data.attributes.new('emas', 'FLOAT', 'POINT')
+    for i, w in enumerate(W): c.data[i].color = (*w[:3], 1); e.data[i].value = .75*w[3]
+    r = selang([Vector((.400*sp(S(2*pi*i/120)), -.416*sp(Co(2*pi*i/120)), .224)) for i in range(120)], [.0085]*120, mat('#E9B23C', .32, .8), H); r.data.splines[0].use_cyclic_u = True
+    for x in (o, r): x.rotation_euler = (math.radians(-5), 0, 0); x.location = (0, -.012, 0)
 
 # -------------------------------------------------------------------- kepala
 def kepala_ilham(s):
@@ -185,7 +209,8 @@ def jadi_ilham():
 
 class Ilham(Tokoh):
     beda = 0                                                                 # 1 = satu alis terangkat
-    def __init__(s, loc=(0, 0, 0), rot=0, skala=1):
+    def __init__(s, loc=(0, 0, 0), rot=0, skala=1, songkok=False):
+        s.songkok = songkok
         with jadi_ilham(): super().__init__('dio', loc, rot, skala)
     def torso(s, a, z, o=0):
         with jadi_ilham(): return super().torso(a, z, o)
@@ -230,19 +255,20 @@ class Ilham(Tokoh):
 if __name__ == '__main__':
     from ruang import *; A = sys.argv[1:]; k = float(A[2]) if len(A) > 2 else 1; spp = int(A[3]) if len(A) > 3 else 40; os.makedirs(A[0], exist_ok=True)
     EK = dict(senyum=dict(), tawa=dict(mulut='tawa', mata='senang', naik=1.5, kepala_rot=(-4, 0, 0)), kaget=dict(mulut='kaget', mata='lebar', naik=1.5, alis=-.2), bingung=dict(mulut='bingung', lirik=(2.6, 2.6), kepala_rot=(0, 7, 0)))
-    for n in A[1].split(','):
-        reset(); vw = bpy.context.scene.view_settings
+    for nm in A[1].split(','):
+        sk = nm.startswith('songkok_'); n = nm.removeprefix('songkok_'); reset(); vw = bpy.context.scene.view_settings
         if n == 'poster':
             depan(); dunia_('#A9C4EA', .50); vw.exposure = -.05; x, y = -2.0, -3.0
-            I = Ilham((x, y, 0), 4, 1.5); I.pose(mulut='tawa', mata='buka', ki=(-.33, -.60, 1.12), siku_ki=(-1, 0, -.4), jempol_ki=(0, 0, 1), ka=(.36, -.22, 1.28), siku_ka=(.8, .3, -1), bentuk_ka='damai', jempol_ka=(-1, 0, .1), bentuk_ki='ponsel', kepala_rot=(-9, 6, -5), condong=(3, 3, 0))
+            I = Ilham((x, y, 0), 4, 1.5, sk); I.pose(mulut='tawa', mata='buka', ki=(-.33, -.60, 1.12), siku_ki=(-1, 0, -.4), jempol_ki=(0, 0, 1), ka=(.36, -.22, 1.28), siku_ka=(.8, .3, -1), bentuk_ka='damai', jempol_ka=(-1, 0, .1), bentuk_ki='ponsel', kepala_rot=(-9, 6, -5), condong=(3, 3, 0))
             l = bpy.data.lights.new('s', 'SUN'); l.energy = 4.2; l.color = lin('#FFC58A'); l.angle = math.radians(2); o = link('s', l); o.rotation_euler = Vector((-6, -3.5, -5)).to_track_quat('-Z', 'Y').to_euler()
             lampu_area((x-1.6, y-2.6, 5.8), 1.8, 230, '#FFE4C4', (x, y, 2.3)); lampu_area((x+2.4, y+1.6, 4), 1, 150, '#FFC083', (x, y, 2.5)); c = camera((x-.02, y, 2.36), 3.5, 2, 16.5, 36); c.rotation_euler.rotate_axis('Z', math.radians(4)); c.data.dof.use_dof = True; c.data.dof.focus_object = empty((x, y-.45, 2.4)); c.data.dof.aperture_fstop = 1.1
             for q in bpy.data.objects:
                 if q.type == 'LIGHT' and q.data.type == 'AREA' and q.location.y < y+1: q.visible_glossy = False       # lampu tidak memantul di papan nama
-            render(os.path.abspath(f'{A[0]}/{n}.png'), round(1080*k), round(1920*k), spp); continue
+            render(os.path.abspath(f'{A[0]}/{nm}.png'), round(1080*k), round(1920*k), spp); continue
         stage('#D6DEE8', power=1.45, fill=.55); w, h = 800, 1200
         if n == 'banding':
-            Ilham((.50, 0, 0), -6).pose(ka=(.52, -.20, 1.30), siku_ka=(.6, 0, -1), bentuk_ka='buka', jempol_ka=(-1, 0, 0), kepala_rot=(0, 4, 4)); D = Tokoh('dio', (-.50, 0, 0), 6); D.pose(ki=(-.27, -.12, .68), siku_ki=(-1, .25, .1), ka=(.36, -.06, .68), kaki_ki=(-.13, 0, 0), kaki_ka=(.13, 0, 0), arah_ki=(0, 0, -12), arah_ka=(0, 0, 12)); camera((.04, 0, 1.09), 9, 0, 4, 126); w = 1200
-        elif n in ('badan', 'samping', 'belakang'): Ilham(rot={'samping': 90, 'belakang': 180}.get(n, 0)).pose(); camera((0, 0, 1.09), 9, 0, 4, 126)
-        else: Ilham().pose(**EK[n]); camera((0, 0, 1.74), 8, 0, 2, 245); h = 800
-        render(os.path.abspath(f'{A[0]}/{n}.png'), round(w*k), round(h*k), spp)
+            Ilham((.50, 0, 0), -6, songkok=sk).pose(ka=(.52, -.20, 1.30), siku_ka=(.6, 0, -1), bentuk_ka='buka', jempol_ka=(-1, 0, 0), kepala_rot=(0, 4, 4)); D = Tokoh('dio', (-.50, 0, 0), 6); D.pose(ki=(-.27, -.12, .68), siku_ki=(-1, .25, .1), ka=(.36, -.06, .68), kaki_ki=(-.13, 0, 0), kaki_ka=(.13, 0, 0), arah_ki=(0, 0, -12), arah_ka=(0, 0, 12)); camera((.04, 0, 1.09), 9, 0, 4, 126); w = 1200
+        elif n in ('badan', 'samping', 'belakang'): Ilham(rot={'samping': 90, 'belakang': 180}.get(n, 0), songkok=sk).pose(); camera((0, 0, 1.09), 9, 0, 4, 126)
+        elif n == 'serong': Ilham(rot=32, songkok=sk).pose(); camera((0, 0, 1.74), 8, 0, 2, 245); h = 800
+        else: Ilham(songkok=sk).pose(**EK[n]); camera((0, 0, 1.74), 8, 0, 2, 245); h = 800
+        render(os.path.abspath(f'{A[0]}/{nm}.png'), round(w*k), round(h*k), spp)
