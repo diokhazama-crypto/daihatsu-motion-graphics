@@ -111,8 +111,8 @@ const Shot: React.FC<{ nama: string; a: number; b: number }> = ({ nama, a, b }) 
   const nol = POSE0[nama]?.(t) ?? false;
   const s = g.guncang ? t - g.guncang[0] : -1;
   const amp = s >= 0 && g.guncang ? g.guncang[1] * Math.exp(-s * 7) : 0;
-  const x = amp * (random(`x${f}`) * 2 - 1);
-  const y = amp * (random(`y${f}`) * 2 - 1);
+  const x = amp * (random(`x${Math.floor(t * 30)}`) * 2 - 1);
+  const y = amp * (random(`y${Math.floor(t * 30)}`) * 2 - 1);
   return (
     <AbsoluteFill style={{ transform: `translate(${x * 0.5}px, ${y * 0.5}px) scale(${skala + amp * 0.0006})`, transformOrigin: `${g.pusat[0]}% ${g.pusat[1]}%` }}>
       <Gambar nama={nama} gaya={nama === "a2" ? { filter: "blur(5px) saturate(.45)" } : undefined} />
@@ -162,4 +162,4 @@ export const SpvBaruKami: React.FC = () => {
     </AbsoluteFill>
   );
 };
-export const DURASI = Math.round(jadwal.durasi * 30);
+export const DURASI = Math.round(jadwal.durasi * 60);

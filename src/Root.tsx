@@ -28,6 +28,6 @@ export const RemotionRoot: React.FC = () => (
     />
     {/* "SPV Baru Kami": satu frame per shot untuk persetujuan */}
     <Composition id="SpvBaruKamiFrame" component={FrameAdegan} durationInFrames={18} fps={30} width={1080} height={1920} />
-    <Composition id="SpvBaruKami" component={SpvBaruKami} durationInFrames={DURASI} fps={30} width={1080} height={1920} />
+    <Composition id="SpvBaruKami" component={SpvBaruKami} durationInFrames={DURASI} fps={60} width={1080} height={1920} />
   </>
 );
