@@ -106,7 +106,7 @@ class Tokoh:
         cel = mat(g['celana'], .8); s.pinggul = hull([(x*(.195 if s.gaya == 'dio' else .215)*Co(a), y, z) for a in (0,) for x in (-1, 1) for y in ((-.105, .105) if s.gaya == 'dio' else (-.13, .13)) for z in (.50 if s.gaya != 'dio' else .585, .66)], cel, B, .06)
         cyl(.082, .2, (0, 0, 1.17), s.k, B, 0, n=32)
         put = mat('white', .6)
-        if s.gaya == 'dio': import dio; return dio.baju(s)
+        if s.gaya == 'dio': import dio; r = dio.baju(s); dio.baju is dio.BAJU_DIO and dio.isi_kartu(s); return r
         # kerah
         ker = put if s.gaya != 'rahmat' else baju
         for sg in (1, -1):

@@ -110,6 +110,14 @@ def baju(s):
     y = s.torso(0, .76).y-.022; box((.030, .016, .03), (0, y, .822), pink, B, .005); box((.022, .018, .055), (0, y-.002, .768), mat('#14161C', .3, 0, .5), B, .006); ball(.012, (0, y-.012, .765), mat('#C8CDD6', .2, .9), B, 3)
     box((.135, .014, .185), (0, y-.002, .575), mat('#AEB6C4', .22, 0, .8), B, .016); box((.112, .016, .150), (0, y-.004, .583), mat('#FBFBFA', .3, 0, .6), B, .008); box((.036, .018, .010), (0, y-.004, .745), mat('#5E6675', .4), B, .004)
 
+def isi_kartu(s):
+    """isi kartu nama Dio: pita DAIHATSU, foto, nama"""
+    y = s.torso(0, .76).y-.022-.0125; B = s.badan; bx = lambda w, h, x, z, c: box((w, .001, h), (x, y, z), mat(c, .5), B, 0)
+    bx(.112, .036, 0, .697, '#D3122E'); text('DAIHATSU', .0165, (0, y-.001, .709), mat('white', .5), B, depth=.0004, bevel=0)
+    bx(.044, .048, 0, .643, '#CFE4F5'); [ball(r, (x, y-.0004-o, z), mat(c, .6), B, 3, (1, .06, k)) for r, x, z, c, k, o in ((.0142, .0010, .6722, '#17130F', .95, 0), (.0115, 0, .6675, '#F1C3A0', 1.05, .0003), (.0190, 0, .6470, NAVY, .55, 0))]
+    text('DIO', .0330, (0, y-.0008, .6120), mat('#14213D', .5), B, depth=.0004, bevel=0); text('SALES', .0135, (0, y-.0008, .5965), mat('#5B616C', .5), B, w=800, depth=.0004, bevel=0)
+BAJU_DIO = baju                                                                            # penanda: tokoh lain yang meminjam badan Dio mengganti dio.baju, jadi kartunya tidak ikut
+
 def garis__(s, sg, ab, m): (a, b), (c, d) = ab; P = [s.torso(sg*(pi/2+a+(c-a)*i/4), b+(d-b)*i/4, .0055) for i in range(5)]; selang(P, [.0022]*5, m, s.badan, 2)
 
 def tulis_belakang(s, t, size, z, m):
