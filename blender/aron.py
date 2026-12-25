@@ -1,4 +1,4 @@
-"""Aron: teman sales Dio. Kulit lebih putih, poni ikal, ceria, hobi bola, KIDAL. Setinggi Dio, sedikit lebih ramping.
+"""Aron: teman sales Dio. Kulit lebih putih, poni lurus sedikit bergelombang, ceria, hobi bola, KIDAL. Setinggi Dio, sedikit lebih ramping.
   from aron import Aron, bola;  A = Aron(loc, rot, skala);  A.pose(mulut='lebar', ...);  A.pegang_bola()      # skala sama dengan Dio
 Memakai kerangka Tokoh/Dio; selama dibangun, bagian wajah, badan, baju dan sepatu di modul dio diganti sementara, jadi Dio tidak berubah.
 Tangan/kaki KIRI Aron = sisi +X = 'ka' (kanan layar). Jam tangan di pergelangan kanan karena kidal.
@@ -51,15 +51,15 @@ def rambut_(s):
             u = i/n; q = 2*pi*f*u+ph; A = amp*(.45+.75*u); x = max(-.93, min(.93, x0+geser*u*u+A*S(q))); az, el = arah_(x, math.radians(t0+(t1-t0)*u)); d = el-batas_(az)
             o = tebal_(az, max(el, batas_(az)))*ss(-26, 4, d)+jatuh*(1-ss(-26, 4, d))+naik+A*.42*Co(q); Q.append(kepala_(az, el, o*min(1, .55+u*3)))
         lok(Q, w)
-    for i in range(46): ikal(R.uniform(-.80, .80), R.uniform(95, 150), R.uniform(48, 70), R.uniform(.028, .040), R.uniform(-.08, .10), R.uniform(.036, .052), R.uniform(1.3, 1.9), R.uniform(0, 6.28), R.uniform(.002, .012))
-    for i in range(52): t = R.uniform(105, 165); ikal(R.uniform(-.78, .78), t, min(218, t+R.uniform(40, 62)), R.uniform(.026, .036), R.uniform(-.05, .05), R.uniform(.030, .042), R.uniform(1.2, 1.9), R.uniform(0, 6.28), R.uniform(-.004, .005))
-    def keriting(az, el, L, w, putar, hook, ph, naik, goyang=54, f=1.05, n=60):
-        """ikal poni: turun bergelombang lalu ujungnya melingkar; L panjang (derajat), putar = arah lingkar"""
-        Q = []; a, e = az, el
+    for i in range(46): ikal(R.uniform(-.80, .80), R.uniform(95, 150), R.uniform(48, 70), R.uniform(.028, .040), R.uniform(-.08, .10), R.uniform(.007, .015), R.uniform(.7, 1.1), R.uniform(0, 6.28), R.uniform(.002, .012))
+    for i in range(52): t = R.uniform(105, 165); ikal(R.uniform(-.78, .78), t, min(218, t+R.uniform(40, 62)), R.uniform(.026, .036), R.uniform(-.05, .05), R.uniform(.005, .012), R.uniform(1.2, 1.9), R.uniform(0, 6.28), R.uniform(-.004, .005))
+    def keriting(az, el, L, w, putar, hook, ph, naik, goyang=15, f=.85, n=60):
+        """helai poni: hampir lurus, menyamping, ujung sedikit melengkung; L panjang (derajat)"""
+        Q = []; a, e = az, el; L *= .70+.10*S(az*1.7)                  # panjang dibuat tidak rata
         for i in range(n+1):
-            u = i/n; d = e-batas_(a); o = tebal_(a, max(e, batas_(a)))*ss(-20, 3, d)+.026*(1-ss(-20, 3, d))+naik+.012*S(2*pi*f*u+ph); Q.append(kepala_(a, e, o*min(1, .6+u*3)))
-            h = math.radians(-90+goyang*S(2*pi*f*u+ph)*(1-ss(.55, .8, u))+putar*hook*.44*ss(.50, 1, u)); a += Co(h)*L/n/max(.35, Co(math.radians(e))); e += S(h)*L/n
-        lok(Q, w*1.10, .60, 12, 3.6)
+            u = i/n; d = e-batas_(a); o = tebal_(a, max(e, batas_(a)))*ss(-20, 3, d)+.026*(1-ss(-20, 3, d))+naik+.004*S(2*pi*f*u+ph); Q.append(kepala_(a, e, o*min(1, .6+u*3)))
+            h = math.radians(-90+17+goyang*S(2*pi*f*u+ph)+hook*.13*ss(.55, 1, u)); a += Co(h)*L/n/max(.35, Co(math.radians(e))); e += S(h)*L/n
+        lok(Q, w*1.12, .55, 12, 2.8)
     for az, el, L, w, pt, hk, ph, nk in ((-60, 46, 42, .036, 1, 190, .4, .004), (-49, 58, 48, .040, 1, 230, 2.4, .010), (-36, 62, 54, .042, 1, 250, .8, .006), (-24, 64, 50, .044, -1, 230, 3.2, .014), (-13, 65, 57, .044, 1, 260, 1.4, .008), (0, 66, 52, .044, 1, 240, 4.0, .016),
                                          (11, 65, 58, .044, -1, 260, .2, .008), (23, 64, 50, .043, 1, 250, 2.8, .015), (34, 62, 54, .042, -1, 240, 1.0, .006), (46, 58, 48, .040, -1, 220, 3.6, .011), (58, 47, 42, .036, -1, 190, 1.8, .004)): keriting(az, el, L, w, pt, hk, ph, nk)
     for az, el, L, w, pt, hk, ph, nk in ((-42, 68, 38, .038, -1, 240, 1.0, .026), (-19, 71, 38, .040, 1, 250, 2.6, .030), (5, 72, 38, .040, -1, 250, .6, .030), (28, 70, 38, .040, 1, 240, 3.0, .028), (48, 66, 36, .036, -1, 230, 1.6, .024)): keriting(az, el, L, w, pt, hk, ph, nk)
