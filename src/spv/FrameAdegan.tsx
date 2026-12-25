@@ -2,8 +2,11 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { DuaPikap, Gambar, Subtitle, TigaJam, useHuruf } from "./Adegan";
 
-// Satu frame per adegan untuk diperiksa. Teks hanya kutipan yang tertulis di naskah; subtitle lain menunggu transkrip vo.wav.
-const TEKS: Record<number, string> = { 1: "Siap, *Pak!*", 6: "*AYAH!*", 8: "Pikapnya buat *Jenderal*", 10: "Dia nggak bisa *disogok*, Pak." };
+// Satu frame per adegan untuk diperiksa. Teks dari transkrip vo.wav.
+const TEKS: Record<number, string> = {
+  1: "Siap, *Pak!*", 3: "Satu tim, *nol SPK.*", 4: "Dio, *urus.*", 5: "*DP-nya?*", 6: "*Ayah!*", 7: "Magang *lima tahun*, Pak.",
+  8: "Pikapnya buat *Jenderal.*", 9: "Dia yang pilih *sales-nya.*", 10: "Dia nggak bisa *disogok*, Pak.",
+};
 
 export const FrameAdegan: React.FC = () => {
   useHuruf();
