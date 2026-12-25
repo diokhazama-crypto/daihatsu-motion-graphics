@@ -101,20 +101,32 @@ const POSE0: Record<string, (t: number) => boolean> = {
 /** a10b: hanya moncong Jenderal yang diganti (kunyahan), supaya wajah Hendra tetap utuh. */
 const MONCONG = "radial-gradient(ellipse 250px 170px at 400px 1050px, #000 60%, transparent)";
 
+const mulai = (awal: string) => jadwal.kalimat.find((k) => k.teks.startsWith(awal))!.a;
+/** a7 panjang: potong dekat ke Hendra, lalu ke Dio saat protes. */
+const dekatA7 = (t: number): { tambah: number; pusat: [number, number] } | null => {
+  const hendra = mulai("Dio cuma") - 0.05;
+  const dio = mulai("Magang lima") - 0.05;
+  if (t >= dio) return { tambah: 0.34 + lonjak(t - dio, 0.08), pusat: [100, 36] };
+  if (t >= hendra) return { tambah: 0.24 + lonjak(t - hendra, 0.06), pusat: [44, 32] };
+  return null;
+};
+
 const Shot: React.FC<{ nama: string; a: number; b: number }> = ({ nama, a, b }) => {
   const { fps } = useVideoConfig();
   const f = useCurrentFrame();
   const t = f / fps - a;
   const g = GERAK[nama];
+  const dekat = nama === "a7" ? dekatA7(t + a) : null;
+  const pusat = dekat?.pusat ?? g.pusat;
   const u = Math.min(1, Math.max(0, t / (b - a)));
-  const skala = 1.02 * (g.z[0] + (g.z[1] - g.z[0]) * u) + (g.hentak === undefined ? 0 : lonjak(t - g.hentak, g.kuat ?? 0.1));
+  const skala = 1.02 * (g.z[0] + (g.z[1] - g.z[0]) * u) + (g.hentak === undefined ? 0 : lonjak(t - g.hentak, g.kuat ?? 0.1)) + (dekat?.tambah ?? 0);
   const nol = POSE0[nama]?.(t) ?? false;
   const s = g.guncang ? t - g.guncang[0] : -1;
   const amp = s >= 0 && g.guncang ? g.guncang[1] * Math.exp(-s * 7) : 0;
   const x = amp * (random(`x${Math.floor(t * 30)}`) * 2 - 1);
   const y = amp * (random(`y${Math.floor(t * 30)}`) * 2 - 1);
   return (
-    <AbsoluteFill style={{ transform: `translate(${x * 0.5}px, ${y * 0.5}px) scale(${skala + amp * 0.0006})`, transformOrigin: `${g.pusat[0]}% ${g.pusat[1]}%` }}>
+    <AbsoluteFill style={{ transform: `translate(${x * 0.5}px, ${y * 0.5}px) scale(${skala + amp * 0.0006})`, transformOrigin: `${pusat[0]}% ${pusat[1]}%` }}>
       <Gambar nama={nama} gaya={nama === "a2" ? { filter: "blur(5px) saturate(.45)" } : undefined} />
       {POSE0[nama] ? (
         <AbsoluteFill style={{ opacity: nol ? 1 : 0, ...(nama === "a10b" ? { maskImage: MONCONG, WebkitMaskImage: MONCONG, transform: "translateY(7px)" } : {}) }}><Gambar nama={`${nama}_0`} /></AbsoluteFill>
