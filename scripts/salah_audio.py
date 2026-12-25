@@ -103,6 +103,8 @@ put(fx, ding(84, 4), 56.62, .07); put(fx, geser(700, 1500, .26), 57.55, .045)
 for i, m in enumerate((72, 76, 79)): put(fx, marimba(m, .7), 58.30+i*.07, .10, .1)
 tepuk(58.62, 60.1); tepuk(61.05, 61.8, 8)
 put(fx, brass((50, 38), .75, .10), 60.62, .085); put(fx, thud(), 60.62, .18); put(fx, whoosh(.5), 61.98, .08)
+def tik(f): t = tt(.05); return (sin(f*t)+.5*sin(2.7*f*t))*np.exp(-t*110)
+for t in [28.9+.5*i for i in range(12)]+[36.55, 37.05]+[56.95+.5*i for i in range(3)]: put(fx, tik(1500 if round(t*2) % 2 else 1150), t, .10, .4)   # detik jam saat musik berhenti
 # ---------------------------------------------------------------- campur
 duck = np.ones(len(mus))
 for k in kicks: i = int(k*SR); n = int(.15*SR); duck[i:i+n] = np.minimum(duck[i:i+n], .75+.25*np.linspace(0, 1, n))
