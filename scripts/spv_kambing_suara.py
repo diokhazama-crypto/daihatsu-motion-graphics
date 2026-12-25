@@ -23,6 +23,10 @@ for a, b in buang+[(len(v)/SR, None)]:
     s = v[int(k*SR):int(a*SR)].copy(); s[:fd] *= np.linspace(0, 1, fd); s[-fd:] *= np.linspace(1, 0, fd); pot.append(s); k = b
 v = np.concatenate([np.zeros(int(AWAL*SR))]+pot); v *= .89/np.abs(v).max()
 kal = json.load(open(f'{A}/src/spv/transkrip.json'))
+for s in kal:                                                                         # satukan 'SPV' + '-nya'
+    w = []
+    for q, a, b in s['kata']: w = w[:-1]+[[w[-1][0]+q, w[-1][1], b]] if q.startswith('-') and w else w+[[q, a, b]]
+    s['kata'] = w
 EJA = lambda q: q.replace('Pickup-nya', 'Pikapnya').replace('pickup', 'pikap').replace('jenderal', 'Jenderal').replace('Juragan Kambing', 'juragan kambing').replace('Juragan', 'juragan').replace('Kambing', 'kambing')      # ejaan saja, kata sama
 K = [dict(teks=EJA(s['teks']), a=round(peta(s['mulai']), 3), b=round(peta(s['selesai']), 3), kata=[dict(t=EJA(w), a=round(peta(x), 3), b=round(peta(y), 3)) for w, x, y in s['kata']]) for s in kal]
 awal = lambda q: next(s for s in K if s['teks'].lower().startswith(q.lower())); T = lambda q, d=-.10: awal(q)['a']+d; akhir = lambda q: awal(q)['b']

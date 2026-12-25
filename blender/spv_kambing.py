@@ -309,10 +309,12 @@ def a10c():
 # pose kedua: nama shot + '_0'
 for q_ in ('a1b', 'a3', 'a4a', 'a6b', 'a9a', 'a10a', 'a10b'): globals()[q_+'_0'] = lambda f=globals()[q_]: f(0)
 SUARA = dict(a3=['hendra'], a4c=['hendra'], a5=['dio'], a6a=['juragan'], a6b=['aron', 'juragan'], a7=['juragan', 'hendra', 'dio'], a8a=['juragan'], a9b=['dio'], a10a=['hendra'], a10b=['hendra'], a10c=['dio'])
+RAUT = dict(a3=dict(e=(13, 2.5, 8, -2, 4.4, 1)), a4c=dict(e=(13, 2.5, 8, -2, 4.4, 1)), a10b=dict(e=(12, 3, 8.5, -3.2, 4.4, 1), a=(12.5, 4.2, 13, -3.8, 4.6, 1)), a10c=dict(e=(8.5, 1.2, 5.5, -.5, 2.6, 0), a=(8.5, 2.2, 9, -.3, 3, 1)))      # raut marah, panik, datar: sudut mulut tidak naik
 def varian(folder, n, w, h, spp):
     """render hanya kotak wajah untuk tiap bentuk mulut -> n_<tokoh>_<vokal>.png dan n_varian.json"""
     import json, time
     from bpy_extras.object_utils import world_to_camera_view as wc
+    VOKAL.update(RAUT.get(n, {}))
     s = bpy.context.scene; r = s.render; r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100; kotak = {}
     for T, lama in list(BICARA.items()):
         nm = type(T).__name__.replace('Tokoh', 'Dio').lower()

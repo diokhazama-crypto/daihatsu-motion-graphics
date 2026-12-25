@@ -78,7 +78,7 @@ const Mulut: React.FC<{ nama: string; t: number }> = ({ nama, t }) => {
             key={siapa + v}
             src={staticFile(`spv-kambing/mulut/${nama}_${siapa}_${v}.jpg`)}
             style={{
-              position: "absolute", left: x, top: y, width: w, height: h, opacity: m && m.siapa === siapa && m.v === v ? 1 : 0,
+              position: "absolute", left: x, top: y, width: w, height: h, opacity: (m && m.siapa === siapa ? m.v === v : nama === "a7" && siapa === "juragan" && v === "m") ? 1 : 0,
               maskImage: tepi, WebkitMaskImage: tepi, maskComposite: "intersect", WebkitMaskComposite: "source-in",
             }}
           />
