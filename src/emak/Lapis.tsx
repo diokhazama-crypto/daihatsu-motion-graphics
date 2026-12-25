@@ -194,7 +194,7 @@ export const Penutup: React.FC<{ f: number }> = ({ f }) => (
 
 /** Subtitle di ruang kosong di atas kepala tokoh. Kata di antara *bintang* berwarna kuning. */
 export const Subtitle: React.FC<{ teks: string; skala?: number; bawah?: boolean }> = ({ teks, skala = 1, bawah }) => (
-  <div style={{ position: "absolute", left: 70, right: 130, top: bawah ? 1290 : 335, height: 230, display: "flex", alignItems: "center", justifyContent: "center" }}>
+  <div style={{ position: "absolute", left: 70, right: 130, top: bawah ? 1470 : 335, height: 230, display: "flex", alignItems: "center", justifyContent: "center" }}>
     <div style={{ fontFamily: "Montserrat", fontWeight: 900, fontSize: 82, lineHeight: 1.08, textAlign: "center", color: "#fff", letterSpacing: -1, ...garis(18), filter: "drop-shadow(0 8px 10px rgba(0,0,0,.45))", transform: `scale(${skala})` }}>
       {teks.split("*").map((x, i) => (<span key={i} style={{ color: i % 2 ? "#FFD52E" : "#fff" }}>{x}</span>))}
     </div>
