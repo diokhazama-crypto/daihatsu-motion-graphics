@@ -16,7 +16,7 @@ export const useHuruf = () => {
 
 /** Subtitle besar di atas kepala tokoh, jauh dari keterangan bawah dan tombol kanan TikTok. Kata di antara *bintang* diberi warna kuning. */
 export const Subtitle: React.FC<{ teks: string; skala?: number }> = ({ teks, skala = 1 }) => (
-  <div style={{ position: "absolute", left: AMAN.kiri, right: AMAN.kanan, top: 330, height: 250, display: "flex", alignItems: "center", justifyContent: "center" }}>
+  <div style={{ position: "absolute", left: AMAN.kiri, right: AMAN.kanan, top: 285, height: 250, display: "flex", alignItems: "center", justifyContent: "center" }}>
     <div
       style={{
         fontFamily: "Montserrat", fontWeight: 900, fontSize: 84, lineHeight: 1.08, textAlign: "center", color: "#fff", letterSpacing: -1,

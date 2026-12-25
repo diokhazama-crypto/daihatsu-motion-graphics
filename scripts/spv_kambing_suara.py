@@ -83,7 +83,7 @@ s = S0; taruh(efek, embek(.62, 270, 8.6), .35, .42); taruh(efek, gebrak(), 1.10,
 taruh(efek, wus(.5, False), 2.0, .24); [taruh(efek, detik(), 2.40+.17*i*(1-.03*i), .16) for i in range(9)]
 [taruh(efek, gebrak(.4), q, p) for q, p in ((4.62, .55), (5.43, .34), (5.90, .34))]; [taruh(efek, plak(), 6.45+.36*i, .24) for i in range(4)]; [taruh(efek, ketik(), 6.5+q, .12) for q in np.cumsum(R.uniform(.06, .15, 15))]
 taruh(efek, kresek_(), 11.0, .20); taruh(efek, kresek_(.35), 12.75, .20); taruh(efek, ding(), 13.02, .20); taruh(efek, ding(1760), 13.14, .14); taruh(efek, hentak(), 12.98, .30); taruh(efek, wus(.3), 13.60, .18)
-[taruh(efek, pop(520+160*i), 16.75+.2*i, .20) for i in range(2)]; taruh(efek, wus(.4), 17.05, .20); taruh(efek, plak(), 17.45, .28); taruh(efek, plak(), 19.62, .22)
+[taruh(efek, pop(520+160*i), 16.75+.2*i, .20) for i in range(2)]; taruh(efek, wus(.4), 17.05, .20); taruh(efek, plak(), 17.31, .28); taruh(efek, plak(), 19.62, .22)
 taruh(efek, wus(.8), 22.75, .24); taruh(efek, embek(.36, 215, 7.4, .15), 24.46, .24)
 taruh(efek, wus(.16), 26.16, .16); taruh(efek, gebrak(.3), 26.30, .55); taruh(efek, wus(.2), 26.75, .14)
 taruh(efek, kresek_(.4), 28.0, .12); taruh(efek, embek(.42, 300, 9.5), 30.03, .28); taruh(efek, kunyah(5), 30.36, .32); taruh(efek, kunyah(7), 32.90, .30); taruh(efek, embek(.95, 235, 7.8), 33.75, .42)

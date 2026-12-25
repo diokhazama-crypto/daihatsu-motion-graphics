@@ -18,10 +18,10 @@ const ADEGAN = jadwal.shot.map((s, i) => {
   return { nama: s.nama, mulai, a: s.a, b: s.b };
 });
 
-/** Dorongan kamera pelan. Hanya kalimat penutup yang mendekat lebih jauh. */
+/** Dorongan kamera pelan. Kalimat penutup sedikit lebih dekat, bertumpu di sisi Dio supaya ia tidak terpotong. */
 const dorong = (nama: string, t: number, a: number, b: number) =>
   nama === "b10"
-    ? 1 + 0.02 * interpolate(t, [a, 30.2], [0, 1], JEPIT) + 0.2 * interpolate(t, [30.3, 32.6], [0, 1], { ...JEPIT, easing: HALUS })
+    ? 1 + 0.02 * interpolate(t, [a, 30.2], [0, 1], JEPIT) + 0.05 * interpolate(t, [30.3, 32.6], [0, 1], { ...JEPIT, easing: HALUS })
     : 1 + 0.035 * interpolate(t, [a - 0.3, b + 0.3], [0, 1], JEPIT);
 
 const Isi: React.FC<{ nama: string; mulai: number; a: number; b: number; pertama: boolean }> = ({ nama, mulai, a, b, pertama }) => {
@@ -31,7 +31,7 @@ const Isi: React.FC<{ nama: string; mulai: number; a: number; b: number; pertama
   const topeng = pertama || f >= PINDAH ? undefined : `radial-gradient(circle 1100px at 50% 60%, #000 ${r}%, transparent ${r + 7}%)`;
   return (
     <AbsoluteFill style={{ maskImage: topeng, WebkitMaskImage: topeng }}>
-      <AbsoluteFill style={{ transform: `scale(${dorong(nama, t, a, b)})`, transformOrigin: nama === "b10" ? "46% 58%" : "50% 58%" }}>
+      <AbsoluteFill style={{ transform: `scale(${dorong(nama, t, a, b)})`, transformOrigin: nama === "b10" ? "86% 62%" : "50% 58%" }}>
         {nama === "b2" ? (
           <Img src={staticFile("spv-kambing/gerak/b2.jpg")} style={{ width: "100%", height: "100%", filter: "blur(7px)", transform: "scale(1.03)" }} />
         ) : (
