@@ -14,9 +14,16 @@ def simpan(k, f, n=6):
         _c[k] = f()
     return _c[k]
 def tajam(im): return im.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.5, 55, 2))
+def dasar(n, t, ls):
+    """gambar di luar potongan; saat cahaya berubah, dicampur halus antara dua latar"""
+    B = lambda k: simpan((n, k), lambda: Image.open(f'{D}/{n}/latar_{k}.png' if k else f'{D}/{n}/penuh.png').convert('RGB'))
+    if ls: return B(ls)
+    c = dict(s4=[(26.7, .7, None, 'b'), (29.4, .5, 'b', 'c')], s2=[(12.95, .04, 'a', 'b')], s16=[(107, .1, 'a', 'a'), (111.75, .55, 'b', 'c'), (115.15, .16, 'c', 'd')]).get(n)
+    if not c: return B(None)
+    a, d, x, y = [q for q in c if q[0]-.3 <= t or q is c[0]][-1]; u = io(seg(t, a, d)); return B(x) if u <= 0 else B(y) if u >= 1 else Image.blend(B(x), B(y), u)
 def potongan(n, f, mode='RGB', g=38):
     F = [p for p in glob.glob(f'{D}/{n}/{f:04d}_*.png') if '.tmp' not in os.path.basename(p)]; assert F, (n, f); ls = fase(n, f/30)
-    im = simpan((n, ls), lambda: Image.open(f'{D}/{n}/latar_{ls}.png' if ls else f'{D}/{n}/penuh.png').convert(mode)).copy() if n != 's8' else None
+    im = dasar(n, f/30, ls).copy() if n != 's8' else None
     for p in sorted(F):
         x, y = map(int, re.findall(r'_(\d+)_(\d+)\.png', p)[0]); q = Image.open(p).convert(mode)
         if im is None: im = Image.new('RGBA', (864, 1536)); im.paste(q, (x, y)); continue
@@ -85,7 +92,7 @@ def adegan(n, f):
     if n in ('s1', 's5'): cahaya(im, 545, 1205, 300, (255, 176, 84), .16*(1+.15*S(2*pi*t/1.5))); uap(im, t, 525, 1115, .62, .34)
     if n in ('s1', 's2', 's3', 's5'): k = kilat(t); k > .02 and (im := warnai(im, (1+.20*k, 1+.24*k, 1+.34*k), (10*k, 14*k, 26*k)))
     if n in ('s1', 's3', 's5'): hujan(im, t, .8); kabut(im, t, .30, 1250); tepi_gelap(im, .55)
-    if n == 's2': fl = .82 if 2.62 < (t % 3) < 2.92 and int(t*15) % 2 else 1; im = warnai(im, (fl, fl, .5+.5*fl), (0, 0, 0)) if fl < 1 else im; hujan(im, t, 1); kabut(im, t, .32, 1180); tepi_gelap(im, .5)
+    if n == 's2': q = t % 3; fl = 1-.13*S(pi*seg(q, 2.0, .45))**2-.09*S(pi*seg(q, 2.4, .5))**2; im = warnai(im, (fl, fl, .5+.5*fl), (0, 0, 0)) if fl < 1 else im; hujan(im, t, 1); kabut(im, t, .32, 1180); tepi_gelap(im, .5)
     if n == 's4': e = io(seg(t, 29.3, .6)); g = 1-seg(t, 31.9, .2); g > 0 and (cahaya(im, 600, 1115, 420, (255, 190, 90), (.14+.36*e)*g*(1+.06*S(2*pi*t*.7))), uap(im, t, 605, 1070, .75, .45*g)); im = warnai(im, (1.10, 1.08, 1.05), (4, 4, 5)); t > 32.3 and uap(im, t, 540, 1080, .55, .35*seg(t, 32.3, .4)); tepi_gelap(im, .55)
     if n in ('s6', 's7'): hujan(im, t, .35*(1-seg(t, 36, 2.6))) if t < 38.6 else 0; lg = simpan('fajar', lambda: Image.fromarray((np.repeat((np.exp(-((np.arange(H)-560)/300.)**2)*150)[:, None], W, 1)).astype('u1')), 40); im.paste((255, 160, 120), (0, 0), lg.point(lambda v: int(v*.42))); kabut(im, t, .38, 1230); im = warnai(im, (1.06, 1.03, 1.0), (6, 3, 4))
     if n == 's14': kabut(im, t, .34, 780); uap(im, t, 420, 1330, .5, .3); tepi_gelap(im, .45)
