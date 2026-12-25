@@ -14,9 +14,9 @@ export const useHuruf = () => {
   }, [h]);
 };
 
-/** Subtitle besar. Kata di antara *bintang* diberi warna kuning. */
+/** Subtitle besar di atas kepala tokoh, jauh dari keterangan bawah dan tombol kanan TikTok. Kata di antara *bintang* diberi warna kuning. */
 export const Subtitle: React.FC<{ teks: string; skala?: number }> = ({ teks, skala = 1 }) => (
-  <div style={{ position: "absolute", left: AMAN.kiri, right: AMAN.kanan, bottom: AMAN.bawah, height: 250, display: "flex", alignItems: "center", justifyContent: "center" }}>
+  <div style={{ position: "absolute", left: AMAN.kiri, right: AMAN.kanan, top: 330, height: 250, display: "flex", alignItems: "center", justifyContent: "center" }}>
     <div
       style={{
         fontFamily: "Montserrat", fontWeight: 900, fontSize: 84, lineHeight: 1.08, textAlign: "center", color: "#fff", letterSpacing: -1,
@@ -58,7 +58,7 @@ const Pikap: React.FC<{ warna: string }> = ({ warna }) => (
 
 /** Balon pikiran bapak: dua pikap. */
 export const DuaPikap: React.FC<{ skala?: number }> = ({ skala = 1 }) => (
-  <div style={{ position: "absolute", left: 24, top: 240, transform: `scale(${skala * 0.82})`, transformOrigin: "35% 100%", filter: "drop-shadow(0 10px 16px rgba(0,0,0,.35))" }}>
+  <div style={{ position: "absolute", left: 40, top: 560, transform: `scale(${skala * 0.82})`, transformOrigin: "35% 100%", filter: "drop-shadow(0 10px 16px rgba(0,0,0,.35))" }}>
     <div style={{ background: "#fff", borderRadius: 60, padding: "30px 34px", display: "flex", gap: 16 }}><Pikap warna="#F4F5F7" /><Pikap warna="#D3122E" /></div>
     <div style={{ position: "absolute", left: 120, top: 172, width: 40, height: 40, borderRadius: 40, background: "#fff" }} />
     <div style={{ position: "absolute", left: 158, top: 222, width: 24, height: 24, borderRadius: 24, background: "#fff" }} />

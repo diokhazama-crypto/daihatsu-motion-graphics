@@ -71,6 +71,7 @@ def kepala_haris(s):
 def mata_(s, sg, jenis, lirik, X=20, Y=1):
     """mata tenang: kelopak atas agak turun dan datar"""
     a, H = s.sementara, s.kpl; hit = mat(GELAP, .3, 0, .4); rx, up, lo, c0 = {'buka': (10.0, 7.8, 5.6, 5.8), 'lebar': (10.4, 10.5, 9.0, 99), 'sipit': (9.6, 5.0, 3.8, 2.4)}[jenis]
+    up, lo = up*dio.KELOPAK[0], lo*dio.KELOPAK[0]; c0 *= dio.KELOPAK[0]
     f = lambda x: max(0, 1-abs(x/rx)**2.4)**.62; mr = lambda x: 1.0*sg*x/rx; hi = lambda x: min(up*f(x), c0-.012*x*x)+mr(x); lw = lambda x: -lo*f(x)+mr(x); hi_ = lambda x: max(lw(x), hi(x)); xs = [-rx+2*rx*i/26 for i in range(27)]
     a.append(tempel([(x, hi_(x)) for x in xs]+[(x, lw(x)) for x in xs[-2:0:-1]], sg*X, Y, mat('#F8F3EE', .22, 0, .5), H, .002, .008))
     lx, ly = lirik; cx, cy = max(-4.2, min(4.2, lx*.8))-sg*.6, max(-3, min(3, ly*.8))-.2

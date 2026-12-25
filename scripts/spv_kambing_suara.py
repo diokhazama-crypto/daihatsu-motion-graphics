@@ -5,7 +5,7 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, sosfilt, resample_poly
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); D = f'{A}/public/spv-kambing'; SR = 48000; FPS = 30; R = np.random.default_rng(3); pi = np.pi
-AWAL, EKOR, BATAS, SISA = .9, 1.9, .58, .42                                              # jeda pembuka (gebrakan), penutup (kunyahan), batas jeda, sisa jeda sesudah dipotong
+AWAL, EKOR, BATAS, SISA = 1.5, 2.2, .58, .42                                              # jeda pembuka (gebrakan), penutup (kunyahan), batas jeda, sisa jeda sesudah dipotong
 
 # ---- potong jeda
 w_ = wave.open(f'{D}/vo.wav'); sr = w_.getframerate(); assert w_.getsampwidth() == 2; v = np.frombuffer(w_.readframes(w_.getnframes()), np.int16).astype(float).reshape(-1, w_.getnchannels()).mean(1)/32768; g = np.gcd(sr, SR); v = resample_poly(v, SR//g, sr//g)
@@ -31,7 +31,7 @@ EJA = lambda q: q.replace('Pickup-nya', 'Pikapnya').replace('pickup', 'pikap').r
 K = [dict(teks=EJA(s['teks']), a=round(peta(s['mulai']), 3), b=round(peta(s['selesai']), 3), kata=[dict(t=EJA(w), a=round(peta(x), 3), b=round(peta(y), 3)) for w, x, y in s['kata']]) for s in kal]
 awal = lambda q: next(s for s in K if s['teks'].lower().startswith(q.lower())); T = lambda q, d=-.10: awal(q)['a']+d; akhir = lambda q: awal(q)['b']
 siap = [s for s in K if s['teks'].startswith('Siap')]
-SHOT = [('a1b', 0), ('a1', siap[0]['a']-.12), ('a2', T('Tiga jam', -.45)), ('a3', T('Satu tim', -.18)), ('a4a', T('Kalian', -.10)), ('a4b', T('Kalian', .85)), ('a4c', T('Dio, urus')), ('a5', akhir('Paling')+.15), ('a6a', T('Ini, Pak', -.18)), ('a6b', T('Ayah', -.10)), ('a7', T('Ambil')), ('a8a', T('Pikapnya')), ('a8b', T('Dia yang')), ('a9a', akhir('Dia yang')+.12), ('a9b', T('Siap, Bos', -.12)), ('a10a', T('Bos, ini')), ('a10b', T('SPK saya', -.30)), ('a10c', T('Dia nggak'))]
+SHOT = [('b1', 0), ('b2', 2.20), ('b3', 4.15), ('b4', 6.35), ('b5', 8.42), ('b6', 10.95), ('b7', 16.20), ('b8', 22.72), ('b9', 25.92), ('b10', 27.84)]      # waktu kejadian sama dengan blender/spv_gerak.py
 AKHIR = K[-1]['b']+EKOR; N = int(AKHIR*SR)
 S0 = {n: round(t, 3) for n, t in SHOT}
 json.dump(dict(durasi=round(AKHIR, 3), shot=[dict(nama=n, a=round(t, 3), b=round((SHOT+[(0, AKHIR)])[i+1][1], 3)) for i, (n, t) in enumerate(SHOT)], kalimat=K), open(f'{A}/src/spv/jadwal.json', 'w'), ensure_ascii=False, indent=1)
@@ -79,19 +79,17 @@ def bas(f, d=.30): t = tt(d); return (np.sin(2*pi*f*t)+.35*np.sin(4*pi*f*t)+.12*
 def ding(f=1318): t = tt(1.0); return sum(np.sin(2*pi*f*k*t)*np.exp(-t*(3+2*k))*a for k, a in ((1, 1), (2.76, .4), (5.4, .15)))
 
 # ---- efek per shot
-s = S0; taruh(efek, embek(.62, 270, 8.6), .02, .42); taruh(efek, gebrak(), .55, .85); [taruh(efek, pop(300+60*i), s['a1']+.02*i, .10) for i in range(3)]
-taruh(efek, wus(.5, False), s['a2']-.2, .30); [taruh(efek, detik(), s['a2']+.10+.17*i*(1-.03*i), .16) for i in range(9)]
-taruh(efek, gebrak(.4), s['a3']+.07, .62); [taruh(efek, gebrak(.35), T('Satu', q), .34) for q in (1.02, 1.5)]; z = s['a4a']; [taruh(efek, plak(), z+t, .30) for t in (.0, .4, .8)]
-[taruh(efek, ketik(), s['a4b']+.05+t, .13) for t in np.cumsum(R.uniform(.05, .13, 11))]; taruh(efek, wus(.18), s['a4c']-.08, .20)
-taruh(efek, kresek_(), s['a5']-.05, .22); taruh(efek, kresek_(.35), s['a6a']-.10, .20); taruh(efek, ding(), s['a6a']+.12, .20); taruh(efek, ding(1760), s['a6a']+.24, .14); taruh(efek, hentak(), s['a6a']+.05, .45)
-taruh(efek, wus(.22), T('Dio cuma', -.12), .22); taruh(efek, plak(), T('Dio cuma', .02), .22); [taruh(efek, pop(520+160*i), T('Ambil', .35+.2*i), .20) for i in range(2)]
-taruh(efek, wus(.3), T('Saya SPV', -.22), .26); taruh(efek, wus(.4), s['a8a']-.02, .24); taruh(efek, hentak(), s['a8b'], .50); taruh(efek, embek(.55, 215, 7.4, .15), akhir('Pikapnya')+.02, .26)
-taruh(efek, wus(.16), s['a9a']+.04, .18); taruh(efek, gebrak(.3), s['a9a']+.18, .62); taruh(efek, wus(.2), s['a9b']-.02, .14)
-taruh(efek, kresek_(.4), s['a10a']+.05, .12); taruh(efek, embek(.42, 300, 9.5), akhir('Bos, ini')+.02, .30)
-taruh(efek, hentak(), s['a10b'], .48); taruh(efek, kunyah(5), s['a10b']+.05, .34); taruh(efek, wus(.18), s['a10c']-.06, .14); taruh(efek, kunyah(7), K[-1]['b']-.05, .30); taruh(efek, embek(.95, 235, 7.8), K[-1]['b']+.55, .42)
+s = S0; taruh(efek, embek(.62, 270, 8.6), .35, .42); taruh(efek, gebrak(), 1.10, .85); [taruh(efek, pop(300+60*i), 1.36+.04*i, .10) for i in range(3)]
+taruh(efek, wus(.5, False), 2.0, .24); [taruh(efek, detik(), 2.40+.17*i*(1-.03*i), .16) for i in range(9)]
+[taruh(efek, gebrak(.4), q, p) for q, p in ((4.62, .55), (5.43, .34), (5.90, .34))]; [taruh(efek, plak(), 6.45+.36*i, .24) for i in range(4)]; [taruh(efek, ketik(), 6.5+q, .12) for q in np.cumsum(R.uniform(.06, .15, 15))]
+taruh(efek, kresek_(), 11.0, .20); taruh(efek, kresek_(.35), 12.75, .20); taruh(efek, ding(), 13.02, .20); taruh(efek, ding(1760), 13.14, .14); taruh(efek, hentak(), 12.98, .30); taruh(efek, wus(.3), 13.60, .18)
+[taruh(efek, pop(520+160*i), 16.75+.2*i, .20) for i in range(2)]; taruh(efek, wus(.4), 17.05, .20); taruh(efek, plak(), 17.45, .28); taruh(efek, plak(), 19.62, .22)
+taruh(efek, wus(.8), 22.75, .24); taruh(efek, embek(.36, 215, 7.4, .15), 24.46, .24)
+taruh(efek, wus(.16), 26.16, .16); taruh(efek, gebrak(.3), 26.30, .55); taruh(efek, wus(.2), 26.75, .14)
+taruh(efek, kresek_(.4), 28.0, .12); taruh(efek, embek(.42, 300, 9.5), 30.03, .28); taruh(efek, kunyah(5), 30.36, .32); taruh(efek, kunyah(7), 32.90, .30); taruh(efek, embek(.95, 235, 7.8), 33.75, .42)
 
 # ---- musik latar: bas dan petikan iseng, 112 ketuk per menit
-b = 60/112; mulai = s['a3']; ak = ((45, (57, 60, 64)), (45, (57, 60, 64)), (50, (57, 62, 65)), (40, (56, 59, 64))); hz = lambda m: 440*2**((m-69)/12); mel = ((0, 76), (.5, 75), (1, 76), (2.5, 72), (3, 69)), ((0, 71), (.5, 72), (1.5, 69), (3, 64)), ((0, 74), (.5, 73), (1, 74), (2.5, 77), (3, 74)), ((0, 71), (1, 68), (1.5, 71), (2, 76)); i = 0
+b = 60/112; mulai = s['b3']; ak = ((45, (57, 60, 64)), (45, (57, 60, 64)), (50, (57, 62, 65)), (40, (56, 59, 64))); hz = lambda m: 440*2**((m-69)/12); mel = ((0, 76), (.5, 75), (1, 76), (2.5, 72), (3, 69)), ((0, 71), (.5, 72), (1.5, 69), (3, 64)), ((0, 74), (.5, 73), (1, 74), (2.5, 77), (3, 74)), ((0, 71), (1, 68), (1.5, 71), (2, 76)); i = 0
 while mulai+i*4*b < AKHIR:
     t0 = mulai+i*4*b; r, ch = ak[i % 4]
     for q in range(4): taruh(musik, bas(hz(r if q % 2 == 0 else r+7)/1), t0+q*b, .50) if q in (0, 2) else [taruh(musik, nada(hz(c)), t0+q*b, .16) for c in ch]
@@ -100,7 +98,7 @@ while mulai+i*4*b < AKHIR:
     i += 1
 def henti(a, c):                                                                       # musik berhenti sesaat sebelum punchline
     i, j, f = int(a*SR), int(c*SR), int(.05*SR); musik[i:i+f] *= np.linspace(1, 0, f); musik[i+f:j] = 0
-henti(T('Pikapnya', -.35), s['a8b']); henti(T('Dia nggak', -.25), K[-1]['b']); henti(T('DP-nya', -.05), s['a6a'])
+henti(T('Pikapnya', -.35), 24.5); henti(T('Dia nggak', -.25), K[-1]['b']); henti(T('DP-nya', -.05), 12.75)
 musik *= np.interp(np.arange(N)/SR, [0, AKHIR-.7, AKHIR], [1, 1, 0]); musik = puncak(musik, .9)
 efek = np.tanh(efek*1.05); efek *= np.interp(np.arange(N)/SR, [0, AKHIR-.15, AKHIR], [1, 1, 0]); v = np.pad(v, (0, max(0, N-len(v))))[:N]
 for nm, x in (('vo_potong', v), ('efek', efek), ('musik', musik)): wavfile.write(f'{D}/{nm}.wav', SR, (np.clip(x, -1, 1)*32000).astype(np.int16)); print(nm, 'puncak %.2f rms %.1f dB' % (np.abs(x).max(), 20*np.log10(np.sqrt(np.mean(x**2)))))

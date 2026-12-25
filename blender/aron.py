@@ -84,6 +84,7 @@ def kepala_aron(s):
 def mata_(s, sg, jenis, lirik):
     """kelopak tunggal, bulat ramah, ujung luar sedikit turun"""
     a, H = s.sementara, s.kpl; X, Y = 19.5, .5; hit = mat(GELAP, .3, 0, .4); rx, up, lo = {'buka': (9.4, 7.2, 6.0), 'lebar': (10.2, 11.0, 9.6), 'sipit': (10.0, 7.0, .8)}[jenis]
+    up, lo = up*dio.KELOPAK[0], lo*dio.KELOPAK[0]
     f = lambda x: max(0, 1-abs(x/rx)**2.2)**.60; ty = lambda x: -.75*sg*x/rx; lk = (lambda x: 1.2*(1-(x/rx)**2)) if jenis == 'sipit' else (lambda x: 0)
     hi = lambda x: up*f(x)+ty(x); lw = lambda x: -lo*f(x)+lk(x)*2+ty(x); xs = [-rx+2*rx*i/24 for i in range(25)]
     a.append(tempel([(x, hi(x)) for x in xs]+[(x, min(lw(x), hi(x)-.02)) for x in xs[-2:0:-1]], sg*X, Y, mat('#FBF9F7', .22, 0, .5), H, .002, .008))
