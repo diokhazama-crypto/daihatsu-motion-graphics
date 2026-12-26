@@ -4,26 +4,36 @@ FPS = 30; DUR = 48.0; NF = int(DUR*FPS)
 # (detik, posisi kamera, titik yang dilihat, lensa mm)
 KEYS = [   # bingkai tegak 9:16; lensa dihitung pada sisi panjang (tinggi)
  (0.0,  (108,-262,90), (6,40,0),    23),
- (4.6,  (56,-150,62),  (2,40,4),    22),
- (7.2,  (19,-25,16.5), (5,22,10.5), 18),
- (12.2, (-4,-17,12.5), (-5,22,10.5),18),
- (14.6, (34,-10,5.5),  (20,14,11.5),20),
- (18.8, (29.5,-12,7.5),(19.5,14,11.5),20),
- (20.6, (17,-1.5,5.5), (4,17,5.5),  19),
- (21.9, (6.5,9.3,3.7), (-9,20,6),   19),
- (23.4, (-3.5,9.8,4.6),(-18.6,19.9,8.6),18.5),
+ (3.4,  (62,-150,50),  (2,40,4),    22),
+ (5.6,  (27,-46,18.5), (3,24,7),    20),   # menukik melewati atap ruko
+ (6.5,  (18.5,-24.5,13.2),(1,23,7.6), 19),
+ (7.6,  (10.5,-11.5,6.3),(-1,22,8.7),18),
+ (9.6,  (2,-8.5,5.4),  (-3,22,9.0), 18),   # rendah di atas jalan
+ (11.0, (-6.2,6,4.3),  (-7.4,24,4.6),18),
+ (12.0, (-8,18.5,3.5), (-6,29,3.0), 18),
+ (12.8, (-6.2,25.6,3.15),(4,30,2.5),18),   # masuk showroom
+ (14.0, (1.0,29.2,3.1),(12,27.5,2.6),18),
+ (14.8, (6.4,26.2,3.2),(12,13,3.0), 18),
+ (15.4, (9.0,19.5,3.4),(15,4,4.4),  18),   # keluar lewat bawah kanopi
+ (16.5, (12.6,5.5,3.9),(24,1,6.0),  18),
+ (17.5, (21,-4.5,5.0), (25,12,9.5), 19),
+ (18.6, (29,-9.5,6.2), (20.5,14,11.2),20),
+ (21.0, (28,-12,7.5),  (19.5,14,11.5),20),
+ (22.2, (16.5,-2,5.2),   (4,17,5.5),  19),
+ (23.3, (5.5,8.2,4.0), (-10,20,6),  19),
+ (24.5, (-3.5,9.8,4.6),(-18.6,19.9,8.6),18.5),
  (27.6, (-6.8,10.8,5.8),(-18.4,20,9.3),18.5),
  (29.2, (-9,7,17),     (-6,30,13),  19),
  (31.2, (-9,19,54),    (-2.5,43,18),21),
- (35.8, (-3,17,56),    (-2.5,43,18),21),
- (39.0, (-4,-19,14),   (-2,24,11),  18),
- (48.0, (-2,-28,16.5),(-1,24,10.5),17),
+ (35.8, (3,16,49),    (-2.5,43,18),21),
+ (39.0, (-5,-11,9),    (-2,24,9),   18),
+ (48.0, (-4,-25.5,16),(-1,24,10.5),17),
 ]
 # teks penanda: anchor = titik 3D yang ditunjuk garis
 STOPS = [
- dict(t0=7.4,  t1=12.4, anchor=(-4,21.4,17.6),   title="SHOWROOM BARU", body="Diresmikan Agustus 2024. Empat lantai di atas lahan sekitar 3.000 meter persegi."),
- dict(t0=14.6, t1=19.0, anchor=(16.2,13.0,19.0),   title="DINDING GLASS BLOCK", body="Terinspirasi butik mewah dunia. Saat malam, seluruh lampunya menyala."),
- dict(t0=23.4, t1=27.8, anchor=(-20.5,20.9,13.5), title="ORNAMEN DAYAK", body="Motif khas Kalimantan menghiasi sisi gedung."),
+ dict(t0=7.2,  t1=10.9, anchor=(-4,21.4,17.6),   title="SHOWROOM BARU", body="Diresmikan Agustus 2024. Empat lantai di atas lahan sekitar 3.000 meter persegi."),
+ dict(t0=18.0, t1=21.2, anchor=(16.2,13.0,19.0),   title="DINDING GLASS BLOCK", body="Terinspirasi butik mewah dunia. Saat malam, seluruh lampunya menyala."),
+ dict(t0=24.2, t1=27.8, anchor=(-20.5,20.9,13.5), title="ORNAMEN DAYAK", body="Motif khas Kalimantan menghiasi sisi gedung."),
  dict(t0=31.2, t1=36.0, anchor=(6,44,19.6),   title="ROOF TOP STOK UNIT", body="Lantai 4 menampung sekitar 50 unit. Di bawahnya ada general repair dan body repair."),
 ]
 def night_at(t): x = min(max((t-35.6)/5.2,0),1); return x*x*(3-2*x)
@@ -37,7 +47,7 @@ def _pchip(T, Y, x):
     return (2*s**3-3*s**2+1)*Y[i]+(s**3-2*s**2+s)*h[i]*m[i]+(-2*s**3+3*s**2)*Y[i+1]+(s**3-s**2)*h[i]*m[i+1]
 _SR = 120; _x = np.arange(-240, NF*4+240)/_SR; _xc = np.clip(_x, 0, DUR)
 _S = np.stack([_pchip(_T, _A[:, j], _xc) for j in range(7)], 1)
-_k = np.exp(-.5*(np.arange(-150,151)/(_SR*.30))**2); _k /= _k.sum()
+_k = np.exp(-.5*(np.arange(-150,151)/(_SR*.24))**2); _k /= _k.sum()
 _S = np.stack([np.convolve(np.pad(_S[:, j], 150, 'edge'), _k, 'valid') for j in range(7)], 1)
 # goyang halus khas drone
 _S[:,0] += .10*np.sin(_x*1.1)+.05*np.sin(_x*2.7); _S[:,2] += .10*np.sin(_x*1.45+1)
@@ -45,7 +55,7 @@ _S[:,0] += .10*np.sin(_x*1.1)+.05*np.sin(_x*2.7); _S[:,2] += .10*np.sin(_x*1.45+
 _f = _S[:,3:6]-_S[:,0:3]; _yaw = np.unwrap(np.arctan2(_f[:,1], _f[:,0])); _r = np.gradient(_yaw, 1/_SR)
 _v = np.linalg.norm(np.gradient(_S[:,:3], 1/_SR, axis=0), axis=1)
 _k2 = np.exp(-.5*(np.arange(-150,151)/(_SR*.35))**2); _k2 /= _k2.sum()
-_roll = np.convolve(np.pad(np.clip(_r*.35, -.34, .34)*np.clip(_v/10, 0, 1), 150, 'edge'), _k2, 'valid')
+_roll = np.convolve(np.pad(np.clip(_r*.35, -.20, .20)*np.clip(_v/10, 0, 1), 150, 'edge'), _k2, 'valid')
 def cam_at(t):
     i = int(round(t*_SR))+240; s = _S[i]; return tuple(s[:3]), tuple(s[3:6]), float(_roll[i]), float(s[6])
 def speed_at(t): return float(_v[int(round(t*_SR))+240])

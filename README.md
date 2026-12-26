@@ -51,3 +51,7 @@ Preview interaktif: `npm run studio`.
   di `build_timeline.py` dan `prep_music.py`.
 
 Lagu yang dipakai: 130 BPM, ketukan pertama di 0.105 dtk, "jedug" terkuat di awal tiap bar.
+
+## Drone Klandasan: mobil Cerita Daihatsu
+Mobil diambil dari branch `claude/magical-ritchie-2841kc`: `git archive origin/claude/magical-ritchie-2841kc blender | tar x -C <tmp>` lalu
+`python drone/bake_cars.py <tmp>/blender <ayla|sigra|granmax|rocky>` (hasil di `drone/mobil/`, tidak ikut git). `hidup_aset.py` = orang, motor, bendera; `hidup.py` = isi showroom, halaman, trotoar.

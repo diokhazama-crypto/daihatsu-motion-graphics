@@ -5,14 +5,14 @@ python scene.py anim <f0> <f1> <folder> [skala%] [spp] [langkah] [offset]
 import bpy, sys, os, math, json, random, numpy as np
 from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__)); TEX = HERE + "/tex/"
-sys.path.insert(0, HERE); from camera import FPS, NF, cam_at, night_at, STOPS
+sys.path.insert(0, HERE); from camera import FPS, NF, DUR, cam_at, night_at, STOPS
 rnd = random.Random(11)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; COL = sc.collection
 bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
 
 # ================= material =================
-SUN = Vector((.52, -.66, .50)).normalized()
+SUN = Vector((.60, -.62, .42)).normalized()
 _img = {}
 def img(n, nc=False):
     k = (n, nc)
@@ -66,12 +66,18 @@ class M:
         s.l(sh, out.inputs[0]); return s.m
 
 def mat(name, col=(.8,.8,.8), rough=.6, metal=0, tex=None, ts=1, vcol=False, objcol=False, etex=None, em=0, ecol=(1,.8,.55),
-        ealways=0, rvar=0, bump=None, bs=.3, spec=.5, coat=0):
+        ealways=0, rvar=0, kotor=0, bump=None, bs=.3, spec=.5, coat=0):
     s = M(name); b = s.n("ShaderNodeBsdfPrincipled"); c = None
     if tex: c = s.tex(tex, ts).outputs[0]; c = s.mixc(1, c, col, 'MULTIPLY')
     if vcol:
         a = s.n("ShaderNodeVertexColor", layer_name="Col").outputs[0]; c = s.mixc(1, c or col, a, 'MULTIPLY')
     if objcol: c = s.n("ShaderNodeObjectInfo").outputs[1]
+    if kotor:   # bekas air hujan memanjang ke bawah + lumut di kaki
+        g_=s.n("ShaderNodeNewGeometry").outputs[0]; k_=[]
+        for sc_,lo,hi in (((1.3,1.3,.10),.46,.74),((.35,.35,.30),.40,.75)):
+            mp=s.n("ShaderNodeMapping"); mp.inputs[3].default_value=sc_; s.l(g_,mp.inputs[0]); nz=s.n("ShaderNodeTexNoise"); nz.inputs['Scale'].default_value=1; nz.inputs['Detail'].default_value=4; s.l(mp.outputs[0],nz.inputs[0])
+            r=s.n("ShaderNodeMapRange"); s.l(nz.outputs[0],r.inputs[0]); r.inputs[1].default_value=lo; r.inputs[2].default_value=hi; r.inputs[3].default_value=0; r.inputs[4].default_value=kotor; k_.append(r.outputs[0])
+        c=s.mixc(s.math('MAXIMUM',*k_),c or col,s.mixc(1,c or col,(.42,.38,.31),'MULTIPLY'))
     if c: s.l(c, b.inputs['Base Color'])
     else: b.inputs['Base Color'].default_value = (*col, 1)
     b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
@@ -101,14 +107,14 @@ def glass_mat(name, tint, opac, em=0):
     return s.finish(m.outputs[0], fog=False)
 
 MT = dict(
- wall=mat("wall", (1,1,1), .75, vcol=True), house=mat("house", (1,1,1), .8, tex="house", ts=1/24, vcol=True, etex="house_e", em=5),
+ wall=mat("wall", (1,1,1), .75, vcol=True, kotor=.62), house=mat("house", (1,1,1), .8, tex="house", ts=1/24, vcol=True, etex="house_e", em=5, kotor=.6),
  roof=mat("roof", (1,1,1), .75, tex="roof", ts=.5, vcol=True, bump="roof", bs=.5),
  tower1=mat("tower1", (1,1,1), .6, tex="tower1", ts=1/56, vcol=True, etex="tower1_e", em=2.4),
  tower2=mat("tower2", (1,1,1), .35, tex="tower2", ts=1/56, vcol=True, etex="tower2_e", em=2.4),
- asphalt=mat("asphalt", (.17,.17,.18), .75, tex="asphalt", ts=1/9, rvar=.12), paint=mat("paint", (.82,.82,.80), .6),
+ asphalt=None, paint=mat("paint", (.82,.82,.80), .6),
  black=mat("black", (.03,.03,.032), .5), yellow=mat("yellow", (.85,.52,.05), .7),
  paving=mat("paving", (.62,.56,.52), .8, tex="paving", ts=.42), yard=mat("yard", (.60,.58,.56), .6, tex="paving", ts=.42, rvar=.2),
- deck=mat("deck", (.44,.36,.30), .7), concrete=mat("concrete", (1.15,1.12,1.06), .8, tex="asphalt", ts=1/12),
+ deck=mat("deck", (.44,.36,.30), .7), concrete=mat("concrete", (1.0,.97,.92), .8, tex="asphalt", ts=1/12, kotor=.75),
  ground=mat("ground", (.36,.37,.26), .95), grass=mat("grass", (.30,.56,.10), .95, tex="asphalt", ts=.2), sand=mat("sand", (.95,.88,.75), .95, tex="sand", ts=.05),
  white=mat("white", (.88,.89,.90), .28), red=mat("red", (.72,.025,.055), .32, em=.55, ecol=(.8,.03,.06)),
  plinth=mat("plinth", (.075,.078,.082), .35), dark=mat("dark", (.05,.055,.06), .4), mesh=mat("mesh", (.09,.095,.10), .5),
@@ -122,6 +128,7 @@ MT = dict(
  head=mat("head", (.9,.9,.9), .15, em=14, ealways=.8, ecol=(1,.92,.78)), cloth=mat("cloth", rough=.8, objcol=True), skin=mat("skin", (.42,.24,.15), .6),
  pants=mat("pants", (.04,.05,.09), .8), tank=mat("tank", (.85,.45,.06), .5), tankr=mat("tankr", (.50,.06,.05), .5), green=mat("green", (.04,.34,.24), .5), soil=mat("soil", (.16,.20,.07), .95),
  redm=mat("redm", (.45,.06,.05), .5), wallo=mat("wallo", (.86,.40,.035), .55), lace0=mat("lace0", (.42,.44,.46), .6), pool=mat("pool", (.03,.42,.62), .25), gpark=mat("gpark", (1,1,1), .5, tex="gpark", etex="gpark", em=.5))
+MT['kayu0']=mat('kayu0',(.22,.12,.06),.6); MT['ac']=mat('ac',(.72,.72,.70),.5); MT['logam0']=mat('logam0',(.45,.45,.46),.5)
 def logo_mat():
     s = M("logo"); t = s.tex("logo"); b = s.n("ShaderNodeBsdfPrincipled"); s.l(t.outputs[0], b.inputs['Base Color']); s.l(t.outputs[0], b.inputs['Emission Color'])
     s.l(s.math('ADD', s.math('MULTIPLY', s.night(), 3.2), .12), b.inputs['Emission Strength'])
@@ -138,6 +145,21 @@ def sea_mat():
     bp = s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value = .55; bp.inputs['Distance'].default_value = 1.2; s.l(nz.outputs[0], bp.inputs['Height']); s.l(bp.outputs[0], b.inputs['Normal'])
     return s.finish(b.outputs[0])
 MT['sea'] = sea_mat()
+def aspal_mat():   # butiran, jejak roda, tambalan, retak, genangan
+    s=M('asphalt'); b=s.n("ShaderNodeBsdfPrincipled"); g=s.n("ShaderNodeNewGeometry").outputs[0]
+    def nz(scale,det,lo,hi,a=0,c=1):
+        mp=s.n("ShaderNodeMapping"); mp.inputs[3].default_value=scale; s.l(g,mp.inputs[0]); n=s.n("ShaderNodeTexNoise"); n.inputs['Scale'].default_value=1; n.inputs['Detail'].default_value=det; s.l(mp.outputs[0],n.inputs[0])
+        r=s.n("ShaderNodeMapRange"); s.l(n.outputs[0],r.inputs[0])
+        for i,v in enumerate((lo,hi,a,c)): r.inputs[i+1].default_value=v
+        return r.outputs[0]
+    grain=nz((9,9,9),3,.3,.7); trk=nz((.05,1.05,1),2,.38,.62); blot=nz((.16,.22,1),4,.42,.60); pud=nz((.11,.20,1),3,.585,.625)
+    c=s.mixc(trk,(.060,.060,.064),(.135,.130,.125)); c=s.mixc(s.math('MULTIPLY',blot,.55),c,(.045,.045,.05)); c=s.mixc(s.math('MULTIPLY',grain,.45),c,(.20,.195,.19))
+    vo=s.n("ShaderNodeTexVoronoi",feature='DISTANCE_TO_EDGE'); vo.inputs['Scale'].default_value=.33; ad=s.n("ShaderNodeVectorMath",operation='ADD'); n2=s.n("ShaderNodeTexNoise"); n2.inputs['Scale'].default_value=.9; n2.inputs['Detail'].default_value=4; s.l(g,n2.inputs[0]); s.l(g,ad.inputs[0]); s.l(n2.outputs[1],ad.inputs[1]); s.l(ad.outputs[0],vo.inputs[0])
+    cr=s.math('MULTIPLY',s.math('LESS_THAN',vo.outputs[0],.011),nz((.07,.09,1),2,.5,.56)); c=s.mixc(s.math('MULTIPLY',cr,.8),c,(.015,.015,.017)); c=s.mixc(s.math('MULTIPLY',pud,.75),c,(.022,.024,.028)); s.l(c,b.inputs['Base Color'])
+    r=s.n("ShaderNodeMix"); s.l(pud,r.inputs[0]); r.inputs[2].default_value=.62; r.inputs[3].default_value=.035; s.l(r.outputs[0],b.inputs['Roughness'])
+    bp=s.n("ShaderNodeBump"); s.l(s.math('MULTIPLY',s.math('SUBTRACT',1,pud),.45),bp.inputs['Strength']); bp.inputs['Distance'].default_value=.03; s.l(grain,bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal'])
+    return s.finish(b.outputs[0])
+MT['asphalt'] = aspal_mat()
 
 # ================= pembangun mesh =================
 class Batch:
@@ -227,7 +249,6 @@ def car(kind):
     b.box('black', h-.1,h+.012,-w*.5,w*.5,.40,zf+.05); b.box('rim', h,h+.02,-.12,.12,zf-.06,zf+.03)
     b.box('white', h,h+.02,-.24,.24,.34,.45); b.box('white', -h-.02,-h,-.24,.24,.55,.67)
     return b.build("car_"+kind, False)
-CARS = {k: car(k) for k in ('suv','mpv','hatch','pickup')}
 PAINT = [(.86,.87,.88)]*5+[(.55,.56,.58)]*3+[(.03,.03,.035)]*3+[(.55,.02,.03)]*2+[(.03,.09,.25),(.85,.50,.02),(.18,.19,.21),(.30,.10,.03)]
 def put_car(x, y, a, z=0, kind=None, col=None):
     return inst(CARS[kind or rnd.choice(['suv','mpv','mpv','hatch','pickup'])], (x,y,z), a, 1, col or rnd.choice(PAINT))
@@ -246,6 +267,7 @@ for s in (-.15,.15): b.box('pants',-.05,.32,s-.07,s+.07,.42,.82)
 for wx in (-.6,.62):
     n=14; b.add('tyre',[(wx+.28*math.cos(i*2*math.pi/n),y,.28+.28*math.sin(i*2*math.pi/n)) for y in (-.05,.05) for i in range(n)],[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[tuple(range(n)),tuple(range(n,2*n))])
 MOTOR = b.build("motor", False)
+exec(compile(open(HERE+"/hidup_aset.py").read(),"hidup_aset.py","exec"))
 
 def tree(seed, h, r, cols, n=2600):
     g = np.random.default_rng(seed); b = Batch(); b.cyl('bark',0,0,.22,.13,0,h*.62,7)
@@ -307,15 +329,23 @@ W.box('paving',-620,620,N1+.3,10.5,0,.18,bottom=False); W.box('paving',-620,620,
 for yy in (8.8,-10.4): W.quad('yellow',(-620,yy-.17,.187),(620,yy-.17,.187),(620,yy+.17,.187),(-620,yy+.17,.187))
 for cx in CROSS:
     for k in range(10): y=S1+.5+k*1.5; W.quad('paint',(cx,y,.014),(cx+3.4,y,.014),(cx+3.4,y+.75,.014),(cx,y+.75,.014))
+_nz=0
 for r in CITY['r']:      # jalan-jalan kecil
     P=r['p']; w=r['w']/2
     for a,c in zip(P,P[1:]):
         L_=math.dist(a,c)
         if L_<.05: continue
-        n=(-(c[1]-a[1])/L_*w,(c[0]-a[0])/L_*w); za,zc=hgt(*a)+.02,hgt(*c)+.02
+        _nz+=1; dz=(_nz%60)*.0012; n=(-(c[1]-a[1])/L_*w,(c[0]-a[0])/L_*w); za,zc=hgt(*a)+.02+dz,hgt(*c)+.02+dz
         if a[1]>150: za+=.45; zc+=.45
         W.quad('asphalt',(a[0]-n[0],a[1]-n[1],za),(c[0]-n[0],c[1]-n[1],zc),(c[0]+n[0],c[1]+n[1],zc),(a[0]+n[0],a[1]+n[1],za))
+        if abs(a[0])<420 and a[1]<420:
+            for q_,z_ in ((a,za-.0005),(c,zc-.0009)): W.add('asphalt',[(q_[0]+w*math.cos(k*math.pi/9),q_[1]+w*math.sin(k*math.pi/9),z_-.004) for k in range(18)],[tuple(range(18))],[[(q_[0]+w*math.cos(k*math.pi/9),q_[1]+w*math.sin(k*math.pi/9)) for k in range(18)]])
 W.build('medan')
+D_=Batch(); MT['tambal']=mat('tambal',(.115,.115,.12),.8,tex='asphalt',ts=.35)
+for i in range(70):
+    x,y=rnd.uniform(-200,200),rnd.choice((rnd.uniform(MY1+.8,N1-.8),rnd.uniform(S1+.8,MY0-.8))); D_.obox('tambal',x,y,rnd.uniform(1.0,3.4),rnd.uniform(.6,1.3),.001,.007,rnd.uniform(-.05,.05))
+for x in range(-190,200,38): D_.cyl('plinth',x,4.6,.42,.42,.0,.015,20); D_.cyl('plinth',x+17,-6.1,.42,.42,.0,.015,20)
+D_.build('tambalan')
 # ================= DEALER =================
 G = Batch()
 G.quad('yard',(-40,10.4,.19),(38,10.4,.19),(38,66,.19),(-40,66,.19)); G.quad('yard',(-7,7,.20),(12,7,.20),(12,10.5,.20),(-7,10.5,.20))
@@ -327,9 +357,15 @@ G.box('interior',X0,X1,Y0+.1,Y0+14,6.3,8.5); G.quad('interior',(X0,Y0,14.55),(X0
 G.box('white',X0,X0+.5,Y0,Y1,.9,14.6)
 G.box('white',X0-.35,X1+.2,Y0-.9,Y0+.2,5.85,6.2); G.box('red',X0-.25,X1+.1,Y0-.75,Y0+.2,6.2,8.35); G.box('white',X0-.4,X1+.2,Y0-1.05,Y0+.2,8.35,8.75)
 for z0,z1 in ((.9,5.85),(8.75,14.4)):
-    G.quad('glass',(X0+.4,Y0,z0),(X1,Y0,z0),(X1,Y0,z1),(X0+.4,Y0,z1))
+    DOOR=((-11.2,-4.9),(3.9,11.2)) if z0<5 else ()
+    seg=[X0+.4]+[v for d in DOOR for v in d]+[X1]
+    for a_,c_ in zip(seg[::2],seg[1::2]): G.quad('glass',(a_,Y0,z0),(c_,Y0,z0),(c_,Y0,z1),(a_,Y0,z1))
+    for a_,c_ in DOOR:
+        G.box('white',a_,c_,Y0-.05,Y0+.3,4.75,4.95); G.quad('glass',(a_,Y0,4.95),(c_,Y0,4.95),(c_,Y0,z1),(a_,Y0,z1))
+        for xx in (a_,c_): G.box('white',xx-.07,xx+.07,Y0-.05,Y0+.3,z0,z1)
     n=24
-    for i in range(n+1): x=X0+.4+(X1-X0-.4)*i/n; G.box('white' if i%6==0 else 'rim',x-.035,x+.035,Y0-.02,Y0+.28,z0,z1)
+    for i in range(n+1):
+        x=X0+.4+(X1-X0-.4)*i/n; dr=any(a_<x<c_ for a_,c_ in DOOR); G.box('white' if i%6==0 and not dr else 'rim',x-.035,x+.035,Y0-.02,Y0+.28,4.95 if dr else z0,z1)
     for i in range(7):
         for j in range(3): x=X0+3+i*4.6; y=Y0+2.5+j*4; zt=z1-.03 if z0>5 else 6.28; G.quad('lamp',(x-.28,y-.28,zt),(x-.28,y+.28,zt),(x+.28,y+.28,zt),(x+.28,y-.28,zt))
 G.box('white',X0-.5,X1+.4,Y0-1.5,Y1+.4,14.4,18.2,top='concrete')   # fasia putih tebal
@@ -377,13 +413,11 @@ G.box('white',-33,-7.5,10.3,10.55,.19,.8); G.box('white',12.6,33,10.3,10.55,.19,
 for x in (-31,-27,-23,-19,-15,-11,15,19,23,27,31):
     for k in range(5): a=k*1.3; G.add('leaf',[(x+.9*math.cos(a)-.3,11+.35*math.sin(a),.2),(x+.9*math.cos(a)+.3,11+.35*math.sin(a),.2),(x+1.1*math.cos(a),11+.5*math.sin(a),1.0)],[(0,1,2)],None,(.08,.22,.04))
 G.build("dealer")
-for x,y,a,k,c in ((-13,19,-.9,'suv',(.85,.50,.02)),(-9.2,19.2,-.9,'mpv',(.86,.87,.88)),(-5.4,19.4,-.9,'suv',(.55,.02,.03)),(-16,14,.0,'hatch',(.86,.87,.88))): put_car(x,y,a,.2,k,c)
-for i in range(6): put_car(X0+4+i*5.2,Y0+5.5,-.7,.93,['suv','mpv','hatch'][i%3],[(.85,.50,.02),(.86,.87,.88),(.55,.02,.03),(.03,.09,.25)][i%4])
+for x,y,a,k,c in ((-13,19,-.9,'suv',(.85,.50,.02)),(-9.2,19.2,-.9,'mpv',(.86,.87,.88)),(-5.4,19.4,-.9,'suv',(.55,.02,.03)),(-17.6,19.6,-.9,'hatch',(.86,.42,.02))): put_car(x,y,a,.2,k,c)
 for i in range(5): put_car(X0+5+i*6,Y0+4.5,-1.2,8.6,['mpv','suv'][i%2],PAINT[(i*5)%len(PAINT)])
 for y in (28,36,44,52):    # stok unit di roof top
     for i in range(11):
         put_car(X0+2.6+i*2.85,y,math.pi/2*(-1),18.22)
-for p in ((-3,15.5),(-2.2,16),(4,20.5),(5,20.9),(10,19),(-12,22),(8.2,21),(-17.5,20.5),(0,12.5)): inst(PERSON,(*p,.2),rnd.random()*6,1,rnd.choice([(.7,.03,.05),(.85,.85,.85),(.04,.08,.25)]))
 
 # ================= tetangga asli =================
 # Letak & ukuran tapak: peta. Gedung Klandasan, ruko balkon biru + gedung abu-abu, Holland Bakery, De Cafe: meniru foto.
@@ -412,7 +446,10 @@ def ruko(x0,w,front,sg,d,fl,c,name=None,balc=None,tanks=True,g=4.2,signh=1.1):
             by('wall',x0,x0+w,0,1.35,z-.18,z+.05,balc); by('wall',x0,x0+w,1.2,1.35,z+.95,z+1.1,balc)
             for k in range(int(w/.42)+1): xx=x0+k*.42; by('wall',xx,xx+.16,1.2,1.35,z,z+.95,balc)
         else: by('wall',x0,x0+w,0,.22,z-.2,z+.05,tuple(k*.85 for k in c))
+    for l in range(1,fl):
+        if rnd.random()<.6: cx=x0+w*rnd.uniform(.3,.7); by('ac',cx-.42,cx+.42,.1,.45,.35+g+(l-1)*h,.95+g+(l-1)*h); by('dark',cx-.3,cx+.12,.45,.47,.42+g+(l-1)*h,.88+g+(l-1)*h)
     for l in range(fl):      # sisi belakang
+        if rnd.random()<.7: cx=x0+w*rnd.uniform(.25,.75); by('ac',cx-.42,cx+.42,-d-.45,-d-.05,.4+l*3.4,1.0+l*3.4); by('dark',cx-.3,cx+.12,-d-.47,-d-.45,.47+l*3.4,.93+l*3.4)
         for k in range(max(1,round(w/4))):
             cx=x0+w*(k+.5)/max(1,round(w/4)); z=1.2+l*3.4
             by('white',cx-.75,cx+.75,-d-.07,-d+.1,z-.1,z+1.5); by('winglass',cx-.65,cx+.65,-d-.11,-d+.1,z,z+1.4)
@@ -512,8 +549,30 @@ for i,q in enumerate(BL):
     x,y=q['c']; w,d,a=q['w'],q['d'],q['a']
     if i in USED or (-34<x<32.4 and 10<y<68) or (abs(x)>380+max(y,0)*.6): continue
     z=hgt(x,y)-.2; big=q['area']>260; fl=q['fl'] or (rnd.choice((2,2,3)) if big else rnd.choice((1,1,2,2,2,3) if y>0 else (1,2,2,3))); h=.6+fl*3.1; c=rnd.choice(PAL)
-    P=q['p']; ar=sum(P[k][0]*P[(k+1)%len(P)][1]-P[(k+1)%len(P)][0]*P[k][1] for k in range(len(P))); P=P if ar>0 else P[::-1]
-    for k in range(len(P)): A,B_=P[k],P[(k+1)%len(P)]; C_.quad('house',(*A,z-3),(*B_,z-3),(*B_,z+h),(*A,z+h),None,c)
+    q_area=q['area']; P=q['p']; ar=sum(P[k][0]*P[(k+1)%len(P)][1]-P[(k+1)%len(P)][0]*P[k][1] for k in range(len(P))); P=P if ar>0 else P[::-1]
+    dekat=abs(x)<125 and -175<y<125
+    if dekat:
+        for k in range(len(P)):
+            A,B_=P[k],P[(k+1)%len(P)]; Lw=math.dist(A,B_); C_.quad('wall',(*A,z-3),(*B_,z-3),(*B_,z+h),(*A,z+h),None,c)
+            if Lw<2.4: continue
+            ux,uy=(B_[0]-A[0])/Lw,(B_[1]-A[1])/Lw; nx_,ny_=uy,-ux; aw=math.atan2(uy,ux); nw=max(1,int(Lw/3.1))
+            def kb(m,u,o,wd,dp,za,zb,cc=(1,1,1)): C_.obox(m,A[0]+ux*u+nx_*o,A[1]+uy*u+ny_*o,wd,dp,za,zb,aw,cc)
+            for l in range(fl):
+                zz=z+.6+l*3.1
+                if l: kb('wall',Lw/2,.03,Lw,.12,zz-.10,zz+.08,tuple(v*.8 for v in c))
+                for j_ in range(nw):
+                    u=Lw*(j_+.5)/nw; rq=rnd.random()
+                    if l==0 and rq<.28: kb('kayu0',u,.03,1.0,.08,zz-.4,zz+1.9); kb('white',u,.02,1.16,.06,zz-.4,zz+2.0)
+                    elif rq<.90:
+                        ww=rnd.choice((.95,1.25,1.6)); kb('white',u,.02,ww+.2,.10,zz+.72,zz+2.08); kb('winlit' if rnd.random()<.16 else 'winglass',u,.03,ww,.12,zz+.82,zz+1.98); kb('white',u,.04,.05,.13,zz+.82,zz+1.98)
+                        if rnd.random()<.30: kb('wall',u,.38,ww+.5,.75,zz+2.16,zz+2.22,rnd.choice(((.50,.08,.06),(.10,.26,.42),(.42,.42,.40),(.12,.34,.22))))
+                    if rnd.random()<.20: kb('ac',u+.0,.22,.82,.34,zz+.05,zz+.60); kb('dark',u-.12,.40,.42,.02,zz+.10,zz+.55)
+            if rnd.random()<.5: kb('logam0',Lw-.25,.08,.09,.09,z,z+h)
+        if not (min(w,d)<17 and w*d<q_area*1.25) or rnd.random()<.5:
+            for _ in range(rnd.randint(1,4)): C_.obox(rnd.choice(('ac','white','concrete')),x+rnd.uniform(-.25,.25)*w,y+rnd.uniform(-.25,.25)*d,rnd.uniform(.8,2.4),rnd.uniform(.8,2.0),z+h,z+h+rnd.uniform(.7,2.1),a)
+            if rnd.random()<.35:      # jemuran
+                for j_ in range(6): C_.obox('wall',x-2+j_*.75,y+.1*math.sin(j_),.55,.03,z+h+.7,z+h+1.6,0,rnd.choice(((.7,.1,.1),(.1,.2,.5),(.9,.9,.88),(.8,.6,.1),(.2,.5,.4))))
+    for k in range(0 if dekat else len(P)): A,B_=P[k],P[(k+1)%len(P)]; C_.quad('house',(*A,z-3),(*B_,z-3),(*B_,z+h),(*A,z+h),None,c)
     C_.add('concrete',[(*p_,z+h) for p_ in P],[tuple(range(len(P)))])
     if min(w,d)<17 and rnd.random()<.8 and w*d<q['area']*1.25: C_.hip(x,y,max(w,d),min(w,d),z+h,min(w,d)*rnd.uniform(.16,.25),a+(0 if w>=d else math.pi/2),rnd.choice(RC),.35)
     elif rnd.random()<.6: C_.cyl('tank' if rnd.random()<.6 else 'tankr',x+1,y,.6,.6,z+h,z+h+1.5,9)
@@ -541,19 +600,19 @@ for x in np.arange(-330,330,15):
     if (x<-42 or x>98) and rnd.random()<.7: inst(rnd.choice(TREES[:3]),(x,9.7,.1),rnd.random()*6,rnd.uniform(.6,.85))
     if (x<-45 or x>100) and rnd.random()<.5: inst(rnd.choice(TREES[:3]),(x+5,-9.8,.1),rnd.random()*6,rnd.uniform(.5,.7))
 for x in (128,139,150,166): inst(PALMS[x%3],(x,-13,.1),x,.9)
-for i in range(150): x=rnd.uniform(-160,160); sg=rnd.choice((-1,1)); inst(PERSON,(x,rnd.uniform(7.7,10) if sg>0 else rnd.uniform(-13,-9.3),.18),rnd.random()*6,1,rnd.choice([(.75,.74,.70),(.05,.06,.08),(.10,.16,.30),(.45,.08,.07),(.30,.32,.34),(.55,.42,.25),(.12,.25,.18)]))
-for i in range(24): inst(MOTOR,(39.5+i*.95,16.5,.2),1.57,1,rnd.choice(PAINT))
+for i in range(24): inst(PARKIR,(39.5+i*.95,16.5,.2),1.57,1,rnd.choice(PAINT))
 for i in range(60):
     x=rnd.uniform(-110,110)
-    if closed(x,True): inst(MOTOR,(x,-9.6,.18),1.57+rnd.uniform(-.1,.1),1,rnd.choice(PAINT))
+    if closed(x,True): inst(PARKIR,(x,-9.6,.18),1.57+rnd.uniform(-.1,.1),1,rnd.choice(PAINT))
 
+exec(compile(open(HERE+"/hidup.py").read(),"hidup.py","exec"))
 # lalu lintas bergerak, lajur kiri: ke timur (+x) di sisi utara, ke barat di sisi selatan
 MOV=[]
 def lane(y, dirn, v, gap, motor=False):
     span=700; x=-span/2+rnd.uniform(0,gap)
     while x<span/2:
         if motor: o=inst(MOTOR,(0,0,0),0 if dirn>0 else math.pi,1,rnd.choice(PAINT+[(.02,.35,.08)]*7))
-        else: o=put_car(0,0,0 if dirn>0 else math.pi)
+        else: o=put_car(0,0,0 if dirn>0 else math.pi,lampu=True); spin(o,[(1,0),(NF,v*NF/FPS)])
         vv=v*(rnd.uniform(.94,1.06) if motor else 1); T=NF/FPS
         for f,t in ((1,0),(NF,T)): o.location=(x+dirn*(vv*t-vv*T/2),y+(rnd.uniform(-.1,.1) if motor and f==1 else 0),0); o.keyframe_insert('location',frame=f)
         MOV.append(o); x+=gap*rnd.uniform(.6,1.5)
@@ -580,7 +639,7 @@ for f in range(1,NF+1):
     if f%6==1 or f==NF:
         k=night_at((f-1)/FPS); NIGHT.default_value=k; NIGHT.keyframe_insert('default_value',frame=f)
         for d,pw in NL: d.energy=pw*k**1.5; d.keyframe_insert('energy',frame=f)
-        sl.energy=5.6*(1-k)**1.6+.02; sl.color=(1,.76-.33*k,.50-.33*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
+        sl.energy=7.2*(1-k)**1.6+.02; sl.color=(1,.76-.33*k,.50-.33*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
 
 # ================= render =================
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'

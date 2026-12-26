@@ -110,7 +110,40 @@ def facade(name, nx, ny, wall, glass, mx, my, litp):
     a *= (.93+.14*fbm(ny*P, nx*P, 4)[..., None]); save(a, name); save(e, name+"_e")
 facade("tower1", 16, 16, [.84,.80,.74], [.17,.21,.26], .2, .28, .42)
 facade("tower2", 16, 16, [.60,.64,.68], [.24,.34,.42], .05, .12, .45)
-facade("house", 8, 8, [.95,.95,.95], [.16,.18,.2], .3, .3, .4)
+P=128; a=np.ones((8*P,8*P,3))*.93; e=np.zeros_like(a)      # dinding rumah jauh: jendela beda-beda, AC, tirai, noda
+def kot(q,y0,y1,x0,x1,c): q[int(y0*P):int(y1*P),int(x0*P):int(x1*P)]=c
+for i in range(8):
+    kot(a,i+.96,i+1,0,8,[.72,.71,.69])
+    for j in range(8):
+        u=R.random(); w_=R.choice([.42,.56,.70]); x0=j+.5-w_/2; x1=x0+w_
+        if u<.12: continue
+        y0,y1=(i+.22,i+.70) if u<.88 else (i+.18,i+.95)
+        kot(a,y0-.04,y1+.05,x0-.05,x1+.05,[.97,.97,.95]); g_=np.array([.13,.16,.19])*(.7+.8*R.random()); kot(a,y0,y1,x0,x1,g_)
+        if R.random()<.5: kot(a,y0,y1,x0,x0+w_*.3,np.array([.70,.62,.50])*(.6+.5*R.random()))
+        kot(a,y0,y1,j+.49,j+.51,[.9,.9,.88]); kot(a,y1+.05,y1+.09,x0-.08,x1+.08,[.60,.59,.57])
+        if R.random()<.35: kot(a,y0-.12,y0-.05,x0-.1,x1+.1,[[.45,.10,.08],[.15,.30,.45],[.4,.4,.4]][R.integers(3)])
+        if R.random()<.25: kot(a,i+.74,i+.90,x0+.05,x0+.33,[.68,.68,.66]); kot(a,i+.76,i+.88,x0+.08,x0+.22,[.25,.25,.26])
+        if R.random()<.30: kot(e,y0,y1,x0,x1,np.array([1,.74,.42])*(.4+.6*R.random()))
+a*=(.80+.38*fbm(8*P,8*P,3,6,.55,4)[...,None]); save(a,"house"); save(e,"house_e")
+
+# ---------- spanduk: 4 umbul-umbul | bendera & papan ; layar TV ----------
+g=Image.new("RGB",(2048,1024),"#ffffff"); d=ImageDraw.Draw(g); lg=Image.open(f"{D}/logo.png").convert("RGBA")
+def tegak(x,bg,fg,txt):
+    d.rectangle([x,0,x+256,1024],fill=bg); im=Image.new("RGBA",(820,220),(0,0,0,0)); q=ImageDraw.Draw(im); z=150
+    while q.textlength(txt,font=ImageFont.truetype(FONT,z))>800: z-=4
+    q.text((410,110),txt,font=ImageFont.truetype(FONT,z),fill=fg,anchor="mm"); im=im.rotate(90,expand=True); g.paste(im,(x+18,110),im)
+tegak(0,"#c8102e","#ffffff","DAIHATSU"); d.rectangle([256,0,512,512],fill="#d3122e"); tegak(512,"#ffffff","#c8102e","TEST DRIVE"); d.rectangle([512,0,768,60],fill="#c8102e"); d.rectangle([512,964,768,1024],fill="#c8102e"); tegak(768,"#1c2230","#ffffff","SAHABATKU")
+d.rectangle([1024,0,2048,163],fill="#d3122e"); d.rectangle([1024,163,2048,320],fill="#ffffff")            # merah putih
+d.rectangle([1024,330,2048,630],fill="#c8102e"); l2=lg.resize((820,int(820*lg.height/lg.width))); g.paste(l2,(1024+102,480-l2.height//2),l2)
+for i,(t_,c_) in enumerate((("ROCKY","#EDB81C"),("AYLA","#D01020"),("SIGRA","#5a6068"),("GRAN MAX","#1B1D21"))):
+    x=1024+i*256; d.rectangle([x,900,x+256,1024],fill="#ffffff"); d.rectangle([x,1006,x+256,1024],fill=c_); z=62
+    while d.textlength(t_,font=ImageFont.truetype(FONT,z))>225: z-=2
+    d.text((x+128,955),t_,font=ImageFont.truetype(FONT,z),fill="#14181f",anchor="mm")
+g.save(f"{D}/spanduk.png")
+g=Image.new("RGB",(1536,288)); d=ImageDraw.Draw(g)
+for i,(bg,t1,t2) in enumerate((("#1450a8","TEST DRIVE","Coba langsung di sini"),("#c8102e","DAIHATSU","Sahabatku"),("#12161f","SERVIS RESMI","Astra Daihatsu"))):
+    x=i*512; d.rectangle([x,0,x+512,288],fill=bg); d.polygon([(x+330,0),(x+512,0),(x+512,288),(x+230,288)],fill={"#1450a8":"#1c63cc","#c8102e":"#a80c24","#12161f":"#c8102e"}[bg]); d.text((x+30,118),t1,font=ImageFont.truetype(FONT,58),fill="#fff",anchor="lm"); d.text((x+32,186),t2,font=ImageFont.truetype(FONT,30),fill="#ffe9c0",anchor="lm")
+g.save(f"{D}/layar.png")
 
 # ---------- pasir & laut ----------
 s = .75+.4*(fbm(512,512,8)-.5)+.12*(R.random((512,512))-.5); save(s[...,None]*np.array([1,.86,.66]),"sand")
