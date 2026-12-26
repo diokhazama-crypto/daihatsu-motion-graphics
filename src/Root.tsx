@@ -5,6 +5,7 @@ import { FrameAdegan } from "./spv/FrameAdegan";
 import { ADEGAN, FrameJoget } from "./joget/FrameJoget";
 import { JogetClosing } from "./joget/JogetClosing";
 import { SalesVsEmak } from "./emak/SalesVsEmak";
+import { ThumbnailEmak } from "./emak/Thumbnail";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 
@@ -36,5 +37,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="JogetClosing" component={JogetClosing} durationInFrames={1260} fps={30} width={1080} height={1920} />
     {/* "1000 Sales vs 1000 Emak-Emak" 70,5 dtk; gambar dari blender/emak_adegan.py, campuran.wav dari scripts/emak_audio.py */}
     <Composition id="SalesVsEmak" component={SalesVsEmak} durationInFrames={4230} fps={60} width={1080} height={1920} />
+    <Composition id="ThumbnailEmak" component={ThumbnailEmak} durationInFrames={1} fps={30} width={1080} height={1920} />
   </>
 );
