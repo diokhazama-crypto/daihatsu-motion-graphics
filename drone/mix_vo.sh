@@ -1,7 +1,7 @@
 #!/bin/bash
 # mix_vo.sh <narasi.wav> <musik.wav> <keluar.wav> : potong narasi per kalimat, tempatkan di adegannya, musik mengecil saat narator bicara
 # SEG = awal:akhir (detik di berkas narasi) @ detik di video. Bagian "luas bangunan" (13.62-16.88) sengaja dibuang supaya pas dengan adegan.
-SEG=${SEG:-"0:6.40@0.5 6.42:10.24@6.95 10.32:13.60@10.75 16.86:18.40@14.0 18.70:24.60@15.9 24.72:29.30@23.2 29.62:38.15@28.6 38.50:41.67@40.8"}
+SEG=${SEG:-"0:6.40@0.5 6.42:10.24@6.95 10.32:13.60@10.75 16.86:18.40@14.0 18.70:24.60@17.0 24.72:29.30@23.6 29.62:38.15@28.6 38.50:41.67@40.8"}
 f=""; m=""; i=0
 for s in $SEG; do r=${s%@*}; a=${r%:*}; b=${r#*:}; at=$(python3 -c "print(round(${s#*@}*1000))"); fo=$(python3 -c "print(round($b-$a-.04,3))")
  f+="[0:a]atrim=$a:$b,asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st=$fo:d=0.04,adelay=$at[v$i];"; m+="[v$i]"; i=$((i+1)); done

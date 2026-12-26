@@ -23,10 +23,11 @@ const Callout: React.FC<{ s: Stop }> = ({ s }) => {
   const [x, y] = [s.track[f][0] * W, s.track[f][1] * H];
   const bx = 84, by = 270, ex = bx, ey = by + 262;      // garis bawah teks, lalu turun ke titik
   const L = Math.abs(x - ex) + Math.abs(y - ey);
+  const near = interpolate(y - ey, [18, 70], [0, 1], cl);   // titik naik mendekati teks -> penunjuk hilang, teks tetap
   return (
     <AbsoluteFill style={{ opacity: o }}>
       <div style={{ position: "absolute", left: -260, top: by - 170, width: 1500, height: 620, opacity: txt * 0.6, background: "radial-gradient(closest-side, rgba(10,14,24,.85), rgba(10,14,24,0))" }} />
-      <svg width={W} height={H} style={{ position: "absolute", filter: "drop-shadow(0 1px 4px rgba(0,0,0,.6))" }}>
+      <svg width={W} height={H} style={{ position: "absolute", opacity: near, filter: "drop-shadow(0 1px 4px rgba(0,0,0,.6))" }}>
         <polyline points={`${x},${y} ${x},${ey} ${ex},${ey}`} fill="none" stroke="#fff" strokeWidth={3.5} strokeDasharray={L} strokeDashoffset={L * (1 - line)} />
         <circle cx={x} cy={y} r={15 * dot} fill="#fff" /><circle cx={x} cy={y} r={9 * dot} fill={RED} />
         <circle cx={x} cy={y} r={15 + ((f * 0.9) % 36)} fill="none" stroke="#fff" strokeWidth={2} opacity={dot * (1 - ((f * 0.9) % 36) / 36) * 0.7} />
