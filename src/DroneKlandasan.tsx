@@ -10,17 +10,19 @@ const F = "Montserrat, Arial, sans-serif";
 const SH = "0 2px 6px rgba(0,0,0,.65), 0 4px 26px rgba(0,0,0,.55)";
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const out = Easing.out(Easing.cubic);
+const U = data.fps / 30;   // semua jadwal animasi ditulis dalam satuan 1/30 detik
+const useWaktu = () => useCurrentFrame() / U;
 type Stop = { title: string; body: string; f0: number; f1: number; track: number[][] };
 
 const Callout: React.FC<{ s: Stop }> = ({ s }) => {
-  const f = useCurrentFrame() - s.f0, n = s.f1 - s.f0;
+  const f = useWaktu() - s.f0, n = s.f1 - s.f0;
   if (f < 0 || f > n) return null;
   const o = interpolate(f, [n - 12, n], [1, 0], cl);
   const dot = interpolate(f, [0, 9], [0, 1], { ...cl, easing: Easing.out(Easing.back(2)) });
   const line = interpolate(f, [5, 20], [0, 1], { ...cl, easing: out });
   const txt = interpolate(f, [14, 28], [0, 1], { ...cl, easing: out });
   const bar = interpolate(f, [20, 36], [0, 1], { ...cl, easing: out });
-  const [x, y] = [s.track[f][0] * W, s.track[f][1] * H];
+  const [x, y] = [s.track[Math.round(f * U)][0] * W, s.track[Math.round(f * U)][1] * H];
   const bx = 84, by = 270, ex = bx, ey = by + 262;      // garis bawah teks, lalu turun ke titik
   const L = Math.abs(x - ex) + Math.abs(y - ey);
   const near = interpolate(y - ey, [18, 70], [0, 1], cl);   // titik naik mendekati teks -> penunjuk hilang, teks tetap
@@ -42,7 +44,7 @@ const Callout: React.FC<{ s: Stop }> = ({ s }) => {
 };
 
 const Title: React.FC<{ f0: number; f1?: number; title: string; sub: string; top: number; size?: number }> = ({ f0, f1, title, sub, top, size = 104 }) => {
-  const f = useCurrentFrame() - f0;
+  const f = useWaktu() - f0;
   if (f < 0) return null;
   const a = interpolate(f, [0, 18], [0, 1], { ...cl, easing: out }), b = interpolate(f, [12, 30], [0, 1], { ...cl, easing: out });
   const o = f1 ? interpolate(f, [f1 - f0 - 14, f1 - f0], [1, 0], cl) : 1;
@@ -58,9 +60,9 @@ const Title: React.FC<{ f0: number; f1?: number; title: string; sub: string; top
 // Kilau matahari di kaca, bodi mobil, dan tepi gedung (posisi dari camera.py: KILAU)
 type Kilat = { f0: number; f1: number; k: number; track: number[][] };
 const Kilau: React.FC<{ s: Kilat }> = ({ s }) => {
-  const f = useCurrentFrame() - s.f0, n = s.f1 - s.f0;
+  const f = useWaktu() - s.f0, n = s.f1 - s.f0;
   if (f < 0 || f > n) return null;
-  const a = Math.sin((Math.PI * f) / n) ** 2, [x, y] = [s.track[f][0] * W, s.track[f][1] * H], r = 230 * s.k * (0.6 + 0.4 * a);
+  const a = Math.sin((Math.PI * f) / n) ** 2, [x, y] = [s.track[Math.round(f * U)][0] * W, s.track[Math.round(f * U)][1] * H], r = 230 * s.k * (0.6 + 0.4 * a);
   const ray = (w: number, h: number, rot: number, o: number) => <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, opacity: o, transform: `rotate(${rot}deg)`, background: "radial-gradient(closest-side, rgba(255,244,222,1), rgba(255,206,140,.35) 40%, rgba(255,190,120,0))" }} />;
   return (
     <AbsoluteFill style={{ opacity: a, mixBlendMode: "screen" }}>
@@ -80,10 +82,10 @@ const Watermark: React.FC = () => (
 );
 
 export const DroneKlandasan: React.FC = () => {
-  const f = useCurrentFrame();
+  const f = useWaktu();
   const [h] = useState(() => delayRender("fonts"));
   useEffect(() => { Promise.all([document.fonts.load(`800 40px Montserrat`), document.fonts.load(`500 40px Montserrat`)]).then(() => continueRender(h)); }, [h]);
-  const black = interpolate(f, [0, 6, data.durationInFrames - 22, data.durationInFrames - 2], [1, 0, 0, 1], cl);
+  const black = interpolate(f, [0, 6, data.durationInFrames / U - 22, data.durationInFrames / U - 2], [1, 0, 0, 1], cl);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <OffthreadVideo src={staticFile("drone/base.mp4")} muted />

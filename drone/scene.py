@@ -739,8 +739,8 @@ for f in range(1,NF+1):
 # ================= render =================
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'
 argv=sys.argv[1:]; mode=argv[0]
-pct=float(argv[3 if mode=='still' else 4]) if len(argv)>(3 if mode=='still' else 4) else 50
-spp=int(argv[4 if mode=='still' else 5]) if len(argv)>(4 if mode=='still' else 5) else 16
+pct=float(argv[3 if mode=='still' else 4]) if mode!='anim60' and len(argv)>(3 if mode=='still' else 4) else 50
+spp=int(argv[4 if mode=='still' else 5]) if mode!='anim60' and len(argv)>(4 if mode=='still' else 5) else 16
 sc.render.resolution_x,sc.render.resolution_y,sc.render.resolution_percentage=round(1080*pct/100),round(1920*pct/100),100
 cy.samples=spp; cy.use_adaptive_sampling=False; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter='FAST'; cy.denoising_quality=os.environ.get('DQ','BALANCED')
 cy.max_bounces=3; cy.diffuse_bounces=1; cy.glossy_bounces=2; cy.transmission_bounces=2; cy.transparent_max_bounces=6; cy.caustics_reflective=False; cy.caustics_refractive=False
@@ -757,10 +757,14 @@ for n_ in open(HERE+'/sembunyi.txt').read().split():
     for q in (o,*o.children_recursive): q.hide_render=True
 import time
 if mode=='still': frames=[round(float(x)*FPS)+1 for x in argv[1].split(',')]; out=argv[2]
+elif mode=='anim60':   # anim60 <dir> <pct> <spp> <total proses> <proses ke-> : 60 fps, bagian 15-23 dtk paling akhir
+    out=argv[1]; pct=float(argv[2]); cy.samples=int(argv[3]); sc.render.resolution_x,sc.render.resolution_y=round(1080*pct/100),round(1920*pct/100)
+    akhir=lambda n: 15<=(n-1)/60<23
+    frames=sorted(range(1,2*NF+1),key=lambda n:(akhir(n),n%2==0,n))[int(argv[5])::int(argv[4])]
 elif mode=='anchors': frames=[]
 else: st=int(argv[6]) if len(argv)>6 else 1; of=int(argv[7]) if len(argv)>7 else 0; frames=range(int(argv[1])+of,int(argv[2])+1,st); out=argv[3]
 if mode=='blend': bpy.ops.wm.save_as_mainfile(filepath=argv[1])
 for f in frames:
     fn=f"{out}/{f:05d}.jpg"
-    if mode=='anim' and os.path.exists(fn) and os.path.getsize(fn)>1000: continue
-    t0=time.time(); sc.frame_set(f); sc.render.filepath=fn+".tmp.jpg"; bpy.ops.render.render(write_still=True); os.replace(fn+".tmp.jpg",fn); print("FRAME",f,round(time.time()-t0,1),flush=True)
+    if mode in('anim','anim60') and os.path.exists(fn) and os.path.getsize(fn)>1000: continue
+    t0=time.time(); sc.frame_set((f+1)//2 if mode=='anim60' else f,subframe=.5 if mode=='anim60' and f%2==0 else 0.); sc.render.filepath=fn+".tmp.jpg"; bpy.ops.render.render(write_still=True); os.replace(fn+".tmp.jpg",fn); print("FRAME",f,round(time.time()-t0,1),flush=True)
