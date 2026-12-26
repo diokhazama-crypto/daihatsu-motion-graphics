@@ -92,7 +92,7 @@ def mat(name, col=(.8,.8,.8), rough=.6, metal=0, tex=None, ts=1, vcol=False, obj
         nz = s.n("ShaderNodeTexNoise"); nz.inputs['Scale'].default_value = .09; nz.inputs['Detail'].default_value = 3
         g = s.n("ShaderNodeNewGeometry"); s.l(g.outputs[0], nz.inputs[0])
         r = s.n("ShaderNodeMapRange"); s.l(nz.outputs[0], r.inputs[0])
-        for i, v in ((1, .52), (2, .60), (3, rough), (4, rvar)): r.inputs[i].default_value = v
+        for i, v in ((1, .50), (2, .56), (3, rough), (4, rvar)): r.inputs[i].default_value = v
         s.l(r.outputs[0], b.inputs['Roughness'])
     if bump:
         t = s.tex(bump, ts, True); bp = s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value = bs; bp.inputs['Distance'].default_value = .05
@@ -121,7 +121,7 @@ MT = dict(
  tower2=mat("tower2", (1,1,1), .35, tex="tower2", ts=1/56, vcol=True, etex="tower2_e", em=2.4),
  asphalt=None, paint=mat("paint", (.82,.82,.80), .6),
  black=mat("black", (.03,.03,.032), .5), yellow=mat("yellow", (.85,.52,.05), .7),
- paving=mat("paving", (.62,.56,.52), .8, tex="paving", ts=.42), yard=mat("yard", (.58,.55,.52), .30, tex="paving", ts=.42, rvar=.07, spec=.7, bump="paving", bs=.12),
+ paving=mat("paving", (.62,.56,.52), .8, tex="paving", ts=.42), yard=mat("yard", (.58,.55,.52), .30, tex="paving", ts=.42, rvar=.03, spec=1, bump="paving", bs=.12),
  deck=mat("deck", (.44,.36,.30), .7), concrete=mat("concrete", (1.0,.97,.92), .8, tex="asphalt", ts=1/12, kotor=.75),
  ground=mat("ground", (.36,.37,.26), .95), grass=mat("grass", (.30,.56,.10), .95, tex="asphalt", ts=.2), sand=mat("sand", (.95,.88,.75), .95, tex="sand", ts=.05),
  white=mat("white", (.88,.89,.90), .28), red=mat("red", (.72,.025,.055), .32, em=.55, ecol=(.8,.03,.06)),
@@ -180,20 +180,19 @@ def buih_mat(nama, pantai):   # buih: UV y = meter dari turap (pantai) / 0..1 di
     d = s.n("ShaderNodeBsdfDiffuse"); d.inputs[0].default_value=(.88,.94,.95,1); tr = s.n("ShaderNodeBsdfTransparent"); m = s.n("ShaderNodeMixShader"); s.l(s.math('MULTIPLY',f,.9),m.inputs[0]); s.l(tr.outputs[0],m.inputs[1]); s.l(d.outputs[0],m.inputs[2]); return s.finish(m.outputs[0],False)
 MT['buih'] = buih_mat('buih',True); MT['jejak'] = buih_mat('jejak',False)
 MT['sea'] = sea_mat()
-def aspal_mat():   # butiran, jejak roda, tambalan, retak, genangan
+def aspal_mat():   # aspal mulus habis hujan: gelap, lembap mengilap, genangan memantulkan gedung & langit
     s=M('asphalt'); b=s.n("ShaderNodeBsdfPrincipled"); g=s.n("ShaderNodeNewGeometry").outputs[0]
     def nz(scale,det,lo,hi,a=0,c=1):
         mp=s.n("ShaderNodeMapping"); mp.inputs[3].default_value=scale; s.l(g,mp.inputs[0]); n=s.n("ShaderNodeTexNoise"); n.inputs['Scale'].default_value=1; n.inputs['Detail'].default_value=det; s.l(mp.outputs[0],n.inputs[0])
-        r=s.n("ShaderNodeMapRange"); s.l(n.outputs[0],r.inputs[0])
+        r=s.n("ShaderNodeMapRange",interpolation_type='SMOOTHSTEP'); s.l(n.outputs[0],r.inputs[0])
         for i,v in enumerate((lo,hi,a,c)): r.inputs[i+1].default_value=v
         return r.outputs[0]
-    grain=nz((9,9,9),3,.3,.7); trk=nz((.05,1.05,1),2,.38,.62); blot=nz((.16,.22,1),4,.42,.60); pud=nz((.11,.20,1),3,.585,.625)
-    c=s.mixc(trk,(.060,.060,.064),(.135,.130,.125)); c=s.mixc(s.math('MULTIPLY',blot,.55),c,(.045,.045,.05)); c=s.mixc(s.math('MULTIPLY',grain,.45),c,(.20,.195,.19))
-    vo=s.n("ShaderNodeTexVoronoi",feature='DISTANCE_TO_EDGE'); vo.inputs['Scale'].default_value=.33; ad=s.n("ShaderNodeVectorMath",operation='ADD'); n2=s.n("ShaderNodeTexNoise"); n2.inputs['Scale'].default_value=.9; n2.inputs['Detail'].default_value=4; s.l(g,n2.inputs[0]); s.l(g,ad.inputs[0]); s.l(n2.outputs[1],ad.inputs[1]); s.l(ad.outputs[0],vo.inputs[0])
-    cr=s.math('MULTIPLY',s.math('LESS_THAN',vo.outputs[0],.011),nz((.07,.09,1),2,.5,.56)); c=s.mixc(s.math('MULTIPLY',cr,.8),c,(.015,.015,.017)); c=s.mixc(s.math('MULTIPLY',pud,.75),c,(.022,.024,.028)); s.l(c,b.inputs['Base Color'])
-    r=s.n("ShaderNodeMix"); s.l(pud,r.inputs[0]); r.inputs[2].default_value=.40; r.inputs[3].default_value=.035; s.l(r.outputs[0],b.inputs['Roughness'])
-    bp=s.n("ShaderNodeBump"); s.l(s.math('MULTIPLY',s.math('SUBTRACT',1,pud),.45),bp.inputs['Strength']); bp.inputs['Distance'].default_value=.03; s.l(grain,bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal'])
-    return s.finish(s.lampu(b.outputs[0],c,2.0))
+    grain=nz((14,14,14),2,.3,.7); trk=nz((.03,.55,1),1,.35,.65); pud=nz((.095,.25,1),3.5,.493,.548); lembap=nz((.06,.13,1),2,.36,.56)
+    c=s.mixc(trk,(.050,.051,.055),(.068,.068,.071)); c=s.mixc(s.math('MULTIPLY',grain,.18),c,(.11,.108,.106)); c=s.mixc(s.math('MULTIPLY',lembap,.4),c,(.030,.031,.035)); c=s.mixc(pud,c,(.012,.014,.018)); s.l(c,b.inputs['Base Color'])
+    s.l(s.math('ADD',s.math('MULTIPLY',s.math('SUBTRACT',1,pud),s.math('SUBTRACT',.42,s.math('MULTIPLY',lembap,.20))),.015),b.inputs['Roughness']); s.l(s.math('ADD',.55,s.math('MULTIPLY',pud,.45)),b.inputs['Specular IOR Level'])
+    bp=s.n("ShaderNodeBump"); s.l(s.math('MULTIPLY',s.math('SUBTRACT',1,pud),.10),bp.inputs['Strength']); bp.inputs['Distance'].default_value=.02; s.l(grain,bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal'])
+    gl=s.n("ShaderNodeBsdfGlossy"); gl.inputs[0].default_value=(.92,.95,1,1); gl.inputs[1].default_value=.045; lw=s.n("ShaderNodeLayerWeight"); lw.inputs[0].default_value=.5; f=s.math('MULTIPLY',pud,s.math('ADD',.24,s.math('MULTIPLY',lw.outputs[0],.62))); mx=s.n("ShaderNodeMixShader"); s.l(f,mx.inputs[0]); s.l(s.lampu(b.outputs[0],c,3.2),mx.inputs[1]); s.l(gl.outputs[0],mx.inputs[2])   # cermin genangan
+    return s.finish(mx.outputs[0])
 MT['asphalt'] = aspal_mat()
 
 # ================= pembangun mesh =================
@@ -381,7 +380,7 @@ D_=Batch(); MT['tambal']=mat('tambal',(.27,.265,.26),.8,tex='asphalt',ts=.35)
 for i in range(70):
     x,y=rnd.uniform(-200,200),rnd.choice((rnd.uniform(MY1+.8,N1-.8),rnd.uniform(S1+.8,MY0-.8))); D_.obox('tambal',x,y,rnd.uniform(1.0,3.4),rnd.uniform(.6,1.3),.001,.007,rnd.uniform(-.05,.05))
 for x in range(-190,200,38): D_.cyl('plinth',x,4.6,.42,.42,.0,.015,20); D_.cyl('plinth',x+17,-6.1,.42,.42,.0,.015,20)
-D_.build('tambalan')
+# tambalan tidak dibangun: jalan dibuat mulus (perulangan di atas dibiarkan supaya urutan acak benda lain tetap)
 # ================= DEALER =================
 G = Batch()
 G.quad('yard',(-40,10.4,.19),(38,10.4,.19),(38,66,.19),(-40,66,.19)); G.quad('yard',(-7,7,.20),(12,7,.20),(12,10.5,.20),(-7,10.5,.20))
@@ -704,7 +703,7 @@ for f in range(1,NF+1):
     if f%6==1 or f==NF:
         k=night_at((f-1)/FPS); NIGHT.default_value=k; NIGHT.keyframe_insert('default_value',frame=f)
         for d,pw in NL: d.energy=pw*1.7*k**1.5; d.keyframe_insert('energy',frame=f)
-        sl.energy=8.0*(1-k)**1.6+.02; sl.color=(1,.84-.41*k,.63-.46*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
+        sl.energy=8.8*(1-k)**1.6+.02; sl.color=(1,.80-.37*k,.54-.37*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
 
 # ================= render =================
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'
