@@ -55,6 +55,12 @@ class M:
         uv = s.n("ShaderNodeUVMap").outputs[0]; mp = s.n("ShaderNodeMapping")
         sc_ = scale if isinstance(scale, tuple) else (scale, scale); mp.inputs[3].default_value = (*sc_, 1); s.l(uv, mp.inputs[0])
         t = s.n("ShaderNodeTexImage"); t.image = img(name, nc); s.l(mp.outputs[0], t.inputs[0]); return t
+    def lampu(s, sh, c, kuat=1.):   # cahaya lampu jalan & toko saat senja: warna permukaan x terang menurut letak (berpola per tiang, pudar ke atas & menjauh dari jalan)
+        x = s.n("ShaderNodeSeparateXYZ"); s.l(s.n("ShaderNodeNewGeometry").outputs[0], x.inputs[0]); X,Y,Z = x.outputs; E = lambda v: s.math('EXPONENT', s.math('MULTIPLY', v, -1)); sq = lambda v: s.math('MULTIPLY', v, v)
+        dx = s.math('SUBTRACT', s.math('PINGPONG', s.math('ADD', X, 3.5+950), 9.5), 0); tiang = s.math('ADD', .35, s.math('MULTIPLY', E(s.math('DIVIDE', sq(dx), 34)), .65))
+        jauh = s.math('MAXIMUM', s.math('SUBTRACT', s.math('ABSOLUTE', s.math('ADD', Y, .7)), 7), 0); a = s.math('MULTIPLY', s.math('MULTIPLY', tiang, E(s.math('DIVIDE', jauh, 26))), E(s.math('DIVIDE', s.math('MAXIMUM', Z, 0), 7.5)))
+        e = s.n("ShaderNodeEmission"); s.l(s.mixc(1, c, (1,.66,.36), 'MULTIPLY'), e.inputs[0]); s.l(s.math('MULTIPLY', s.math('MULTIPLY', a, s.night()), kuat), e.inputs[1])
+        ad = s.n("ShaderNodeAddShader"); s.l(sh, ad.inputs[0]); s.l(e.outputs[0], ad.inputs[1]); return ad.outputs[0]
     def finish(s, sh, fog=True):
         out = s.n("ShaderNodeOutputMaterial")
         if fog:   # udara jernih: kebiruan tipis hanya di kejauhan (sinar kamera)
@@ -95,7 +101,9 @@ def mat(name, col=(.8,.8,.8), rough=.6, metal=0, tex=None, ts=1, vcol=False, obj
         if etex: s.l(s.tex(etex, ts).outputs[0], b.inputs['Emission Color'])
         else: b.inputs['Emission Color'].default_value = (*ecol, 1)
         s.l(s.math('ADD', s.math('MULTIPLY', s.night(), em), ealways), b.inputs['Emission Strength'])
-    return s.finish(b.outputs[0])
+    sh = b.outputs[0]
+    if vcol or name in ('paving','yard','concrete','paint','black','yellow','soil','plinth','tambal','redm','wallo','deck'): sh = s.lampu(sh, c or col, 1.1)
+    return s.finish(sh)
 
 def glass_mat(name, tint, opac, em=0):
     s = M(name); g = s.n("ShaderNodeBsdfGlossy"); g.inputs[0].default_value = (.95, .97, 1, 1); g.inputs[1].default_value = .03
@@ -113,7 +121,7 @@ MT = dict(
  tower2=mat("tower2", (1,1,1), .35, tex="tower2", ts=1/56, vcol=True, etex="tower2_e", em=2.4),
  asphalt=None, paint=mat("paint", (.82,.82,.80), .6),
  black=mat("black", (.03,.03,.032), .5), yellow=mat("yellow", (.85,.52,.05), .7),
- paving=mat("paving", (.62,.56,.52), .8, tex="paving", ts=.42), yard=mat("yard", (.60,.58,.56), .6, tex="paving", ts=.42, rvar=.2),
+ paving=mat("paving", (.62,.56,.52), .8, tex="paving", ts=.42), yard=mat("yard", (.58,.55,.52), .30, tex="paving", ts=.42, rvar=.07, spec=.7, bump="paving", bs=.12),
  deck=mat("deck", (.44,.36,.30), .7), concrete=mat("concrete", (1.0,.97,.92), .8, tex="asphalt", ts=1/12, kotor=.75),
  ground=mat("ground", (.36,.37,.26), .95), grass=mat("grass", (.30,.56,.10), .95, tex="asphalt", ts=.2), sand=mat("sand", (.95,.88,.75), .95, tex="sand", ts=.05),
  white=mat("white", (.88,.89,.90), .28), red=mat("red", (.72,.025,.055), .32, em=.55, ecol=(.8,.03,.06)),
@@ -140,11 +148,7 @@ def pendar_mat(name, col, siang, malam):   # sorot lampu lembut (UV 0..1, terang
     a = s.math('MULTIPLY', a, s.math('ADD', siang, s.math('MULTIPLY', s.night(), malam-siang))); e = s.n("ShaderNodeEmission"); e.inputs[0].default_value = (*col, 1); s.l(a, e.inputs[1])
     ad = s.n("ShaderNodeAddShader"); s.l(s.n("ShaderNodeBsdfTransparent").outputs[0], ad.inputs[0]); s.l(e.outputs[0], ad.inputs[1]); return s.finish(ad.outputs[0], False)
 MT['sorot'] = pendar_mat('sorot', (1,.66,.34), 1.5, 1.3); MT['sorotluar'] = pendar_mat('sorotluar', (1,.66,.34), 0, 1.5)
-def kolam_mat():   # lingkaran cahaya lampu jalan di aspal, muncul saat senja
-    s = M('kolam'); uv = s.n("ShaderNodeSeparateXYZ"); s.l(s.n("ShaderNodeUVMap").outputs[0], uv.inputs[0]); q = lambda o: s.math('POWER', s.math('ABSOLUTE', s.math('SUBTRACT', s.math('MULTIPLY', o, 2), 1)), 2)
-    a = s.math('POWER', s.math('MAXIMUM', s.math('SUBTRACT', 1, s.math('ADD', q(uv.outputs[0]), q(uv.outputs[1]))), 0), 1.7); e = s.n("ShaderNodeEmission"); e.inputs[0].default_value = (1,.62,.30,1); s.l(s.math('MULTIPLY', s.math('MULTIPLY', a, s.night()), .06), e.inputs[1])
-    ad = s.n("ShaderNodeAddShader"); s.l(s.n("ShaderNodeBsdfTransparent").outputs[0], ad.inputs[0]); s.l(e.outputs[0], ad.inputs[1]); return s.finish(ad.outputs[0], False)
-MT['kolam'] = kolam_mat()
+MT['sorotdinding'] = pendar_mat('sorotdinding', (1,.66,.34), .55, 1.3)
 MT['led'] = mat('led', (1,.9,.75), .5, em=9, ealways=6, ecol=(1,.72,.40))
 def dayak_mat():   # panel putih berlubang motif
     s = M("dayak"); t = s.tex("dayak", nc=True); b = s.n("ShaderNodeBsdfPrincipled"); b.inputs['Base Color'].default_value = (.92,.92,.90,1); b.inputs['Roughness'].default_value = .45
@@ -187,9 +191,9 @@ def aspal_mat():   # butiran, jejak roda, tambalan, retak, genangan
     c=s.mixc(trk,(.060,.060,.064),(.135,.130,.125)); c=s.mixc(s.math('MULTIPLY',blot,.55),c,(.045,.045,.05)); c=s.mixc(s.math('MULTIPLY',grain,.45),c,(.20,.195,.19))
     vo=s.n("ShaderNodeTexVoronoi",feature='DISTANCE_TO_EDGE'); vo.inputs['Scale'].default_value=.33; ad=s.n("ShaderNodeVectorMath",operation='ADD'); n2=s.n("ShaderNodeTexNoise"); n2.inputs['Scale'].default_value=.9; n2.inputs['Detail'].default_value=4; s.l(g,n2.inputs[0]); s.l(g,ad.inputs[0]); s.l(n2.outputs[1],ad.inputs[1]); s.l(ad.outputs[0],vo.inputs[0])
     cr=s.math('MULTIPLY',s.math('LESS_THAN',vo.outputs[0],.011),nz((.07,.09,1),2,.5,.56)); c=s.mixc(s.math('MULTIPLY',cr,.8),c,(.015,.015,.017)); c=s.mixc(s.math('MULTIPLY',pud,.75),c,(.022,.024,.028)); s.l(c,b.inputs['Base Color'])
-    r=s.n("ShaderNodeMix"); s.l(pud,r.inputs[0]); r.inputs[2].default_value=.62; r.inputs[3].default_value=.035; s.l(r.outputs[0],b.inputs['Roughness'])
+    r=s.n("ShaderNodeMix"); s.l(pud,r.inputs[0]); r.inputs[2].default_value=.40; r.inputs[3].default_value=.035; s.l(r.outputs[0],b.inputs['Roughness'])
     bp=s.n("ShaderNodeBump"); s.l(s.math('MULTIPLY',s.math('SUBTRACT',1,pud),.45),bp.inputs['Strength']); bp.inputs['Distance'].default_value=.03; s.l(grain,bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal'])
-    return s.finish(b.outputs[0])
+    return s.finish(s.lampu(b.outputs[0],c,2.0))
 MT['asphalt'] = aspal_mat()
 
 # ================= pembangun mesh =================
@@ -373,7 +377,7 @@ for r in CITY['r']:      # jalan-jalan kecil
         if abs(a[0])<420 and a[1]<420:
             for q_,z_ in ((a,za-.0005),(c,zc-.0009)): W.add('asphalt',[(q_[0]+w*math.cos(k*math.pi/9),q_[1]+w*math.sin(k*math.pi/9),z_-.004) for k in range(18)],[tuple(range(18))],[[(q_[0]+w*math.cos(k*math.pi/9),q_[1]+w*math.sin(k*math.pi/9)) for k in range(18)]])
 W.build('medan')
-D_=Batch(); MT['tambal']=mat('tambal',(.115,.115,.12),.8,tex='asphalt',ts=.35)
+D_=Batch(); MT['tambal']=mat('tambal',(.075,.074,.073),.8,tex='asphalt',ts=.35)
 for i in range(70):
     x,y=rnd.uniform(-200,200),rnd.choice((rnd.uniform(MY1+.8,N1-.8),rnd.uniform(S1+.8,MY0-.8))); D_.obox('tambal',x,y,rnd.uniform(1.0,3.4),rnd.uniform(.6,1.3),.001,.007,rnd.uniform(-.05,.05))
 for x in range(-190,200,38): D_.cyl('plinth',x,4.6,.42,.42,.0,.015,20); D_.cyl('plinth',x+17,-6.1,.42,.42,.0,.015,20)
@@ -450,6 +454,11 @@ for a in ((wx0-.62,wx0-.56,3.4,wz1+.6),(wx1+.56,wx1+.62,3.4,wz1+.6),(wx0-.62,wx1
 for i in range(4): x=-31.6+i*3.0; G.quad('sorotluar',(x+1.6,DY0-.14,14.8),(x-1.2,DY0-.14,14.8),(x-1.2,DY0-.14,3.8),(x+1.6,DY0-.14,3.8),[(0,0),(1,0),(1,1),(0,1)])
 for i in range(4): y=13.9+i*2.9; G.quad('sorotluar',(DX1+.12,y+1.5,14.8),(DX1+.12,y-1.5,14.8),(DX1+.12,y-1.5,3.8),(DX1+.12,y+1.5,3.8),[(0,0),(1,0),(1,1),(0,1)])
 for i in range(8): x=X0+2.4+i*4.5; G.quad('sorotluar',(x-2.2,Y0-1.54,14.5),(x+2.2,Y0-1.54,14.5),(x+2.2,Y0-1.54,19.2),(x-2.2,Y0-1.54,19.2),[(0,1),(1,1),(1,0),(0,0)])
+# garis cahaya di lantai halaman menuju pintu + sorot dinding luar
+for x in (-11.4,-6.6): G.box('led',x-.035,x+.035,10.6,Y0-1.7,.19,.207)
+G.box('led',X0+.5,X1-.2,Y0-1.62,Y0-1.56,.19,.215); G.box('led',1.5,14.6,11.3,11.36,.19,.207)
+for i in range(7): x=BX0+1.6+i*2.35; G.quad('sorotdinding',(x-1.15,BY0+.27,0.1),(x+1.15,BY0+.27,0.1),(x+1.15,BY0+.27,3.0),(x-1.15,BY0+.27,3.0),[(0,0),(1,0),(1,1),(0,1)])
+G.quad('sorotdinding',(12.2,12.17,.2),(13.8,12.17,.2),(13.8,12.17,6.0),(12.2,12.17,6.0),[(0,0),(1,0),(1,1),(0,1)])
 G.build("dealer")
 for x,y,a,k,c in ((-13,19,-.9,'suv',(.85,.50,.02)),(-5.4,19.4,-.9,'suv',(.55,.02,.03)),(-17.6,19.6,-.9,'hatch',(.86,.42,.02))): put_car(x,y,a,.2,k,c)
 for i in range(5): put_car(X0+5+i*6,Y0+4.5,-1.2,8.6,['mpv','suv'][i%2],PAINT[(i*5)%len(PAINT)])
@@ -618,12 +627,10 @@ for i,q in enumerate(BL):
 C_.quad('grass',(113,10.6,.12),(206,10.6,.12),(206,60,.12),(113,60,.12))
 for a in ((113,206,33,36.5),(157,161,10.6,60)): C_.quad('paving',(a[0],a[2],.2),(a[1],a[2],.2),(a[1],a[3],.2),(a[0],a[3],.2))
 C_.cyl('paving',159,34.7,13,13,.1,.24,36); C_.cyl('white',159,34.7,8,8,.2,.9,36); C_.cyl('pool',159,34.7,7.4,7.4,.3,.95,36); C_.cyl('white',159,34.7,1.6,.5,.9,3.2,16)
-C_.quad('kolam',(-52,-13,.06),(52,-13,.06),(52,14,.06),(-52,14,.06),[(0,0),(1,0),(1,1),(0,1)])    # limpahan cahaya dealer ke jalan
 for i in range(-40,41):   # tiang lampu di median
     x=i*19+6
     if not closed(x,True) or -26<x<48: continue
     C_.cyl('black',x,-.7,.09,.06,.2,8.2,7); C_.box('black',x-.04,x+.04,-2.6,1.2,8.1,8.2)
-    for yy in (-4.6,3.2): zk=.03+.008*(yy>0); C_.quad('kolam',(x-9,yy-5.5,zk),(x+9,yy-5.5,zk),(x+9,yy+5.5,zk),(x-9,yy+5.5,zk),[(0,0),(1,0),(1,1),(0,1)])
     for yy in (-2.7,1.2): C_.box('lamp',x-.14,x+.14,yy-.4,yy+.4,7.98,8.09)
 for x,y in ((-150,-480),(160,-620),(420,-400)): C_.box('red' if x<0 else 'plinth',x-40,x+40,y-7,y+7,-2,6); C_.box('white',x-36,x-22,y-6,y+6,6,17)
 def perahu(x,y,a,v,col):   # perahu nelayan: lambung lancip, kabin, jejak buih; v m/detik
