@@ -55,6 +55,20 @@ const Title: React.FC<{ f0: number; f1?: number; title: string; sub: string; top
   );
 };
 
+// Kilau matahari di kaca, bodi mobil, dan tepi gedung (posisi dari camera.py: KILAU)
+type Kilat = { f0: number; f1: number; k: number; track: number[][] };
+const Kilau: React.FC<{ s: Kilat }> = ({ s }) => {
+  const f = useCurrentFrame() - s.f0, n = s.f1 - s.f0;
+  if (f < 0 || f > n) return null;
+  const a = Math.sin((Math.PI * f) / n) ** 2, [x, y] = [s.track[f][0] * W, s.track[f][1] * H], r = 230 * s.k * (0.6 + 0.4 * a);
+  const ray = (w: number, h: number, rot: number, o: number) => <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, opacity: o, transform: `rotate(${rot}deg)`, background: "radial-gradient(closest-side, rgba(255,244,222,1), rgba(255,206,140,.35) 40%, rgba(255,190,120,0))" }} />;
+  return (
+    <AbsoluteFill style={{ opacity: a, mixBlendMode: "screen" }}>
+      {ray(r * 2, r * 2, 0, 0.42)}{ray(r * 5.2, 7, 0, 0.8)}{ray(r * 1.9, 8, 62 + f * 0.25, 0.85)}{ray(r * 1.9, 8, -58 + f * 0.25, 0.85)}{ray(46 * s.k, 46 * s.k, 0, 1)}
+    </AbsoluteFill>
+  );
+};
+
 // Watermark akun TikTok, kiri atas (di bawah bilah atas aplikasi, jauh dari tombol kanan & caption bawah)
 const WATERMARK = "Dio Daihatsu";
 const NOTE = "M34 4h9c.8 6.4 4.6 10.4 11 11v9c-4.3-1-7.6-1.3-11-4v20c0 11-8 18-17.5 18S9 50.5 9 41.5 17 25 27.5 25.5V35c-5-.8-9 2-9 6.5S22 49 26 49s8-3 8-9z";
@@ -75,6 +89,7 @@ export const DroneKlandasan: React.FC = () => {
       <OffthreadVideo src={staticFile("drone/base.mp4")} muted />
       <Audio src={staticFile("drone/audio.wav")} />
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 62%, rgba(0,0,0,.14) 100%)" }} />
+      {(data.kilau as Kilat[]).map((s) => <Kilau key={s.f0} s={s} />)}
       <Title {...data.intro} top={330} />
       {(data.stops as Stop[]).map((s) => <Callout key={s.title} s={s} />)}
       <Title {...data.outro} top={290} />

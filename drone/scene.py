@@ -5,7 +5,7 @@ python scene.py anim <f0> <f1> <folder> [skala%] [spp] [langkah] [offset]
 import bpy, sys, os, math, json, random, numpy as np
 from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__)); TEX = HERE + "/tex/"
-sys.path.insert(0, HERE); from camera import FPS, NF, DUR, cam_at, night_at, STOPS
+sys.path.insert(0, HERE); from camera import FPS, NF, DUR, cam_at, night_at, level, NYALA, STOPS
 rnd = random.Random(11)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; COL = sc.collection
@@ -26,6 +26,11 @@ NG.interface.new_socket("n", in_out='OUTPUT', socket_type='NodeSocketFloat')
 _v = NG.nodes.new("ShaderNodeValue"); _o = NG.nodes.new("NodeGroupOutput"); NG.links.new(_v.outputs[0], _o.inputs[0])
 NIGHT = _v.outputs[0]
 
+LV = {}   # kekuatan lampu tiap kelompok (menyala bertahap saat senja); dianimasikan bersama kamera
+for k_ in NYALA:
+    g_ = bpy.data.node_groups.new("Lv_"+k_, "ShaderNodeTree"); g_.interface.new_socket("n", in_out='OUTPUT', socket_type='NodeSocketFloat')
+    q_ = g_.nodes.new("ShaderNodeValue"); g_.links.new(q_.outputs[0], g_.nodes.new("NodeGroupOutput").inputs[0]); LV[k_] = (g_, q_.outputs[0])
+KEL = dict(gblock='glass', logo='papan', red='papan', led='fasad', sorotluar='fasad', sorotdinding='fasad', dayak='fasad', lamp='ruang', sorot='ruang', interior='ruang')
 class M:
     """pembungkus node kecil"""
     def __init__(s, name):
@@ -51,6 +56,10 @@ class M:
         return x.outputs[2]
     def night(s):
         g = s.n("ShaderNodeGroup"); g.node_tree = NG; return g.outputs[0]
+    def lev(s, v):
+        k = KEL.get(s.m.name)
+        if not k: return v
+        g = s.n("ShaderNodeGroup"); g.node_tree = LV[k][0]; return s.math('MULTIPLY', v, g.outputs[0])
     def tex(s, name, scale=1, nc=False):
         uv = s.n("ShaderNodeUVMap").outputs[0]; mp = s.n("ShaderNodeMapping")
         sc_ = scale if isinstance(scale, tuple) else (scale, scale); mp.inputs[3].default_value = (*sc_, 1); s.l(uv, mp.inputs[0])
@@ -100,7 +109,7 @@ def mat(name, col=(.8,.8,.8), rough=.6, metal=0, tex=None, ts=1, vcol=False, obj
     if em or ealways:
         if etex: s.l(s.tex(etex, ts).outputs[0], b.inputs['Emission Color'])
         else: b.inputs['Emission Color'].default_value = (*ecol, 1)
-        s.l(s.math('ADD', s.math('MULTIPLY', s.night(), em), ealways), b.inputs['Emission Strength'])
+        s.l(s.lev(s.math('ADD', s.math('MULTIPLY', s.night(), em), ealways)), b.inputs['Emission Strength'])
     sh = b.outputs[0]
     if vcol or name in ('paving','yard','concrete','paint','black','yellow','soil','plinth','tambal','redm','wallo','deck','atapputih'): sh = s.lampu(sh, c or col, 1.1)
     return s.finish(sh)
@@ -139,20 +148,20 @@ MT = dict(
 MT['kayu0']=mat('kayu0',(.22,.12,.06),.6); MT['ac']=mat('ac',(.72,.72,.70),.5); MT['logam0']=mat('logam0',(.45,.45,.46),.5)
 def logo_mat():
     s = M("logo"); t = s.tex("logo"); b = s.n("ShaderNodeBsdfPrincipled"); s.l(t.outputs[0], b.inputs['Base Color']); s.l(t.outputs[0], b.inputs['Emission Color'])
-    s.l(s.math('ADD', s.math('MULTIPLY', s.night(), 3.2), .12), b.inputs['Emission Strength'])
+    s.l(s.lev(s.math('ADD', s.math('MULTIPLY', s.night(), 3.2), .12)), b.inputs['Emission Strength'])
     tr = s.n("ShaderNodeBsdfTransparent"); m = s.n("ShaderNodeMixShader"); s.l(t.outputs[1], m.inputs[0]); s.l(tr.outputs[0], m.inputs[1]); s.l(b.outputs[0], m.inputs[2]); return s.finish(m.outputs[0], False)
 MT['logo'] = logo_mat()
 def pendar_mat(name, col, siang, malam):   # sorot lampu lembut (UV 0..1, terang di v=1, melebar ke bawah); ditambahkan ke permukaan di belakangnya
     s = M(name); uv = s.n("ShaderNodeSeparateXYZ"); s.l(s.n("ShaderNodeUVMap").outputs[0], uv.inputs[0]); u = s.math('ABSOLUTE', s.math('SUBTRACT', s.math('MULTIPLY', uv.outputs[0], 2), 1)); d = s.math('SUBTRACT', 1, uv.outputs[1])
     lebar = s.math('ADD', .42, s.math('MULTIPLY', s.math('POWER', d, .7), .58)); q = s.math('DIVIDE', u, lebar); a = s.math('MAXIMUM', s.math('SUBTRACT', 1, s.math('MULTIPLY', q, q)), 0); a = s.math('MULTIPLY', s.math('POWER', a, 1.8), s.math('POWER', s.math('MAXIMUM', uv.outputs[1], 0), 1.6))
-    a = s.math('MULTIPLY', a, s.math('ADD', siang, s.math('MULTIPLY', s.night(), malam-siang))); e = s.n("ShaderNodeEmission"); e.inputs[0].default_value = (*col, 1); s.l(a, e.inputs[1])
+    a = s.math('MULTIPLY', a, s.math('ADD', siang, s.math('MULTIPLY', s.night(), malam-siang))); e = s.n("ShaderNodeEmission"); e.inputs[0].default_value = (*col, 1); s.l(s.lev(a), e.inputs[1])
     ad = s.n("ShaderNodeAddShader"); s.l(s.n("ShaderNodeBsdfTransparent").outputs[0], ad.inputs[0]); s.l(e.outputs[0], ad.inputs[1]); return s.finish(ad.outputs[0], False)
 MT['sorot'] = pendar_mat('sorot', (1,.66,.34), 1.5, 1.3); MT['sorotluar'] = pendar_mat('sorotluar', (1,.66,.34), .75, 1.5)
 MT['sorotdinding'] = pendar_mat('sorotdinding', (1,.66,.34), 1.1, 1.3)
 MT['led'] = mat('led', (1,.9,.75), .5, em=6, ealways=10, ecol=(1,.72,.40))
 def dayak_mat():   # panel putih berlubang motif
     s = M("dayak"); t = s.tex("dayak", nc=True); b = s.n("ShaderNodeBsdfPrincipled"); b.inputs['Base Color'].default_value = (.92,.92,.90,1); b.inputs['Roughness'].default_value = .45
-    b.inputs['Emission Color'].default_value = (1,.86,.66,1); s.l(s.math('MULTIPLY', s.night(), .9), b.inputs['Emission Strength'])
+    b.inputs['Emission Color'].default_value = (1,.86,.66,1); s.l(s.lev(s.math('MULTIPLY', s.night(), .9)), b.inputs['Emission Strength'])
     tr = s.n("ShaderNodeBsdfTransparent"); m = s.n("ShaderNodeMixShader"); s.l(t.outputs[0], m.inputs[0]); s.l(tr.outputs[0], m.inputs[1]); s.l(b.outputs[0], m.inputs[2]); return s.finish(m.outputs[0], False)
 MT['dayak'] = dayak_mat()
 def waktu(s):   # detik berjalan, untuk ombak
@@ -303,7 +312,7 @@ for wx in (-.6,.62):
 MOTOR = b.build("motor", False)
 exec(compile(open(HERE+"/hidup_aset.py").read(),"hidup_aset.py","exec"))
 
-def tree(seed, h, r, cols, n=2600):
+def tree(seed, h, r, cols, n=9500):
     g = np.random.default_rng(seed); b = Batch(); b.cyl('bark',0,0,.22,.13,0,h*.62,7)
     cl = [(g.normal(0,r*.42),g.normal(0,r*.42),h*.72+g.normal(0,h*.09),r*g.uniform(.42,.68)) for _ in range(9)]
     for c in cl:
@@ -311,12 +320,12 @@ def tree(seed, h, r, cols, n=2600):
         b.add('bark',[(-.05,0,h*.45),(.05,0,h*.45),(c[0],c[1],c[2])],[(0,1,2)])
     for i in range(n):
         c = cl[i%9]; d = g.normal(size=3); d /= np.linalg.norm(d); d[2] = abs(d[2])*.9 if g.random()<.75 else d[2]*.5; p = np.array(c[:3])+d*c[3]*g.uniform(.75,1.05)*np.array([1,1,.72])
-        nn = d+g.normal(0,.45,3); nn/=np.linalg.norm(nn); t = np.cross(nn,[.3,.2,1]); t/=np.linalg.norm(t); q=np.cross(nn,t); s=g.uniform(.10,.21)*r/1.9
+        nn = d+g.normal(0,.45,3); nn/=np.linalg.norm(nn); t = np.cross(nn,[.3,.2,1]); t/=np.linalg.norm(t); q=np.cross(nn,t); s=g.uniform(.060,.125)*r/1.9
         col = np.array(cols[g.integers(len(cols))])*g.uniform(.7,1.25)*(.62+.38*(d[2]*.5+.5))
-        b.add('leaf',[tuple(p-t*s),tuple(p-q*s*.62),tuple(p+t*s),tuple(p+q*s*.62)],[(0,1,2,3)],None,tuple(col))
+        b.add('leaf',[tuple(p-t*s),tuple(p-q*s*.42),tuple(p+t*s),tuple(p+q*s*.42)],[(0,1,2,3)],None,tuple(col))
     return b.build(f"tree{seed}", False)
 GR = [(.07,.19,.03),(.10,.25,.04),(.15,.29,.05)]
-TREES = [tree(1,7,2.6,GR),tree(2,6,2.2,GR),tree(3,8.5,3.1,GR,3200),tree(4,6,2.3,[(.80,.52,.04),(.85,.62,.08),(.6,.5,.05)])]
+TREES = [tree(1,7,2.6,GR),tree(2,6,2.2,GR),tree(3,8.5,3.1,GR,11500),tree(4,6,2.3,[(.80,.52,.04),(.85,.62,.08),(.6,.5,.05)])]
 def palm(seed):
     g = random.Random(seed); b = Batch(); h = 8+g.random()*3; lean = g.uniform(.4,1.3)
     for i in range(6): z0,z1=h*i/6,h*(i+1)/6; b.cyl('bark',lean*(i/6)**2,0,.17,.15,z0,z1,7,cap=False)
@@ -652,6 +661,26 @@ def perahu(x,y,a,v,col):   # perahu nelayan: lambung lancip, kabin, jejak buih; 
     cyc(o,'rotation_euler',0,lambda u:.06*math.sin(2*math.pi*u),2.7+(x%7)*.1,(x%5)/5)
 for q in ((98,-196,2.9,4.2,(.10,.30,.62)),(20,-152,.12,3.4,(.72,.10,.08)),(62,-141,3.05,0,(.10,.45,.42)),(48,-139,2.8,0,(.85,.62,.12)),(30,-205,3.0,2.6,(.85,.86,.84)),(-60,-190,.2,3,(.08,.28,.55)),(150,-240,2.6,2,(.7,.12,.1))): perahu(*q)
 C_.build("kota")
+# ---------- pantai: jalur pejalan kaki, kelapa, payung, kursi, orang ----------
+FP=random.Random(21); Q_=Batch()
+for i in range(nx-1):
+    p_,q_=xs[i],xs[i+1]
+    if -260<p_<300: u_,v_=shore(p_),shore(q_); Q_.quad('sand',(p_,u_+.5,.03),(q_,v_+.5,.03),(q_,v_+15,.03),(p_,u_+15,.03),[(p_,0),(q_,0),(q_,15),(p_,15)]); Q_.quad('paving',(p_,u_+15,.05),(q_,v_+15,.05),(q_,v_+18.5,.05),(p_,u_+18.5,.05),[(p_,0),(q_,0),(q_,3.5),(p_,3.5)])
+PY=((.78,.04,.06),(.93,.92,.88),(.05,.30,.55),(.92,.55,.05),(.05,.45,.40))
+def kosong(x,y,d=3): return not any(math.hypot(x-a[0],y-a[1])<d for a in ISI)
+ISI=[]
+for _ in range(900):
+    x=FP.uniform(-150,175); y=shore(x)+FP.uniform(3.0,12.5)
+    if not kosong(x,y,5.2): continue
+    ISI.append((x,y)); a=FP.random()*6; c1=FP.choice(PY); c2=(.93,.92,.88) if c1!=PY[1] else PY[0]
+    if FP.random()<.42: inst(PALMS[len(ISI)%3],(x,y,0),a,FP.uniform(.95,1.25)); continue
+    for k in range(10):
+        u0,u1=k*math.pi/5+a,(k+1)*math.pi/5+a; Q_.add('wall',[(x,y,2.75),(x+1.55*math.cos(u0),y+1.55*math.sin(u0),2.12),(x+1.55*math.cos(u1),y+1.55*math.sin(u1),2.12)],[(0,1,2)],None,c1 if k%2 else c2)
+    Q_.cyl('white',x,y,.035,.035,0,2.7,6)
+    for sg in (-1,1): kx,ky=x+sg*.95*math.cos(a),y+sg*.95*math.sin(a); Q_.obox('wall',kx,ky,.62,1.7,.28,.38,a,(.90,.86,.78)); Q_.obox('wall',kx-.75*math.sin(a),ky+.75*math.cos(a),.62,.12,.38,.85,a,(.90,.86,.78))
+    if FP.random()<.8: inst(PERSON,(x+FP.uniform(-2.6,2.6),y+FP.uniform(-2.4,2.4),0),FP.random()*6,1,FP.choice(PY))
+for _ in range(70): x=FP.uniform(-150,175); inst(PERSON,(x,shore(x)+FP.uniform(15.4,18.2),.05),FP.random()*6,1,FP.choice(PY))
+Q_.build("pantai")
 for x,y in CITY['trees']:
     if abs(x)<380+max(y,0)*.6: inst(rnd.choice(TREES[:3]),(x,y,hgt(x,y)-.3),rnd.random()*6,rnd.uniform(.7,1.35))
 for i in range(46): x,y=rnd.uniform(115,204),rnd.uniform(13,58); math.dist((x,y),(159,34.7))>15 and inst(rnd.choice(TREES[:3]),(x,y,0),rnd.random()*6,rnd.uniform(.9,1.5))
@@ -702,7 +731,9 @@ for f in range(1,NF+1):
     cam.keyframe_insert('location',frame=f); cam.keyframe_insert('rotation_quaternion',frame=f); cd.keyframe_insert('lens',frame=f)
     if f%6==1 or f==NF:
         k=night_at((f-1)/FPS); NIGHT.default_value=k; NIGHT.keyframe_insert('default_value',frame=f)
-        for d,pw in NL: d.energy=pw*1.7*(.55+.45*k**1.5); d.keyframe_insert('energy',frame=f)
+        for q_ in LV: LV[q_][1].default_value=level(q_,(f-1)/FPS); LV[q_][1].keyframe_insert('default_value',frame=f)
+        for d,pw in DLM: d.energy=pw*level('ruang',(f-1)/FPS); d.keyframe_insert('energy',frame=f)
+        for d,pw in NL: d.energy=pw*1.7*(.55+.45*k**1.5)*level('fasad',(f-1)/FPS); d.keyframe_insert('energy',frame=f)
         sl.energy=float(os.environ.get('SE','12.3'))*(1-k)**1.6+.02; sl.color=(1,.75-.32*k,.50-.33*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
 
 # ================= render =================
@@ -718,8 +749,8 @@ for m in bpy.data.materials: m.cycles.emission_sampling='NONE'
 cy.debug_use_spatial_splits=True; sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('THR','4')); sc.render.use_persistent_data=True; sc.render.use_motion_blur=os.environ.get('MB','0')=='1'; sc.render.motion_blur_shutter=float(os.environ.get('SHUT','.14'))
 sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=.08
 sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=96
-# orang yang jaraknya < 2.6 m dari drone (menutupi gambar) disembunyikan
-for n_ in ('torso1.013','torso0.032','torso1.002','torso0.003'):
+# orang yang terlalu dekat drone (menutupi gambar) disembunyikan; daftar dari drone/cek_dekat.py
+for n_ in open(HERE+'/sembunyi.txt').read().split():
     o=bpy.data.objects.get(n_)
     if not o: continue
     while o.parent: o=o.parent

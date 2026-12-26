@@ -10,33 +10,44 @@ KEYS = [   # bingkai tegak 9:16; lensa dihitung pada sisi panjang (tinggi)
  (7.6,  (10.5,-11.5,6.3),(-1,22,8.7),18),
  (9.6,  (2,-8.5,5.4),  (-3,22,9.0), 18),   # rendah di atas jalan
  (11.0, (-6.6,7,3.5),  (-7.9,24,3.9),18),
- (12.1, (-7.6,18.2,3.35),(-6.4,29,2.7),18),
- (12.8, (-6.2,25.6,3.15),(4,30,2.5),18),   # masuk showroom
- (14.0, (1.0,29.2,3.1),(12,27.5,2.6),18),
- (14.8, (6.4,26.2,3.2),(12,13,3.0), 18),
- (15.4, (9.0,19.5,3.4),(15,4,4.4),  18),   # keluar lewat bawah kanopi
- (16.5, (12.6,5.5,3.9),(24,1,6.0),  18),
- (17.5, (21,-4.5,5.0), (25,12,9.5), 19),
- (18.6, (29,-9.5,6.2), (20.5,14,11.2),20),
- (21.0, (28,-12,7.5),  (19.5,14,11.5),20),
- (22.2, (16.5,-2,5.2),   (4,17,5.5),  19),
- (23.3, (5.5,8.2,4.0), (-10,20,6),  19),
- (24.5, (-3.5,9.8,4.6),(-18.6,19.9,8.6),18.5),
- (27.6, (-6.8,10.8,5.8),(-18.4,20,9.3),18.5),
- (29.2, (-9,7,17),     (-6,30,13),  19),
- (31.2, (-9,19,54),    (-2.5,43,18),21),
- (35.8, (3,16,49),    (-2.5,43,18),21),
- (39.0, (-5,-11,9),    (-2,24,9),   18),
+ (11.9, (-7.6,18.2,3.35),(-5.0,28,2.6), 18),
+ (12.8, (-7.0,24.6,3.0),(-2.6,27.0,2.1),18),   # masuk showroom
+ (13.9, (-6.1,28.9,2.6),(-1.9,25.9,1.7),18),   # mengitari Rocky di atas cincin lampu
+ (15.1, (-2.3,30.7,2.4),(-1.7,25.3,1.8),18),
+ (16.2, (2.6,29.6,2.7),(1.6,24.4,2.3), 18),
+ (17.0, (6.6,26.2,3.1),(11.0,14,3.0),  18),
+ (17.6, (9.0,19.5,3.4),(15,4,4.4),   18),   # keluar lewat bawah kanopi
+ (18.5, (12.6,5.5,3.9),(24,1,6.0),   18),
+ (19.3, (21,-4.5,5.0), (25,12,9.5),  19),
+ (20.2, (29,-9.5,6.2), (20.5,14,11.2),20),
+ (22.6, (28,-12,7.5),  (19.5,14,11.5),20),
+ (23.7, (16.5,-2,5.2), (4,17,5.5),   19),
+ (24.7, (5.5,8.2,4.0), (-10,20,6),   19),
+ (25.8, (-3.5,9.8,4.6),(-18.6,19.9,8.6),18.5),
+ (28.6, (-6.8,10.8,5.8),(-18.4,20,9.3),18.5),
+ (30.0, (-10,8,17),    (-6,30,13.5), 19),
+ (31.4, (-15.5,16.5,25.5),(-5,37,18.2),19),    # naik melewati tepi atap
+ (33.0, (-12.5,26,21.9),(1,41,18.6), 18),      # terbang rendah di atas barisan stok
+ (35.2, (1.5,30.5,21.6),(6,47,18.8), 18),
+ (36.8, (6,26,25.5),   (0,44,18),    18.5),
+ (38.2, (3,10,34),     (-2,39,17),   19),
+ (40.4, (-5,-11,9.5),  (-2,24,9),    18),
  (48.0, (-4,-25.5,16),(-1,24,10.5),17),
 ]
 # teks penanda: anchor = titik 3D yang ditunjuk garis
 STOPS = [
  dict(t0=7.2,  t1=10.9, anchor=(-4,21.4,17.6),   title="SHOWROOM BARU", body="Diresmikan Agustus 2024. Empat lantai di atas lahan sekitar 3.000 meter persegi."),
- dict(t0=18.0, t1=21.2, anchor=(16.2,13.0,19.0),   title="DINDING GLASS BLOCK", body="Terinspirasi butik mewah dunia. Saat malam, seluruh lampunya menyala."),
- dict(t0=24.2, t1=27.8, anchor=(-20.5,20.9,13.5), title="ORNAMEN DAYAK", body="Motif khas Kalimantan menghiasi sisi gedung."),
- dict(t0=31.2, t1=36.0, anchor=(6,44,19.6),   title="ROOF TOP STOK UNIT", body="Lantai 4 menampung sekitar 50 unit. Di bawahnya ada general repair dan body repair."),
+ dict(t0=19.7, t1=22.8, anchor=(16.2,13.0,19.0),   title="DINDING GLASS BLOCK", body="Terinspirasi butik mewah dunia. Saat malam, seluruh lampunya menyala."),
+ dict(t0=25.5, t1=28.8, anchor=(-20.5,20.9,13.5), title="ORNAMEN DAYAK", body="Motif khas Kalimantan menghiasi sisi gedung."),
+ dict(t0=32.2, t1=36.9, anchor=(4,52,19.6),   title="ROOF TOP STOK UNIT", body="Lantai 4 menampung sekitar 50 unit. Di bawahnya ada general repair dan body repair."),
 ]
-def night_at(t): x = min(max((t-35.6)/5.2,0),1); return x*x*(3-2*x)
+def _s(a,b,t): x = min(max((t-a)/(b-a),0),1); return x*x*(3-2*x)
+def night_at(t): return _s(36.6,41.6,t)
+# lampu menyala bertahap saat senja: meredup dulu, lalu glass block -> papan nama -> fasad -> showroom
+NYALA = dict(glass=39.6, papan=40.4, fasad=41.1, ruang=41.8)
+def level(k, t): r = .12 if k!='ruang' else .30; return 1-(1-r)*_s(36.4,38.6,t)+(1-r)*_s(NYALA[k],NYALA[k]+.45,t)
+# kilau matahari: (titik 3D, detik puncak, lama, ukuran)
+KILAU = [((-9.3,21.6,1.25),11.2,1.1,.7), ((-1.2,26.4,1.95),14.5,1.6,1.0), ((17.3,12.9,16.5),20.6,2.2,1.0), ((-7.0,11.4,6.0),24.9,1.3,.9), ((-20.4,12.6,16.4),26.6,1.8,.9), ((2.4,36.6,19.3),34.0,1.6,1.0)]
 _T = np.array([k[0] for k in KEYS]); _A = np.array([[*k[1],*k[2],k[3]] for k in KEYS], float)
 def _pchip(T, Y, x):
     h = np.diff(T); d = np.diff(Y)/h; m = np.zeros(len(T))
