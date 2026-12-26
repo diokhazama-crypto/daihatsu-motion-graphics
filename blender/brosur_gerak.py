@@ -105,9 +105,9 @@ def b5():
             h, b, p = TP[i]; u = io(seg(t, s0-.55, .5)); v = io(seg(t, s0+.45, .8)); rs = io(seg(t, 47.2+.25*i, .7)); m = u*(1-.42*v)+.25*rs; h.location = (p-.42+.36*m, 1.55-1.02*m, 1.98+.03*S2(t, P3, i)); tampil(h, m > .02); tampil(b, m > .02 and t >= s0+.10)
         if t < 33.0: jalan(D, k, t, ((-3.6, -.75), (X[0], -.45)), 31.9, 1.1, 84, 150, .35, tas='dua')
         elif t < 34.55: D.G.location = (X[0], -.45, 0); D.G.rotation_euler[2] = math.radians(150)
-        elif t < 35.45: jalan(D, k, t, ((X[0], -.45), (X[1], -.45)), 34.55, .85, 100, 150, .3, tas='dua')
+        elif t < 35.45: jalan(D, k, t, ((X[0], -.45), (X[1], -.45)), 34.55, .85, 100, 150, .3, tas='dua'); D.G.rotation_euler[2] += math.radians(50)*(1-io(seg(t, 34.55, .3)))
         elif t < 36.75: D.G.location = (X[1], -.45, 0); D.G.rotation_euler[2] = math.radians(150)
-        elif t < 37.65: jalan(D, k, t, ((X[1], -.45), (.98, -.45)), 36.75, .85, 100, 212, .3, tas='dua')
+        elif t < 37.65: jalan(D, k, t, ((X[1], -.45), (.98, -.45)), 36.75, .85, 100, 212, .3, tas='dua'); D.G.rotation_euler[2] += math.radians(50)*(1-io(seg(t, 36.75, .3)))
         else: D.G.location = (.98, -.45, 0); D.G.rotation_euler[2] = math.radians(lerp(212, 366, io(seg(t, 39.5, .7))))
         k = jalur(t, k, (40.4, .5, dict(alis=-.7, naik=5, kepala_rot=(-4, 5, 0)), 'pegas'), (42.2, .6, dict(kepala_rot=(4, 8, 0), alis=-1), 'io'), (44.2, .5, dict(kepala_rot=(10, 0, 0), kelopak=.55, condong=(5, 0, 0)), 'io'), (45.9, .4, dict(kepala_rot=(0, 0, 0), kelopak=1, condong=(0, 0, 0), alis=0, naik=2), 'pegas'), (47.7, .7, dict(kepala_rot=(0, 0, -34), lirik=(-4, 0), naik=5), 'io'), (50.2, .35, dict(kepala_rot=(-5, 0, 0), lirik=(0, 0), naik=7, alis=-.6, condong=(-6, 0, 0), ki=(-.15, -.46, .98), ka=(.15, -.46, .98)), 'pegas'))
         S1v = False

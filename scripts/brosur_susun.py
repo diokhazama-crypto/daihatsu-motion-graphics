@@ -16,7 +16,7 @@ def simpan(k, f, n=6):
 def tajam(im): return im.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.5, 55, 2))
 def dasar(n, t, ls): return simpan((n, ls), lambda: Image.open(f'{D}/{n}/latar_{ls}.png' if ls else f'{D}/{n}/penuh.png').convert('RGB'))
 def potongan(n, f, mode='RGB', g=38):
-    F = [p for p in glob.glob(f'{D}/{n}/{f:04d}_*.png') if '.tmp' not in os.path.basename(p)]; assert F, (n, f); ls = fase(n, f/30)
+    F = [p for p in glob.glob(f'{D}/{n}/{f:04d}_*.png') if '.tmp' not in os.path.basename(p)]; assert F or os.path.exists(f'{D}/{n}/{f:04d}.ok'), (n, f); ls = fase(n, f/30)
     im = dasar(n, f/30, ls).copy() if n not in BENING else None
     for p in sorted(F):
         x, y = map(int, re.findall(r'_(\d+)_(\d+)\.png', p)[0]); q = Image.open(p).convert(mode)

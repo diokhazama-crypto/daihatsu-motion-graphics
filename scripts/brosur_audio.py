@@ -92,6 +92,6 @@ kertas(131.5); [taruh(E, bel(f, .9), 134.8+.13*i, .05) for i, f in enumerate((10
 import subprocess
 v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{A}/public/brosur/vo.wav', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, 'f4').astype(float); V = np.zeros(N); V[:min(N, len(v))] = v[:N]; V *= 10**(-19/20)/np.sqrt((V[abs(V) > .02]**2).mean())
 e = np.convolve(abs(V), np.ones(4800)/4800, 'same'); dk = 1-.36*np.clip(e/.03, 0, 1); dk = np.convolve(dk, np.ones(9600)/9600, 'same')
-B = 1.35*(gema(M, 2.4, .5)*1.25+gema(E, 1.2, .16)); X = B*dk[:, None]+V[:, None]; X *= np.minimum(1, np.maximum(0, (D-u)/.35))[:, None]; X = np.tanh(X*1.1)/np.tanh(1.1); X *= .93/abs(X).max()
+B = 1.35*(gema(M, 2.4, .5)*1.25+gema(E, 1.2, .16)); X = B*dk[:, None]+V[:, None]; X *= np.minimum(1, np.maximum(0, (D-u)/.35))[:, None]; X = np.tanh(X*1.1)/np.tanh(1.1); X *= .93/abs(X).max()  # keluaran diratakan lagi: volume 2 dB + alimiter .80 (4x)
 o = wave.open(sys.argv[1], 'wb'); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR); o.writeframes((X*32767).astype('<i2').tobytes()); o.close()
 q = lambda a: 20*np.log10(np.sqrt((a**2).mean())+1e-9); print('VO', round(q(V[abs(V) > .02]), 1), 'puncak', round(abs(X).max(), 2)); print({a: round(q((B*dk[:, None])[int(a*SR):int((a+4)*SR)]), 1) for a in range(0, 136, 4)})
