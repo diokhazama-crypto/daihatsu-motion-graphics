@@ -49,8 +49,9 @@ def hujan(im, t, g):
 def lembut_(r, seed):
     a = np.random.default_rng(seed).random((r, r*2)); return Image.fromarray((a*255).astype('u1')).resize((W*2, 700), Image.BICUBIC).filter(ImageFilter.GaussianBlur(30))
 def kab_(): a = np.asarray(lembut_(5, 8), 'f4')/255; q = np.percentile(a, [25, 97]); return .10+.62*((a-q[0])/(q[1]-q[0])).clip(0, 1)
+def mulus_(m): w = np.linspace(0, 1, W, dtype='f4')[None]; q = m[:, :W]*w+m[:, W:2*W]*(1-w); return np.concatenate((q, q), 1)      # pola menyambung tiap lebar layar
 def kabut(im, t, g, y=1080):
-    m = simpan('kabut', lambda: kab_()*np.sin(np.linspace(0, pi, 700))[:, None]**1.5); x = int((t*22) % W); a = Image.fromarray((m[:, x:x+W]*255*g).clip(0, 255).astype('u1')); im.paste((150, 176, 224), (0, y), a)
+    m = simpan('kabut', lambda: mulus_(kab_())*np.sin(np.linspace(0, pi, 700))[:, None]**1.5); x = int((t*22) % W); a = Image.fromarray((m[:, x:x+W]*255*g).clip(0, 255).astype('u1')); im.paste((150, 176, 224), (0, y), a)
 def uap(im, t, x, y, s=1, g=.5):
     b = int(150*s); L = Image.new('L', (b*2, b*3)); d = ImageDraw.Draw(L)
     for i in range(7): u = (t*.38+i/7) % 1; r = (14+46*u)*s; cx = b+26*s*S(2*pi*(u*1.1+i*.31)); cy = b*3-20*s-u*b*2.5; d.ellipse((cx-r, cy-r, cx+r, cy+r), fill=int(255*g*S(pi*u)*.5))
