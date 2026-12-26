@@ -15,11 +15,13 @@ KEYS = [   # bingkai tegak 9:16; lensa dihitung pada sisi panjang (tinggi)
  (13.9, (-6.1,28.9,2.6),(-1.9,25.9,1.7),18),   # mengitari Rocky di atas cincin lampu
  (15.1, (-2.3,30.7,2.4),(-1.7,25.3,1.8),18),
  (16.2, (2.6,29.6,2.7),(1.6,24.4,2.3), 18),
- (17.0, (6.6,26.2,3.1),(11.0,14,3.0),  18),
- (17.6, (9.0,19.5,3.4),(15,4,4.4),   18),   # keluar lewat bawah kanopi
- (18.5, (12.6,5.5,3.9),(24,1,6.0),   18),
- (19.3, (21,-4.5,5.0), (25,12,9.5),  19),
- (20.2, (29,-9.5,6.2), (20.5,14,11.2),20),
+ (17.0, (6.6, 26.2, 3.1), (10.5,12.7,3.0), 18),
+ (17.6, (9.0, 20.0, 3.4), (18.5,9.8,3.9), 18),   # keluar lewat bawah kanopi, putaran dibagi rata
+ (18.2, (12.0, 10.5, 3.8), (25.8,8.1,4.8), 18),
+ (18.8, (17.0, 1.5, 4.4), (29.1,8.5,6.2), 18),
+ (19.4, (23.0, -5.2, 5.1), (28.0,7.9,8.2), 18.5),
+ (20.1, (27.6, -9.2, 6.0), (24.9,4.5,10.4), 19.5),
+ (20.8, (29,-10.2,6.6), (20.3,14,11.3),20),
  (22.6, (28,-12,7.5),  (19.5,14,11.5),20),
  (23.7, (16.5,-2,5.2), (4,17,5.5),   19),
  (24.7, (5.5,8.2,4.0), (-10,20,6),   19),
@@ -37,7 +39,7 @@ KEYS = [   # bingkai tegak 9:16; lensa dihitung pada sisi panjang (tinggi)
 # teks penanda: anchor = titik 3D yang ditunjuk garis
 STOPS = [
  dict(t0=7.2,  t1=10.9, anchor=(-4,21.4,17.6),   title="SHOWROOM BARU", body="Diresmikan Agustus 2024. Empat lantai di atas lahan sekitar 3.000 meter persegi."),
- dict(t0=19.7, t1=22.8, anchor=(16.2,13.0,19.0),   title="DINDING GLASS BLOCK", body="Terinspirasi butik mewah dunia. Saat malam, seluruh lampunya menyala."),
+ dict(t0=20.0, t1=22.8, anchor=(16.2,13.0,19.0),   title="DINDING GLASS BLOCK", body="Terinspirasi butik mewah dunia. Saat malam, seluruh lampunya menyala."),
  dict(t0=25.5, t1=28.8, anchor=(-20.5,20.9,13.5), title="ORNAMEN DAYAK", body="Motif khas Kalimantan menghiasi sisi gedung."),
  dict(t0=32.2, t1=36.9, anchor=(4,52,19.6),   title="ROOF TOP STOK UNIT", body="Lantai 4 menampung sekitar 50 unit. Di bawahnya ada general repair dan body repair."),
 ]
