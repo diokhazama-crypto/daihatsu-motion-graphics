@@ -54,4 +54,4 @@ Lagu yang dipakai: 130 BPM, ketukan pertama di 0.105 dtk, "jedug" terkuat di awa
 
 ## Drone Klandasan: mobil Cerita Daihatsu
 Mobil diambil dari branch `claude/magical-ritchie-2841kc`: `git archive origin/claude/magical-ritchie-2841kc blender | tar x -C <tmp>` lalu
-`python drone/bake_cars.py <tmp>/blender <ayla|sigra|granmax|rocky>` (hasil di `drone/mobil/`, tidak ikut git). `hidup_aset.py` = orang, motor, bendera; `hidup.py` = isi showroom, halaman, trotoar.
+`python drone/bake_cars.py <tmp>/blender <ayla|sigra|granmax|rocky>` dan `python drone/bake_dio.py <tmp>/blender` (hasil di `drone/mobil/`, tidak ikut git). `hidup_aset.py` = orang, motor, bendera; `hidup.py` = isi showroom, halaman, trotoar.

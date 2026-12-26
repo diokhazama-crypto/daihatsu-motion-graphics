@@ -413,7 +413,7 @@ G.box('white',-33,-7.5,10.3,10.55,.19,.8); G.box('white',12.6,33,10.3,10.55,.19,
 for x in (-31,-27,-23,-19,-15,-11,15,19,23,27,31):
     for k in range(5): a=k*1.3; G.add('leaf',[(x+.9*math.cos(a)-.3,11+.35*math.sin(a),.2),(x+.9*math.cos(a)+.3,11+.35*math.sin(a),.2),(x+1.1*math.cos(a),11+.5*math.sin(a),1.0)],[(0,1,2)],None,(.08,.22,.04))
 G.build("dealer")
-for x,y,a,k,c in ((-13,19,-.9,'suv',(.85,.50,.02)),(-9.2,19.2,-.9,'mpv',(.86,.87,.88)),(-5.4,19.4,-.9,'suv',(.55,.02,.03)),(-17.6,19.6,-.9,'hatch',(.86,.42,.02))): put_car(x,y,a,.2,k,c)
+for x,y,a,k,c in ((-13,19,-.9,'suv',(.85,.50,.02)),(-5.4,19.4,-.9,'suv',(.55,.02,.03)),(-17.6,19.6,-.9,'hatch',(.86,.42,.02))): put_car(x,y,a,.2,k,c)
 for i in range(5): put_car(X0+5+i*6,Y0+4.5,-1.2,8.6,['mpv','suv'][i%2],PAINT[(i*5)%len(PAINT)])
 for y in (28,36,44,52):    # stok unit di roof top
     for i in range(11):

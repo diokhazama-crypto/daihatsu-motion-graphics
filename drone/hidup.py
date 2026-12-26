@@ -51,9 +51,21 @@ for x0,x1,z,pw in ((X0+1,X1-1,5.6,520),(X0+1,X1-1,14.2,420)):    # cahaya ruanga
     d=bpy.data.lights.new('dlm','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=x1-x0,11; d.color=(1,.93,.82); d.energy=pw; q=bpy.data.objects.new('dlm',d); q.location=((x0+x1)/2,Y0+7,z); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)
 
 # ---------- halaman dealer ----------
-orang(-10.8,Y0-1.4,.2,-1.7,pose='sapa',kepala=0,**UN); orang(11,16.2,.2,-2.0,pose='sapa',kepala=1,**UN)
+orang(12.0,21.2,.2,-1.7,pose='sapa',kepala=0,**UN)
+# Dio menyambut di depan pintu masuk
+with bpy.data.libraries.load(HERE+'/mobil/dio.blend') as (a,b_): b_.objects=list(a.objects); b_.materials=list(a.materials)
+for m in b_.materials: m.node_tree and fogify(m)
+DIO=pt(None,(-8.9,20.3,.2),(0,0,.10)); DIO.scale=(.93,)*3
+for o in b_.objects:
+    if '_a' not in o.name and '_body' not in o.name: continue
+    COL.objects.link(o); o.parent=DIO; o.hide_render='_a' in o.name
+    if '_a' in o.name:      # satu pose per frame, bolak-balik 30 frame (1 detik)
+        k=int(o.name.split('_a')[1].split('.')[0]); f=1; seq=list(range(16))+list(range(14,0,-1)); on=[seq[(f-1)%30]==k for f in range(1,NF+2)]
+        for f in range(1,NF+1):
+            if f==1 or on[f-1]!=on[f-2]: o.hide_render=not on[f-1]; o.keyframe_insert('hide_render',frame=f)
+orang(11,16.2,.2,-2.0,pose='sapa',kepala=1,**UN)
 for x,y,a in ((-3.2,17.0,.2),(6.4,18.2,1.6),(-17.6,17.6,.4),(17,11.8,-1.2),(26,11.6,.3)): orang(x,y,.2,a,pose='bicara',kepala=0,**UN); orang(x+.95*math.cos(a),y+.95*math.sin(a),.2,a+math.pi,pose='diam'); FIX.random()<.6 and orang(x+.7*math.cos(a+.9),y+.7*math.sin(a+.9),.2,a+math.pi+.8,pose='diam')
-for P,t0,k in (([(10.5,10.9),(9.5,15),(6.5,21)],1,{}),([(-6,11.4),(-7.5,16.2),(-3,21)],4,{}),([(-19,15.8),(-3,15.4),(7,16.6)],11,UN),([(30,11.8),(16,12),(9,17)],7,{}),([(-18.5,21.3),(-1,21.2)],2,UN),([(3,11.2),(1.5,16),(4.5,21)],18,{}),([(4,10.8),(2.6,16),(5.3,21)],18,{})): rute(orang(0,0,pose='jalan',**k),P,1.2,.2,t0)
+for P,t0,k in (([(10.5,10.9),(9.5,15),(6.5,21)],1,{}),([(-6,11.4),(-7.5,16.2),(-3,21)],13,{}),([(-19,15.8),(-3,15.4),(7,16.6)],11,UN),([(30,11.8),(16,12),(9,17)],7,{}),([(-18.5,21.3),(-1,21.2)],2,UN),([(3,11.2),(1.5,16),(4.5,21)],18,{}),([(4,10.8),(2.6,16),(5.3,21)],18,{})): rute(orang(0,0,pose='jalan',**k),P,1.2,.2,t0)
 def jalur_mobil(o,P,z=.2):   # [(detik,x,y,arah)]
     d=0; K=[]; pr=None
     for t,x,y,a in P:
