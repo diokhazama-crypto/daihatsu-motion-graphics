@@ -68,7 +68,6 @@ export const DroneKlandasan: React.FC = () => {
   const f = useCurrentFrame();
   const [h] = useState(() => delayRender("fonts"));
   useEffect(() => { Promise.all([document.fonts.load(`800 40px Montserrat`), document.fonts.load(`500 40px Montserrat`)]).then(() => continueRender(h)); }, [h]);
-  const c = interpolate(f, [data.outro.f0 + 30, data.outro.f0 + 48], [0, 1], { ...cl, easing: out });
   const black = interpolate(f, [0, 14, data.durationInFrames - 22, data.durationInFrames - 2], [1, 0, 0, 1], cl);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
@@ -78,11 +77,6 @@ export const DroneKlandasan: React.FC = () => {
       <Title {...data.intro} top={330} />
       {(data.stops as Stop[]).map((s) => <Callout key={s.title} s={s} />)}
       <Title {...data.outro} top={290} />
-      <div style={{ position: "absolute", bottom: 400, width: W, display: "flex", justifyContent: "center", opacity: c, transform: `translateY(${(1 - c) * 20}px)` }}>
-        <div style={{ background: RED, borderRadius: 14, padding: "20px 46px", fontFamily: F, color: "#fff", fontWeight: 800, fontSize: 58, display: "flex", gap: 24, alignItems: "baseline", boxShadow: "0 10px 40px rgba(0,0,0,.45)" }}>
-          <span style={{ fontWeight: 500, fontSize: 40 }}>{data.outro.cta}</span>{data.outro.phone}
-        </div>
-      </div>
       <Watermark />
       <AbsoluteFill style={{ background: "#000", opacity: black }} />
     </AbsoluteFill>

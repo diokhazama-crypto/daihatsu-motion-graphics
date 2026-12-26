@@ -8,5 +8,5 @@ for s in STOPS:
                   "track": [[round(v, 5) for v in project(s["anchor"], f/FPS)] for f in range(f0, f1+1)]})
 json.dump(dict(fps=FPS, durationInFrames=NF, stops=stops,
     intro=dict(f0=12, f1=round(5.3*FPS), title="ASTRA DAIHATSU\nKLANDASAN", sub="Balikpapan, Kalimantan Timur"),
-    outro=dict(f0=round(40.6*FPS), title="ASTRA DAIHATSU\nKLANDASAN", sub="Jl. Jenderal Sudirman, Balikpapan", cta="WhatsApp", phone="0822-5699-6949")),
+    outro=dict(f0=round(40.6*FPS), title="ASTRA DAIHATSU\nKLANDASAN", sub="Jl. Jenderal Sudirman, Balikpapan")),
     open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/drone.json"), "w"), indent=0)
