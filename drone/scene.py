@@ -377,7 +377,7 @@ for r in CITY['r']:      # jalan-jalan kecil
         if abs(a[0])<420 and a[1]<420:
             for q_,z_ in ((a,za-.0005),(c,zc-.0009)): W.add('asphalt',[(q_[0]+w*math.cos(k*math.pi/9),q_[1]+w*math.sin(k*math.pi/9),z_-.004) for k in range(18)],[tuple(range(18))],[[(q_[0]+w*math.cos(k*math.pi/9),q_[1]+w*math.sin(k*math.pi/9)) for k in range(18)]])
 W.build('medan')
-D_=Batch(); MT['tambal']=mat('tambal',(.075,.074,.073),.8,tex='asphalt',ts=.35)
+D_=Batch(); MT['tambal']=mat('tambal',(.27,.265,.26),.8,tex='asphalt',ts=.35)
 for i in range(70):
     x,y=rnd.uniform(-200,200),rnd.choice((rnd.uniform(MY1+.8,N1-.8),rnd.uniform(S1+.8,MY0-.8))); D_.obox('tambal',x,y,rnd.uniform(1.0,3.4),rnd.uniform(.6,1.3),.001,.007,rnd.uniform(-.05,.05))
 for x in range(-190,200,38): D_.cyl('plinth',x,4.6,.42,.42,.0,.015,20); D_.cyl('plinth',x+17,-6.1,.42,.42,.0,.015,20)
