@@ -12,7 +12,7 @@ sc = bpy.context.scene; COL = sc.collection
 bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
 
 # ================= material =================
-SUN = Vector((.60, -.62, .42)).normalized()
+SUN = Vector((.62, -.62, .36)).normalized()
 _img = {}
 def img(n, nc=False):
     k = (n, nc)
@@ -102,7 +102,7 @@ def mat(name, col=(.8,.8,.8), rough=.6, metal=0, tex=None, ts=1, vcol=False, obj
         else: b.inputs['Emission Color'].default_value = (*ecol, 1)
         s.l(s.math('ADD', s.math('MULTIPLY', s.night(), em), ealways), b.inputs['Emission Strength'])
     sh = b.outputs[0]
-    if vcol or name in ('paving','yard','concrete','paint','black','yellow','soil','plinth','tambal','redm','wallo','deck'): sh = s.lampu(sh, c or col, 1.1)
+    if vcol or name in ('paving','yard','concrete','paint','black','yellow','soil','plinth','tambal','redm','wallo','deck','atapputih'): sh = s.lampu(sh, c or col, 1.1)
     return s.finish(sh)
 
 def glass_mat(name, tint, opac, em=0):
@@ -122,12 +122,12 @@ MT = dict(
  asphalt=None, paint=mat("paint", (.82,.82,.80), .6),
  black=mat("black", (.03,.03,.032), .5), yellow=mat("yellow", (.85,.52,.05), .7),
  paving=mat("paving", (.62,.56,.52), .8, tex="paving", ts=.42), yard=mat("yard", (.58,.55,.52), .30, tex="paving", ts=.42, rvar=.03, spec=1, bump="paving", bs=.12),
- deck=mat("deck", (.44,.36,.30), .7), concrete=mat("concrete", (1.0,.97,.92), .8, tex="asphalt", ts=1/12, kotor=.75),
+ deck=mat("deck", (.44,.36,.30), .7), atapputih=mat("atapputih", (.86,.87,.88), .42), garis=mat("garis", (.20,.21,.23), .6), concrete=mat("concrete", (1.0,.97,.92), .8, tex="asphalt", ts=1/12, kotor=.75),
  ground=mat("ground", (.36,.37,.26), .95), grass=mat("grass", (.30,.56,.10), .95, tex="asphalt", ts=.2), sand=mat("sand", (.95,.88,.75), .95, tex="sand", ts=.05),
  white=mat("white", (.88,.89,.90), .28), red=mat("red", (.72,.025,.055), .32, em=.55, ecol=(.8,.03,.06)),
  plinth=mat("plinth", (.075,.078,.082), .35), dark=mat("dark", (.05,.055,.06), .4), mesh=mat("mesh", (.09,.095,.10), .5),
- gblock=mat("gblock", (1,1,1), .14, tex="glassblock", ts=.27, bump="glassblock_h", bs=.35, etex="glassblock_e", em=7.5),
- dayak=None, winglass=mat("winglass", (.05,.065,.08), .08, em=.22, spec=.8), winlit=mat("winlit", (.25,.18,.10), .2, em=3.5, ealways=.35),
+ gblock=mat("gblock", (1,1,1), .14, tex="glassblock", ts=.27, bump="glassblock_h", bs=.35, etex="glassblock_e", em=6.6, ealways=.9),
+ dayak=None, winglass=mat("winglass", (.05,.065,.08), .08, em=.22, spec=.8), winlit=mat("winlit", (.25,.18,.10), .2, em=3.1, ealways=.75),
  glass=glass_mat("glass", (.74,.84,.86), .10), interior=mat("interior", (.86,.85,.83), .5, em=.55, ealways=.12, ecol=(1,.88,.72)),
  floor=mat("floor", (.60,.57,.53), .05, spec=.8), lamp=mat("lamp", (1,1,1), .5, em=16, ealways=5, ecol=(1,.9,.75)),
  signs=mat("signs", (1,1,1), .5, tex="signs", etex="signs", em=.9), bark=mat("bark", (.16,.10,.065), .9),
@@ -147,9 +147,9 @@ def pendar_mat(name, col, siang, malam):   # sorot lampu lembut (UV 0..1, terang
     lebar = s.math('ADD', .42, s.math('MULTIPLY', s.math('POWER', d, .7), .58)); q = s.math('DIVIDE', u, lebar); a = s.math('MAXIMUM', s.math('SUBTRACT', 1, s.math('MULTIPLY', q, q)), 0); a = s.math('MULTIPLY', s.math('POWER', a, 1.8), s.math('POWER', s.math('MAXIMUM', uv.outputs[1], 0), 1.6))
     a = s.math('MULTIPLY', a, s.math('ADD', siang, s.math('MULTIPLY', s.night(), malam-siang))); e = s.n("ShaderNodeEmission"); e.inputs[0].default_value = (*col, 1); s.l(a, e.inputs[1])
     ad = s.n("ShaderNodeAddShader"); s.l(s.n("ShaderNodeBsdfTransparent").outputs[0], ad.inputs[0]); s.l(e.outputs[0], ad.inputs[1]); return s.finish(ad.outputs[0], False)
-MT['sorot'] = pendar_mat('sorot', (1,.66,.34), 1.5, 1.3); MT['sorotluar'] = pendar_mat('sorotluar', (1,.66,.34), 0, 1.5)
-MT['sorotdinding'] = pendar_mat('sorotdinding', (1,.66,.34), .55, 1.3)
-MT['led'] = mat('led', (1,.9,.75), .5, em=9, ealways=6, ecol=(1,.72,.40))
+MT['sorot'] = pendar_mat('sorot', (1,.66,.34), 1.5, 1.3); MT['sorotluar'] = pendar_mat('sorotluar', (1,.66,.34), .75, 1.5)
+MT['sorotdinding'] = pendar_mat('sorotdinding', (1,.66,.34), 1.1, 1.3)
+MT['led'] = mat('led', (1,.9,.75), .5, em=6, ealways=10, ecol=(1,.72,.40))
 def dayak_mat():   # panel putih berlubang motif
     s = M("dayak"); t = s.tex("dayak", nc=True); b = s.n("ShaderNodeBsdfPrincipled"); b.inputs['Base Color'].default_value = (.92,.92,.90,1); b.inputs['Roughness'].default_value = .45
     b.inputs['Emission Color'].default_value = (1,.86,.66,1); s.l(s.math('MULTIPLY', s.night(), .9), b.inputs['Emission Strength'])
@@ -403,11 +403,11 @@ for z0,z1 in ((.9,5.85),(8.75,14.4)):
         x=X0+.4+(X1-X0-.4)*i/n; dr=any(a_<x<c_ for a_,c_ in DOOR); G.box('white' if i%6==0 and not dr else 'rim',x-.035,x+.035,Y0-.02,Y0+.28,4.95 if dr else z0,z1)
     for i in range(7):
         for j in range(3): x=X0+3+i*4.6; y=Y0+2.5+j*4; zt=z1-.03 if z0>5 else 6.28; G.quad('lamp',(x-.28,y-.28,zt),(x-.28,y+.28,zt),(x+.28,y+.28,zt),(x+.28,y-.28,zt))
-G.box('white',X0-.5,X1+.4,Y0-1.5,Y1+.4,14.4,18.2,top='concrete')   # fasia putih tebal
+G.box('white',X0-.5,X1+.4,Y0-1.5,Y1+.4,14.4,18.2,top='atapputih')   # fasia putih tebal
 for a in ((X0-.5,X1+.4,Y0-1.5,Y0-1.1),(X0-.5,X1+.4,Y1,Y1+.4),(X0-.5,X0-.1,Y0-1.1,Y1),(X1,X1+.4,Y0+8,Y1)): G.box('white',*a,18.2,19.25)
-for y in (30,38,46,54): G.quad('paint',(X0+1,y+3.1,18.215),(X1-1,y+3.1,18.215),(X1-1,y+3.2,18.215),(X0+1,y+3.2,18.215))
+for y in (30,38,46,54): G.quad('garis',(X0+1,y+3.1,18.215),(X1-1,y+3.1,18.215),(X1-1,y+3.2,18.215),(X0+1,y+3.2,18.215))
 for i in range(12):
-    for y in (28.0,36.0,44.0,52.0): x=X0+1.2+i*2.85; G.quad('paint',(x-.05,y-2.5,18.216),(x+.05,y-2.5,18.216),(x+.05,y+2.6,18.216),(x-.05,y+2.6,18.216))
+    for y in (28.0,36.0,44.0,52.0): x=X0+1.2+i*2.85; G.quad('garis',(x-.05,y-2.5,18.216),(x+.05,y-2.5,18.216),(x+.05,y+2.6,18.216),(x-.05,y+2.6,18.216))
 # papan nama
 G.quad('logo',(-19.2,Y0-.78,6.32),(-9.6,Y0-.78,6.32),(-9.6,Y0-.78,8.24),(-19.2,Y0-.78,8.24),[(.012,.0),(1,.0),(1,1),(.012,1)])
 G.quad('logo',(-6.2,Y0-1.53,15.1),(6.2,Y0-1.53,15.1),(6.2,Y0-1.53,17.55),(-6.2,Y0-1.53,17.55),[(.012,.0),(1,.0),(1,1),(.012,1)]) if False else None
@@ -427,7 +427,7 @@ def rbox(m,x0,x1,y0,y1,z0,z1,r,flip=False):
     G.add('concrete',[(*p,z1) for p in P],[tuple(range(n))])
 BX0,BX1,BY0,BY1 = 15,32,13,33
 G.box('plinth',BX0+.3,BX1-.3,BY0+.3,BY1,0,3.0); G.box('white',BX0-.3,BX1+.5,BY0-.5,BY1+.2,3.0,3.4)
-rbox('gblock',BX0,BX1,BY0,BY1,3.4,21.4,1.3); G.box('white',BX0+1,BX1-1,BY0+1,BY1-1,21.4,21.7,top='concrete')
+rbox('gblock',BX0,BX1,BY0,BY1,3.4,21.4,1.3); G.box('white',BX0+1,BX1-1,BY0+1,BY1-1,21.4,21.7,top='atapputih')
 wx0,wx1,wz1=17.6,24.4,11.2
 for a in ((wx0-.55,wx0,3.4,wz1),(wx1,wx1+.55,3.4,wz1),(wx0-.55,wx1+.55,wz1,wz1+.55)): G.box('red',a[0],a[1],BY0-.55,BY0+.1,a[2],a[3])
 G.box('interior',wx0,wx1,BY0-.08,BY0-.03,3.4,wz1); G.quad('glass',(wx0,BY0-.25,3.4),(wx1,BY0-.25,3.4),(wx1,BY0-.25,wz1),(wx0,BY0-.25,wz1))
@@ -436,7 +436,7 @@ for x in (19.86,22.13): G.box('white',x-.07,x+.07,BY0-.36,BY0-.1,3.4,wz1)
 for i in range(3): G.quad('lamp',(18.5+i*2.27,BY0-.10,9.7),(19.0+i*2.27,BY0-.10,9.7),(19.0+i*2.27,BY0-.10,9.95),(18.5+i*2.27,BY0-.10,9.95))
 # blok Dayak: rangka putih, kawat gelap, panel ukir (sisi jalan & sisi halaman)
 DX0,DX1,DY0,DY1 = -33,-20.6,11.5,24
-G.box('concrete',DX0,DX1,DY0+.5,DY1+38,.19,.5); G.box('dark',DX0+.8,DX1-.9,DY0+.9,DY1+38,3.6,16.8,top='concrete'); G.box('white',DX0,DX1,DY0,DY1+38,3.0,3.7); G.box('white',DX0,DX1,DY0,DY1+38,16.6,17.4,top='concrete')
+G.box('concrete',DX0,DX1,DY0+.5,DY1+38,.19,.5); G.box('dark',DX0+.8,DX1-.9,DY0+.9,DY1+38,3.6,16.8,top='concrete'); G.box('white',DX0,DX1,DY0,DY1+38,3.0,3.7); G.box('white',DX0,DX1,DY0,DY1+38,16.6,17.4,top='atapputih')
 for z in (7.9,12.3): G.box('white',DX0+.4,DX1-.4,DY0+.4,DY1+38,z,z+.25)
 for x,y in ((DX0,DY0),(DX1-.6,DY0),(DX1-.6,DY1-1.4),(DX0,DY1+37),(DX0,DY1)): G.box('white',x-.04,x+.64,y-.04,y+.64,.2,17.45)
 for i in range(5):    # garis rangka hitam
@@ -702,8 +702,8 @@ for f in range(1,NF+1):
     cam.keyframe_insert('location',frame=f); cam.keyframe_insert('rotation_quaternion',frame=f); cd.keyframe_insert('lens',frame=f)
     if f%6==1 or f==NF:
         k=night_at((f-1)/FPS); NIGHT.default_value=k; NIGHT.keyframe_insert('default_value',frame=f)
-        for d,pw in NL: d.energy=pw*1.7*k**1.5; d.keyframe_insert('energy',frame=f)
-        sl.energy=8.8*(1-k)**1.6+.02; sl.color=(1,.80-.37*k,.54-.37*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
+        for d,pw in NL: d.energy=pw*1.7*(.55+.45*k**1.5); d.keyframe_insert('energy',frame=f)
+        sl.energy=10.5*(1-k)**1.6+.02; sl.color=(1,.76-.33*k,.46-.29*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
 
 # ================= render =================
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'
@@ -711,13 +711,19 @@ argv=sys.argv[1:]; mode=argv[0]
 pct=float(argv[3 if mode=='still' else 4]) if len(argv)>(3 if mode=='still' else 4) else 50
 spp=int(argv[4 if mode=='still' else 5]) if len(argv)>(4 if mode=='still' else 5) else 16
 sc.render.resolution_x,sc.render.resolution_y,sc.render.resolution_percentage=round(1080*pct/100),round(1920*pct/100),100
-cy.samples=spp; cy.use_adaptive_sampling=False; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter='FAST'
+cy.samples=spp; cy.use_adaptive_sampling=False; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter='FAST'; cy.denoising_quality=os.environ.get('DQ','BALANCED')
 cy.max_bounces=3; cy.diffuse_bounces=1; cy.glossy_bounces=2; cy.transmission_bounces=2; cy.transparent_max_bounces=6; cy.caustics_reflective=False; cy.caustics_refractive=False
 cy.sample_clamp_indirect=4; cy.use_light_tree=False; cy.use_fast_gi=True; cy.fast_gi_method='REPLACE'; cy.ao_bounces_render=1; w.cycles.sampling_method='MANUAL'; w.cycles.sample_map_resolution=256
 for m in bpy.data.materials: m.cycles.emission_sampling='NONE'
-cy.debug_use_spatial_splits=True; sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('THR','4')); sc.render.use_persistent_data=True; sc.render.use_motion_blur=os.environ.get('MB','1')=='1'; sc.render.motion_blur_shutter=.45
-sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=.35
+cy.debug_use_spatial_splits=True; sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('THR','4')); sc.render.use_persistent_data=True; sc.render.use_motion_blur=os.environ.get('MB','0')=='1'; sc.render.motion_blur_shutter=float(os.environ.get('SHUT','.14'))
+sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=.08
 sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=96
+# orang yang jaraknya < 2.6 m dari drone (menutupi gambar) disembunyikan
+for n_ in ('torso1.013','torso0.032','torso1.002','torso0.003'):
+    o=bpy.data.objects.get(n_)
+    if not o: continue
+    while o.parent: o=o.parent
+    for q in (o,*o.children_recursive): q.hide_render=True
 import time
 if mode=='still': frames=[round(float(x)*FPS)+1 for x in argv[1].split(',')]; out=argv[2]
 elif mode=='anchors': frames=[]

@@ -74,7 +74,7 @@ export const DroneKlandasan: React.FC = () => {
     <AbsoluteFill style={{ background: "#000" }}>
       <OffthreadVideo src={staticFile("drone/base.mp4")} muted />
       <Audio src={staticFile("drone/audio.wav")} />
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 62%, rgba(0,0,0,.34) 100%)" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 62%, rgba(0,0,0,.14) 100%)" }} />
       <Title {...data.intro} top={330} />
       {(data.stops as Stop[]).map((s) => <Callout key={s.title} s={s} />)}
       <Title {...data.outro} top={290} />
