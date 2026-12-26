@@ -11,19 +11,19 @@ def brosur(P, parent=None):
     for sg in (1, -1): lb(-1, 1, .55, 1, mat('#D3222F', .45), .0015*sg); lb(-.75, .75, -.25, .4, mat('#8FB9DC', .5), .0015*sg); [lb(-.75, .75-.3*i, y, y+.07, mat('#8A8F99', .6), .0015*sg) for i, y in enumerate((-.5, -.72))]
 E = EKSPRESI
 def bangku(): box((.62, .46, .30), (0, .47, 0), mat('#8A8F99', .7), None, .03)
-W, WH = (0, 0, 1.62), (480, 560)
+W, WH = (0, 0, 1.77), (480, 560)
 #        [(x, putar, pose)], sasaran, jarak, azimut, elevasi, lensa, lebar, tinggi
-A = dict(badan=([(-1.5, 0, {}), (-.5, -35, {}), (.5, 90, {}), (1.5, 180, {})], (0, 0, 1.12), 16, 0, 4, 196, 1500, 700),
-    netral=([(0, 0, {})], W, 9, 0, 2, 292, *WH), baca=([(0, 0, E['baca'])], (0, -.1, 1.50), 9, 0, 5, 250, *WH), bisik=([(0, 0, E['bisik'])], (.03, -.1, 1.56), 9, 0, 2, 262, *WH), bahagia=([(0, 0, E['bahagia'])], W, 9, 0, 2, 292, *WH), kaget=([(0, 0, E['kaget'])], (0, 0, 1.68), 9, 0, 2, 280, *WH),
-    duduk=([(0, 38, dict(duduk=1))], (0, .1, .92), 11, 0, 5, 205, *WH), mendarat=([(0, 20, {**E['bahagia'], 'tekan': .74, 'jambul': (0, .05)})], (0, 0, 1.15), 11, 0, 4, 150, *WH), naik=([(0, 20, {**E['bahagia'], **lompat(.40), 'tekan': 1.14})], (0, 0, 1.45), 11, 0, 4, 122, *WH),
-    tangan=([(0, 18, dict(E['baca'], lirik=(0, 0), atas=60, kepala_rot=(0, 0, 0)))], (0, -.1, 1.12), 9, 0, 5, 290, *WH), tinggi=([(.62, 0, {})], (0, 0, 1.12), 14, 0, 3, 176, 760, 700))
+A = dict(badan=([(-1.5, 0, {}), (-.5, -35, {}), (.5, 90, {}), (1.5, 180, {})], (0, 0, 1.22), 16, 0, 4, 184, 1500, 700),
+    netral=([(0, 0, {})], W, 9, 0, 2, 268, *WH), baca=([(0, 0, E['baca'])], (0, -.1, 1.62), 9, 0, 5, 232, *WH), bisik=([(0, 0, E['bisik'])], (.03, -.1, 1.70), 9, 0, 2, 240, *WH), bahagia=([(0, 0, E['bahagia'])], W, 9, 0, 2, 268, *WH), kaget=([(0, 0, E['kaget'])], (0, 0, 1.80), 9, 0, 2, 257, *WH),
+    duduk=([(0, 38, dict(duduk=1))], (0, .1, 1.05), 11, 0, 5, 172, *WH), mendarat=([(0, 20, {**E['bahagia'], 'tekan': .74, 'jambul': (0, .05)})], (0, 0, 1.15), 11, 0, 4, 150, *WH), naik=([(0, 20, {**E['bahagia'], **lompat(.40), 'tekan': 1.14})], (0, 0, 1.55), 11, 0, 4, 114, *WH),
+    tangan=([(0, 18, dict(E['baca'], lirik=(0, 0), atas=60, kepala_rot=(0, 0, 0)))], (0, -.1, 1.22), 9, 0, 5, 266, *WH), tinggi=([(.62, 0, {})], (0, 0, 1.22), 14, 0, 3, 170, 760, 700))
 def lembar(d, nama, k, spp):
     for nm in nama:
         T, t, j, az, el, ln, w, h = A[nm]; reset(); stage('#F4F5F7', power=1.0, fill=.42); lantai = [o for o in bpy.data.objects if o.type == 'MESH']; cahaya(jarak=7, t=(0, 0, 1.4), kuat=.62)
         for x, r, p in T:
             P = Pocong((x, 0, 0), r).pose(**p)
             if nm in ('baca', 'tangan'): brosur(P)
-        if nm == 'duduk': e = empty(rot=38); b = bangku() or bpy.context.scene.objects[-1]; b.parent = e; z = P.duduk_di().z; b.scale.z = z/.30; print('tinggi duduk', P.duduk_di())
+        if nm == 'duduk': e = empty(rot=38); b = bangku() or bpy.context.scene.objects[-1]; b.parent = e; z = P.duduk_di().z; b.location.y *= 1.09; z *= 1.09; b.scale.z = z/.30; print('tinggi duduk', P.duduk_di())
         if nm == 'tinggi': Tokoh('dio', (-.62, 0, 0), 0).pose(mulut='senyum', ki=(-.34, -.05, .69), ka=(.34, -.05, .69), kaki_ki=(-.12, 0, 0), kaki_ka=(.12, 0, 0)); [(lambda q: print(n, 'puncak', max((q.matrix_world@Vector(c)).z for c in q.bound_box)))(o) for n, o in [('pocong', P.o)]]
         for o in lantai: o.is_shadow_catcher = True
         s = bpy.context.scene; s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; camera(t, j, az, el, ln); render(os.path.abspath(f'{d}/raw_{nm}.png'), int(w*k), int(h*k), spp)

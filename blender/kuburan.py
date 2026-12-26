@@ -63,5 +63,5 @@ def lentera(x, y, s=1):
 def utama(path, k=1, spp=64):
     reset(); kuburan(); P = Pocong((0, 0, tanah_z(0, 0)), 7, varian=0, detail=1.3).pose(lirik=(-3, -3), kepala_rot=(3, 5, -4), condong=(0, -1.5, 0), jambul=(.03, 0)); lentera(-.62, -.62); print('titik', len(P.o.data.vertices))
     lampu('AREA', (-2.6, -4.2, 3.0), (0, 0, 1.45), 215, '#FFE9D0', 1.6); lampu('AREA', (2.6, 2.6, 4.0), (0, 0, 1.3), 300, '#A9D0FF', 1.4); lampu('AREA', (-2.8, 2.2, 2.6), (0, 0, 1.2), 90, '#7FB0FF', 1.4); lampu('SUN', (4, 9, 8), (0, 0, 0), .55, '#A8C6FF'); lampu('AREA', (1.6, -5, 1.6), (0, 0, 1.2), 40, '#B5CBF2', 3)
-    camera((0, 0, 1.16), 7.4, 0, 1.5, 88, None); c = bpy.context.scene.camera.data; c.dof.use_dof = True; c.dof.focus_distance = 7.05; c.dof.aperture_fstop = 1.6; bpy.context.scene.cycles.transparent_max_bounces = 12
+    camera((0, 0, 1.27), 7.7, 0, 1.5, 88, None); c = bpy.context.scene.camera.data; c.dof.use_dof = True; c.dof.focus_distance = 7.33; c.dof.aperture_fstop = 1.6; bpy.context.scene.cycles.transparent_max_bounces = 12
     render(os.path.abspath(path), int(1080*k), int(1920*k), spp)

@@ -10,7 +10,7 @@ h1{font-size:84px;font-weight:900;letter-spacing:-.035em;line-height:1}h2{font-s
 .b{width:1500px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(#000 88%,transparent);-webkit-mask-composite:source-in;display:block;margin-top:26px}.n{display:grid;grid-template-columns:repeat(4,1fr);width:1072px;margin:6px auto 0;text-align:center;font-size:24px}
 .r{display:grid;gap:18px;margin-top:40px}.r5{grid-template-columns:repeat(5,1fr)}.r2{grid-template-columns:1fr 1fr}figure div{background:#EEF0F4;border-radius:14px;overflow:hidden}figure img{width:100%;display:block}figcaption{text-align:center;font-size:23px;margin-top:12px}
 ul{display:flex;gap:44px;list-style:none;padding:0;margin-top:44px;justify-content:center}li{text-align:center;font-size:22px}li i{display:block;width:92px;height:92px;border-radius:50%;margin:0 auto 12px;border:2px solid #D5DAE5}li span{display:block;color:#4A5B86;font-size:20px}</style>
-<h1>Pocong</h1><h2>Seri Sales Dio Daihatsu</h2><img class=b src="${b('badan')}"><div class=n style="width:1330px"><p>Depan<p>Serong<p>Samping<p>Belakang</div>
+<h1>Pocong</h1><h2>Seri Sales Dio Daihatsu</h2><img class=b src="${b('badan')}"><div class=n style="width:957px"><p>Depan<p>Serong<p>Samping<p>Belakang</div>
 <div class="r r5">${k('netral', 'Netral melotot')}${k('baca', 'Membaca brosur')}${k('bisik', 'Berbisik malu-malu')}${k('bahagia', 'Bahagia')}${k('kaget', 'Kaget')}</div>
 <div class="r r5" style="grid-template-columns:repeat(4,1fr)">${k('duduk', 'Duduk')}${k('naik', 'Lompat, saat naik')}${k('mendarat', 'Lompat, saat mendarat')}${k('tangan', 'Tangan keluar dari celah kain')}</div>
 <div class=r style="width:860px;margin:40px auto 0">${k('tinggi', 'Tinggi dibanding Dio')}</div>`;
