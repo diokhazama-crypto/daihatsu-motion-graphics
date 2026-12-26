@@ -35,7 +35,12 @@ def fogify(m):
 RC_={}
 for n in NM.values():
     with bpy.data.libraries.load(f"{HERE}/mobil/{n}.blend") as (a,b_): b_.objects=[x for x in a.objects]; b_.materials=list(a.materials)
-    for m in b_.materials: m.node_tree and fogify(m)
+    for m in b_.materials:
+        if not m.node_tree: continue
+        if any(x.type=='OBJECT_INFO' for x in m.node_tree.nodes):      # cat mobil: lapisan pernis mengilap
+            for x in m.node_tree.nodes:
+                if x.type=='BSDF_PRINCIPLED': x.inputs['Coat Weight'].default_value=1; x.inputs['Coat Roughness'].default_value=.02; x.inputs['Coat IOR'].default_value=1.7
+        fogify(m)
     ob={o.name.split('.')[0]:o for o in b_.objects}; j=json.load(open(f"{HERE}/mobil/{n}.json")); bd=ob[n+'_body'].data
     co=np.empty(len(bd.vertices)*3,'f'); bd.vertices.foreach_get('co',co); co=co.reshape(-1,3)
     RC_[n]=dict(body=bd,w=[ob[f'{n}_w{k}'].data for k in range(4)],pos=j['wheels'],r=j['r'],sg=j['sg'],x0=float(co[:,0].min()),x1=float(co[:,0].max()))

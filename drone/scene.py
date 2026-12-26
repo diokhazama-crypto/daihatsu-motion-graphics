@@ -57,11 +57,11 @@ class M:
         t = s.n("ShaderNodeTexImage"); t.image = img(name, nc); s.l(mp.outputs[0], t.inputs[0]); return t
     def finish(s, sh, fog=True):
         out = s.n("ShaderNodeOutputMaterial")
-        if fog:   # kabut hangat, hanya untuk sinar kamera
-            lp = s.n("ShaderNodeLightPath"); d = s.math('DIVIDE', lp.outputs['Ray Length'], 1000.)
+        if fog:   # udara jernih: kebiruan tipis hanya di kejauhan (sinar kamera)
+            lp = s.n("ShaderNodeLightPath"); d = s.math('DIVIDE', lp.outputs['Ray Length'], 2300.)
             f = s.math('SUBTRACT', 1, s.math('EXPONENT', s.math('MULTIPLY', s.math('POWER', d, 1.35), -1)))
-            f = s.math('MULTIPLY', s.math('MULTIPLY', f, .94), lp.outputs['Is Camera Ray'])
-            em = s.n("ShaderNodeEmission"); s.l(s.mixc(s.night(), (.80, .64, .47), (.27, .19, .235)), em.inputs[0])
+            f = s.math('MULTIPLY', s.math('MULTIPLY', f, .80), lp.outputs['Is Camera Ray'])
+            em = s.n("ShaderNodeEmission"); s.l(s.mixc(s.night(), (.46, .69, .95), (.27, .19, .235)), em.inputs[0])
             mx = s.n("ShaderNodeMixShader"); s.l(f, mx.inputs[0]); s.l(sh, mx.inputs[1]); s.l(em.outputs[0], mx.inputs[2]); sh = mx.outputs[0]
         s.l(sh, out.inputs[0]); return s.m
 
@@ -121,7 +121,7 @@ MT = dict(
  gblock=mat("gblock", (1,1,1), .14, tex="glassblock", ts=.27, bump="glassblock_h", bs=.35, etex="glassblock_e", em=7.5),
  dayak=None, winglass=mat("winglass", (.05,.065,.08), .08, em=.22, spec=.8), winlit=mat("winlit", (.25,.18,.10), .2, em=3.5, ealways=.35),
  glass=glass_mat("glass", (.74,.84,.86), .10), interior=mat("interior", (.86,.85,.83), .5, em=.55, ealways=.12, ecol=(1,.88,.72)),
- floor=mat("floor", (.62,.60,.57), .12), lamp=mat("lamp", (1,1,1), .5, em=16, ealways=5, ecol=(1,.9,.75)),
+ floor=mat("floor", (.60,.57,.53), .05, spec=.8), lamp=mat("lamp", (1,1,1), .5, em=16, ealways=5, ecol=(1,.9,.75)),
  signs=mat("signs", (1,1,1), .5, tex="signs", etex="signs", em=.9), bark=mat("bark", (.16,.10,.065), .9),
  leaf=mat("leaf", (1,1,1), .6, vcol=True), carpaint=mat("carpaint", rough=.28, objcol=True, coat=1), carglass=mat("carglass", (.015,.02,.025), .04, spec=.9),
  tyre=mat("tyre", (.02,.02,.02), .8), rim=mat("rim", (.6,.6,.62), .3, metal=.9), tail=mat("tail", (.5,.01,.01), .3, em=7, ealways=.8, ecol=(1,.04,.02)),
@@ -134,16 +134,47 @@ def logo_mat():
     s.l(s.math('ADD', s.math('MULTIPLY', s.night(), 3.2), .12), b.inputs['Emission Strength'])
     tr = s.n("ShaderNodeBsdfTransparent"); m = s.n("ShaderNodeMixShader"); s.l(t.outputs[1], m.inputs[0]); s.l(tr.outputs[0], m.inputs[1]); s.l(b.outputs[0], m.inputs[2]); return s.finish(m.outputs[0], False)
 MT['logo'] = logo_mat()
+def pendar_mat(name, col, siang, malam):   # sorot lampu lembut (UV 0..1, terang di v=1, melebar ke bawah); ditambahkan ke permukaan di belakangnya
+    s = M(name); uv = s.n("ShaderNodeSeparateXYZ"); s.l(s.n("ShaderNodeUVMap").outputs[0], uv.inputs[0]); u = s.math('ABSOLUTE', s.math('SUBTRACT', s.math('MULTIPLY', uv.outputs[0], 2), 1)); d = s.math('SUBTRACT', 1, uv.outputs[1])
+    lebar = s.math('ADD', .42, s.math('MULTIPLY', s.math('POWER', d, .7), .58)); q = s.math('DIVIDE', u, lebar); a = s.math('MAXIMUM', s.math('SUBTRACT', 1, s.math('MULTIPLY', q, q)), 0); a = s.math('MULTIPLY', s.math('POWER', a, 1.8), s.math('POWER', s.math('MAXIMUM', uv.outputs[1], 0), 1.6))
+    a = s.math('MULTIPLY', a, s.math('ADD', siang, s.math('MULTIPLY', s.night(), malam-siang))); e = s.n("ShaderNodeEmission"); e.inputs[0].default_value = (*col, 1); s.l(a, e.inputs[1])
+    ad = s.n("ShaderNodeAddShader"); s.l(s.n("ShaderNodeBsdfTransparent").outputs[0], ad.inputs[0]); s.l(e.outputs[0], ad.inputs[1]); return s.finish(ad.outputs[0], False)
+MT['sorot'] = pendar_mat('sorot', (1,.66,.34), 1.5, 1.3); MT['sorotluar'] = pendar_mat('sorotluar', (1,.66,.34), 0, 1.5)
+def kolam_mat():   # lingkaran cahaya lampu jalan di aspal, muncul saat senja
+    s = M('kolam'); uv = s.n("ShaderNodeSeparateXYZ"); s.l(s.n("ShaderNodeUVMap").outputs[0], uv.inputs[0]); q = lambda o: s.math('POWER', s.math('ABSOLUTE', s.math('SUBTRACT', s.math('MULTIPLY', o, 2), 1)), 2)
+    a = s.math('POWER', s.math('MAXIMUM', s.math('SUBTRACT', 1, s.math('ADD', q(uv.outputs[0]), q(uv.outputs[1]))), 0), 1.7); e = s.n("ShaderNodeEmission"); e.inputs[0].default_value = (1,.62,.30,1); s.l(s.math('MULTIPLY', s.math('MULTIPLY', a, s.night()), .06), e.inputs[1])
+    ad = s.n("ShaderNodeAddShader"); s.l(s.n("ShaderNodeBsdfTransparent").outputs[0], ad.inputs[0]); s.l(e.outputs[0], ad.inputs[1]); return s.finish(ad.outputs[0], False)
+MT['kolam'] = kolam_mat()
+MT['led'] = mat('led', (1,.9,.75), .5, em=9, ealways=6, ecol=(1,.72,.40))
 def dayak_mat():   # panel putih berlubang motif
     s = M("dayak"); t = s.tex("dayak", nc=True); b = s.n("ShaderNodeBsdfPrincipled"); b.inputs['Base Color'].default_value = (.92,.92,.90,1); b.inputs['Roughness'].default_value = .45
     b.inputs['Emission Color'].default_value = (1,.86,.66,1); s.l(s.math('MULTIPLY', s.night(), .9), b.inputs['Emission Strength'])
     tr = s.n("ShaderNodeBsdfTransparent"); m = s.n("ShaderNodeMixShader"); s.l(t.outputs[0], m.inputs[0]); s.l(tr.outputs[0], m.inputs[1]); s.l(b.outputs[0], m.inputs[2]); return s.finish(m.outputs[0], False)
 MT['dayak'] = dayak_mat()
-def sea_mat():
-    s = M("sea"); b = s.n("ShaderNodeBsdfPrincipled"); b.inputs['Base Color'].default_value = (.035,.17,.20,1); b.inputs['Roughness'].default_value = .12
-    g = s.n("ShaderNodeNewGeometry"); nz = s.n("ShaderNodeTexNoise"); nz.inputs['Scale'].default_value = .22; nz.inputs['Detail'].default_value = 5; s.l(g.outputs[0], nz.inputs[0])
-    bp = s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value = .55; bp.inputs['Distance'].default_value = 1.2; s.l(nz.outputs[0], bp.inputs['Height']); s.l(bp.outputs[0], b.inputs['Normal'])
-    return s.finish(b.outputs[0])
+def waktu(s):   # detik berjalan, untuk ombak
+    o = s.n("ShaderNodeValue").outputs[0]; o.driver_add('default_value').driver.expression = f'(frame-1)/{FPS}'; return o
+def sea_mat():   # ombak berjalan ke pantai: warna, pantulan, dan buih ikut bergerak
+    s = M("sea"); b = s.n("ShaderNodeBsdfPrincipled"); T = waktu(s); g = s.n("ShaderNodeNewGeometry").outputs[0]
+    def omb(scale, det, vx, vy, st, w):   # noise 4D yang hanyut
+        cb = s.n("ShaderNodeCombineXYZ"); s.l(s.math('MULTIPLY',T,-vx),cb.inputs[0]); s.l(s.math('MULTIPLY',T,-vy),cb.inputs[1])
+        ad = s.n("ShaderNodeVectorMath",operation='ADD'); s.l(g,ad.inputs[0]); s.l(cb.outputs[0],ad.inputs[1]); mp = s.n("ShaderNodeMapping"); mp.inputs[3].default_value=(st,1,1); s.l(ad.outputs[0],mp.inputs[0])
+        n = s.n("ShaderNodeTexNoise",noise_dimensions='4D'); n.inputs['Scale'].default_value=scale; n.inputs['Detail'].default_value=det; s.l(mp.outputs[0],n.inputs['Vector']); s.l(s.math('MULTIPLY',T,w),n.inputs['W']); return n.outputs[0]
+    def rmp(x,a,c): r = s.n("ShaderNodeMapRange",interpolation_type='SMOOTHSTEP'); s.l(x,r.inputs[0]); r.inputs[1].default_value=a; r.inputs[2].default_value=c; return r.outputs[0]
+    A = omb(.13,3,1.0,3.2,.42,.22); B = omb(.42,4,-.6,2.2,.55,.5); H_ = s.math('ADD',s.math('MULTIPLY',A,.62),s.math('MULTIPLY',B,.38)); D_ = omb(.018,2,.3,.4,1,.02)
+    c = s.mixc(rmp(D_,.35,.65),(.006,.085,.19),(.012,.17,.25)); c = s.mixc(rmp(H_,.44,.62),c,(.05,.36,.42)); bu = s.math('MULTIPLY',rmp(H_,.605,.66),rmp(omb(1.6,3,0,1.5,.8,.8),.42,.60)); c = s.mixc(s.math('MULTIPLY',bu,.85),c,(.86,.93,.95)); s.l(c,b.inputs['Base Color'])
+    s.l(s.math('ADD',.10,s.math('MULTIPLY',bu,.5)),b.inputs['Roughness'])
+    bp = s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value=.75; bp.inputs['Distance'].default_value=2.2; s.l(H_,bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal']); return s.finish(b.outputs[0])
+def buih_mat(nama, pantai):   # buih: UV y = meter dari turap (pantai) / 0..1 di belakang perahu (jejak)
+    s = M(nama); T = waktu(s); uv = s.n("ShaderNodeSeparateXYZ"); s.l(s.n("ShaderNodeUVMap").outputs[0],uv.inputs[0]); X,Y = uv.outputs[0],uv.outputs[1]; g = s.n("ShaderNodeNewGeometry").outputs[0]
+    n = s.n("ShaderNodeTexNoise",noise_dimensions='4D'); n.inputs['Scale'].default_value=.9 if pantai else 1.3; n.inputs['Detail'].default_value=4; s.l(g,n.inputs['Vector']); s.l(s.math('MULTIPLY',T,.7),n.inputs['W'])
+    def rmp(x,a,c): r = s.n("ShaderNodeMapRange",interpolation_type='SMOOTHSTEP'); s.l(x,r.inputs[0]); r.inputs[1].default_value=a; r.inputs[2].default_value=c; return r.outputs[0]
+    if pantai:
+        l = s.n("ShaderNodeTexNoise"); l.inputs['Scale'].default_value=.07; s.l(g,l.inputs['Vector'])
+        q = s.math('ADD',s.math('ADD',s.math('MULTIPLY',Y,.95),s.math('MULTIPLY',T,1.7)),s.math('MULTIPLY',l.outputs[0],14)); w_ = rmp(s.math('SINE',q),.35,.98)
+        f = s.math('MULTIPLY',s.math('MULTIPLY',w_,rmp(n.outputs[0],.36,.56)),s.math('SUBTRACT',1,rmp(Y,5,17))); tepi = s.math('MULTIPLY',s.math('SUBTRACT',1,rmp(Y,.5,2.4)),rmp(n.outputs[0],.30,.5)); f = s.math('MAXIMUM',f,tepi)
+    else: f = s.math('MULTIPLY',s.math('MULTIPLY',rmp(n.outputs[0],.36,.55),s.math('SUBTRACT',1,rmp(Y,.15,1))),X)
+    d = s.n("ShaderNodeBsdfDiffuse"); d.inputs[0].default_value=(.88,.94,.95,1); tr = s.n("ShaderNodeBsdfTransparent"); m = s.n("ShaderNodeMixShader"); s.l(s.math('MULTIPLY',f,.9),m.inputs[0]); s.l(tr.outputs[0],m.inputs[1]); s.l(d.outputs[0],m.inputs[2]); return s.finish(m.outputs[0],False)
+MT['buih'] = buih_mat('buih',True); MT['jejak'] = buih_mat('jejak',False)
 MT['sea'] = sea_mat()
 def aspal_mat():   # butiran, jejak roda, tambalan, retak, genangan
     s=M('asphalt'); b=s.n("ShaderNodeBsdfPrincipled"); g=s.n("ShaderNodeNewGeometry").outputs[0]
@@ -309,7 +340,8 @@ for t_ in fy:
     for x in xs: y=shore(x)+(100-shore(x))*t_ if t_<=1 else 100+(t_-1)*1250; V.append((x,y,hgt(x,y)-.12))
 W.add('ground',V,[(j*nx+i,j*nx+i+1,(j+1)*nx+i+1,(j+1)*nx+i) for j in range(ny-1) for i in range(nx-1)])
 W.quad('sea',(-4000,-4000,-1.6),(4000,-4000,-1.6),(4000,60,-1.6),(-4000,60,-1.6))
-for i in range(nx-1):    # turap tepi laut
+for i in range(nx-1):    # turap tepi laut + buih ombak
+    p_,q_=xs[i],xs[i+1]; u_,v_=shore(p_),shore(q_); W.quad('buih',(p_,u_-18,-1.55),(q_,v_-18,-1.55),(q_,v_,-1.55),(p_,u_,-1.55),[(0,18),(1,18),(1,0),(0,0)])
     a,c=(xs[i],shore(xs[i])),(xs[i+1],shore(xs[i+1])); W.quad('concrete',(*a,-2),(*c,-2),(*c,.75),(*a,.75)); W.quad('concrete',(*a,.75),(*c,.75),(c[0],c[1]+.5,.75),(a[0],a[1]+.5,.75)); W.quad('concrete',(c[0],c[1]+.5,-.2),(a[0],a[1]+.5,-.2),(a[0],a[1]+.5,.75),(c[0],c[1]+.5,.75))
 # Jl. Jenderal Sudirman: dua jalur dipisah median bertanaman
 MY0,MY1,N1,S1 = -1.7,.3,7.0,-8.6
@@ -412,6 +444,12 @@ for x in (-32.0,-28.1,-24.2): dy((x,DY0-.08),(x+2.8,DY0-.08))
 G.box('white',-33,-7.5,10.3,10.55,.19,.8); G.box('white',12.6,33,10.3,10.55,.19,.8)
 for x in (-31,-27,-23,-19,-15,-11,15,19,23,27,31):
     for k in range(5): a=k*1.3; G.add('leaf',[(x+.9*math.cos(a)-.3,11+.35*math.sin(a),.2),(x+.9*math.cos(a)+.3,11+.35*math.sin(a),.2),(x+1.1*math.cos(a),11+.5*math.sin(a),1.0)],[(0,1,2)],None,(.08,.22,.04))
+# garis LED & lampu sorot fasad
+G.box('led',X0-.5,X1+.4,Y0-1.53,Y0-1.47,14.40,14.47); G.box('led',1.5,14.6,11.46,11.5,6.12,6.18); G.box('led',1.46,1.5,11.5,Y0,6.12,6.18)
+for a in ((wx0-.62,wx0-.56,3.4,wz1+.6),(wx1+.56,wx1+.62,3.4,wz1+.6),(wx0-.62,wx1+.62,wz1+.56,wz1+.62)): G.box('led',a[0],a[1],BY0-.57,BY0-.5,a[2],a[3])
+for i in range(4): x=-31.6+i*3.0; G.quad('sorotluar',(x+1.6,DY0-.14,14.8),(x-1.2,DY0-.14,14.8),(x-1.2,DY0-.14,3.8),(x+1.6,DY0-.14,3.8),[(0,0),(1,0),(1,1),(0,1)])
+for i in range(4): y=13.9+i*2.9; G.quad('sorotluar',(DX1+.12,y+1.5,14.8),(DX1+.12,y-1.5,14.8),(DX1+.12,y-1.5,3.8),(DX1+.12,y+1.5,3.8),[(0,0),(1,0),(1,1),(0,1)])
+for i in range(8): x=X0+2.4+i*4.5; G.quad('sorotluar',(x-2.2,Y0-1.54,14.5),(x+2.2,Y0-1.54,14.5),(x+2.2,Y0-1.54,19.2),(x-2.2,Y0-1.54,19.2),[(0,1),(1,1),(1,0),(0,0)])
 G.build("dealer")
 for x,y,a,k,c in ((-13,19,-.9,'suv',(.85,.50,.02)),(-5.4,19.4,-.9,'suv',(.55,.02,.03)),(-17.6,19.6,-.9,'hatch',(.86,.42,.02))): put_car(x,y,a,.2,k,c)
 for i in range(5): put_car(X0+5+i*6,Y0+4.5,-1.2,8.6,['mpv','suv'][i%2],PAINT[(i*5)%len(PAINT)])
@@ -580,13 +618,33 @@ for i,q in enumerate(BL):
 C_.quad('grass',(113,10.6,.12),(206,10.6,.12),(206,60,.12),(113,60,.12))
 for a in ((113,206,33,36.5),(157,161,10.6,60)): C_.quad('paving',(a[0],a[2],.2),(a[1],a[2],.2),(a[1],a[3],.2),(a[0],a[3],.2))
 C_.cyl('paving',159,34.7,13,13,.1,.24,36); C_.cyl('white',159,34.7,8,8,.2,.9,36); C_.cyl('pool',159,34.7,7.4,7.4,.3,.95,36); C_.cyl('white',159,34.7,1.6,.5,.9,3.2,16)
+C_.quad('kolam',(-52,-13,.06),(52,-13,.06),(52,14,.06),(-52,14,.06),[(0,0),(1,0),(1,1),(0,1)])    # limpahan cahaya dealer ke jalan
 for i in range(-40,41):   # tiang lampu di median
     x=i*19+6
     if not closed(x,True) or -26<x<48: continue
     C_.cyl('black',x,-.7,.09,.06,.2,8.2,7); C_.box('black',x-.04,x+.04,-2.6,1.2,8.1,8.2)
+    for yy in (-4.6,3.2): zk=.03+.008*(yy>0); C_.quad('kolam',(x-9,yy-5.5,zk),(x+9,yy-5.5,zk),(x+9,yy+5.5,zk),(x-9,yy+5.5,zk),[(0,0),(1,0),(1,1),(0,1)])
     for yy in (-2.7,1.2): C_.box('lamp',x-.14,x+.14,yy-.4,yy+.4,7.98,8.09)
 for x,y in ((-150,-480),(160,-620),(420,-400)): C_.box('red' if x<0 else 'plinth',x-40,x+40,y-7,y+7,-2,6); C_.box('white',x-36,x-22,y-6,y+6,6,17)
-for x,y in ((-50,-185),(-15,-210),(70,-178),(150,-240),(-120,-260)): C_.box('deck',x-4,x+4,y-1,y+1,-1.7,-.2); C_.box('wall',x-2,x+.5,y-.8,y+.8,-.2,1.5,(.2,.45,.7))
+def perahu(x,y,a,v,col):   # perahu nelayan: lambung lancip, kabin, jejak buih; v m/detik
+    b=Batch(); L=[(-4.2,.95),(-1.5,1.25),(1.5,1.2),(3.4,.7),(4.9,.04)]; V=[p for X,w_ in L for p in ((X,-w_*.7,-.35),(X,-w_,.62+max(0,X-1)*.13),(X,w_,.62+max(0,X-1)*.13),(X,w_*.7,-.35))]
+    for k in range(4): o=k*4; b.add('wall',V,[(o,o+4,o+5,o+1),(o+3,o+2,o+6,o+7)],None,col); b.add('deck',V,[(o+1,o+5,o+6,o+2)])
+    b.add('wall',V,[(0,1,2,3)],None,col); b.box('wall',-2.9,-.6,-.75,.75,.6,2.0,(.92,.93,.92),top='concrete'); b.box('dark',-.62,-.57,-.55,.55,1.2,1.75); b.box('red',-3.1,-.3,-.95,.95,2.0,2.1); b.box('white',1.2,1.28,-.04,.04,.6,3.6)
+    for q in (-1,1): b.quad('white',(-4.2,q*.97,.5),(1.5,q*1.24,.5),(1.5,q*1.24,.66),(-4.2,q*.97,.66))
+    o=b.build('perahu',True); o.location=(x,y,-1.62); o.rotation_euler=(0,0,a)
+    if v:
+        for f in (1,NF): t_=(f-1)/FPS; o.location=(x+math.cos(a)*v*t_,y+math.sin(a)*v*t_,-1.62); o.keyframe_insert('location',frame=f)
+        for c_ in fcurves(o.animation_data.action):
+            for k in c_.keyframe_points: k.interpolation='LINEAR'
+        j_=Batch(); n_=8
+        for q in (-1,1):
+            for k in range(n_):
+                u0,u1=k/n_,(k+1)/n_; P_=lambda u,e: (3.6-26*u,q*(.7+u*5.2+e*(.5+2.2*u)),.10)
+                j_.add('jejak',[P_(u0,-1),P_(u0,0),P_(u1,0),P_(u1,-1)],[(0,1,2,3)],[[(.15,u0),(1,u0),(1,u1),(.15,u1)]]); j_.add('jejak',[P_(u0,0),P_(u0,.5),P_(u1,.5),P_(u1,0)],[(0,1,2,3)],[[(1,u0),(0,u0),(0,u1),(1,u1)]])
+        j_.add('jejak',[(-4,-.9,.09),(-4,.9,.09),(-20,1.7,.09),(-20,-1.7,.09)],[(0,1,2,3)],[[(.9,0),(.9,0),(.5,1),(.5,1)]])
+        w_=j_.build('jejakair',True); w_.parent=o
+    cyc(o,'rotation_euler',0,lambda u:.06*math.sin(2*math.pi*u),2.7+(x%7)*.1,(x%5)/5)
+for q in ((98,-196,2.9,4.2,(.10,.30,.62)),(20,-152,.12,3.4,(.72,.10,.08)),(62,-141,3.05,0,(.10,.45,.42)),(48,-139,2.8,0,(.85,.62,.12)),(30,-205,3.0,2.6,(.85,.86,.84)),(-60,-190,.2,3,(.08,.28,.55)),(150,-240,2.6,2,(.7,.12,.1))): perahu(*q)
 C_.build("kota")
 for x,y in CITY['trees']:
     if abs(x)<380+max(y,0)*.6: inst(rnd.choice(TREES[:3]),(x,y,hgt(x,y)-.3),rnd.random()*6,rnd.uniform(.7,1.35))
@@ -624,7 +682,7 @@ tc=t.nodes.new("ShaderNodeTexCoord"); mp=t.nodes.new("ShaderNodeMapping"); mp.in
 e=[]
 for n in ("sky_day","sky_dusk"): i=t.nodes.new("ShaderNodeTexEnvironment"); i.image=img(n); t.links.new(mp.outputs[0],i.inputs[0]); e.append(i)
 g=t.nodes.new("ShaderNodeGroup"); g.node_tree=NG; mx=t.nodes.new("ShaderNodeMix"); mx.data_type='RGBA'; t.links.new(g.outputs[0],mx.inputs[0]); t.links.new(e[0].outputs[0],mx.inputs[6]); t.links.new(e[1].outputs[0],mx.inputs[7])
-bg=t.nodes.new("ShaderNodeBackground"); bg.inputs[1].default_value=1.0; t.links.new(mx.outputs[2],bg.inputs[0]); o=t.nodes.new("ShaderNodeOutputWorld"); t.links.new(bg.outputs[0],o.inputs[0])
+bg=t.nodes.new("ShaderNodeBackground"); lp=t.nodes.new("ShaderNodeLightPath"); m1=t.nodes.new("ShaderNodeMath"); m1.operation='SUBTRACT'; m1.inputs[0].default_value=1; t.links.new(g.outputs[0],m1.inputs[1]); m2=t.nodes.new("ShaderNodeMath"); m2.operation='MULTIPLY_ADD'; m2.inputs[2].default_value=1; m3=t.nodes.new("ShaderNodeMath"); m3.operation='MULTIPLY'; m3.inputs[1].default_value=.75; t.links.new(lp.outputs['Is Camera Ray'],m3.inputs[0]); t.links.new(m3.outputs[0],m2.inputs[0]); t.links.new(m1.outputs[0],m2.inputs[1]); t.links.new(m2.outputs[0],bg.inputs[1]); t.links.new(mx.outputs[2],bg.inputs[0]); o=t.nodes.new("ShaderNodeOutputWorld"); t.links.new(bg.outputs[0],o.inputs[0])
 sl = bpy.data.lights.new("sun",'SUN'); sl.angle=.02; sun=bpy.data.objects.new("sun",sl); sun.rotation_euler=SUN.to_track_quat('Z','Y').to_euler(); COL.objects.link(sun)
 cd = bpy.data.cameras.new("cam"); cd.clip_end=6000; cd.sensor_width=36; cam=bpy.data.objects.new("cam",cd); COL.objects.link(cam); sc.camera=cam; cam.rotation_mode='QUATERNION'
 NL=[]   # lampu malam dealer
@@ -638,8 +696,8 @@ for f in range(1,NF+1):
     cam.keyframe_insert('location',frame=f); cam.keyframe_insert('rotation_quaternion',frame=f); cd.keyframe_insert('lens',frame=f)
     if f%6==1 or f==NF:
         k=night_at((f-1)/FPS); NIGHT.default_value=k; NIGHT.keyframe_insert('default_value',frame=f)
-        for d,pw in NL: d.energy=pw*k**1.5; d.keyframe_insert('energy',frame=f)
-        sl.energy=7.2*(1-k)**1.6+.02; sl.color=(1,.76-.33*k,.50-.33*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
+        for d,pw in NL: d.energy=pw*1.7*k**1.5; d.keyframe_insert('energy',frame=f)
+        sl.energy=8.0*(1-k)**1.6+.02; sl.color=(1,.84-.41*k,.63-.46*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
 
 # ================= render =================
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'

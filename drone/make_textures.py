@@ -40,7 +40,7 @@ def sky(zen, mid, hor, cloudL, cloudD, name, dens):
     cloud = mix(cloudD, cloudL, np.clip(lit-.2, 0, 1))
     g = mix(g, cloud, cl*dens*ss(.005, .10, t)); g[el < 0] = np.array(hor)
     save(g, name)
-sky([.22,.45,.74],[.53,.70,.85],[.93,.82,.68],[1,.95,.87],[.70,.68,.70],"sky_day",.85)
+sky([.06,.27,.66],[.24,.52,.86],[.60,.81,.97],[1,1,1],[.90,.93,.97],"sky_day",.95)
 sky([.10,.17,.38],[.38,.36,.58],[.92,.62,.48],[.95,.60,.52],[.30,.29,.46],"sky_dusk",.8)
 
 # ---------- genteng ----------

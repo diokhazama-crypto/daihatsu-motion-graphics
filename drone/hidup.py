@@ -24,6 +24,12 @@ for z,zt in ((Z1,5.8),(Z2,14.4)):
     for yy in (Y0+4.4,Y0+8.4): I_.box('lamp',X0+1.5,X1-1.5,yy-.05,yy+.05,zt-.05,zt-.02)
     for i in range(12): x=X0+1.5+i*2.95; I_.quad('mesh',(x,Y0+.3,z+.012),(x+.025,Y0+.3,z+.012),(x+.025,YB,z+.012),(x,YB,z+.012))   # nat ubin
     for j in range(5): y=Y0+1.5+j*2.95; I_.quad('mesh',(X0+.5,y,z+.012),(X1,y,z+.012),(X1,y+.025,z+.012),(X0+.5,y+.025,z+.012))
+for z,n_ in ((Z1,12),(Z2,12)):      # lampu sorot dinding + lis LED di bawah papan merah
+    for i in range(n_): x=X0+2.2+i*2.95; I_.quad('sorot',(x-1.25,YB-.135,z),(x+1.25,YB-.135,z),(x+1.25,YB-.135,z+2.72),(x-1.25,YB-.135,z+2.72),[(0,0),(1,0),(1,1),(0,1)])
+    I_.box('led',X0+.5,X1-.1,YB-.16,YB-.11,z+2.70,z+2.75); I_.box('led',X0+.5,X1-.1,YB-.16,YB-.11,z+3.76,z+3.81)
+def cincin(x,y,z,r,w=.07,h=.09,m='led',n=40):   # lampu cincin
+    Q=[(x+q*math.cos(k*2*math.pi/n),y+q*math.sin(k*2*math.pi/n),zz) for zz,q in ((z,r-w),(z,r),(z+h,r),(z+h,r-w)) for k in range(n)]
+    I_.add(m,Q,[(a*n+k,a*n+(k+1)%n,((a+1)%4)*n+(k+1)%n,((a+1)%4)*n+k) for a in range(4) for k in range(n)])
 # lantai 1
 I_.box('white',-3.4,1.0,YB-2.7,YB-1.9,Z1,Z1+1.08); I_.box('red',-3.42,1.02,YB-2.73,YB-2.68,Z1+.72,Z1+.86); I_.box('kayu',-3.5,1.1,YB-2.8,YB-1.85,Z1+1.08,Z1+1.13)
 for x in (-2.6,-.2): I_.box('black',x-.25,x+.25,YB-2.2,YB-2.17,Z1+1.2,Z1+1.52)
@@ -32,7 +38,7 @@ for x in (-16.8,-12.6): meja(x,YB-2.4,Z1)
 sofa(12.6,YB-3.4,Z1,math.pi); sofa(9.8,YB-1.2,Z1,-math.pi/2); I_.box('kayu',10.1,11.1,YB-3.8,YB-3.0,Z1+.32,Z1+.38)
 for x,y in ((14.2,YB-1.0),(-19,YB-.8),(2.2,YB-1.0),(-9.6,YB-1.0),(-19,Y0+1.2),(14.2,Y0+1.4)): tanaman(x,y,Z1)
 for k,(n,x,y,a,c) in enumerate((('rocky',-1.9,Y0+2.55,2.7,(.86,.50,.02)),('ayla',4.2,Y0+9.2,-2.5,(.62,.02,.03)),('sigra',-7.6,Y0+9.4,-.55,(.86,.87,.88)),('granmax',11.4,Y0+5.8,-2.2,(.03,.03,.035)),('sigra',-16.2,Y0+4.3,-.9,(.50,.51,.53)))):
-    I_.cyl('white',x,y,2.52,2.52,Z1,Z1+.05,48); I_.cyl('red',x,y,2.62,2.62,Z1,Z1+.03,48); put_car(x,y,a,Z1+.05,n,c)
+    I_.cyl('white',x,y,2.52,2.52,Z1,Z1+.05,48); I_.cyl('red',x,y,2.62,2.62,Z1,Z1+.03,48); cincin(x,y,Z1+.01,2.70,.06,.04); cincin(x,y,5.0,1.9); cincin(x,y,5.25,1.25); [cap(I_,'logam',(x+1.86*math.cos(q),y+1.86*math.sin(q),5.05),(x,y,5.8),.012,.012,4) for q in (0,2.1,4.2)]; put_car(x,y,a,Z1+.05,n,c)
     sx,sy=x+1.2,y-2.9 if y<Y0+5 else y-3.0; sy=max(sy,Y0+.9); cap(I_,'logam',(sx,sy,Z1),(sx,sy,Z1+1.0),.02,.02,6); I_.quad('spanduk',(sx-.35,sy-.02,Z1+1.0),(sx+.35,sy-.02,Z1+1.0),(sx+.35,sy+.10,Z1+1.35),(sx-.35,sy+.10,Z1+1.35),[(.5+.125*(k%4),0),(.625+.125*(k%4),0),(.625+.125*(k%4),.12),(.5+.125*(k%4),.12)])
 # lantai 2
 for x in (-15.5,-9,8): meja(x,YB-3.0,Z2)
@@ -48,7 +54,7 @@ for x,zz in ((-16.8,Z1),(-12.6,Z1),(-15.5,Z2),(-9,Z2),(8,Z2)):
 orang(12.5,YB-3.7,Z1,math.pi,pose='duduk'); orang(12.5,YB-2.9,Z1,math.pi,pose='duduk'); orang(-3.8,YB-2.2,Z2,-math.pi/2,pose='duduk'); orang(1.8,YB-2.2,Z2,-math.pi/2,pose='duduk')
 for P,t0,z,k in (([(13.5,Y0+1.6),(4.5,Y0+1.7),(5,Y0+4)],3,Z1,{}),([(-13.2,Y0+1.3),(-13.0,Y0+7.2),(-10.5,Y0+12.2)],6,Z1,UN),([(-18,Y0+2.3),(12,Y0+2.0)],9,Z2,{}),([(12,Y0+8),(-17,Y0+7.4)],2,Z2,UN),([(-12,Y0+1.4),(5,Y0+1.5)],14,Z2,{})): rute(orang(0,0,z,pose='jalan',**k),P,1.15,z,t0)
 for x0,x1,z,pw in ((X0+1,X1-1,5.6,520),(X0+1,X1-1,14.2,420)):    # cahaya ruangan
-    d=bpy.data.lights.new('dlm','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=x1-x0,11; d.color=(1,.93,.82); d.energy=pw; q=bpy.data.objects.new('dlm',d); q.location=((x0+x1)/2,Y0+7,z); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)
+    d=bpy.data.lights.new('dlm','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=x1-x0,11; d.color=(1,.84,.64); d.energy=pw*1.7; q=bpy.data.objects.new('dlm',d); q.location=((x0+x1)/2,Y0+7,z); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)
 
 # ---------- halaman dealer ----------
 orang(12.0,21.2,.2,-1.7,pose='sapa',kepala=0,**UN)
