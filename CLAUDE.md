@@ -1,0 +1,1 @@
+- Balas dalam bahasa Indonesia, dan panggil pengguna "Star Lord".
