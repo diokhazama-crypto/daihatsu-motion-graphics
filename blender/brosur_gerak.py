@@ -7,6 +7,7 @@ from iqbal import Iqbal; from ilham import Ilham
 from brosur_set import brosur, tumpukan, stempel_, senter, bulan, malam_angker, tanah, rumput, kamboja, nisan, rumah_gelap, kampung, kuburan, ponsel, kamar, JAJAR, BIRU       # terakhir: nama yang sama memakai versi ini
 SHOT = dict(b1=(0, 9.2), b2=(9.2, 17.7), b3=(17.7, 23.4), b4=(23.4, 32.3), b5=(32.3, 51.45), b7=(51.45, 64.4), b8=(64.4, 72.6), b9=(72.6, 77.1), c9=(77.1, 80.5), m10=(80.5, 87.35), b10=(87.35, 97.3), b11=(97.3, 101.0), b12=(101.0, 109.4), b13=(109.4, 122.1), b14=(122.1, 126.8), b15=(126.8, 133.3), b16=(133.3, 138.43))
 import numpy as np
+import pocong; pocong.SAMA_DIO = 1                                    # ukuran sudah disetel per adegan
 from pocong import Pocong, EKSPRESI, campur, lompat as lompat_p
 AKHIR = 4153
 MD = dict(ki=(-.17, -.50, .88), ka=(.17, -.50, .88), siku_ki=(-1, .1, -.5), siku_ka=(1, .1, -.5), bentuk_ki='buka', bentuk_ka='buka', jempol_ki=(0, 0, 1), jempol_ka=(0, 0, 1))
