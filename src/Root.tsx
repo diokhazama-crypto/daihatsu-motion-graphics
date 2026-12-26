@@ -4,6 +4,7 @@ import { GranMaxIklan } from "./GranMaxIklan";
 import { FrameAdegan } from "./spv/FrameAdegan";
 import { ADEGAN, FrameJoget } from "./joget/FrameJoget";
 import { JogetClosing } from "./joget/JogetClosing";
+import { SampulJoget } from "./joget/SampulJoget";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 
@@ -33,5 +34,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="JogetClosingFrame" component={FrameJoget} durationInFrames={ADEGAN.length} fps={30} width={1080} height={1920} />
     {/* "Joget Closing" 52 dtk; musik.wav dibuat scripts/joget_audio.py dan tidak ada di repo */}
     <Composition id="JogetClosing" component={JogetClosing} durationInFrames={1560} fps={30} width={1080} height={1920} />
+    <Composition id="JogetClosingSampul" component={SampulJoget} durationInFrames={1} fps={30} width={1080} height={1920} />
   </>
 );
