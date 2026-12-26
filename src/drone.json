@@ -3043,9 +3043,15 @@
 ]
 }
 ],
+"hook": {
+"f0": 5,
+"f1": 87,
+"title": "SHOWROOM DAIHATSU\n4 LANTAI",
+"sub": "di Balikpapan. Udah pernah masuk?"
+},
 "intro": {
-"f0": 12,
-"f1": 159,
+"f0": 90,
+"f1": 189,
 "title": "ASTRA DAIHATSU\nKLANDASAN",
 "sub": "Balikpapan, Kalimantan Timur"
 },

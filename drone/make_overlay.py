@@ -8,6 +8,7 @@ for s in STOPS:
                   "track": [[round(v, 5) for v in project(s["anchor"], f/FPS)] for f in range(f0, f1+1)]})
 kilau=[dict(f0=round((q-d/2)*FPS), f1=round((q+d/2)*FPS), k=k, track=[[round(v,5) for v in project(P, f/FPS)] for f in range(round((q-d/2)*FPS), round((q+d/2)*FPS)+1)]) for P,q,d,k in KILAU]
 json.dump(dict(kilau=kilau, fps=FPS, durationInFrames=NF, stops=stops,
-    intro=dict(f0=12, f1=round(5.3*FPS), title="ASTRA DAIHATSU\nKLANDASAN", sub="Balikpapan, Kalimantan Timur"),
+    hook=dict(f0=5, f1=round(2.9*FPS), title="SHOWROOM DAIHATSU\n4 LANTAI", sub="di Balikpapan. Udah pernah masuk?"),
+    intro=dict(f0=round(3.0*FPS), f1=round(6.3*FPS), title="ASTRA DAIHATSU\nKLANDASAN", sub="Balikpapan, Kalimantan Timur"),
     outro=dict(f0=round(42.5*FPS), title="ASTRA DAIHATSU\nKLANDASAN", sub="Jl. Jenderal Sudirman, Balikpapan")),
     open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/drone.json"), "w"), indent=0)

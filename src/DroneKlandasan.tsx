@@ -1,7 +1,7 @@
 import "@fontsource/montserrat/500.css";
 import "@fontsource/montserrat/800.css";
 import React, { useEffect, useState } from "react";
-import { AbsoluteFill, Audio, Easing, OffthreadVideo, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from "remotion";
 import data from "./drone.json";
 
 // Drone POV 9:16. Gambar 3D dari drone/scene.py, teks & posisi penunjuk dari drone/make_overlay.py
@@ -41,14 +41,14 @@ const Callout: React.FC<{ s: Stop }> = ({ s }) => {
   );
 };
 
-const Title: React.FC<{ f0: number; f1?: number; title: string; sub: string; top: number }> = ({ f0, f1, title, sub, top }) => {
+const Title: React.FC<{ f0: number; f1?: number; title: string; sub: string; top: number; size?: number }> = ({ f0, f1, title, sub, top, size = 104 }) => {
   const f = useCurrentFrame() - f0;
   if (f < 0) return null;
   const a = interpolate(f, [0, 18], [0, 1], { ...cl, easing: out }), b = interpolate(f, [12, 30], [0, 1], { ...cl, easing: out });
   const o = f1 ? interpolate(f, [f1 - f0 - 14, f1 - f0], [1, 0], cl) : 1;
   return (
     <div style={{ position: "absolute", top, width: W, textAlign: "center", opacity: o, fontFamily: F, color: "#fff", textShadow: SH }}>
-      <div style={{ fontWeight: 800, fontSize: 104, lineHeight: 1.06, whiteSpace: "pre-line", letterSpacing: -1 + (1 - a) * 10, opacity: a }}>{title}</div>
+      <div style={{ fontWeight: 800, fontSize: size, lineHeight: 1.06, whiteSpace: "pre-line", letterSpacing: -1 + (1 - a) * 10, opacity: a }}>{title}</div>
       <div style={{ width: 120 * b, height: 8, background: RED, margin: "14px auto 18px" }} />
       <div style={{ fontWeight: 500, fontSize: 44, opacity: b }}>{sub}</div>
     </div>
@@ -83,13 +83,14 @@ export const DroneKlandasan: React.FC = () => {
   const f = useCurrentFrame();
   const [h] = useState(() => delayRender("fonts"));
   useEffect(() => { Promise.all([document.fonts.load(`800 40px Montserrat`), document.fonts.load(`500 40px Montserrat`)]).then(() => continueRender(h)); }, [h]);
-  const black = interpolate(f, [0, 14, data.durationInFrames - 22, data.durationInFrames - 2], [1, 0, 0, 1], cl);
+  const black = interpolate(f, [0, 6, data.durationInFrames - 22, data.durationInFrames - 2], [1, 0, 0, 1], cl);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <OffthreadVideo src={staticFile("drone/base.mp4")} muted />
       <Audio src={staticFile("drone/audio.wav")} />
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 62%, rgba(0,0,0,.14) 100%)" }} />
       {(data.kilau as Kilat[]).map((s) => <Kilau key={s.f0} s={s} />)}
+      <Title {...data.hook} top={330} size={82} />
       <Title {...data.intro} top={330} />
       {(data.stops as Stop[]).map((s) => <Callout key={s.title} s={s} />)}
       <Title {...data.outro} top={290} />
@@ -98,3 +99,17 @@ export const DroneKlandasan: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+// Gambar sampul TikTok: judul besar di tengah (aman dari potongan 3:4 di halaman profil)
+export const SampulKlandasan: React.FC = () => (
+  <AbsoluteFill style={{ background: "#000", fontFamily: F, color: "#fff", textAlign: "center" }}>
+    <Img src={staticFile("drone/sampul.png")} style={{ width: W, height: H, objectFit: "cover", transform: "scale(1.22)", transformOrigin: "50% 0%" }} />
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(8,10,28,.30) 0%, rgba(8,10,28,.62) 32%, rgba(8,10,28,0) 58%)" }} />
+    <div style={{ position: "absolute", top: 330, width: W, textShadow: SH }}>
+      <div style={{ display: "inline-block", background: RED, borderRadius: 14, padding: "12px 34px", fontWeight: 800, fontSize: 46, textShadow: "none" }}>SHOWROOM BALIKPAPAN</div>
+      <div style={{ fontWeight: 800, fontSize: 196, lineHeight: 0.98, letterSpacing: -5, marginTop: 22 }}>4 LANTAI</div>
+      <div style={{ fontWeight: 800, fontSize: 58, lineHeight: 1.12, marginTop: 14, whiteSpace: "nowrap" }}>ASTRA DAIHATSU KLANDASAN</div>
+    </div>
+    <div style={{ textAlign: "left" }}><Watermark /></div>
+  </AbsoluteFill>
+);
