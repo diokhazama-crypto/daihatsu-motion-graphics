@@ -32,8 +32,8 @@ export const RemotionRoot: React.FC = () => (
       component={DroneKlandasan}
       durationInFrames={drone.durationInFrames}
       fps={drone.fps}
-      width={1920}
-      height={1080}
+      width={1080}
+      height={1920}
     />
   </>
 );

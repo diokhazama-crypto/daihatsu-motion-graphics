@@ -4,13 +4,13 @@ import React, { useEffect, useState } from "react";
 import { AbsoluteFill, Audio, Easing, OffthreadVideo, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from "remotion";
 import data from "./drone.json";
 
-// Drone POV 16:9. Gambar 3D dari drone/scene.py, teks & posisi penunjuk dari drone/make_overlay.py
-const W = 1920, H = 1080, RED = "#E0162B";
+// Drone POV 9:16. Gambar 3D dari drone/scene.py, teks & posisi penunjuk dari drone/make_overlay.py
+const W = 1080, H = 1920, RED = "#E0162B";
 const F = "Montserrat, Arial, sans-serif";
 const SH = "0 2px 6px rgba(0,0,0,.65), 0 4px 26px rgba(0,0,0,.55)";
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const out = Easing.out(Easing.cubic);
-type Stop = { side: string; title: string; body: string; f0: number; f1: number; track: number[][] };
+type Stop = { title: string; body: string; f0: number; f1: number; track: number[][] };
 
 const Callout: React.FC<{ s: Stop }> = ({ s }) => {
   const f = useCurrentFrame() - s.f0, n = s.f1 - s.f0;
@@ -21,22 +21,20 @@ const Callout: React.FC<{ s: Stop }> = ({ s }) => {
   const txt = interpolate(f, [14, 28], [0, 1], { ...cl, easing: out });
   const bar = interpolate(f, [20, 36], [0, 1], { ...cl, easing: out });
   const [x, y] = [s.track[f][0] * W, s.track[f][1] * H];
-  const right = s.side === "right";
-  const bx = right ? 1330 : 90, by = 92, ex = right ? bx - 18 : bx + 560, ey = by + 34;
-  const kx = ex + (right ? -70 : 70);
-  const L = Math.hypot(kx - x, ey - y) + 70;
+  const bx = 84, by = 270, ex = bx, ey = by + 262;      // garis bawah teks, lalu turun ke titik
+  const L = Math.abs(x - ex) + Math.abs(y - ey);
   return (
     <AbsoluteFill style={{ opacity: o }}>
-      <div style={{ position: "absolute", left: bx - 90, top: by - 80, width: 720, height: 400, opacity: txt * 0.62, background: "radial-gradient(closest-side, rgba(10,14,24,.85), rgba(10,14,24,0))" }} />
+      <div style={{ position: "absolute", left: -260, top: by - 170, width: 1500, height: 620, opacity: txt * 0.6, background: "radial-gradient(closest-side, rgba(10,14,24,.85), rgba(10,14,24,0))" }} />
       <svg width={W} height={H} style={{ position: "absolute", filter: "drop-shadow(0 1px 4px rgba(0,0,0,.6))" }}>
-        <polyline points={`${x},${y} ${kx},${ey} ${ex},${ey}`} fill="none" stroke="#fff" strokeWidth={3.5} strokeDasharray={L} strokeDashoffset={L * (1 - line)} />
+        <polyline points={`${x},${y} ${x},${ey} ${ex},${ey}`} fill="none" stroke="#fff" strokeWidth={3.5} strokeDasharray={L} strokeDashoffset={L * (1 - line)} />
         <circle cx={x} cy={y} r={15 * dot} fill="#fff" /><circle cx={x} cy={y} r={9 * dot} fill={RED} />
         <circle cx={x} cy={y} r={15 + ((f * 0.9) % 36)} fill="none" stroke="#fff" strokeWidth={2} opacity={dot * (1 - ((f * 0.9) % 36) / 36) * 0.7} />
       </svg>
-      <div style={{ position: "absolute", left: bx, top: by, width: 540, opacity: txt, transform: `translateY(${(1 - txt) * 16}px)`, fontFamily: F, color: "#fff", textShadow: SH }}>
-        <div style={{ fontWeight: 800, fontSize: 45, lineHeight: 1.1, letterSpacing: 0.3 }}>{s.title}</div>
+      <div style={{ position: "absolute", left: bx, top: by, width: 912, opacity: txt, transform: `translateY(${(1 - txt) * 16}px)`, fontFamily: F, color: "#fff", textShadow: SH }}>
+        <div style={{ fontWeight: 800, fontSize: 64, lineHeight: 1.1, letterSpacing: 0.3 }}>{s.title}</div>
         <div style={{ width: 92 * bar, height: 7, background: RED, margin: "15px 0 16px" }} />
-        <div style={{ fontWeight: 500, fontSize: 30, lineHeight: 1.38 }}>{s.body}</div>
+        <div style={{ fontWeight: 500, fontSize: 38, lineHeight: 1.32 }}>{s.body}</div>
       </div>
     </AbsoluteFill>
   );
@@ -49,12 +47,22 @@ const Title: React.FC<{ f0: number; f1?: number; title: string; sub: string; top
   const o = f1 ? interpolate(f, [f1 - f0 - 14, f1 - f0], [1, 0], cl) : 1;
   return (
     <div style={{ position: "absolute", top, width: W, textAlign: "center", opacity: o, fontFamily: F, color: "#fff", textShadow: SH }}>
-      <div style={{ fontWeight: 800, fontSize: 96, letterSpacing: -1 + (1 - a) * 10, opacity: a }}>{title}</div>
+      <div style={{ fontWeight: 800, fontSize: 104, lineHeight: 1.06, whiteSpace: "pre-line", letterSpacing: -1 + (1 - a) * 10, opacity: a }}>{title}</div>
       <div style={{ width: 120 * b, height: 8, background: RED, margin: "14px auto 18px" }} />
-      <div style={{ fontWeight: 500, fontSize: 40, opacity: b }}>{sub}</div>
+      <div style={{ fontWeight: 500, fontSize: 44, opacity: b }}>{sub}</div>
     </div>
   );
 };
+
+// Watermark akun TikTok, kiri atas (di bawah bilah atas aplikasi, jauh dari tombol kanan & caption bawah)
+const WATERMARK = "Dio Daihatsu";
+const NOTE = "M34 4h9c.8 6.4 4.6 10.4 11 11v9c-4.3-1-7.6-1.3-11-4v20c0 11-8 18-17.5 18S9 50.5 9 41.5 17 25 27.5 25.5V35c-5-.8-9 2-9 6.5S22 49 26 49s8-3 8-9z";
+const Watermark: React.FC = () => (
+  <div style={{ position: "absolute", left: 60, top: 150, display: "flex", alignItems: "center", gap: 14, opacity: 0.92, fontFamily: F, color: "#fff", textShadow: SH, filter: "drop-shadow(0 2px 6px rgba(0,0,0,.45))" }}>
+    <svg width={56} height={60} viewBox="0 0 60 62"><path d={NOTE} fill="#25F4EE" transform="translate(-2.5 -2)" /><path d={NOTE} fill="#FE2C55" transform="translate(2.5 2)" /><path d={NOTE} fill="#fff" /></svg>
+    <div><div style={{ fontWeight: 500, fontSize: 22, lineHeight: 1 }}>TikTok</div><div style={{ fontWeight: 800, fontSize: 36, lineHeight: 1.15 }}>{WATERMARK}</div></div>
+  </div>
+);
 
 export const DroneKlandasan: React.FC = () => {
   const f = useCurrentFrame();
@@ -67,14 +75,15 @@ export const DroneKlandasan: React.FC = () => {
       <OffthreadVideo src={staticFile("drone/base.mp4")} muted />
       <Audio src={staticFile("drone/audio.wav")} />
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 62%, rgba(0,0,0,.34) 100%)" }} />
-      <Title {...data.intro} top={215} />
+      <Title {...data.intro} top={330} />
       {(data.stops as Stop[]).map((s) => <Callout key={s.title} s={s} />)}
-      <Title {...data.outro} top={95} />
-      <div style={{ position: "absolute", bottom: 88, width: W, display: "flex", justifyContent: "center", opacity: c, transform: `translateY(${(1 - c) * 20}px)` }}>
-        <div style={{ background: RED, borderRadius: 14, padding: "20px 46px", fontFamily: F, color: "#fff", fontWeight: 800, fontSize: 50, display: "flex", gap: 24, alignItems: "baseline", boxShadow: "0 10px 40px rgba(0,0,0,.45)" }}>
-          <span style={{ fontWeight: 500, fontSize: 36 }}>{data.outro.cta}</span>{data.outro.phone}
+      <Title {...data.outro} top={290} />
+      <div style={{ position: "absolute", bottom: 400, width: W, display: "flex", justifyContent: "center", opacity: c, transform: `translateY(${(1 - c) * 20}px)` }}>
+        <div style={{ background: RED, borderRadius: 14, padding: "20px 46px", fontFamily: F, color: "#fff", fontWeight: 800, fontSize: 58, display: "flex", gap: 24, alignItems: "baseline", boxShadow: "0 10px 40px rgba(0,0,0,.45)" }}>
+          <span style={{ fontWeight: 500, fontSize: 40 }}>{data.outro.cta}</span>{data.outro.phone}
         </div>
       </div>
+      <Watermark />
       <AbsoluteFill style={{ background: "#000", opacity: black }} />
     </AbsoluteFill>
   );

@@ -587,7 +587,7 @@ sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'
 argv=sys.argv[1:]; mode=argv[0]
 pct=float(argv[3 if mode=='still' else 4]) if len(argv)>(3 if mode=='still' else 4) else 50
 spp=int(argv[4 if mode=='still' else 5]) if len(argv)>(4 if mode=='still' else 5) else 16
-sc.render.resolution_x,sc.render.resolution_y,sc.render.resolution_percentage=round(1920*pct/100),round(1080*pct/100),100
+sc.render.resolution_x,sc.render.resolution_y,sc.render.resolution_percentage=round(1080*pct/100),round(1920*pct/100),100
 cy.samples=spp; cy.use_adaptive_sampling=False; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter='FAST'
 cy.max_bounces=3; cy.diffuse_bounces=1; cy.glossy_bounces=2; cy.transmission_bounces=2; cy.transparent_max_bounces=6; cy.caustics_reflective=False; cy.caustics_refractive=False
 cy.sample_clamp_indirect=4; cy.use_light_tree=False; cy.use_fast_gi=True; cy.fast_gi_method='REPLACE'; cy.ao_bounces_render=1; w.cycles.sampling_method='MANUAL'; w.cycles.sample_map_resolution=256

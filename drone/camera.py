@@ -2,29 +2,29 @@
 import math, numpy as np
 FPS = 30; DUR = 48.0; NF = int(DUR*FPS)
 # (detik, posisi kamera, titik yang dilihat, lensa mm)
-KEYS = [
- (0.0,  (108,-262,90), (6,50,4),   24),
- (4.6,  (62,-150,62),  (2,50,8),   24),
- (7.2,  (24,-46,24),   (1,26,9),   22),
- (12.2, (5,-34,19.5),  (-1,26,9),  22),
- (14.6, (44,-7,8),     (22,14,10), 21),
- (18.8, (38,-10,9.5),  (21,14,11), 21),
- (20.6, (17,-1,5.5),   (3,17,4),   19),
- (21.9, (7.2,10,3.4),  (-9,18.5,4.6), 19),
- (23.4, (0,14.5,4.2),  (-20,17.5,7.5),19),
- (27.6, (-5.5,15.2,5.6),(-21,17.4,8.8),19),
- (29.2, (-10,8,13),    (-10,30,13),20),
- (31.2, (-30,-2,33),   (-3,38,18), 22),
- (35.8, (-21,-6,35),   (-1,38,18), 22),
- (39.0, (-6,-46,31),   (0,26,9),   23),
- (48.0, (12,-66,32),   (2,25,10),  25),
+KEYS = [   # bingkai tegak 9:16; lensa dihitung pada sisi panjang (tinggi)
+ (0.0,  (108,-262,90), (6,40,0),    23),
+ (4.6,  (56,-150,62),  (2,40,4),    22),
+ (7.2,  (19,-25,16.5), (5,22,10.5), 18),
+ (12.2, (-4,-17,12.5), (-5,22,10.5),18),
+ (14.6, (34,-10,5.5),  (20,14,11.5),20),
+ (18.8, (29.5,-12,7.5),(19.5,14,11.5),20),
+ (20.6, (17,-1.5,5.5), (4,17,5.5),  19),
+ (21.9, (6.5,9.3,3.7), (-9,20,6),   19),
+ (23.4, (-3.5,9.8,4.6),(-18.6,19.9,8.6),18.5),
+ (27.6, (-6.8,10.8,5.8),(-18.4,20,9.3),18.5),
+ (29.2, (-9,7,17),     (-6,30,13),  19),
+ (31.2, (-9,19,54),    (-2.5,43,18),21),
+ (35.8, (-3,17,56),    (-2.5,43,18),21),
+ (39.0, (-4,-19,14),   (-2,24,11),  18),
+ (48.0, (-2,-28,16.5),(-1,24,10.5),17),
 ]
 # teks penanda: anchor = titik 3D yang ditunjuk garis
 STOPS = [
- dict(t0=7.4,  t1=12.4, anchor=(-4,21.4,17.6),   side="right", title="SHOWROOM BARU", body="Diresmikan Agustus 2024. Empat lantai di atas lahan sekitar 3.000 meter persegi."),
- dict(t0=14.6, t1=19.0, anchor=(16.2,13.0,19.0),   side="left",  title="DINDING GLASS BLOCK", body="Terinspirasi butik mewah dunia. Saat malam, seluruh lampunya menyala."),
- dict(t0=23.4, t1=27.8, anchor=(-20.5,20.9,13.5), side="right", title="ORNAMEN DAYAK", body="Motif khas Kalimantan menghiasi sisi gedung."),
- dict(t0=31.2, t1=36.0, anchor=(6,44,19.6),   side="right", title="ROOF TOP STOK UNIT", body="Lantai 4 menampung sekitar 50 unit. Di bawahnya ada general repair dan body repair."),
+ dict(t0=7.4,  t1=12.4, anchor=(-4,21.4,17.6),   title="SHOWROOM BARU", body="Diresmikan Agustus 2024. Empat lantai di atas lahan sekitar 3.000 meter persegi."),
+ dict(t0=14.6, t1=19.0, anchor=(16.2,13.0,19.0),   title="DINDING GLASS BLOCK", body="Terinspirasi butik mewah dunia. Saat malam, seluruh lampunya menyala."),
+ dict(t0=23.4, t1=27.8, anchor=(-20.5,20.9,13.5), title="ORNAMEN DAYAK", body="Motif khas Kalimantan menghiasi sisi gedung."),
+ dict(t0=31.2, t1=36.0, anchor=(6,44,19.6),   title="ROOF TOP STOK UNIT", body="Lantai 4 menampung sekitar 50 unit. Di bawahnya ada general repair dan body repair."),
 ]
 def night_at(t): x = min(max((t-35.6)/5.2,0),1); return x*x*(3-2*x)
 _T = np.array([k[0] for k in KEYS]); _A = np.array([[*k[1],*k[2],k[3]] for k in KEYS], float)
@@ -53,4 +53,4 @@ def project(P, t):
     p, tg, roll, lens = cam_at(t); p = np.array(p); f = np.array(tg)-p; f /= np.linalg.norm(f)
     r = np.cross(f, [0,0,1]); r /= np.linalg.norm(r); u = np.cross(r, f); c, s = math.cos(roll), math.sin(roll)
     r, u = r*c+u*s, u*c-r*s; d = np.array(P)-p; z = d@f; k = lens/36
-    return float(.5+k*(d@r)/z), float(.5-k*(d@u)/z*16/9)
+    return float(.5+k*(d@r)/z*16/9), float(.5-k*(d@u)/z)
