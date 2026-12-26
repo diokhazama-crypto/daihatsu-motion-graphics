@@ -5,3 +5,5 @@ public/music.wav
 public/iklan_music.wav
 assets/
 .DS_Store
+__pycache__/
+public/drone/

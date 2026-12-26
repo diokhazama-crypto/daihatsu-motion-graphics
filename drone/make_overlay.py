@@ -1,0 +1,12 @@
+"""Jadwal teks + posisi titik penunjuk per frame -> src/drone.json. EDIT TEKS: STOPS di camera.py, judul/CTA di sini."""
+import json, os
+from camera import *
+stops = []
+for s in STOPS:
+    f0, f1 = round(s["t0"]*FPS), round(s["t1"]*FPS)
+    stops.append({**{k: s[k] for k in ("side","title","body")}, "f0": f0, "f1": f1,
+                  "track": [[round(v, 5) for v in project(s["anchor"], f/FPS)] for f in range(f0, f1+1)]})
+json.dump(dict(fps=FPS, durationInFrames=NF, stops=stops,
+    intro=dict(f0=12, f1=round(5.3*FPS), title="ASTRA DAIHATSU KLANDASAN", sub="Balikpapan, Kalimantan Timur"),
+    outro=dict(f0=round(40.6*FPS), title="ASTRA DAIHATSU KLANDASAN", sub="Jl. Jenderal Sudirman, Balikpapan", cta="WhatsApp", phone="0822-5699-6949")),
+    open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/drone.json"), "w"), indent=0)

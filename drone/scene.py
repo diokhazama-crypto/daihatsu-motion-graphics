@@ -1,0 +1,606 @@
+"""Drone POV Astra Daihatsu Klandasan - kota 3D (Blender bpy, Cycles CPU).
+python scene.py still <detik,detik..> <folder> [skala%] [spp]
+python scene.py anim <f0> <f1> <folder> [skala%] [spp] [langkah] [offset]
+"""
+import bpy, sys, os, math, json, random, numpy as np
+from mathutils import Vector, Matrix
+HERE = os.path.dirname(os.path.abspath(__file__)); TEX = HERE + "/tex/"
+sys.path.insert(0, HERE); from camera import FPS, NF, cam_at, night_at, STOPS
+rnd = random.Random(11)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene; COL = sc.collection
+bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
+
+# ================= material =================
+SUN = Vector((.52, -.66, .50)).normalized()
+_img = {}
+def img(n, nc=False):
+    k = (n, nc)
+    if k not in _img:
+        i = bpy.data.images.load(TEX + n + ".png", check_existing=False)
+        if nc: i.colorspace_settings.name = "Non-Color"
+        _img[k] = i
+    return _img[k]
+NG = bpy.data.node_groups.new("Night", "ShaderNodeTree")
+NG.interface.new_socket("n", in_out='OUTPUT', socket_type='NodeSocketFloat')
+_v = NG.nodes.new("ShaderNodeValue"); _o = NG.nodes.new("NodeGroupOutput"); NG.links.new(_v.outputs[0], _o.inputs[0])
+NIGHT = _v.outputs[0]
+
+class M:
+    """pembungkus node kecil"""
+    def __init__(s, name):
+        s.m = bpy.data.materials.new(name); s.m.use_nodes = True; s.t = s.m.node_tree; s.t.nodes.clear()
+    def n(s, typ, **kw):
+        x = s.t.nodes.new(typ)
+        for k, v in kw.items(): setattr(x, k, v)
+        return x
+    def l(s, a, b): s.t.links.new(a, b)
+    def math(s, op, a, b=None, c=None):
+        x = s.n("ShaderNodeMath", operation=op)
+        for i, v in enumerate((a, b, c)):
+            if v is None: continue
+            if isinstance(v, (int, float)): x.inputs[i].default_value = v
+            else: s.l(v, x.inputs[i])
+        return x.outputs[0]
+    def mixc(s, f, a, b, mode='MIX'):
+        x = s.n("ShaderNodeMix", data_type='RGBA', blend_type=mode)
+        for i, v in ((0, f), (6, a), (7, b)):
+            if isinstance(v, (int, float)): x.inputs[i].default_value = v
+            elif isinstance(v, (tuple, list)): x.inputs[i].default_value = (*v[:3], 1)
+            else: s.l(v, x.inputs[i])
+        return x.outputs[2]
+    def night(s):
+        g = s.n("ShaderNodeGroup"); g.node_tree = NG; return g.outputs[0]
+    def tex(s, name, scale=1, nc=False):
+        uv = s.n("ShaderNodeUVMap").outputs[0]; mp = s.n("ShaderNodeMapping")
+        sc_ = scale if isinstance(scale, tuple) else (scale, scale); mp.inputs[3].default_value = (*sc_, 1); s.l(uv, mp.inputs[0])
+        t = s.n("ShaderNodeTexImage"); t.image = img(name, nc); s.l(mp.outputs[0], t.inputs[0]); return t
+    def finish(s, sh, fog=True):
+        out = s.n("ShaderNodeOutputMaterial")
+        if fog:   # kabut hangat, hanya untuk sinar kamera
+            lp = s.n("ShaderNodeLightPath"); d = s.math('DIVIDE', lp.outputs['Ray Length'], 1000.)
+            f = s.math('SUBTRACT', 1, s.math('EXPONENT', s.math('MULTIPLY', s.math('POWER', d, 1.35), -1)))
+            f = s.math('MULTIPLY', s.math('MULTIPLY', f, .94), lp.outputs['Is Camera Ray'])
+            em = s.n("ShaderNodeEmission"); s.l(s.mixc(s.night(), (.80, .64, .47), (.27, .19, .235)), em.inputs[0])
+            mx = s.n("ShaderNodeMixShader"); s.l(f, mx.inputs[0]); s.l(sh, mx.inputs[1]); s.l(em.outputs[0], mx.inputs[2]); sh = mx.outputs[0]
+        s.l(sh, out.inputs[0]); return s.m
+
+def mat(name, col=(.8,.8,.8), rough=.6, metal=0, tex=None, ts=1, vcol=False, objcol=False, etex=None, em=0, ecol=(1,.8,.55),
+        ealways=0, rvar=0, bump=None, bs=.3, spec=.5, coat=0):
+    s = M(name); b = s.n("ShaderNodeBsdfPrincipled"); c = None
+    if tex: c = s.tex(tex, ts).outputs[0]; c = s.mixc(1, c, col, 'MULTIPLY')
+    if vcol:
+        a = s.n("ShaderNodeVertexColor", layer_name="Col").outputs[0]; c = s.mixc(1, c or col, a, 'MULTIPLY')
+    if objcol: c = s.n("ShaderNodeObjectInfo").outputs[1]
+    if c: s.l(c, b.inputs['Base Color'])
+    else: b.inputs['Base Color'].default_value = (*col, 1)
+    b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
+    b.inputs['Specular IOR Level'].default_value = spec; b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = .05
+    if rvar:  # genangan/bekas hujan
+        nz = s.n("ShaderNodeTexNoise"); nz.inputs['Scale'].default_value = .09; nz.inputs['Detail'].default_value = 3
+        g = s.n("ShaderNodeNewGeometry"); s.l(g.outputs[0], nz.inputs[0])
+        r = s.n("ShaderNodeMapRange"); s.l(nz.outputs[0], r.inputs[0])
+        for i, v in ((1, .52), (2, .60), (3, rough), (4, rvar)): r.inputs[i].default_value = v
+        s.l(r.outputs[0], b.inputs['Roughness'])
+    if bump:
+        t = s.tex(bump, ts, True); bp = s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value = bs; bp.inputs['Distance'].default_value = .05
+        s.l(t.outputs[0], bp.inputs['Height']); s.l(bp.outputs[0], b.inputs['Normal'])
+    if em or ealways:
+        if etex: s.l(s.tex(etex, ts).outputs[0], b.inputs['Emission Color'])
+        else: b.inputs['Emission Color'].default_value = (*ecol, 1)
+        s.l(s.math('ADD', s.math('MULTIPLY', s.night(), em), ealways), b.inputs['Emission Strength'])
+    return s.finish(b.outputs[0])
+
+def glass_mat(name, tint, opac, em=0):
+    s = M(name); g = s.n("ShaderNodeBsdfGlossy"); g.inputs[0].default_value = (.95, .97, 1, 1); g.inputs[1].default_value = .03
+    tr = s.n("ShaderNodeBsdfTransparent"); tr.inputs[0].default_value = (*tint, 1)
+    fr = s.n("ShaderNodeLayerWeight"); fr.inputs[0].default_value = .35
+    f = s.math('ADD', s.math('MULTIPLY', fr.outputs[0], .8), opac)
+    lp = s.n("ShaderNodeLightPath"); f = s.math('MULTIPLY', f, s.math('SUBTRACT', 1, lp.outputs['Is Shadow Ray']))
+    m = s.n("ShaderNodeMixShader"); s.l(f, m.inputs[0]); s.l(tr.outputs[0], m.inputs[1]); s.l(g.outputs[0], m.inputs[2])
+    return s.finish(m.outputs[0], fog=False)
+
+MT = dict(
+ wall=mat("wall", (1,1,1), .75, vcol=True), house=mat("house", (1,1,1), .8, tex="house", ts=1/24, vcol=True, etex="house_e", em=5),
+ roof=mat("roof", (1,1,1), .75, tex="roof", ts=.5, vcol=True, bump="roof", bs=.5),
+ tower1=mat("tower1", (1,1,1), .6, tex="tower1", ts=1/56, vcol=True, etex="tower1_e", em=2.4),
+ tower2=mat("tower2", (1,1,1), .35, tex="tower2", ts=1/56, vcol=True, etex="tower2_e", em=2.4),
+ asphalt=mat("asphalt", (.17,.17,.18), .75, tex="asphalt", ts=1/9, rvar=.12), paint=mat("paint", (.82,.82,.80), .6),
+ black=mat("black", (.03,.03,.032), .5), yellow=mat("yellow", (.85,.52,.05), .7),
+ paving=mat("paving", (.62,.56,.52), .8, tex="paving", ts=.42), yard=mat("yard", (.60,.58,.56), .6, tex="paving", ts=.42, rvar=.2),
+ deck=mat("deck", (.44,.36,.30), .7), concrete=mat("concrete", (1.15,1.12,1.06), .8, tex="asphalt", ts=1/12),
+ ground=mat("ground", (.36,.37,.26), .95), grass=mat("grass", (.30,.56,.10), .95, tex="asphalt", ts=.2), sand=mat("sand", (.95,.88,.75), .95, tex="sand", ts=.05),
+ white=mat("white", (.88,.89,.90), .28), red=mat("red", (.72,.025,.055), .32, em=.55, ecol=(.8,.03,.06)),
+ plinth=mat("plinth", (.075,.078,.082), .35), dark=mat("dark", (.05,.055,.06), .4), mesh=mat("mesh", (.09,.095,.10), .5),
+ gblock=mat("gblock", (1,1,1), .14, tex="glassblock", ts=.27, bump="glassblock_h", bs=.35, etex="glassblock_e", em=7.5),
+ dayak=None, winglass=mat("winglass", (.05,.065,.08), .08, em=.22, spec=.8), winlit=mat("winlit", (.25,.18,.10), .2, em=3.5, ealways=.35),
+ glass=glass_mat("glass", (.74,.84,.86), .10), interior=mat("interior", (.86,.85,.83), .5, em=.55, ealways=.12, ecol=(1,.88,.72)),
+ floor=mat("floor", (.62,.60,.57), .12), lamp=mat("lamp", (1,1,1), .5, em=16, ealways=5, ecol=(1,.9,.75)),
+ signs=mat("signs", (1,1,1), .5, tex="signs", etex="signs", em=.9), bark=mat("bark", (.16,.10,.065), .9),
+ leaf=mat("leaf", (1,1,1), .6, vcol=True), carpaint=mat("carpaint", rough=.28, objcol=True, coat=1), carglass=mat("carglass", (.015,.02,.025), .04, spec=.9),
+ tyre=mat("tyre", (.02,.02,.02), .8), rim=mat("rim", (.6,.6,.62), .3, metal=.9), tail=mat("tail", (.5,.01,.01), .3, em=7, ealways=.8, ecol=(1,.04,.02)),
+ head=mat("head", (.9,.9,.9), .15, em=14, ealways=.8, ecol=(1,.92,.78)), cloth=mat("cloth", rough=.8, objcol=True), skin=mat("skin", (.42,.24,.15), .6),
+ pants=mat("pants", (.04,.05,.09), .8), tank=mat("tank", (.85,.45,.06), .5), tankr=mat("tankr", (.50,.06,.05), .5), green=mat("green", (.04,.34,.24), .5), soil=mat("soil", (.16,.20,.07), .95),
+ redm=mat("redm", (.45,.06,.05), .5), wallo=mat("wallo", (.86,.40,.035), .55), lace0=mat("lace0", (.42,.44,.46), .6), pool=mat("pool", (.03,.42,.62), .25), gpark=mat("gpark", (1,1,1), .5, tex="gpark", etex="gpark", em=.5))
+def logo_mat():
+    s = M("logo"); t = s.tex("logo"); b = s.n("ShaderNodeBsdfPrincipled"); s.l(t.outputs[0], b.inputs['Base Color']); s.l(t.outputs[0], b.inputs['Emission Color'])
+    s.l(s.math('ADD', s.math('MULTIPLY', s.night(), 3.2), .12), b.inputs['Emission Strength'])
+    tr = s.n("ShaderNodeBsdfTransparent"); m = s.n("ShaderNodeMixShader"); s.l(t.outputs[1], m.inputs[0]); s.l(tr.outputs[0], m.inputs[1]); s.l(b.outputs[0], m.inputs[2]); return s.finish(m.outputs[0], False)
+MT['logo'] = logo_mat()
+def dayak_mat():   # panel putih berlubang motif
+    s = M("dayak"); t = s.tex("dayak", nc=True); b = s.n("ShaderNodeBsdfPrincipled"); b.inputs['Base Color'].default_value = (.92,.92,.90,1); b.inputs['Roughness'].default_value = .45
+    b.inputs['Emission Color'].default_value = (1,.86,.66,1); s.l(s.math('MULTIPLY', s.night(), .9), b.inputs['Emission Strength'])
+    tr = s.n("ShaderNodeBsdfTransparent"); m = s.n("ShaderNodeMixShader"); s.l(t.outputs[0], m.inputs[0]); s.l(tr.outputs[0], m.inputs[1]); s.l(b.outputs[0], m.inputs[2]); return s.finish(m.outputs[0], False)
+MT['dayak'] = dayak_mat()
+def sea_mat():
+    s = M("sea"); b = s.n("ShaderNodeBsdfPrincipled"); b.inputs['Base Color'].default_value = (.035,.17,.20,1); b.inputs['Roughness'].default_value = .12
+    g = s.n("ShaderNodeNewGeometry"); nz = s.n("ShaderNodeTexNoise"); nz.inputs['Scale'].default_value = .22; nz.inputs['Detail'].default_value = 5; s.l(g.outputs[0], nz.inputs[0])
+    bp = s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value = .55; bp.inputs['Distance'].default_value = 1.2; s.l(nz.outputs[0], bp.inputs['Height']); s.l(bp.outputs[0], b.inputs['Normal'])
+    return s.finish(b.outputs[0])
+MT['sea'] = sea_mat()
+
+# ================= pembangun mesh =================
+class Batch:
+    def __init__(s): s.d = {}
+    def add(s, m, V, F, UV=None, col=(1,1,1)):
+        d = s.d.setdefault(m, ([], [], [], [])); o = len(d[0]); d[0].extend(V)
+        for i, f in enumerate(F):
+            d[1].append([o+k for k in f]); d[2].extend(UV[i] if UV else [(0,0)]*len(f)); d[3].extend([(*col,1)]*len(f))
+    def quad(s, m, a, b, c, d, uv=None, col=(1,1,1)):
+        if uv is None:
+            w = (Vector(b)-Vector(a)).length; h = (Vector(d)-Vector(a)).length; uv = [(0,0),(w,0),(w,h),(0,h)]
+        s.add(m, [a,b,c,d], [(0,1,2,3)], [uv], col)
+    def box(s, m, x0, x1, y0, y1, z0, z1, col=(1,1,1), top=None, bottom=True):
+        P = [(x0,y0,z0),(x1,y0,z0),(x1,y1,z0),(x0,y1,z0),(x0,y0,z1),(x1,y0,z1),(x1,y1,z1),(x0,y1,z1)]
+        s.quad(m,P[0],P[1],P[5],P[4],None,col); s.quad(m,P[1],P[2],P[6],P[5],None,col); s.quad(m,P[2],P[3],P[7],P[6],None,col); s.quad(m,P[3],P[0],P[4],P[7],None,col)
+        s.quad(top or m,P[4],P[5],P[6],P[7],None,col)
+        if bottom: s.quad(m,P[3],P[2],P[1],P[0],None,col)
+    def obox(s, m, cx, cy, w, d, z0, z1, a=0, col=(1,1,1), top=None):
+        c, q = math.cos(a), math.sin(a); f = lambda x, y, z: (cx+x*c-y*q, cy+x*q+y*c, z); X, Y = w/2, d/2
+        p = [f(-X,-Y,z0),f(X,-Y,z0),f(X,Y,z0),f(-X,Y,z0)]; t = [f(-X,-Y,z1),f(X,-Y,z1),f(X,Y,z1),f(-X,Y,z1)]
+        for i in range(4): s.quad(m, p[i], p[(i+1)%4], t[(i+1)%4], t[i], None, col)
+        s.quad(top or m, *t, None, (1,1,1) if top else col)
+    def hip(s, cx, cy, w, d, z, h, a, col, ov=.7):
+        c, q = math.cos(a), math.sin(a); f = lambda x, y, z: (cx+x*c-y*q, cy+x*q+y*c, z); X, Y = w/2+ov, d/2+ov; r = max(X-Y, 0)
+        A,B,C,D = f(-X,-Y,z),f(X,-Y,z),f(X,Y,z),f(-X,Y,z); E,G = f(-r,0,z+h),f(r,0,z+h); sl = math.hypot(Y,h)
+        s.add("roof",[A,B,C,D,E,G],[(0,1,5,4),(2,3,4,5),(1,2,5),(3,0,4)],[[(0,0),(2*X,0),(X+r,sl),(X-r,sl)]]*2+[[(0,0),(2*Y,0),(Y,sl)]]*2,col)
+    def cyl(s, m, cx, cy, r0, r1, z0, z1, n=10, col=(1,1,1), cap=True):
+        V = [(cx+r0*math.cos(i*2*math.pi/n), cy+r0*math.sin(i*2*math.pi/n), z0) for i in range(n)]+[(cx+r1*math.cos(i*2*math.pi/n), cy+r1*math.sin(i*2*math.pi/n), z1) for i in range(n)]
+        F = [(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]
+        if cap: F.append(tuple(range(n, 2*n)))
+        s.add(m, V, F, None, col)
+    def build(s, name, link=True, smooth=()):
+        ms = list(s.d); V=[]; F=[]; U=[]; C=[]; I=[]; 
+        for k, m in enumerate(ms):
+            d = s.d[m]; o = len(V); V += d[0]; F += [[o+i for i in f] for f in d[1]]; U += d[2]; C += d[3]; I += [k]*len(d[1])
+        me = bpy.data.meshes.new(name); me.from_pydata(V, [], F)
+        me.uv_layers.new(name="UVMap").data.foreach_set("uv", np.array(U, 'f').ravel())
+        me.color_attributes.new("Col", 'FLOAT_COLOR', 'CORNER').data.foreach_set("color", np.array(C, 'f').ravel())
+        for m in ms: me.materials.append(MT[m])
+        me.polygons.foreach_set("material_index", I)
+        if smooth: me.polygons.foreach_set("use_smooth", [ms[i] in smooth for i in I])
+        me.update()
+        ob = bpy.data.objects.new(name, me)
+        if link: COL.objects.link(ob)
+        return ob
+def inst(src, loc, rot=0, scale=1, color=None):
+    o = bpy.data.objects.new(src.name+"_i", src.data); o.location = loc; o.rotation_euler = (0,0,rot); o.scale = (scale,)*3 if isinstance(scale,(int,float)) else scale
+    if color: o.color = (*color, 1)
+    COL.objects.link(o); return o
+
+# ================= aset =================
+def car(kind):
+    b = Batch(); L, Wd, H = dict(suv=(4.05,1.72,1.64), mpv=(4.3,1.68,1.66), hatch=(3.7,1.66,1.5), pickup=(4.3,1.67,1.86))[kind]; h = L/2
+    zs = {'suv':1.0,'mpv':.97,'hatch':.92,'pickup':1.0}[kind]; gc = .24 if kind=='suv' else .18
+    def loft(m, st):
+        V=[]; n=len(st[0][1])
+        for x, ring in st: V += [(x, y, z) for y, z in ring]
+        F=[(i*n+j, i*n+(j+1)%n, (i+1)*n+(j+1)%n, (i+1)*n+j) for i in range(len(st)-1) for j in range(n)]+[tuple(range(n)), tuple(range(len(V)-1, len(V)-n-1, -1))]
+        b.add(m, V, F)
+    def ring(w, z0, z1, r=.13): return [(-w*.95,z0),(-w,z0+.12),(-w,z1-r),(-w*.93,z1),(w*.93,z1),(w,z1-r),(w,z0+.12),(w*.95,z0)]
+    w = Wd/2; nose = .82 if kind=='pickup' else zs-.09
+    if kind == 'pickup':
+        loft('carpaint', [(-h,ring(w,.45,1.12,.05)),(.35,ring(w,.45,1.12,.05))])
+        b.box('dark', -h+.06,.30,-w+.06,w-.06,1.0,1.122)
+        loft('carpaint', [(.45,ring(w,gc,1.05)),(1.5,ring(w,gc,1.03)),(h-.12,ring(w*.98,gc,.98)),(h,ring(w*.9,.32,.86))]); x = [.45,.5,1.35,1.98]
+    else:
+        loft('carpaint', [(-h,ring(w*.86,.42,zs-.14)),(-h+.1,ring(w*.96,.3,zs)),(-h+.5,ring(w,gc,zs+.02)),(.6,ring(w,gc,zs)),(1.0,ring(w,gc,zs-.01)),(h-.4,ring(w*.98,gc,nose)),(h-.1,ring(w*.92,.28,nose-.10)),(h,ring(w*.8,.36,nose-.25))])
+        x = [-h+.12,-h+.5,.35,1.08] if kind!='mpv' else [-h+.1,-h+.42,.55,1.25]
+    # kabin: kaca + atap
+    zc = H-.09
+    g = lambda wb, wt, zt: [(-wb,zs-.02),(-wt,zt),(wt,zt),(wb,zs-.02)]
+    loft('carglass', [(x[0],[(-w*.88,zs-.02),(-w*.86,zs),(w*.86,zs),(w*.88,zs-.02)]),(x[1],g(w*.93,w*.76,zc)),(x[2],g(w*.93,w*.76,zc)),(x[3],[(-w*.9,zs-.02),(-w*.88,zs),(w*.88,zs),(w*.9,zs-.02)])])
+    loft('carpaint', [(x[1]-.10,[(-w*.74,zc-.05),(-w*.70,zc),(w*.70,zc),(w*.74,zc-.05)]),(x[1]+.12,[(-w*.79,zc-.05),(-w*.70,H),(w*.70,H),(w*.79,zc-.05)]),(x[2]-.1,[(-w*.79,zc-.05),(-w*.70,H),(w*.70,H),(w*.79,zc-.05)]),(x[2]+.08,[(-w*.74,zc-.06),(-w*.68,zc),(w*.68,zc),(w*.74,zc-.06)])])
+    for sy in (-1,1):   # pilar
+        for px in ([x[1]+.35, (x[1]+x[2])/2, x[2]-.02] if kind!='pickup' else [x[1]+.1]):
+            a=(px-.05,sy*w*.945,zs-.02); c=(px-.05,sy*w*.785,zc-.03); b.add('carpaint' if px<x[1]+.4 else 'black',[a,(px+.07,a[1],a[2]),(px+.05,c[1],c[2]),c],[(0,1,2,3)])
+    b.box('black', -h+.3,h-.3,-w*1.005,w*1.005,gc-.02,gc+.11)
+    for wx in (-h+.78, h-.80):      # roda
+        for sy in (-1,1):
+            for m, r, y0, y1 in (('black',.40,w*.7,w*1.012),('tyre',.335,w*.7,w*1.03),('rim',.215,w*.7,w*1.04)):
+                n=18; V=[(wx+r*math.cos(i*2*math.pi/n),sy*yy,.335+r*math.sin(i*2*math.pi/n)) for yy in (y0,y1) for i in range(n)]
+                b.add(m,V,[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[tuple(range(n,2*n))])
+    zf = nose-.20
+    for sy in (-1,1):
+        b.box('head', h-.17,h-.035,*sorted((sy*w*.52,sy*w*.87)),zf-.02,zf+.10); b.box('tail', -h-.015,-h+.12,*sorted((sy*w*.60,sy*w*.89)),zs-.36,zs-.12)
+        b.box('black', x[3]-.30,x[3]-.12,*sorted((sy*w*.98,sy*w*1.12)),zs,zs+.15)
+    b.box('black', h-.1,h+.012,-w*.5,w*.5,.40,zf+.05); b.box('rim', h,h+.02,-.12,.12,zf-.06,zf+.03)
+    b.box('white', h,h+.02,-.24,.24,.34,.45); b.box('white', -h-.02,-h,-.24,.24,.55,.67)
+    return b.build("car_"+kind, False)
+CARS = {k: car(k) for k in ('suv','mpv','hatch','pickup')}
+PAINT = [(.86,.87,.88)]*5+[(.55,.56,.58)]*3+[(.03,.03,.035)]*3+[(.55,.02,.03)]*2+[(.03,.09,.25),(.85,.50,.02),(.18,.19,.21),(.30,.10,.03)]
+def put_car(x, y, a, z=0, kind=None, col=None):
+    return inst(CARS[kind or rnd.choice(['suv','mpv','mpv','hatch','pickup'])], (x,y,z), a, 1, col or rnd.choice(PAINT))
+
+def person_b(b, x=0, y=0, z=0, sit=False):
+    if not sit:
+        for s in (-.09,.09): b.cyl('pants', x, y+s, .075, .09, z, z+.85, 7)
+    b.cyl('cloth', x, y, .15, .20, z+(.8 if not sit else .72), z+1.42, 9); b.cyl('cloth', x, y, .20, .07, z+1.42, z+1.5, 9)
+    b.cyl('skin', x, y, .09, .11, z+1.5, z+1.62, 8); b.cyl('black', x, y, .12, .05, z+1.62, z+1.74, 8)
+    for s in (-.24,.24): b.box('cloth', x-.05,x+.05,y+s-.045,y+s+.045,z+.9,z+1.42)
+b = Batch(); person_b(b); PERSON = b.build("person", False)
+b = Batch(); person_b(b, -.1, 0, .05, True); b.cyl('cloth',-.1,0,.15,.13,1.55,1.86,10)
+b.box('carpaint',-.75,-.1,-.13,.13,.5,.78); b.box('black',-.62,.12,-.12,.12,.78,.86); b.box('carpaint',.38,.55,-.17,.17,.35,1.0); b.box('dark',-.1,.45,-.1,.1,.3,.42)
+b.box('black',.38,.46,-.34,.34,1.0,1.05); b.box('head',.55,.58,-.08,.08,.8,.92); b.box('tail',-.8,-.74,-.09,.09,.62,.73)
+for s in (-.15,.15): b.box('pants',-.05,.32,s-.07,s+.07,.42,.82)
+for wx in (-.6,.62):
+    n=14; b.add('tyre',[(wx+.28*math.cos(i*2*math.pi/n),y,.28+.28*math.sin(i*2*math.pi/n)) for y in (-.05,.05) for i in range(n)],[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[tuple(range(n)),tuple(range(n,2*n))])
+MOTOR = b.build("motor", False)
+
+def tree(seed, h, r, cols, n=2600):
+    g = np.random.default_rng(seed); b = Batch(); b.cyl('bark',0,0,.22,.13,0,h*.62,7)
+    cl = [(g.normal(0,r*.42),g.normal(0,r*.42),h*.72+g.normal(0,h*.09),r*g.uniform(.42,.68)) for _ in range(9)]
+    for c in cl:
+        for _ in range(3): pass
+        b.add('bark',[(-.05,0,h*.45),(.05,0,h*.45),(c[0],c[1],c[2])],[(0,1,2)])
+    for i in range(n):
+        c = cl[i%9]; d = g.normal(size=3); d /= np.linalg.norm(d); d[2] = abs(d[2])*.9 if g.random()<.75 else d[2]*.5; p = np.array(c[:3])+d*c[3]*g.uniform(.75,1.05)*np.array([1,1,.72])
+        nn = d+g.normal(0,.45,3); nn/=np.linalg.norm(nn); t = np.cross(nn,[.3,.2,1]); t/=np.linalg.norm(t); q=np.cross(nn,t); s=g.uniform(.10,.21)*r/1.9
+        col = np.array(cols[g.integers(len(cols))])*g.uniform(.7,1.25)*(.62+.38*(d[2]*.5+.5))
+        b.add('leaf',[tuple(p-t*s),tuple(p-q*s*.62),tuple(p+t*s),tuple(p+q*s*.62)],[(0,1,2,3)],None,tuple(col))
+    return b.build(f"tree{seed}", False)
+GR = [(.07,.19,.03),(.10,.25,.04),(.15,.29,.05)]
+TREES = [tree(1,7,2.6,GR),tree(2,6,2.2,GR),tree(3,8.5,3.1,GR,3200),tree(4,6,2.3,[(.80,.52,.04),(.85,.62,.08),(.6,.5,.05)])]
+def palm(seed):
+    g = random.Random(seed); b = Batch(); h = 8+g.random()*3; lean = g.uniform(.4,1.3)
+    for i in range(6): z0,z1=h*i/6,h*(i+1)/6; b.cyl('bark',lean*(i/6)**2,0,.17,.15,z0,z1,7,cap=False)
+    for k in range(17):
+        a = k*2.4; L = g.uniform(2.6,3.5); up = g.uniform(-.1,.95); P=[]
+        for i in range(8): s=i/7; P.append((lean+math.cos(a)*L*s*(1-.15*s), math.sin(a)*L*s*(1-.15*s), h+up*L*s*.9-1.9*s*s*L*.55))
+        for i in range(7):
+            w=.42*math.sin(math.pi*(i/7*.85+.12)); w2=.42*math.sin(math.pi*((i+1)/7*.85+.12)); nx,ny=-math.sin(a),math.cos(a)
+            for sg in (-1,1):
+                A,B_=P[i],P[i+1]; b.add('leaf',[A,B_,(B_[0]+sg*nx*w2,B_[1]+sg*ny*w2,B_[2]-w2*.55),(A[0]+sg*nx*w,A[1]+sg*ny*w,A[2]-w*.55)],[(0,1,2,3)],None,(.09+.05*g.random(),.23,.04))
+    return b.build(f"palm{seed}", False)
+PALMS = [palm(i) for i in range(3)]
+
+# ================= medan (peta asli) =================
+CITY = json.load(open(HERE+"/city.json")); BL = CITY['b']; SH = np.array(CITY['shore'], float)
+def shore(x): return float(np.interp(x, SH[:,0], SH[:,1]))
+def hgt(x, y):   # perbukitan Balikpapan di belakang
+    t = min(max((y-150)/420, 0), 1); t = t*t*(3-2*t)
+    return t*(26+17*math.sin(x*.011+1)+13*math.sin(y*.015+x*.006)+8*math.sin(x*.027-y*.01))
+W = Batch()
+xs = np.concatenate([np.linspace(-1100,-300,33)[:-1],np.arange(-300,300,5.),np.linspace(300,1100,33)]); nx=len(xs); fy=np.concatenate([np.linspace(0,1,6)[:-1],np.linspace(1,2,44)]); ny=len(fy)
+V=[]
+for t_ in fy:
+    for x in xs: y=shore(x)+(100-shore(x))*t_ if t_<=1 else 100+(t_-1)*1250; V.append((x,y,hgt(x,y)-.12))
+W.add('ground',V,[(j*nx+i,j*nx+i+1,(j+1)*nx+i+1,(j+1)*nx+i) for j in range(ny-1) for i in range(nx-1)])
+W.quad('sea',(-4000,-4000,-1.6),(4000,-4000,-1.6),(4000,60,-1.6),(-4000,60,-1.6))
+for i in range(nx-1):    # turap tepi laut
+    a,c=(xs[i],shore(xs[i])),(xs[i+1],shore(xs[i+1])); W.quad('concrete',(*a,-2),(*c,-2),(*c,.75),(*a,.75)); W.quad('concrete',(*a,.75),(*c,.75),(c[0],c[1]+.5,.75),(a[0],a[1]+.5,.75)); W.quad('concrete',(c[0],c[1]+.5,-.2),(a[0],a[1]+.5,-.2),(a[0],a[1]+.5,.75),(c[0],c[1]+.5,.75))
+# Jl. Jenderal Sudirman: dua jalur dipisah median bertanaman
+MY0,MY1,N1,S1 = -1.7,.3,7.0,-8.6
+W.quad('asphalt',(-620,S1,0),(620,S1,0),(620,N1,0),(-620,N1,0))
+for x in range(-450,450,6):
+    for y in (3.6,-5.1): W.quad('paint',(x,y-.07,.012),(x+3,y-.07,.012),(x+3,y+.07,.012),(x,y+.07,.012))
+for y in (N1-.35,MY1+.35,MY0-.35,S1+.35): W.quad('paint',(-620,y-.06,.012),(620,y-.06,.012),(620,y+.06,.012),(-620,y+.06,.012))
+OPEN=[(-7,12),(-126,-119),(104,112)]   # pintu masuk & bukaan median
+CROSS=(34,-41,100)
+def closed(x,med): return not any(a<x<c for a,c in (OPEN[1:] if med else OPEN)) and not (med and any(c-.6<x<c+4 for c in CROSS))
+for i in range(-420,420):
+    x=i*1.2; m='white' if i%2 else 'black'
+    if closed(x,False): W.box(m,x,x+1.2,N1,N1+.3,0,.24,bottom=False)
+    W.box(m,x,x+1.2,S1-.3,S1,0,.24,bottom=False)
+    if closed(x,True): W.box(m,x,x+1.2,MY0,MY0+.25,0,.32,bottom=False); W.box(m,x,x+1.2,MY1-.25,MY1,0,.32,bottom=False); W.quad('soil',(x,MY0+.25,.26),(x+1.2,MY0+.25,.26),(x+1.2,MY1-.25,.26),(x,MY1-.25,.26))
+W.box('paving',-620,620,N1+.3,10.5,0,.18,bottom=False); W.box('paving',-620,620,-14.2,S1-.3,0,.18,bottom=False)
+for yy in (8.8,-10.4): W.quad('yellow',(-620,yy-.17,.187),(620,yy-.17,.187),(620,yy+.17,.187),(-620,yy+.17,.187))
+for cx in CROSS:
+    for k in range(10): y=S1+.5+k*1.5; W.quad('paint',(cx,y,.014),(cx+3.4,y,.014),(cx+3.4,y+.75,.014),(cx,y+.75,.014))
+for r in CITY['r']:      # jalan-jalan kecil
+    P=r['p']; w=r['w']/2
+    for a,c in zip(P,P[1:]):
+        L_=math.dist(a,c)
+        if L_<.05: continue
+        n=(-(c[1]-a[1])/L_*w,(c[0]-a[0])/L_*w); za,zc=hgt(*a)+.02,hgt(*c)+.02
+        if a[1]>150: za+=.45; zc+=.45
+        W.quad('asphalt',(a[0]-n[0],a[1]-n[1],za),(c[0]-n[0],c[1]-n[1],zc),(c[0]+n[0],c[1]+n[1],zc),(a[0]+n[0],a[1]+n[1],za))
+W.build('medan')
+# ================= DEALER =================
+G = Batch()
+G.quad('yard',(-40,10.4,.19),(38,10.4,.19),(38,66,.19),(-40,66,.19)); G.quad('yard',(-7,7,.20),(12,7,.20),(12,10.5,.20),(-7,10.5,.20))
+# sayap utama
+X0,X1,Y0,Y1 = -20,15,23,63
+G.box('plinth',X0,X1,Y0,Y1,0,.9); G.quad('floor',(X0,Y0,.92),(X1,Y0,.92),(X1,Y0+14,.92),(X0,Y0+14,.92))
+G.box('interior',X0,X1,Y0+14,Y1,.9,14.6)                       # dinding dalam
+G.box('interior',X0,X1,Y0+.1,Y0+14,6.3,8.5); G.quad('interior',(X0,Y0,14.55),(X0,Y0+14,14.55),(X1,Y0+14,14.55),(X1,Y0,14.55))
+G.box('white',X0,X0+.5,Y0,Y1,.9,14.6)
+G.box('white',X0-.35,X1+.2,Y0-.9,Y0+.2,5.85,6.2); G.box('red',X0-.25,X1+.1,Y0-.75,Y0+.2,6.2,8.35); G.box('white',X0-.4,X1+.2,Y0-1.05,Y0+.2,8.35,8.75)
+for z0,z1 in ((.9,5.85),(8.75,14.4)):
+    G.quad('glass',(X0+.4,Y0,z0),(X1,Y0,z0),(X1,Y0,z1),(X0+.4,Y0,z1))
+    n=24
+    for i in range(n+1): x=X0+.4+(X1-X0-.4)*i/n; G.box('white' if i%6==0 else 'rim',x-.035,x+.035,Y0-.02,Y0+.28,z0,z1)
+    for i in range(7):
+        for j in range(3): x=X0+3+i*4.6; y=Y0+2.5+j*4; zt=z1-.03 if z0>5 else 6.28; G.quad('lamp',(x-.28,y-.28,zt),(x-.28,y+.28,zt),(x+.28,y+.28,zt),(x+.28,y-.28,zt))
+G.box('white',X0-.5,X1+.4,Y0-1.5,Y1+.4,14.4,18.2,top='concrete')   # fasia putih tebal
+for a in ((X0-.5,X1+.4,Y0-1.5,Y0-1.1),(X0-.5,X1+.4,Y1,Y1+.4),(X0-.5,X0-.1,Y0-1.1,Y1),(X1,X1+.4,Y0+8,Y1)): G.box('white',*a,18.2,19.25)
+for y in (30,38,46,54): G.quad('paint',(X0+1,y+3.1,18.215),(X1-1,y+3.1,18.215),(X1-1,y+3.2,18.215),(X0+1,y+3.2,18.215))
+for i in range(12):
+    for y in (28.0,36.0,44.0,52.0): x=X0+1.2+i*2.85; G.quad('paint',(x-.05,y-2.5,18.216),(x+.05,y-2.5,18.216),(x+.05,y+2.6,18.216),(x-.05,y+2.6,18.216))
+# papan nama
+G.quad('logo',(-19.2,Y0-.78,6.32),(-9.6,Y0-.78,6.32),(-9.6,Y0-.78,8.24),(-19.2,Y0-.78,8.24),[(.012,.0),(1,.0),(1,1),(.012,1)])
+G.quad('logo',(-6.2,Y0-1.53,15.1),(6.2,Y0-1.53,15.1),(6.2,Y0-1.53,17.55),(-6.2,Y0-1.53,17.55),[(.012,.0),(1,.0),(1,1),(.012,1)]) if False else None
+# kanopi
+G.box('white',1.5,14.6,11.5,Y0,6.1,7.35); G.box('white',12.3,13.7,12.2,13.6,.2,6.1); G.quad('mesh',(1.8,11.8,6.09),(1.8,Y0,6.09),(14.3,Y0,6.09),(14.3,11.8,6.09))
+for i in range(5):
+    for j in range(4): x,y=3+i*2.5,13+j*2.6; G.quad('lamp',(x-.16,y-.16,6.08),(x-.16,y+.16,6.08),(x+.16,y+.16,6.08),(x+.16,y-.16,6.08))
+for i in range(4): G.box('floor',-1,13,Y0-1.6+i*.4,Y0+.1,.19,.36+i*.18)
+# kotak glass block (sudut membulat)
+def rbox(m,x0,x1,y0,y1,z0,z1,r,flip=False):
+    P=[]
+    for cx,cy,a0 in ((x1-r,y0+r,-90),(x1-r,y1-r,0),(x0+r,y1-r,90),(x0+r,y0+r,180)):
+        for k in range(9): a=math.radians(a0+k*11.25); P.append((cx+r*math.cos(a),cy+r*math.sin(a)))
+    s=0; n=len(P)
+    for i in range(n):
+        p,q=P[i],P[(i+1)%n]; d=math.dist(p,q); G.quad(m,(*p,z0),(*q,z0),(*q,z1),(*p,z1),[(s,z0),(s+d,z0),(s+d,z1),(s,z1)]); s+=d
+    G.add('concrete',[(*p,z1) for p in P],[tuple(range(n))])
+BX0,BX1,BY0,BY1 = 15,32,13,33
+G.box('plinth',BX0+.3,BX1-.3,BY0+.3,BY1,0,3.0); G.box('white',BX0-.3,BX1+.5,BY0-.5,BY1+.2,3.0,3.4)
+rbox('gblock',BX0,BX1,BY0,BY1,3.4,21.4,1.3); G.box('white',BX0+1,BX1-1,BY0+1,BY1-1,21.4,21.7,top='concrete')
+wx0,wx1,wz1=17.6,24.4,11.2
+for a in ((wx0-.55,wx0,3.4,wz1),(wx1,wx1+.55,3.4,wz1),(wx0-.55,wx1+.55,wz1,wz1+.55)): G.box('red',a[0],a[1],BY0-.55,BY0+.1,a[2],a[3])
+G.box('interior',wx0,wx1,BY0-.08,BY0-.03,3.4,wz1); G.quad('glass',(wx0,BY0-.25,3.4),(wx1,BY0-.25,3.4),(wx1,BY0-.25,wz1),(wx0,BY0-.25,wz1))
+G.quad('winglass',(wx0,BY0-.09,3.4),(wx1,BY0-.09,3.4),(wx1,BY0-.09,wz1),(wx0,BY0-.09,wz1))
+for x in (19.86,22.13): G.box('white',x-.07,x+.07,BY0-.36,BY0-.1,3.4,wz1)
+for i in range(3): G.quad('lamp',(18.5+i*2.27,BY0-.10,9.7),(19.0+i*2.27,BY0-.10,9.7),(19.0+i*2.27,BY0-.10,9.95),(18.5+i*2.27,BY0-.10,9.95))
+# blok Dayak: rangka putih, kawat gelap, panel ukir (sisi jalan & sisi halaman)
+DX0,DX1,DY0,DY1 = -33,-20.6,11.5,24
+G.box('concrete',DX0,DX1,DY0+.5,DY1+38,.19,.5); G.box('dark',DX0+.8,DX1-.9,DY0+.9,DY1+38,3.6,16.8,top='concrete'); G.box('white',DX0,DX1,DY0,DY1+38,3.0,3.7); G.box('white',DX0,DX1,DY0,DY1+38,16.6,17.4,top='concrete')
+for z in (7.9,12.3): G.box('white',DX0+.4,DX1-.4,DY0+.4,DY1+38,z,z+.25)
+for x,y in ((DX0,DY0),(DX1-.6,DY0),(DX1-.6,DY1-1.4),(DX0,DY1+37),(DX0,DY1)): G.box('white',x-.04,x+.64,y-.04,y+.64,.2,17.45)
+for i in range(5):    # garis rangka hitam
+    y=DY0+.6+i*2.6; G.box('black',DX1-.32,DX1-.24,y,y+.08,3.7,16.6); x=DX0+.6+i*2.75; G.box('black',x,x+.08,DY0+.24,DY0+.32,3.7,16.6)
+def dy(p0,p1,z0=3.9,z1=16.4): G.quad('dayak',(*p0,z0),(*p1,z0),(*p1,z1),(*p0,z1),[(0,0),(1,0),(1,1),(0,1)])
+for y in (12.6,16.4,20.2): dy((DX1+.06,y),(DX1+.06,y+2.7)) if y<20 else dy((DX1+.06,19.6),(DX1+.06,22.3)) 
+for x in (-32.0,-28.1,-24.2): dy((x,DY0-.08),(x+2.8,DY0-.08))
+G.box('white',-33,-7.5,10.3,10.55,.19,.8); G.box('white',12.6,33,10.3,10.55,.19,.8)
+for x in (-31,-27,-23,-19,-15,-11,15,19,23,27,31):
+    for k in range(5): a=k*1.3; G.add('leaf',[(x+.9*math.cos(a)-.3,11+.35*math.sin(a),.2),(x+.9*math.cos(a)+.3,11+.35*math.sin(a),.2),(x+1.1*math.cos(a),11+.5*math.sin(a),1.0)],[(0,1,2)],None,(.08,.22,.04))
+G.build("dealer")
+for x,y,a,k,c in ((-13,19,-.9,'suv',(.85,.50,.02)),(-9.2,19.2,-.9,'mpv',(.86,.87,.88)),(-5.4,19.4,-.9,'suv',(.55,.02,.03)),(-16,14,.0,'hatch',(.86,.87,.88))): put_car(x,y,a,.2,k,c)
+for i in range(6): put_car(X0+4+i*5.2,Y0+5.5,-.7,.93,['suv','mpv','hatch'][i%3],[(.85,.50,.02),(.86,.87,.88),(.55,.02,.03),(.03,.09,.25)][i%4])
+for i in range(5): put_car(X0+5+i*6,Y0+4.5,-1.2,8.6,['mpv','suv'][i%2],PAINT[(i*5)%len(PAINT)])
+for y in (28,36,44,52):    # stok unit di roof top
+    for i in range(11):
+        put_car(X0+2.6+i*2.85,y,math.pi/2*(-1),18.22)
+for p in ((-3,15.5),(-2.2,16),(4,20.5),(5,20.9),(10,19),(-12,22),(8.2,21),(-17.5,20.5),(0,12.5)): inst(PERSON,(*p,.2),rnd.random()*6,1,rnd.choice([(.7,.03,.05),(.85,.85,.85),(.04,.08,.25)]))
+
+# ================= tetangga asli =================
+# Letak & ukuran tapak: peta. Gedung Klandasan, ruko balkon biru + gedung abu-abu, Holland Bakery, De Cafe: meniru foto.
+SG = {n:i for i,n in enumerate(json.load(open(TEX+"signs.json")))}; NSG=len(SG)
+R_ = Batch(); PAL=[(.86,.82,.72),(.88,.87,.83),(.76,.80,.78),(.84,.72,.60),(.78,.80,.84),(.86,.80,.62),(.70,.70,.68),(.80,.66,.58)]
+ORG,CRM=(.86,.40,.035),(.90,.80,.58)
+def sign(x0,x1,y,z0,z1,name,sg=1,b=R_):
+    i=SG[name]; v1=1-i/NSG; v0=v1-1/NSG; a,c=(x0,x1) if sg>0 else (x1,x0); e=-.06*sg
+    b.box('dark',x0-.06,x1+.06,*sorted((y,y+.25*sg)),z0-.06,z1+.06); b.quad('signs',(a,y+e,z0),(c,y+e,z0),(c,y+e,z1),(a,y+e,z1),[(0,v0),(1,v0),(1,v1),(0,v1)])
+def ruko(x0,w,front,sg,d,fl,c,name=None,balc=None,tanks=True,g=4.2,signh=1.1):
+    """satu petak ruko; sg=1 sisi utara (menghadap jalan ke selatan), -1 sisi selatan"""
+    h=3.4; H=.2+g+(fl-1)*h; y0,y1=(front,front+d) if sg>0 else (front-d,front); f=lambda o: front-sg*o
+    by=lambda m,a,b_,o0,o1,z0,z1,col=(1,1,1): R_.box(m,a,b_,*sorted((f(o0),f(o1))),z0,z1,col)
+    R_.box('wall',x0,x0+w,y0,y1,.18,H,col=c,top='concrete')
+    for a in ((x0,x0+.2,y0,y1),(x0+w-.2,x0+w,y0,y1),(x0,x0+w,y0,y0+.2),(x0,x0+w,y1-.2,y1)): R_.box('wall',*a,H,H+.95,c)
+    lit=rnd.random()<.5; by('winlit' if lit else 'winglass',x0+.4,x0+w-.4,0,.05,.35,3.0)
+    n=max(2,round(w/2)); 
+    for k in range(n+1): xx=x0+.4+(w-.8)*k/n; by('white',xx-.05,xx+.05,0,.12,.3,3.1)
+    if name: sign(x0+.3,x0+w-.3,f(.45),3.25,3.25+signh,name,sg)
+    q=[(x0+.1,f(.05),3.15),(x0+w-.1,f(.05),3.15),(x0+w-.1,f(1.7),2.7),(x0+.1,f(1.7),2.7)]; R_.quad('wall',*q,None,rnd.choice([(.55,.06,.06),(.08,.2,.42),(.55,.5,.42),(.3,.32,.34)]))
+    for l in range(1,fl):
+        z=.2+g+(l-1)*h
+        for k in range(n):
+            cx=x0+w*(k+.5)/n; ww=w/n*.34; by('white',cx-ww-.09,cx+ww+.09,0,.10,z+.75,z+2.65); by('winlit' if rnd.random()<.2 else 'winglass',cx-ww,cx+ww,0,.13,z+.85,z+2.55); by('white',cx-.035,cx+.035,0,.16,z+.85,z+2.55)
+        if balc:
+            by('wall',x0,x0+w,0,1.35,z-.18,z+.05,balc); by('wall',x0,x0+w,1.2,1.35,z+.95,z+1.1,balc)
+            for k in range(int(w/.42)+1): xx=x0+k*.42; by('wall',xx,xx+.16,1.2,1.35,z,z+.95,balc)
+        else: by('wall',x0,x0+w,0,.22,z-.2,z+.05,tuple(k*.85 for k in c))
+    for l in range(fl):      # sisi belakang
+        for k in range(max(1,round(w/4))):
+            cx=x0+w*(k+.5)/max(1,round(w/4)); z=1.2+l*3.4
+            by('white',cx-.75,cx+.75,-d-.07,-d+.1,z-.1,z+1.5); by('winglass',cx-.65,cx+.65,-d-.11,-d+.1,z,z+1.4)
+    if tanks: R_.cyl('tank' if rnd.random()<.6 else 'tankr',x0+w*.3,(y0+y1)/2,.6,.6,H+.1,H+1.6,10); R_.box('white',x0+w*.6,x0+w*.6+.9,(y0+y1)/2,(y0+y1)/2+.8,H,H+.7)
+    return H
+def row(b,sg,bays,**k):
+    x0,y0,x1,y1=b; w=(x1-x0)/len(bays); fr=y0 if sg>0 else y1
+    for i,(fl,c,nm,*z) in enumerate(bays): ruko(x0+i*w,w-.02,fr,sg,y1-y0,fl,c,nm,*(z or []),**k)
+USED=set()
+def at(cx,cy):
+    i=min(range(len(BL)),key=lambda i: math.dist(BL[i]['c'],(cx,cy))); USED.add(i); return BL[i]['b']
+GRY,BLU=(.50,.49,.47),(.03,.18,.62)
+# --- seberang dealer (sisi selatan) ---
+row(at(20,-29),-1,[(2,PAL[1],None),(2,PAL[4],'LISA SALON'),(2,(.80,.78,.74),None),(2,PAL[0],None),(2,(.75,.10,.09),'SENTRAL YAMAHA')],tanks=False)
+b=at(51,-25); ruko(b[0],b[2]-b[0],b[3],-1,b[3]-b[1],4,BLU and (.80,.80,.78),None,BLU)
+b=at(61,-30); H=ruko(b[0],b[2]-b[0],b[3],-1,b[3]-b[1],4,GRY,None,(.80,.79,.76)); R_.box('wall',b[0],b[2],b[1],b[1]+9,H,H+7.5,(.62,.61,.59),top='concrete'); R_.box('wall',b[0]+1,b[2]-3,b[1]+9,b[1]+13,H,H+3.4,(.70,.69,.67),top='concrete')
+for cx,cy,fl,c in ((70,-22,2,PAL[1]),(77,-22,3,PAL[3]),(94,-20,2,PAL[5]),(105,-18,1,PAL[2])):
+    b=at(cx,cy); ruko(b[0],b[2]-b[0],b[3],-1,b[3]-b[1],fl,c)
+row(at(-39,-30),-1,[(2,PAL[0],None),(3,PAL[2],None),(2,PAL[3],None),(2,PAL[1],None),(3,PAL[4],None),(2,PAL[5],None),(2,PAL[7],None),(3,PAL[1],None)])
+row(at(-149,-35),-1,[(2,PAL[1],'PASAR BLAURAN'),(2,PAL[1],None),(2,PAL[1],None),(2,PAL[5],None),(2,PAL[5],None)]); row(at(-194,-33),-1,[(2,PAL[(i*3)%8],None) for i in range(7)])
+# blok #701: ruko, gedung hijau toska, De Cafe abu-abu (urutan dari foto lantai 8)
+row(at(133,-39),-1,[(2,PAL[0],'SINARMAS MULTIFINANCE'),(2,(.80,.78,.72),None),(3,(.70,.56,.42),None),(3,(.40,.80,.66),None),(3,(.33,.35,.36),'DE CAFE'),(3,(.33,.35,.36),None),(2,PAL[1],'SAMSUNG SERVICE')])
+# Holland Bakery: muka ungu, sisi krem, menara kincir
+x0,y0,x1,y1=at(170,-38); H=14.5; R_.box('wall',x0,x1,y0,y1,.18,H,(.90,.84,.70),top='concrete'); R_.box('wall',x0-.1,x1+.1,y1,y1+.25,.2,H+.9,(.20,.07,.17))
+for l in range(4):
+    for k in range(6): cx=x0+4.5+k*2.1; R_.box('white',cx-.62,cx+.62,y1+.2,y1+.36,1.2+l*3.5,3.4+l*3.5); R_.box('winlit' if l==0 else 'winglass',cx-.5,cx+.5,y1+.2,y1+.4,1.3+l*3.5,3.3+l*3.5)
+    for k in range(4): cy=y1-4-k*2.4; R_.box('white',x0-.12,x0,cy-.6,cy+.6,1.2+l*3.5,3.4+l*3.5); R_.box('winglass',x0-.16,x0,cy-.48,cy+.48,1.3+l*3.5,3.3+l*3.5)
+R_.box('wall',x0-.4,x0+3.4,y1-3.2,y1+.6,.2,20,(.93,.88,.76)); R_.box('white',x0-.8,x0+3.8,y1-3.6,y1+1,20,20.6); R_.cyl('green',x0+1.5,y1-1.3,1.7,1.0,20.6,24.5,8); R_.cyl('green',x0+1.5,y1-1.3,1.15,.1,24.5,25.8,8); sign(x0-.2,x0+3.2,y1+.7,14.6,15.9,'HOLLAND BAKERY',-1)
+for k in range(4): a=.5+k*math.pi/2; c,s=math.cos(a),math.sin(a); o=(x0+1.5,y1+.75,24.2); q=lambda u,v:(o[0]+c*u-s*v,o[1],o[2]+s*u+c*v); R_.quad('wall',q(.2,-.05),q(3.3,-.05),q(3.3,.6),q(.2,.6),None,(.85,.85,.85))
+for l,t_ in ((13.6,0),): R_.add('roof',[(x0+3.5,y1+.3,H),(x0+9,y1+.3,H),(x0+9,y1-4,H+3.2),(x0+3.5,y1-4,H+3.2)],[(0,1,2,3)],[[(0,0),(5,0),(5,5),(0,5)]],(.70,.16,.08))
+for i,cx in enumerate((191,205,216,226,234,245)): b=at(cx,-36); ruko(b[0],b[2]-b[0]-.05,b[3],-1,b[3]-b[1],(3,2,3,2,2,3)[i],PAL[(i*3+1)%8])
+# --- sisi utara, kiri dealer ---
+x0,y0,x1,y1=at(-48.5,32); row((x0,y0,x1,y1),1,[(2,(.88,.89,.90),'KIMIA FARMA'),(2,(.88,.89,.90),None),(2,(.88,.89,.90),None),(2,(.88,.89,.90),None)],signh=1.6)
+x0,y0,x1,y1=at(-91.5,34.5); BG=(.84,.79,.70); R_.box('wall',x0,x1,y0,y1,.18,9.2,BG,top='concrete')   # City Hotel 7 lantai (fasad: perkiraan)
+tx0,tx1,ty0,ty1=x0+4,x1-4,y0+5,y1-8; R_.box('wall',tx0,tx1,ty0,ty1,9,25.4,BG,top='concrete'); R_.box('wall',tx0-.3,tx1+.3,ty0-.3,ty1+.3,25.4,26.3,(.45,.30,.22),top='concrete'); R_.box('wall',tx0+15,tx0+23,ty0+8,ty0+18,26.3,30,BG,top='concrete')
+for l in range(5):
+    z=9.6+l*3.25
+    for k in range(13):
+        cx=tx0+1.9+k*(tx1-tx0-3.8)/12; m='winlit' if rnd.random()<.3 else 'winglass'
+        for yy,s_ in ((ty0,-1),(ty1,1)): R_.box('white',cx-.85,cx+.85,*sorted((yy,yy+.1*s_)),z,z+2); R_.box(m,cx-.75,cx+.75,*sorted((yy,yy+.14*s_)),z+.1,z+1.9)
+    for k in range(9):
+        cy=ty0+2+k*(ty1-ty0-4)/8; m='winlit' if rnd.random()<.3 else 'winglass'
+        for xx,s_ in ((tx0,-1),(tx1,1)): R_.box('white',*sorted((xx,xx+.1*s_)),cy-.85,cy+.85,z,z+2); R_.box(m,*sorted((xx,xx+.14*s_)),cy-.75,cy+.75,z+.1,z+1.9)
+    R_.box('wall',tx0-.12,tx1+.12,ty0-.12,ty1+.12,z-.5,z-.25,(.45,.30,.22))
+R_.box('winglass',x0+3,x1-3,y0-.06,y0,.6,4.2); R_.box('winglass',x0+3,x1-3,y0-.06,y0,5.3,8.2); R_.box('wall',x0+18,x0+34,y0-6,y0,4.5,5.2,(.45,.30,.22)); 
+for xx in (x0+18.5,x0+33): R_.box('wall',xx,xx+.6,y0-5.8,y0-5.2,.2,4.5,BG)
+for k in range(18): xx=x0+3+k*2.72; R_.box('white',xx-.06,xx+.06,y0-.14,y0,.5,8.2)
+sign(tx1-16,tx1-1,ty0-.35,25.5,28,'CITY HOTEL',1)
+row(at(-139.5,35),1,[(3,(.86,.84,.78),None),(3,(.86,.84,.78),'SUSANA SUPERMARKET'),(3,(.86,.84,.78),None),(3,(.86,.84,.78),None)],signh=1.6)
+b=at(-178,20); row(b,1,[(3,(.90,.90,.88),'PEGADAIAN'),(3,(.90,.90,.88),None),(3,(.90,.90,.88),None),(3,(.90,.90,.88),None)]) if b[3]-b[1]<40 else None
+b=at(-230,47); x0,y0,x1,y1=b; R_.box('wall',x0,x1,y0,y1,.2,26,(.80,.83,.86),top='concrete'); R_.box('wall',x0-.2,x1+.2,y0-.2,y1+.2,26,27,(.05,.16,.42),top='concrete')
+for l in range(7): R_.box('winglass',x0+1,x1-1,y0-.1,y1+.1,1.6+l*3.55,3.5+l*3.55); R_.box('winglass',x0-.1,x1+.1,y0+1,y1-1,1.6+l*3.55,3.5+l*3.55)
+sign(x0+2,x1-2,y0-.3,23.5,26,'BANK BRI',1)
+R_.build("ruko")
+
+# --- Gedung Parkir Klandasan, 8 lantai (dari foto) ---
+P_ = Batch(); gx0,gy0,gx1,gy1=at(61.7,42); gy0=25.2; TH=3.35; Z=lambda l: 5.0+(l-1)*TH
+P_.box('dark',gx0+3,gx1-3,gy0+14,gy1-3,.2,Z(7)-.2)
+for l in range(1,8):
+    z=Z(l); P_.box('concrete',gx0+.3,gx1-.3,gy0+.3,gy1-.3,z-.3,z)
+    if l<7:
+        for a in ((gx0+9,gx1-15,gy0,gy0+.25),(gx0,gx1,gy1-.25,gy1),(gx0,gx0+.25,gy0+6,gy1),(gx1-.25,gx1,gy0+12,gy1)): P_.box('wall',*a,z-.5,z+1.0,CRM)
+        P_.box('wall',gx0+9,gx1-15,gy0-.35,gy0,z-.62,z-.25,ORG); P_.box('redm',gx0+9,gx1-15,gy0-.08,gy0-.02,z+1.35,z+1.42)
+for x in np.arange(gx0+9,gx1-14,6.6):
+    P_.box('wall',x,x+.7,gy0-.1,gy0+.6,.2,Z(7),CRM); P_.box('wall',x-.1,x+.8,gy0-.25,gy0+.5,.2,5,ORG)
+    for y in np.arange(gy0+8,gy1,8): P_.box('concrete',x,x+.6,y,y+.6,.2,Z(7))
+for x in np.arange(gx0+1,gx1,6.6): P_.box('wall',x,x+.7,gy1-.6,gy1+.1,.2,Z(7),CRM)
+for x in (gx0,gx1-.7):
+    for y in np.arange(gy0+6,gy1,6.5): P_.box('wall',x,x+.7,y,y+.7,.2,Z(7),CRM)
+P_.box('wall',gx0,gx0+9,gy0-.6,gy0+6,.2,Z(7)+1.4,ORG,top='concrete')      # sayap panel kuning kiri
+for k in range(1,10): P_.box('dark',gx0-.02,gx0+9.02,gy0-.63,gy0-.6,.2+k*2.8,.25+k*2.8)
+for k in range(1,5): P_.box('dark',gx0+k*1.8,gx0+k*1.8+.05,gy0-.63,gy0-.6,.2,Z(7)+1.4)
+P_.box('wall',gx0+9,gx1-13,gy0+3,gy1-1,Z(7),Z(7)+4.6,(.92,.88,.80),top='concrete'); P_.box('winglass',gx0+10,gx1-14,gy0+2.94,gy0+3,Z(7)+1,Z(7)+3.6); P_.box('wall',gx0+8,gx1-12,gy0+1.6,gy1-.6,Z(7)+4.6,Z(7)+5.5,ORG,top='concrete')
+P_.box('wall',gx0+8.6,gx1-15,gy0-.3,gy0+.1,Z(7)-.5,Z(7)+1.1,ORG)
+# panel putih berukir + pojok oranye + menara silinder kaca
+P_.box('wall',gx1-15,gx1,gy0+.2,gy0+14,.2,Z(7)+3.6,ORG,top='concrete'); P_.box('lace0',gx1-14.8,gx1-8.6,gy0-.15,gy0+.2,6,Z(7)+3.2); P_.quad('dayak',(gx1-14.6,gy0-.2,6.2),(gx1-8.8,gy0-.2,6.2),(gx1-8.8,gy0-.2,Z(7)+3),(gx1-14.6,gy0-.2,Z(7)+3),[(0,0),(1.4,0),(1.4,1.6),(0,1.6)])
+tcx,tcy=gx1-4.6,gy0+2.2; P_.cyl('wallo',tcx,tcy,5,5,.2,Z(7)+6.6,40)
+for l in range(0,8): z=1.0 if l==0 else Z(l)+.95; P_.cyl('winglass',tcx,tcy,5.06,5.06,z,z+(3.0 if l==0 else 1.75),40,cap=False)
+for l in range(6): z=Z(l+1)+.8; P_.box('winglass',gx1-.05,gx1+.06,gy0+7.5,gy0+13,z,z+1.7)
+P_.box('wall',gx0+13,gx1-16,gy0-5,gy0,4.6,5.2,ORG,top='concrete')
+for x in np.arange(gx0+13.4,gx1-16,6.6): P_.box('wall',x,x+.8,gy0-4.8,gy0-4,.2,4.6,ORG)
+sx=gx0+11.5; P_.box('wall',sx-.7,sx+13.7,gy0-5.6,gy0-.4,4.3,10.6,ORG,top='concrete'); P_.quad('gpark',(sx,gy0-5.66,4.9),(sx+13,gy0-5.66,4.9),(sx+13,gy0-5.66,10.1),(sx,gy0-5.66,10.1),[(0,0),(1,0),(1,1),(0,1)])
+for x in (sx-.5,sx+12.6): P_.box('wall',x,x+1,gy0-5.4,gy0-4.4,.2,4.4,ORG)
+P_.quad('yard',(gx0,10.4,.2),(gx1+8,10.4,.2),(gx1+8,gy0+3,.2),(gx0,gy0+3,.2)); P_.box('pool',gx0+3,gx1-4,12.2,12.6,.2,.95)
+for x in np.arange(gx0+5,gx1-6,5.2): P_.box('plinth',x,x+2.6,13.2,15,.2,.8)
+for x in np.arange(gx0+8,gx1-6,10.4): P_.cyl('white',x,11.6,.62,.62,.2,1.2,14)
+P_.build("parkir")
+for l in range(2,7):
+    for i in range(12):
+        if rnd.random()<.6: put_car(gx0+11+i*2.8,gy0+3.2,math.pi/2*rnd.choice((1,-1)),Z(l)+.02)
+BUSH=TREES
+for x in np.arange(gx0+6.3,gx1-6,5.2): inst(TREES[1],(x,14.1,-.9),rnd.random()*6,.34)
+
+# ================= kota menurut tapak asli =================
+C_ = Batch(); RC=[(.62,.13,.06),(.70,.18,.08),(.52,.10,.05),(.55,.24,.14),(.24,.30,.26),(.34,.35,.37),(.42,.40,.38)]
+for i,q in enumerate(BL):
+    x,y=q['c']; w,d,a=q['w'],q['d'],q['a']
+    if i in USED or (-34<x<32.4 and 10<y<68) or (abs(x)>380+max(y,0)*.6): continue
+    z=hgt(x,y)-.2; big=q['area']>260; fl=q['fl'] or (rnd.choice((2,2,3)) if big else rnd.choice((1,1,2,2,2,3) if y>0 else (1,2,2,3))); h=.6+fl*3.1; c=rnd.choice(PAL)
+    P=q['p']; ar=sum(P[k][0]*P[(k+1)%len(P)][1]-P[(k+1)%len(P)][0]*P[k][1] for k in range(len(P))); P=P if ar>0 else P[::-1]
+    for k in range(len(P)): A,B_=P[k],P[(k+1)%len(P)]; C_.quad('house',(*A,z-3),(*B_,z-3),(*B_,z+h),(*A,z+h),None,c)
+    C_.add('concrete',[(*p_,z+h) for p_ in P],[tuple(range(len(P)))])
+    if min(w,d)<17 and rnd.random()<.8 and w*d<q['area']*1.25: C_.hip(x,y,max(w,d),min(w,d),z+h,min(w,d)*rnd.uniform(.16,.25),a+(0 if w>=d else math.pi/2),rnd.choice(RC),.35)
+    elif rnd.random()<.6: C_.cyl('tank' if rnd.random()<.6 else 'tankr',x+1,y,.6,.6,z+h,z+h+1.5,9)
+# Taman Bekapai (timur Gedung Parkir)
+C_.quad('grass',(113,10.6,.12),(206,10.6,.12),(206,60,.12),(113,60,.12))
+for a in ((113,206,33,36.5),(157,161,10.6,60)): C_.quad('paving',(a[0],a[2],.2),(a[1],a[2],.2),(a[1],a[3],.2),(a[0],a[3],.2))
+C_.cyl('paving',159,34.7,13,13,.1,.24,36); C_.cyl('white',159,34.7,8,8,.2,.9,36); C_.cyl('pool',159,34.7,7.4,7.4,.3,.95,36); C_.cyl('white',159,34.7,1.6,.5,.9,3.2,16)
+for i in range(-40,41):   # tiang lampu di median
+    x=i*19+6
+    if not closed(x,True) or -26<x<48: continue
+    C_.cyl('black',x,-.7,.09,.06,.2,8.2,7); C_.box('black',x-.04,x+.04,-2.6,1.2,8.1,8.2)
+    for yy in (-2.7,1.2): C_.box('lamp',x-.14,x+.14,yy-.4,yy+.4,7.98,8.09)
+for x,y in ((-150,-480),(160,-620),(420,-400)): C_.box('red' if x<0 else 'plinth',x-40,x+40,y-7,y+7,-2,6); C_.box('white',x-36,x-22,y-6,y+6,6,17)
+for x,y in ((-50,-185),(-15,-210),(70,-178),(150,-240),(-120,-260)): C_.box('deck',x-4,x+4,y-1,y+1,-1.7,-.2); C_.box('wall',x-2,x+.5,y-.8,y+.8,-.2,1.5,(.2,.45,.7))
+C_.build("kota")
+for x,y in CITY['trees']:
+    if abs(x)<380+max(y,0)*.6: inst(rnd.choice(TREES[:3]),(x,y,hgt(x,y)-.3),rnd.random()*6,rnd.uniform(.7,1.35))
+for i in range(46): x,y=rnd.uniform(115,204),rnd.uniform(13,58); math.dist((x,y),(159,34.7))>15 and inst(rnd.choice(TREES[:3]),(x,y,0),rnd.random()*6,rnd.uniform(.9,1.5))
+for x in np.arange(-330,330,3.1):   # median: perdu di depan dealer, pohon besar di luar itu
+    if not closed(x,True): continue
+    inst(rnd.choice(TREES[:3]),(x,-.7,-.75),rnd.random()*6,rnd.uniform(.18,.27))
+for x in np.arange(-330,330,13):
+    if closed(x,True) and not -36<x<60 and rnd.random()<.85: inst(rnd.choice(TREES[:3]),(x+rnd.uniform(-2,2),-.7,.1),rnd.random()*6,rnd.uniform(.95,1.3))
+for x in np.arange(-330,330,15):
+    if (x<-42 or x>98) and rnd.random()<.7: inst(rnd.choice(TREES[:3]),(x,9.7,.1),rnd.random()*6,rnd.uniform(.6,.85))
+    if (x<-45 or x>100) and rnd.random()<.5: inst(rnd.choice(TREES[:3]),(x+5,-9.8,.1),rnd.random()*6,rnd.uniform(.5,.7))
+for x in (128,139,150,166): inst(PALMS[x%3],(x,-13,.1),x,.9)
+for i in range(150): x=rnd.uniform(-160,160); sg=rnd.choice((-1,1)); inst(PERSON,(x,rnd.uniform(7.7,10) if sg>0 else rnd.uniform(-13,-9.3),.18),rnd.random()*6,1,rnd.choice([(.75,.74,.70),(.05,.06,.08),(.10,.16,.30),(.45,.08,.07),(.30,.32,.34),(.55,.42,.25),(.12,.25,.18)]))
+for i in range(24): inst(MOTOR,(39.5+i*.95,16.5,.2),1.57,1,rnd.choice(PAINT))
+for i in range(60):
+    x=rnd.uniform(-110,110)
+    if closed(x,True): inst(MOTOR,(x,-9.6,.18),1.57+rnd.uniform(-.1,.1),1,rnd.choice(PAINT))
+
+# lalu lintas bergerak, lajur kiri: ke timur (+x) di sisi utara, ke barat di sisi selatan
+MOV=[]
+def lane(y, dirn, v, gap, motor=False):
+    span=700; x=-span/2+rnd.uniform(0,gap)
+    while x<span/2:
+        if motor: o=inst(MOTOR,(0,0,0),0 if dirn>0 else math.pi,1,rnd.choice(PAINT+[(.02,.35,.08)]*7))
+        else: o=put_car(0,0,0 if dirn>0 else math.pi)
+        vv=v*(rnd.uniform(.94,1.06) if motor else 1); T=NF/FPS
+        for f,t in ((1,0),(NF,T)): o.location=(x+dirn*(vv*t-vv*T/2),y+(rnd.uniform(-.1,.1) if motor and f==1 else 0),0); o.keyframe_insert('location',frame=f)
+        MOV.append(o); x+=gap*rnd.uniform(.6,1.5)
+lane(5.3,1,8,24); lane(2.0,1,10.5,30); lane(-6.8,-1,7.5,26); lane(-3.5,-1,10,28); lane(3.65,1,11,17,True); lane(-5.15,-1,11.5,19,True); lane(6.3,1,9,30,True)
+
+# ================= cahaya & langit =================
+w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear()
+tc=t.nodes.new("ShaderNodeTexCoord"); mp=t.nodes.new("ShaderNodeMapping"); mp.inputs[2].default_value=(0,0,.9); t.links.new(tc.outputs[0],mp.inputs[0])
+e=[]
+for n in ("sky_day","sky_dusk"): i=t.nodes.new("ShaderNodeTexEnvironment"); i.image=img(n); t.links.new(mp.outputs[0],i.inputs[0]); e.append(i)
+g=t.nodes.new("ShaderNodeGroup"); g.node_tree=NG; mx=t.nodes.new("ShaderNodeMix"); mx.data_type='RGBA'; t.links.new(g.outputs[0],mx.inputs[0]); t.links.new(e[0].outputs[0],mx.inputs[6]); t.links.new(e[1].outputs[0],mx.inputs[7])
+bg=t.nodes.new("ShaderNodeBackground"); bg.inputs[1].default_value=1.0; t.links.new(mx.outputs[2],bg.inputs[0]); o=t.nodes.new("ShaderNodeOutputWorld"); t.links.new(bg.outputs[0],o.inputs[0])
+sl = bpy.data.lights.new("sun",'SUN'); sl.angle=.02; sun=bpy.data.objects.new("sun",sl); sun.rotation_euler=SUN.to_track_quat('Z','Y').to_euler(); COL.objects.link(sun)
+cd = bpy.data.cameras.new("cam"); cd.clip_end=6000; cd.sensor_width=36; cam=bpy.data.objects.new("cam",cd); COL.objects.link(cam); sc.camera=cam; cam.rotation_mode='QUATERNION'
+NL=[]   # lampu malam dealer
+for loc,tg,sz,pw in (((7,17,5.9),(7,17,0),(9,7),900),((-6,9,9),(-6,23,7),(20,2),1800),((24,3,3),(24,13,12),(12,2),1500),((-10,18,2),(-20.6,18,11),(6,1),700)):
+    d=bpy.data.lights.new("a",'AREA'); d.shape='RECTANGLE'; d.size,d.size_y=sz; d.color=(1,.80,.56); q=bpy.data.objects.new("a",d); q.location=loc; q.rotation_euler=(Vector(tg)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q); NL.append((d,pw))
+sc.frame_start,sc.frame_end=1,NF; pq=None
+for f in range(1,NF+1):
+    p,tg,roll,lens=cam_at((f-1)/FPS); q=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y')@Matrix.Rotation(roll,3,'Z').to_quaternion()
+    if pq and pq.dot(q)<0: q=-q
+    pq=q.copy(); cam.location=p; cam.rotation_quaternion=q; cd.lens=lens
+    cam.keyframe_insert('location',frame=f); cam.keyframe_insert('rotation_quaternion',frame=f); cd.keyframe_insert('lens',frame=f)
+    if f%6==1 or f==NF:
+        k=night_at((f-1)/FPS); NIGHT.default_value=k; NIGHT.keyframe_insert('default_value',frame=f)
+        for d,pw in NL: d.energy=pw*k**1.5; d.keyframe_insert('energy',frame=f)
+        sl.energy=5.6*(1-k)**1.6+.02; sl.color=(1,.76-.33*k,.50-.33*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
+
+# ================= render =================
+sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'
+argv=sys.argv[1:]; mode=argv[0]
+pct=float(argv[3 if mode=='still' else 4]) if len(argv)>(3 if mode=='still' else 4) else 50
+spp=int(argv[4 if mode=='still' else 5]) if len(argv)>(4 if mode=='still' else 5) else 16
+sc.render.resolution_x,sc.render.resolution_y,sc.render.resolution_percentage=round(1920*pct/100),round(1080*pct/100),100
+cy.samples=spp; cy.use_adaptive_sampling=False; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter='FAST'
+cy.max_bounces=3; cy.diffuse_bounces=1; cy.glossy_bounces=2; cy.transmission_bounces=2; cy.transparent_max_bounces=6; cy.caustics_reflective=False; cy.caustics_refractive=False
+cy.sample_clamp_indirect=4; cy.use_light_tree=False; cy.use_fast_gi=True; cy.fast_gi_method='REPLACE'; cy.ao_bounces_render=1; w.cycles.sampling_method='MANUAL'; w.cycles.sample_map_resolution=256
+for m in bpy.data.materials: m.cycles.emission_sampling='NONE'
+cy.debug_use_spatial_splits=True; sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('THR','4')); sc.render.use_persistent_data=True; sc.render.use_motion_blur=os.environ.get('MB','1')=='1'; sc.render.motion_blur_shutter=.45
+sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=.35
+sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=96
+import time
+if mode=='still': frames=[round(float(x)*FPS)+1 for x in argv[1].split(',')]; out=argv[2]
+elif mode=='anchors': frames=[]
+else: st=int(argv[6]) if len(argv)>6 else 1; of=int(argv[7]) if len(argv)>7 else 0; frames=range(int(argv[1])+of,int(argv[2])+1,st); out=argv[3]
+if mode=='blend': bpy.ops.wm.save_as_mainfile(filepath=argv[1])
+for f in frames:
+    fn=f"{out}/{f:05d}.jpg"
+    if mode=='anim' and os.path.exists(fn) and os.path.getsize(fn)>1000: continue
+    t0=time.time(); sc.frame_set(f); sc.render.filepath=fn+".tmp.jpg"; bpy.ops.render.render(write_still=True); os.replace(fn+".tmp.jpg",fn); print("FRAME",f,round(time.time()-t0,1),flush=True)

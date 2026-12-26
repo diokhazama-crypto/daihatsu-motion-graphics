@@ -1,6 +1,8 @@
 import { Composition } from "remotion";
 import { GranMaxPromo } from "./GranMaxPromo";
 import { GranMaxIklan } from "./GranMaxIklan";
+import { DroneKlandasan } from "./DroneKlandasan";
+import drone from "./drone.json";
 import timeline from "./timeline.json";
 import iklan from "./iklan.json";
 
@@ -23,6 +25,15 @@ export const RemotionRoot: React.FC = () => (
       fps={iklan.fps}
       width={1080}
       height={1920}
+    />
+    {/* Drone POV kota 3D, 16:9 */}
+    <Composition
+      id="DroneKlandasan"
+      component={DroneKlandasan}
+      durationInFrames={drone.durationInFrames}
+      fps={drone.fps}
+      width={1920}
+      height={1080}
     />
   </>
 );
