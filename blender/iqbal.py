@@ -1,10 +1,10 @@
 """Iqbal: teman sales Dio, sedikit lebih berisi, setinggi Dio; khasnya muka datar serius sambil mengacungkan jempol (tokoh orisinal).
-  from iqbal import Iqbal;  Q = Iqbal(loc, rot, skala);  Q.pose(**JEMPOL);  brosur(Q)      # tas selempang ikut badan; Iqbal(..., tas=False) tanpa tas
+  from iqbal import Iqbal;  Q = Iqbal(loc, rot, skala);  Q.pose(**JEMPOL);  brosur(Q)      # tas selempang ikut badan; Iqbal(..., tas=False) tanpa tas; songkok=True = bersongkok recca Bugis
 Memakai kerangka Tokoh/Dio seperti spv.py: selama dibangun, bagian di modul dio diganti sementara, jadi Dio tidak berubah.
 mulut: 'datar' (bawaan), 'simpul' (senyum tipis), 'senyum' (gigi terlihat), 'tawa', 'o'. mata: 'datar' (bawaan), 'buka', 'lebar', 'sipit', 'senang'.
 python iqbal.py <folder> <badan,samping,belakang,datar,senyum,kaget,tawa,banding,poster> [skala] [sampel]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import contextlib, dio, tokoh; from dio import *
+import contextlib, dio, tokoh, ilham; from dio import *
 IQB = dict(tokoh.GAYA['dio'], kulit='#E8B48C', nama='IQBAL')
 BADAN_ = [(.60, .250, .190), (.67, .273, .200), (.76, .288, .206), (.88, .278, .200), (1.0, .264, .190), (1.09, .250, .171), (1.16, .191, .140), (1.215, .113, .109)]
 g1_ = lambda x, w: math.exp(-(x/w)**2)
@@ -39,13 +39,16 @@ def rambut_(s):
     T = [(0, 36), (12, 36.5), (24, 36), (34, 34), (43, 29), (50, 22), (55, 13), (61, 6), (69, 1), (75, -9), (80, -11), (86, 2), (94, 4), (103, -12), (113, -27), (128, -36), (180, -39)]
     batas = lambda az: kurva(T, abs((az+180) % 360-180)); rg = lambda x: 1-(1-abs(S(x)))**2
     def atas(az, el): A = abs((az+180) % 360-180); return ss(6, 40, el-ss(100, 180, A)*6)
-    def tebal(az, el, u): at = atas(az, el); return .022+.050*at+.0034*(rg(math.radians(az*17+20*S(math.radians(el*6))))-1)*(1-at)*ss(.02, .2, u)
+    def tebal(az, el, u):
+        if s.songkok: return .016                                                            # rambut rapi tipis di bawah songkok
+        at = atas(az, el); return .022+.050*at+.0034*(rg(math.radians(az*17+20*S(math.radians(el*6))))-1)*(1-at)*ss(.02, .2, u)
     vs = []; E = []
     for j in range(K+1):
         u = (j/K)**.85
         for i in range(N): az = -180+360*i/N; e0 = batas(az); el = 90-(90-e0)*u; E.append((az, el)); vs.append(kepala_(az, el, tebal(az, el, u)*max(0, 1-u**10)**.55-.004*u**20))
     o = mesh(vs, [(j*N+i, j*N+(i+1) % N, (j+1)*N+(i+1) % N, (j+1)*N+i) for j in range(K) for i in range(N)], m, H, 180, 1e-5); o.data.materials.append(sp_)
     for q in o.data.polygons: q.material_index = int(all(w >= len(E) or (abs(E[w][0]) > 56 and E[w][1] < (-14 if abs(E[w][0]) > 105 else 7)) for w in q.vertices))
+    if s.songkok: return ilham.songkok_(s)
     def jumbai(p, d, L, w, naik, lk_=1):
         """satu jumbai runcing: p pangkal di permukaan, d arah"""
         n_ = p.normalized(); d = (d-n_*d.dot(n_)).normalized(); b = n_.cross(d); V = []; n, G = 9, 8; lk = R.uniform(-.25, .25)
@@ -145,7 +148,8 @@ def jadi_iqbal():
     finally: [setattr(dio, k, v) for k, v in lama.items()]; tokoh.GAYA['dio'] = g
 
 class Iqbal(Tokoh):
-    def __init__(s, loc=(0, 0, 0), rot=0, skala=1, tas=True):
+    def __init__(s, loc=(0, 0, 0), rot=0, skala=1, tas=True, songkok=False):
+        s.songkok = songkok
         with jadi_iqbal(): super().__init__('dio', loc, rot, skala)
         if tas: tas_(s)
     def torso(s, a, z, o=0):
