@@ -12,7 +12,7 @@ sc = bpy.context.scene; COL = sc.collection
 bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
 
 # ================= material =================
-SUN = Vector((.62, -.62, .36)).normalized()
+SUN = Vector((-.80, -.50, .33)).normalized()
 _img = {}
 def img(n, nc=False):
     k = (n, nc)
@@ -67,7 +67,7 @@ class M:
             lp = s.n("ShaderNodeLightPath"); d = s.math('DIVIDE', lp.outputs['Ray Length'], 2300.)
             f = s.math('SUBTRACT', 1, s.math('EXPONENT', s.math('MULTIPLY', s.math('POWER', d, 1.35), -1)))
             f = s.math('MULTIPLY', s.math('MULTIPLY', f, .80), lp.outputs['Is Camera Ray'])
-            em = s.n("ShaderNodeEmission"); s.l(s.mixc(s.night(), (.46, .69, .95), (.27, .19, .235)), em.inputs[0])
+            em = s.n("ShaderNodeEmission"); s.l(s.mixc(s.night(), (.93, .82, .72), (.60, .36, .32)), em.inputs[0])
             mx = s.n("ShaderNodeMixShader"); s.l(f, mx.inputs[0]); s.l(sh, mx.inputs[1]); s.l(em.outputs[0], mx.inputs[2]); sh = mx.outputs[0]
         s.l(sh, out.inputs[0]); return s.m
 
@@ -132,8 +132,8 @@ MT = dict(
  floor=mat("floor", (.60,.57,.53), .05, spec=.8), lamp=mat("lamp", (1,1,1), .5, em=16, ealways=5, ecol=(1,.9,.75)),
  signs=mat("signs", (1,1,1), .5, tex="signs", etex="signs", em=.9), bark=mat("bark", (.16,.10,.065), .9),
  leaf=mat("leaf", (1,1,1), .6, vcol=True), carpaint=mat("carpaint", rough=.28, objcol=True, coat=1), carglass=mat("carglass", (.015,.02,.025), .04, spec=.9),
- tyre=mat("tyre", (.02,.02,.02), .8), rim=mat("rim", (.6,.6,.62), .3, metal=.9), tail=mat("tail", (.5,.01,.01), .3, em=7, ealways=.8, ecol=(1,.04,.02)),
- head=mat("head", (.9,.9,.9), .15, em=14, ealways=.8, ecol=(1,.92,.78)), cloth=mat("cloth", rough=.8, objcol=True), skin=mat("skin", (.42,.24,.15), .6),
+ tyre=mat("tyre", (.02,.02,.02), .8), rim=mat("rim", (.6,.6,.62), .3, metal=.9), tail=mat("tail", (.5,.01,.01), .3, em=5, ealways=3, ecol=(1,.04,.02)),
+ head=mat("head", (.9,.9,.9), .15, em=9, ealways=6, ecol=(1,.92,.78)), cloth=mat("cloth", rough=.8, objcol=True), skin=mat("skin", (.42,.24,.15), .6),
  pants=mat("pants", (.04,.05,.09), .8), tank=mat("tank", (.85,.45,.06), .5), tankr=mat("tankr", (.50,.06,.05), .5), green=mat("green", (.04,.34,.24), .5), soil=mat("soil", (.16,.20,.07), .95),
  redm=mat("redm", (.45,.06,.05), .5), wallo=mat("wallo", (.86,.40,.035), .55), lace0=mat("lace0", (.42,.44,.46), .6), pool=mat("pool", (.03,.42,.62), .25), gpark=mat("gpark", (1,1,1), .5, tex="gpark", etex="gpark", em=.5))
 MT['kayu0']=mat('kayu0',(.22,.12,.06),.6); MT['ac']=mat('ac',(.72,.72,.70),.5); MT['logam0']=mat('logam0',(.45,.45,.46),.5)
@@ -684,11 +684,11 @@ lane(5.3,1,8,24); lane(2.0,1,10.5,30); lane(-6.8,-1,7.5,26); lane(-3.5,-1,10,28)
 
 # ================= cahaya & langit =================
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear()
-tc=t.nodes.new("ShaderNodeTexCoord"); mp=t.nodes.new("ShaderNodeMapping"); mp.inputs[2].default_value=(0,0,.9); t.links.new(tc.outputs[0],mp.inputs[0])
+tc=t.nodes.new("ShaderNodeTexCoord"); mp=t.nodes.new("ShaderNodeMapping"); mp.inputs[2].default_value=(0,0,0); t.links.new(tc.outputs[0],mp.inputs[0])
 e=[]
 for n in ("sky_day","sky_dusk"): i=t.nodes.new("ShaderNodeTexEnvironment"); i.image=img(n); t.links.new(mp.outputs[0],i.inputs[0]); e.append(i)
 g=t.nodes.new("ShaderNodeGroup"); g.node_tree=NG; mx=t.nodes.new("ShaderNodeMix"); mx.data_type='RGBA'; t.links.new(g.outputs[0],mx.inputs[0]); t.links.new(e[0].outputs[0],mx.inputs[6]); t.links.new(e[1].outputs[0],mx.inputs[7])
-bg=t.nodes.new("ShaderNodeBackground"); lp=t.nodes.new("ShaderNodeLightPath"); m1=t.nodes.new("ShaderNodeMath"); m1.operation='SUBTRACT'; m1.inputs[0].default_value=1; t.links.new(g.outputs[0],m1.inputs[1]); m2=t.nodes.new("ShaderNodeMath"); m2.operation='MULTIPLY_ADD'; m2.inputs[2].default_value=1; m3=t.nodes.new("ShaderNodeMath"); m3.operation='MULTIPLY'; m3.inputs[1].default_value=.75; t.links.new(lp.outputs['Is Camera Ray'],m3.inputs[0]); t.links.new(m3.outputs[0],m2.inputs[0]); t.links.new(m1.outputs[0],m2.inputs[1]); t.links.new(m2.outputs[0],bg.inputs[1]); t.links.new(mx.outputs[2],bg.inputs[0]); o=t.nodes.new("ShaderNodeOutputWorld"); t.links.new(bg.outputs[0],o.inputs[0])
+bg=t.nodes.new("ShaderNodeBackground"); lp=t.nodes.new("ShaderNodeLightPath"); m1=t.nodes.new("ShaderNodeMath"); m1.operation='SUBTRACT'; m1.inputs[0].default_value=1; t.links.new(g.outputs[0],m1.inputs[1]); m2=t.nodes.new("ShaderNodeMath"); m2.operation='MULTIPLY_ADD'; m2.inputs[2].default_value=1; m3=t.nodes.new("ShaderNodeMath"); m3.operation='MULTIPLY'; m3.inputs[1].default_value=.35; t.links.new(lp.outputs['Is Camera Ray'],m3.inputs[0]); t.links.new(m3.outputs[0],m2.inputs[0]); t.links.new(m1.outputs[0],m2.inputs[1]); t.links.new(m2.outputs[0],bg.inputs[1]); t.links.new(mx.outputs[2],bg.inputs[0]); o=t.nodes.new("ShaderNodeOutputWorld"); t.links.new(bg.outputs[0],o.inputs[0])
 sl = bpy.data.lights.new("sun",'SUN'); sl.angle=.02; sun=bpy.data.objects.new("sun",sl); sun.rotation_euler=SUN.to_track_quat('Z','Y').to_euler(); COL.objects.link(sun)
 cd = bpy.data.cameras.new("cam"); cd.clip_end=6000; cd.sensor_width=36; cam=bpy.data.objects.new("cam",cd); COL.objects.link(cam); sc.camera=cam; cam.rotation_mode='QUATERNION'
 NL=[]   # lampu malam dealer
@@ -703,7 +703,7 @@ for f in range(1,NF+1):
     if f%6==1 or f==NF:
         k=night_at((f-1)/FPS); NIGHT.default_value=k; NIGHT.keyframe_insert('default_value',frame=f)
         for d,pw in NL: d.energy=pw*1.7*(.55+.45*k**1.5); d.keyframe_insert('energy',frame=f)
-        sl.energy=10.5*(1-k)**1.6+.02; sl.color=(1,.76-.33*k,.46-.29*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
+        sl.energy=float(os.environ.get('SE','12.3'))*(1-k)**1.6+.02; sl.color=(1,.75-.32*k,.50-.33*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
 
 # ================= render =================
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'
@@ -713,7 +713,7 @@ spp=int(argv[4 if mode=='still' else 5]) if len(argv)>(4 if mode=='still' else 5
 sc.render.resolution_x,sc.render.resolution_y,sc.render.resolution_percentage=round(1080*pct/100),round(1920*pct/100),100
 cy.samples=spp; cy.use_adaptive_sampling=False; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter='FAST'; cy.denoising_quality=os.environ.get('DQ','BALANCED')
 cy.max_bounces=3; cy.diffuse_bounces=1; cy.glossy_bounces=2; cy.transmission_bounces=2; cy.transparent_max_bounces=6; cy.caustics_reflective=False; cy.caustics_refractive=False
-cy.sample_clamp_indirect=4; cy.use_light_tree=False; cy.use_fast_gi=True; cy.fast_gi_method='REPLACE'; cy.ao_bounces_render=1; w.cycles.sampling_method='MANUAL'; w.cycles.sample_map_resolution=256
+cy.sample_clamp_indirect=4; cy.use_light_tree=False; cy.use_fast_gi=os.environ.get('GI','1')=='1'; cy.fast_gi_method='REPLACE'; cy.ao_bounces_render=1; w.cycles.sampling_method='MANUAL'; w.cycles.sample_map_resolution=256
 for m in bpy.data.materials: m.cycles.emission_sampling='NONE'
 cy.debug_use_spatial_splits=True; sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('THR','4')); sc.render.use_persistent_data=True; sc.render.use_motion_blur=os.environ.get('MB','0')=='1'; sc.render.motion_blur_shutter=float(os.environ.get('SHUT','.14'))
 sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=.08
