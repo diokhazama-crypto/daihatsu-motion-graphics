@@ -2,7 +2,7 @@
 python scripts/brosur_susun.py <folder render> <pemandangan.png> <suara.wav> <keluaran.mp4> [mulai] [selesai]"""
 import sys, os, re, glob, json, math, subprocess, numpy as np
 from multiprocessing import Pool
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import ImageChops, Image, ImageDraw, ImageFont, ImageFilter
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); D = sys.argv[1]; W, H, FPS, N = 1080, 1920, 30, 4153
 src = open(f'{A}/blender/brosur_gerak.py').read(); exec(src[src.index('SHOT = dict('):src.index('\n', src.index('SHOT = dict('))]); PIN, AKHIR = .6, 4153; exec(src[src.index('KOTAK = dict('):src.index('RG.SHOT')])
 KAL = json.load(open(f'{A}/src/brosur/kalimat.json')); S, pi = math.sin, math.pi
@@ -23,14 +23,18 @@ def potongan(n, f, mode='RGB', g=38):
         if im is None: im = Image.new('RGBA', (810, 1440)); im.paste(q, (x, y)); continue
         w, h = q.size; w0, h0 = im.size; a, b = np.arange(w), np.arange(h); gg = g if ls else 14; i = np.minimum(a/gg if x > 0 else 9e9, a[::-1]/gg if x+w < w0 else 9e9)*np.ones(w); j = np.minimum(b/gg if y > 0 else 9e9, b[::-1]/gg if y+h < h0 else 9e9)*np.ones(h); im.paste(q, (x, y), Image.fromarray((np.clip(np.minimum(i[None], j[:, None]), 0, 1)*255).astype('u1')))
     return im
-MOB = dict(c9=(2.0, 1376, .86), b10=(3.0, 1608, .96))                     # skala pemandangan, baris tepi jauh aspal, batas bawah potongan
+MOB = dict(c9=(2.0, 1376, .86), b10=(2.0, 1608, .96))                     # skala pemandangan, baris tepi jauh aspal, batas bawah potongan
 def pandang(n, t):
     """pemandangan siang digelapkan menjadi malam, bergeser di belakang mobil"""
     kp, tepi, _ = MOB[n]; hh = int(960*kp)
     def buat(): p = Image.open(sys.argv[2]).convert('RGB').resize((int(6400*kp), hh), Image.BICUBIC).filter(ImageFilter.GaussianBlur(3*kp-3)); a = np.asarray(p, 'f4')/255; gr = a.mean(2, keepdims=True); a = (.45*gr+.55*a)**1.5*np.array([44, 66, 112], 'f4')+np.array([5, 11, 28], 'f4'); return Image.fromarray(a.clip(0, 255).astype('u1'))
     p = simpan(('pem', n), buat); x0 = int((300+(t-76.8)*330*kp) % (p.width-W-40)); c = p.crop((x0, 0, x0+W, hh)); y = tepi-int(868*kp); im = Image.new('RGB', (W, H))
     if y > 0: im.paste(c.crop((0, 0, W, 1)).resize((W, y+1)), (0, 0))
-    im.paste(c, (0, y)); return im
+    im.paste(c, (0, y)); lg = simpan(('langit', n), lambda: bintang(n)); return ImageChops.lighter(im, lg)
+def bintang(n):
+    L = Image.new('RGB', (W, H)); d = ImageDraw.Draw(L); R = np.random.default_rng(3)
+    for _ in range(70): x, y, r, v = R.uniform(0, W), R.uniform(0, 520), R.uniform(1, 2.6), int(R.uniform(90, 210)); d.ellipse((x-r, y-r, x+r, y+r), fill=(v, v, min(255, v+25)))
+    g = Image.new('RGB', (W, H)); ImageDraw.Draw(g).ellipse((640, 90, 980, 430), fill=(60, 78, 120)); L = ImageChops.lighter(L, g.filter(ImageFilter.GaussianBlur(60))); d = ImageDraw.Draw(L); d.ellipse((740, 190, 880, 330), fill=(246, 246, 236)); d.ellipse((768, 214, 804, 250), fill=(214, 217, 220)); d.ellipse((822, 262, 850, 290), fill=(218, 221, 224)); return L
 def mobil_jalan(n, f):
     c = potongan(n, f, 'RGBA').resize((W, H), Image.LANCZOS); y = int(MOB[n][2]*H)-6; c.paste(c.crop((0, y-6, W, y)).resize((9, 1), Image.BOX).resize((W, H-y), Image.BICUBIC), (0, y)); return c
 # ---------------------------------------------------------------- efek 2D
@@ -44,8 +48,9 @@ def hujan(im, t, g):
     im.paste((205, 222, 250), (0, 0), L)
 def lembut_(r, seed):
     a = np.random.default_rng(seed).random((r, r*2)); return Image.fromarray((a*255).astype('u1')).resize((W*2, 700), Image.BICUBIC).filter(ImageFilter.GaussianBlur(30))
+def kab_(): a = np.asarray(lembut_(5, 8), 'f4')/255; q = np.percentile(a, [25, 97]); return .10+.62*((a-q[0])/(q[1]-q[0])).clip(0, 1)
 def kabut(im, t, g, y=1080):
-    m = simpan('kabut', lambda: (np.asarray(lembut_(5, 8), 'f4')/255-.35).clip(0, 1)*np.sin(np.linspace(0, pi, 700))[:, None]**1.5); x = int((t*22) % W); a = Image.fromarray((m[:, x:x+W]*255*g).clip(0, 255).astype('u1')); im.paste((150, 176, 224), (0, y), a)
+    m = simpan('kabut', lambda: kab_()*np.sin(np.linspace(0, pi, 700))[:, None]**1.5); x = int((t*22) % W); a = Image.fromarray((m[:, x:x+W]*255*g).clip(0, 255).astype('u1')); im.paste((150, 176, 224), (0, y), a)
 def uap(im, t, x, y, s=1, g=.5):
     b = int(150*s); L = Image.new('L', (b*2, b*3)); d = ImageDraw.Draw(L)
     for i in range(7): u = (t*.38+i/7) % 1; r = (14+46*u)*s; cx = b+26*s*S(2*pi*(u*1.1+i*.31)); cy = b*3-20*s-u*b*2.5; d.ellipse((cx-r, cy-r, cx+r, cy+r), fill=int(255*g*S(pi*u)*.5))
@@ -76,7 +81,7 @@ def adegan(n, f):
     if n in BENING: im = pandang(n, t); c = mobil_jalan(n, f); im.paste(c, (0, 0), c); im = im.filter(ImageFilter.UnsharpMask(1.5, 40, 2)); tepi_gelap(im, .5)
     else: im = tajam(potongan(n, f))
     if n in MALAM:
-        g = dict(b8=.62, b7=.55, b1=.55, b4=.60).get(n, .48); kabut(im, t, g, dict(b5=1180, b9=1000).get(n, 1000)); kabut(im, t*1.7+31, g*.7, 1230); q = .55
+        g = dict(b8=1.0, b7=.85, b1=.85, b4=.85).get(n, .75); kabut(im, t, g, dict(b5=1180, b9=1000).get(n, 1000)); kabut(im, t*1.7+31, g*.7, 1230); q = .55
         if n == 'b5' and t > 47.6: e = io(seg(t, 47.8, 1.2)); im = warnai(im, (1-.14*e, 1-.05*e, 1+.10*e), (0, 0, 5*e)); q += .15*e
         if n == 'b7' and t > 60.9 or n == 'b8': q = .66+.10*max(0, S(2*pi*1.25*t))**4
         tepi_gelap(im, q)
