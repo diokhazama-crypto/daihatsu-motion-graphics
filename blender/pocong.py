@@ -18,6 +18,7 @@ from lib import *
 from lib import _m
 pi = math.pi
 LEHER, MAHKOTA, PINGGANG, KAKI = 1.235, 2.0, .70, .135       # tinggi ikatan tali
+SAMA_DIO = 1.09                                               # skala 1 = ikatan ubun-ubun setinggi puncak rambut Dio
 ZM = 1.595                                                    # pusat muka
 LX = .282                                                     # setengah lebar bukaan muka
 MATA0 = (.118, 1.655)                                         # posisi mata
@@ -67,7 +68,7 @@ def bahan_kain():
     _m['kafan'] = m; return m
 def bahan_kulit():
     if 'pucat' in _m: return _m['pucat']
-    m, t, b, w, g = _nodes('pucat', .5); t.links.new(w.outputs['Color'], b['Base Color']); b['Subsurface Weight'].default_value = .10; b['Subsurface Radius'].default_value = (.8, .5, .6); b['Subsurface Scale'].default_value = .04; b['Coat Weight'].default_value = .06
+    m, t, b, w, g = _nodes('pucat', .5); t.links.new(w.outputs['Color'], b['Base Color']); b['Subsurface Weight'].default_value = .10; b['Subsurface Radius'].default_value = (.8, .5, .6); b['Subsurface Scale'].default_value = .04; b['Coat Weight'].default_value = .05; b['Coat Roughness'].default_value = .45
     _m['pucat'] = m; return m
 KAIN, TALI, KULIT, SKLERA, IRIS, PUPIL, KILAU, GARIS, MULUT, LIDAH, GIGI, CELAH = range(12)
 def bahan():
@@ -98,7 +99,7 @@ def ujung(k, r):
 
 class Pocong:
     def __init__(s, loc=(0, 0, 0), rot=0, skala=1, varian=0, detail=1):
-        s.G = empty(loc, rot, skala); s.akar = empty(parent=s.G); s.varian = varian; s.R = np.random.default_rng(40+varian); s.kembar = []
+        s.G = empty(loc, rot, skala*SAMA_DIO); s.akar = empty(parent=s.G); s.varian = varian; s.R = np.random.default_rng(40+varian); s.kembar = []
         r = s.R.uniform(-1, 1, 6) if varian else np.zeros(6)
         s.gemuk, s.jangkung, s.uk_mata, s.gelap = 1+.09*r[0], 1+.05*r[1], 1+.08*r[2], .5+.5*r[3]; s.jb = r[4:6]*.06+np.array([.05, .02])
         s.nu, s.nv = int(168*detail), int(210*detail); s.lipat_(); s.o = None; s.tetap_()
@@ -155,7 +156,7 @@ class Pocong:
                 a = 2*pi*np.arange(72)/72; z = np.full(72, t[1])+.004*np.sin(a+t[3]); d = s.timbul(a, z, rapat); d = np.max([np.roll(d, i) for i in range(-4, 5)], 0); d = np.mean([np.roll(d, i) for i in range(-5, 6)], 0)+t[2]*.35; q = 1+(s.gemuk-1)*(t[1] < 1.1); P = np.stack([(profil(z, 1)*q+d)*np.sin(a), -(profil(z, 2)*q+d)*np.cos(a), z], -1); out.append((pipa(P, t[2]*(1+.10*np.sin(24*a)), 8, True), True))
             elif t[0] == 'juntai':
                 _, zt, r, a0, sg, pj = t; u = np.linspace(0, 1, 12); a = a0+sg*(.05+.22*u**.7)*(.18/max(.09, float(profil(np.array(zt), 1))))**.5; z = zt+.02*np.sin(pi*np.clip(u*2.2, 0, 1))-pj*u**1.25; z = np.maximum(z, .02)
-                P = s.kain(a, z, .014+.012*np.sin(pi*u), 0); m = 1/(1+0*u); P0 = s.kain(np.full(12, a0), np.full(12, zt), .02); q = np.exp(-u*9)[:, None]; out.append((pipa(P*(1-q)+P0*q, r*np.r_[np.ones(10), 1.25, .9]*m, 7), False))
+                aa = a[:, None]+np.linspace(-.14, .14, 9); zz = np.broadcast_to(z[:, None], aa.shape); db = s.timbul(aa, zz, rapat).max(1); db = np.convolve(np.r_[db[:1], db, db[-1:]], [.25, .5, .25], 'valid'); P = s.kain(a, z, db-s.timbul(a, z, rapat)+r+.004+.010*np.sin(pi*u), rapat); m = 1/(1+0*u); P0 = s.kain(np.full(12, a0), np.full(12, zt), .02); q = np.exp(-u*9)[:, None]; out.append((pipa(P*(1-q)+P0*q, r*np.r_[np.ones(10), 1.25, .9]*m, 7), False))
             else:
                 _, zt, r, a0 = t; c = np.array([(profil(np.array(zt), 1)+.018)*math.sin(a0), -(profil(np.array(zt), 2)+.018)*math.cos(a0), zt]); th = np.linspace(-pi/2, pi/2, 9)[:, None]; ph = 2*pi*np.arange(12)/12
                 out.append((c+r*np.stack([1.25*np.cos(th)*np.cos(ph), np.cos(th)*np.sin(ph), .95*np.sin(th)*np.ones_like(ph)], -1), True))
@@ -214,13 +215,13 @@ class Pocong:
         return s
 
     def salin(s, loc=(0, 0, 0), rot=0, skala=1):
-        G = empty(loc, rot, skala); A = empty(parent=G); A.location, A.rotation_euler = s.akar.location, s.akar.rotation_euler; o = bpy.data.objects.new('pocong', s.o.data); bpy.context.scene.collection.objects.link(o); o.parent = A; s.kembar.append(o); return G
+        G = empty(loc, rot, skala*SAMA_DIO); A = empty(parent=G); A.location, A.rotation_euler = s.akar.location, s.akar.rotation_euler; o = bpy.data.objects.new('pocong', s.o.data); bpy.context.scene.collection.objects.link(o); o.parent = A; s.kembar.append(o); return G
 
     def muka_(s, k, add):
         pp = k['pipi']; r = np.sin(np.linspace(0, 1, 52)*pi/2*.985)[:, None]; f = 2*pi*np.arange(112)/112; x, z = .345*r*np.sin(f), ZM+.352*r*np.cos(f); y = s.kulit_y(x, z, pp)
         mx, mz = MATA0; e = np.sqrt(((np.abs(x)-mx)/.128)**2+((z-mz+.010)/.138)**2); cin = np.exp(-np.clip(e-.74, 0, 9)**2/.075)
         w = np.broadcast_to(linv('#E3E6DC'), x.shape+(3,)); mix = lambda w, c, t: w*(1-t[..., None])+linv(c)*t[..., None]
-        w = mix(w, '#9EA2A8', .4*halus(.72, 1, s.lubang(x, z))); w = mix(w, '#51475C', (.74*cin)); pi_ = np.exp(-((np.abs(x)-.175)/.052)**2-((z-1.505-.02*pp)/.036)**2); w = mix(w, '#D07E8C', (.10+.80*k['malu'])*pi_*.9); w = mix(w, '#8F8791', .35*np.exp(-(x/.03)**2-((z-1.56)/.02)**2))
+        w = mix(w, '#9EA2A8', .4*halus(.72, 1, s.lubang(x, z))); w = mix(w, '#51475C', (.74-.30*pp)*cin); pi_ = np.exp(-((np.abs(x)-.175)/.052)**2-((z-1.505-.02*pp)/.036)**2); w = mix(w, '#D07E8C', (.10+.80*k['malu'])*pi_*.9); w = mix(w, '#8F8791', .35*np.exp(-(x/.03)**2-((z-1.56)/.02)**2))
         add(np.stack([x, y, z], -1), KULIT, True, w)
         for sg in (-1, 1): s.mata_(k, add, sg)
         s.mulut_(k, add)
@@ -236,7 +237,7 @@ class Pocong:
         at, bw = k['atas']-mi*sg*sv, k['bawah']+.3*mi*sg*sv; t = np.minimum(at, 88)
         tutup = np.maximum(at, bw+3)
         for tepi, uj, tb in ((np.radians(tutup), pi/2+.5, .0068), (np.radians(bw), -pi/2-.5, .0042)):
-            j = np.linspace(0, 1, 9)[:, None]; G = ke(tepi+(uj-tepi)*j, 1.075); jj = (j*np.ones_like(sv))[..., None]; warna = W*(1-jj)*.95+jj*linv('#5D5368') if uj > 0 else linv('#918B95')*(1-jj)+jj*linv('#857E8A'); add(G, KULIT, False, warna); rap = np.clip(1-(tutup-bw)/40, 0, 1) if uj > 0 else 0; add(pipa(ke(tepi, 1.075), tb*(1+.55*rap)*(.45+.55*cv), 7), GARIS)
+            j = np.linspace(0, 1, 9)[:, None]; G = ke(tepi+(uj-tepi)*j, 1.075); jj = (j*np.ones_like(sv))[..., None]; warna = W*(1-jj)*.95+jj*linv('#5D5368') if uj > 0 else linv('#AAA5AA')*(1-jj)+jj*linv('#A09AA2'); add(G, KULIT, False, warna); rap = np.clip(1-(tutup-bw)/40, 0, 1) if uj > 0 else 0; add(pipa(ke(tepi, 1.075), tb*(1+1.1*rap)*(.45+.55*cv), 7), GARIS)
         # alis: pendek, tebal, lembut
         u = np.linspace(-1, 1, 13); ax = mx+u*.052; az = mz+rz+.034+k['alis']-.012*u*u-k['miring']*.017*u; y = s.kulit_y(ax, az)-.006; add(pipa(np.stack([sg*ax, y, az], -1), .0115*np.clip(1-np.abs(u)**3.5, .08, 1), 8), GARIS)
 
