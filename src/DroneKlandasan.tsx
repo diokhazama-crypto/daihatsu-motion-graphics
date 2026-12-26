@@ -58,7 +58,7 @@ const Title: React.FC<{ f0: number; f1?: number; title: string; sub: string; top
 const WATERMARK = "Dio Daihatsu";
 const NOTE = "M34 4h9c.8 6.4 4.6 10.4 11 11v9c-4.3-1-7.6-1.3-11-4v20c0 11-8 18-17.5 18S9 50.5 9 41.5 17 25 27.5 25.5V35c-5-.8-9 2-9 6.5S22 49 26 49s8-3 8-9z";
 const Watermark: React.FC = () => (
-  <div style={{ position: "absolute", left: 60, top: 150, display: "flex", alignItems: "center", gap: 14, opacity: 0.92, fontFamily: F, color: "#fff", textShadow: SH, filter: "drop-shadow(0 2px 6px rgba(0,0,0,.45))" }}>
+  <div style={{ position: "absolute", left: 84, top: 150, display: "flex", alignItems: "center", gap: 14, opacity: 0.92, fontFamily: F, color: "#fff", textShadow: SH, filter: "drop-shadow(0 2px 6px rgba(0,0,0,.45))" }}>
     <svg width={56} height={60} viewBox="0 0 60 62"><path d={NOTE} fill="#25F4EE" transform="translate(-2.5 -2)" /><path d={NOTE} fill="#FE2C55" transform="translate(2.5 2)" /><path d={NOTE} fill="#fff" /></svg>
     <div><div style={{ fontWeight: 500, fontSize: 22, lineHeight: 1 }}>TikTok</div><div style={{ fontWeight: 800, fontSize: 36, lineHeight: 1.15 }}>{WATERMARK}</div></div>
   </div>
