@@ -9,4 +9,4 @@ SFX=$(dirname "$0")/../public/drone/sfx.wav
 ffmpeg -v error -y -i "$1" -i "$2" -i "$SFX" -filter_complex "${f}${m}amix=inputs=$i:normalize=0,aresample=48000,highpass=f=70,acompressor=threshold=0.1:ratio=2.5:attack=8:release=120,apad=whole_dur=48,loudnorm=I=-14.5:TP=-2:LRA=7,aresample=48000,asplit=3[v][k][k2];
 [1:a]volume=-2dB,equalizer=f=2200:t=q:w=0.9:g=-3[mu];[mu][k]sidechaincompress=threshold=0.025:ratio=7:attack=60:release=500[d];
 [2:a][k2]sidechaincompress=threshold=0.03:ratio=2.5:attack=80:release=400,volume=${SFXDB:-5}dB[s];
-[d][v][s]amix=inputs=3:normalize=0,volume=2.2dB,alimiter=limit=0.84:level=false,atrim=0:48,afade=t=out:st=45.6:d=2.3[o]" -map "[o]" -ar 48000 -ac 2 "$3"
+[d][v][s]amix=inputs=3:normalize=0,volume=0.9dB,alimiter=limit=0.84:level=false,atrim=0:48,afade=t=out:st=45.6:d=2.3[o]" -map "[o]" -ar 48000 -ac 2 "$3"

@@ -2,7 +2,7 @@
 import numpy as np, math, os
 from PIL import Image
 from scipy.ndimage import map_coordinates, gaussian_filter
-R=np.random.default_rng(11); W,H=(1024,512) if os.environ.get('UJI') else (4096,2048); T=1024
+R=np.random.default_rng(11); W,H=(1024,512) if os.environ.get('UJI') else (4096,2048); T=2048
 SUN=np.array([-.80,-.50,.33]); SUN/=np.linalg.norm(SUN)
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def fbm(seed,b0,okt,g=.52):
@@ -10,15 +10,15 @@ def fbm(seed,b0,okt,g=.52):
     for k in range(okt):
         n=b0*2**k; q=r.random((n,n)); yy,xx=np.mgrid[0:T,0:T]*n/T; o+=a*map_coordinates(q,[yy,xx],order=3,mode='grid-wrap'); s+=a; a*=g
     return o/s
-A=fbm(1,9,7,.56); B=fbm(2,4,5); C=fbm(3,4,5)
-yy,xx=np.mgrid[0:T,0:T].astype(float); N=map_coordinates(A,[yy+(B-.5)*75,xx+(C-.5)*75],order=1,mode='grid-wrap')
+A=fbm(1,9,8,.55); B=fbm(2,4,5); C=fbm(3,4,5)
+yy,xx=np.mgrid[0:T,0:T].astype(float); N=map_coordinates(A,[yy+(B-.5)*150,xx+(C-.5)*150],order=1,mode='grid-wrap')
 N=(N-N.mean())/N.std(); K=(lambda q:(q-q.mean())/q.std())(fbm(5,3,3)); D=ss(-.05,1.05,N+.55*K)          # rapat awan 0..1 (ubin)
 sm=np.zeros_like(D); d=SUN[:2]/np.linalg.norm(SUN[:2])
-for k in range(1,15): sm+=map_coordinates(gaussian_filter(D,1+.35*k,mode='wrap'),[yy+d[1]*k*3.0,xx+d[0]*k*3.0],order=1,mode='grid-wrap')*(1-k/16)
-g1=gaussian_filter(N,1.6,mode='wrap'); rel=g1-map_coordinates(g1,[yy+d[1]*7,xx+d[0]*7],order=1,mode='grid-wrap')   # tonjolan awan yang menghadap matahari
+for k in range(1,15): sm+=map_coordinates(gaussian_filter(D,2+.7*k,mode='wrap'),[yy+d[1]*k*6.0,xx+d[0]*k*6.0],order=1,mode='grid-wrap')*(1-k/16)
+tj=lambda s,o:(lambda g:g-map_coordinates(g,[yy+d[1]*o,xx+d[0]*o],order=1,mode='grid-wrap'))(gaussian_filter(N,s,mode='wrap')); rel=.75*tj(11,24)+.40*tj(4,9)   # tonjolan awan yang menghadap matahari
 L=np.clip(np.exp(-sm*.17)*.75+rel*.62+.12,0,1)                                                                              # cahaya yang sampai ke tiap titik awan
 v,u=np.mgrid[0:H,0:W]; el=(.5-(v+.5)/H)*math.pi; az=-((u+.5)/W-.5)*2*math.pi
-e=np.maximum(el,.0); r=1/np.tan(e+.115)*150; px,py=np.cos(az)*r+float(os.environ.get('OX','0')),np.sin(az)*r+float(os.environ.get('OY','0'))
+e=np.maximum(el,.0); r=1/np.tan(e+.115)*300; px,py=np.cos(az)*r+float(os.environ.get('OX','0')),np.sin(az)*r+float(os.environ.get('OY','0'))
 den=map_coordinates(D,[py,px],order=1,mode='grid-wrap'); lit=map_coordinates(L,[py,px],order=1,mode='grid-wrap')
 cs=np.clip(np.cos(el)*np.cos(az)*SUN[0]+np.cos(el)*np.sin(az)*SUN[1]+np.sin(el)*SUN[2],-1,1); t=np.clip(el/(math.pi/2),0,1)
 mix=lambda a,b,k:np.asarray(a)*(1-k[...,None])+np.asarray(b)*k[...,None]

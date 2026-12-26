@@ -27,8 +27,8 @@ KEYS = [   # bingkai tegak 9:16; lensa dihitung pada sisi panjang (tinggi)
  (28.6, (-6.8,10.8,5.8),(-18.4,20,9.3),18.5),
  (30.0, (-10,8,17),    (-6,30,13.5), 19),
  (31.4, (-15.5,16.5,25.5),(-5,37,18.2),19),    # naik melewati tepi atap
- (33.0, (-12.5,26,21.9),(1,41,18.6), 18),      # terbang rendah di atas barisan stok
- (35.2, (1.5,30.5,21.6),(6,47,18.8), 18),
+ (33.0, (-11.5,25.2,25.6),(0.5,42,18.6), 18),      # terbang rendah di atas barisan stok
+ (35.2, (1.5,31.6,23.4),(5,47,18.4), 18),
  (36.8, (6,26,25.5),   (0,44,18),    18.5),
  (38.2, (3,10,34),     (-2,39,17),   19),
  (40.4, (-5,-11,9.5),  (-2,24,9),    18),
@@ -45,7 +45,7 @@ def _s(a,b,t): x = min(max((t-a)/(b-a),0),1); return x*x*(3-2*x)
 def night_at(t): return _s(36.6,41.6,t)
 # lampu menyala bertahap saat senja: meredup dulu, lalu glass block -> papan nama -> fasad -> showroom
 NYALA = dict(glass=39.6, papan=40.4, fasad=41.1, ruang=41.8)
-def level(k, t): r = .12 if k!='ruang' else .30; return 1-(1-r)*_s(36.4,38.6,t)+(1-r)*_s(NYALA[k],NYALA[k]+.45,t)
+def level(k, t): r = dict(glass=.30,papan=.60,fasad=.50,ruang=.62)[k]; return 1-(1-r)*_s(36.4,38.6,t)+(1-r)*_s(NYALA[k],NYALA[k]+.45,t)
 # kilau matahari: (titik 3D, detik puncak, lama, ukuran)
 KILAU = [((-9.3,21.6,1.25),11.2,1.1,.7), ((-1.2,26.4,1.95),14.5,1.6,1.0), ((17.3,12.9,16.5),20.6,2.2,1.0), ((-7.0,11.4,6.0),24.9,1.3,.9), ((-20.4,12.6,16.4),26.6,1.8,.9), ((2.4,36.6,19.3),34.0,1.6,1.0)]
 _T = np.array([k[0] for k in KEYS]); _A = np.array([[*k[1],*k[2],k[3]] for k in KEYS], float)

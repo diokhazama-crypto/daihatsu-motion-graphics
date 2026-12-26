@@ -734,7 +734,7 @@ for f in range(1,NF+1):
         for q_ in LV: LV[q_][1].default_value=level(q_,(f-1)/FPS); LV[q_][1].keyframe_insert('default_value',frame=f)
         for d,pw in DLM: d.energy=pw*level('ruang',(f-1)/FPS); d.keyframe_insert('energy',frame=f)
         for d,pw in NL: d.energy=pw*1.7*(.55+.45*k**1.5)*level('fasad',(f-1)/FPS); d.keyframe_insert('energy',frame=f)
-        sl.energy=float(os.environ.get('SE','12.3'))*(1-k)**1.6+.02; sl.color=(1,.75-.32*k,.50-.33*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
+        sl.energy=float(os.environ.get('SE','12.3'))*(1-k)**1.15+.02; sl.color=(1,.75-.32*k,.50-.33*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
 
 # ================= render =================
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'
