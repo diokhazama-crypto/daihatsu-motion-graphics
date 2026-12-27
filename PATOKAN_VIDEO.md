@@ -21,3 +21,5 @@ Acuan: `out/seri_sales.mp4`, gerak di `blender/seri_sales.py`. Kata pemilik: "Ak
 - Semua frame 30 fps dirender asli: tidak ada pose per 2-3 frame dan tidak ada frame kembar saat tokoh bergerak.
 - Lengkung gerak memakai percepatan dan perlambatan halus; anggota badan tidak mulai dan berhenti bersamaan. Kamera juga bergerak dengan lengkung halus, tanpa sentakan.
 - Sebelum dikirim: uji gerak kasar (kecil, sampel rendah) dulu dan tonton deretan framenya, lalu di hasil akhir cari frame kembar (mis. `ffmpeg -vf mpdecimate`) dan lompatan pose.
+
+**Tanpa blur.** Kata pemilik: "Yg blur2 jgn kamu pake ya". Latar dan tokoh selalu tajam; jangan memakai kedalaman bidang (depth of field) atau latar yang dikaburkan.
