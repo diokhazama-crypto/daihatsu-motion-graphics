@@ -149,7 +149,7 @@ def k4():
     return pose
 def k5():
     """warga berhamburan keluar rumah: dikira gempa"""
-    jln(True); isi(); ev(-4.5, 7.3, 180, 0); P = [Emak('rol', (0, 0, 0), 0, K), Kakek((0, 0, 0), 0, K), Anak((0, 0, 0), 0, K)]; pc = panci(P[0].kpl, 1.0); pc.location = (0, .0, .22); bt = box((.70, .24, .46), (0, 0, 0), mat('#8FB7E8', .9), empty((0, -.40, .74), 0, 1, P[1].badan), .11); kam((0, 0, 2.95), 9.6, 4); d = W_('gempa')-.5
+    jln(True); isi(); ev(-4.5, 7.3, 180, 0); P = [Emak('rol', (0, 0, 0), 0, K), Kakek((0, 0, 0), 0, K), Anak((0, 0, 0), 0, K)]; pc = panci(P[0].kpl, 1.62); pc.location = (0, .02, .20); pc.rotation_euler = (math.radians(-9), math.radians(5), 0); bt = box((.70, .24, .46), (0, 0, 0), mat('#8FB7E8', .9), empty((0, -.40, .74), 0, 1, P[1].badan), .11); kam((0, 0, 2.95), 9.6, 4); d = W_('gempa')-.5
     J = (((-3.9, 1.6), (-1.35, -1.3), 18.6, 1.75, 0), ((3.9, .6), (1.35, -1.1), 18.75, 1.75, 1), ((-3.8, -2.3), (.05, -2.0), 18.7, 1.7, 2))
     def pose(t):
         for T, (p, q, a, du, i) in zip(P, J):
