@@ -11,7 +11,8 @@ Dipelajari dari video "Emu War 1932" (48 dtk, 720x1280, 30 fps). Tiru **teknikny
 
 | Unsur | Aturan |
 |---|---|
-| Karakter | Papan 2D datar: kepala besar, badan lonjong, kaki tipis, garis tepi gelap tebal, warna rata + satu bayangan lembut. Tidak terkena cahaya 3D, tetapi melempar bayangan ke tanah |
+| Karakter | **Stickman**, papan 2D: kepala bola putih (tepi bawah keunguan), badan lonceng ramping berwarna baju, kaki & lengan pipa tipis sama tebal. Muka garis sederhana: mata almond kecil, alis, mulut satu garis. Rambut bidang rata bertepi tegas. Identitas datang dari topi + baju. Tidak terkena cahaya 3D, tetapi melempar bayangan |
+| Tangan | Lengan melengkung lentur dengan **panjang tetap** (siku ke luar/bawah), manset muda di pergelangan, telapak putih mungil: 3 jari mekar + jempol. `genggam: 1` saat memegang benda. Tangan selalu bekerja: pegang kepala, lempar, sorak; jangan hanya tergantung |
 | Dunia | 3D sungguhan: tanah bertekstur retak + batu kecil, barisan tanaman, properti 3D, bukit & awan jauh |
 | Lensa | Fokus di tokoh; latar jauh dan tanah terdekat buram. Ada benda kecil buram di depan (bunga, peti) |
 | Komposisi 9:16 | Atas ±40% langit, tokoh di tengah, kaki di ±63-68%, caption di 70%, sepertiga bawah tanah kosong (aman dari UI TikTok) |

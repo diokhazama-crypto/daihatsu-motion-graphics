@@ -38,13 +38,13 @@ export const adeganMotor = (): Stage => {
 
       const kaget = pop(t, Q.kaget, 0.2), pas = ease(t, Q.pasrah, 0.2), tk = t - Q.terakhir - 0.3, gepeng = tk > 0 ? Math.exp(-tk * 7) * Math.cos(tk * 24) : 0;
       const toleh = t < 1.1 ? 0.55 : t < Q.goyang + 0.25 ? lerp(0.55, 0.15, ease(t, 1.1, 0.2)) : t < Q.kaget ? lerp(0.15, -0.75, ease(t, Q.goyang + 0.25, 0.18)) : lerp(-0.75, 0, pas);
-      const duduk: P2 = [104 + benjol * 500, 62];
+      const duduk: P2 = [126 + benjol * 300, -58];
       pak.paint(D.petani({
         mouth: t > Q.pasrah ? "datar" : t > Q.kaget ? "teriak" : t > Q.goyang + 0.2 ? "cemas" : "senyum",
         blink: t > Q.terakhir + 0.28 ? 1 - ease(t, Q.terakhir + 0.42, 0.12) * 0.62 + kedip(t, 0.6) : Math.max(kedip(t, 0.6), pas * 0.35),
-        handL: campur(campur([150, 78], [-44, -150], kaget), [-30, 172], pas), handR: campur(campur(duduk, [44, -150], kaget), [30, 172], pas),
+        handL: campur(campur([236, -46], [-44, -150], kaget), [-44, 160], pas), handR: campur(campur(duduk, [44, -150], kaget), [44, 160], pas),
         breath: Math.sin(t * 4.5), turn: toleh, look: t > Q.pasrah ? [0, 0] : [toleh, t > Q.goyang && t < Q.kaget ? -0.5 : 0], alis: t > Q.pasrah ? 0 : t > Q.goyang + 0.2 ? -1 : 0.3,
-        sit: true, lean: jalan * 0.07 - rem * 0.12 + ay * 0.05, kepala: -rem * 0.1 + ay * 0.06 + pegas(t, Q.kaget, 40, 7) * 0.05, topi: [Math.abs(benjol) * 420 + tonjol(t, Q.kaget - 0.03, 0.3) * 46, jalan * -0.06 + Math.sin(t * 17) * 0.02 * jalan],
+        sit: true, genggam: 1 - clamp(kaget), lean: jalan * 0.07 - rem * 0.12 + ay * 0.05, kepala: -rem * 0.1 + ay * 0.06 + pegas(t, Q.kaget, 40, 7) * 0.05, topi: [Math.abs(benjol) * 420 + tonjol(t, Q.kaget - 0.03, 0.3) * 46, jalan * -0.06 + Math.sin(t * 17) * 0.02 * jalan],
       })).at(x + 0.02, 0.17 + benjol, 0.06, 0, 1 + gepeng * 0.1, 1 + 0.07 * tonjol(t, Q.kaget, 0.28) - tonjol(t, Q.kaget - 0.12, 0.12) * 0.06 - gepeng * 0.13);
 
       karung.forEach((k, i) => {
@@ -108,11 +108,11 @@ export const adeganPikap = (): Stage => {
       const sen = pop(t, Q.senang, 0.24), sm = clamp(sen), ayun = Math.sin(t * 13) * 13 * sm, fase = (t - Q.senang) / 0.36, nl = Math.floor(fase), lompat = t > Q.senang && nl < 3 ? Math.sin((fase % 1) * Math.PI) * 0.2 : 0;
       dbLompat.forEach((d, i) => d(t - Q.senang - (i + 1) * 0.36));
       const sadar = ease(t, Q.topi + 0.35, 0.16), toleh = t < Q.rem - 0.2 ? -0.6 : t < Q.muat[0] - 0.2 ? lerp(-0.6, -0.35, ease(t, Q.rem, 0.2)) : t < Q.senang ? lerp(-0.7, 0.45, ancang) : lerp(0, -0.7, sadar);
-      const kiri = campur(campur([-26, 172], [-120, -120], lempar), [40, 130], ancang * (1 - lempar)), kanan = campur(campur([26, 172], [-40, -170], lempar), [92, 110], ancang * (1 - lempar)), lem = lompat > 0 && (fase % 1) < 0.12 ? 1 : 0;
+      const kiri = campur(campur([-44, 160], [-120, -120], lempar), [40, 130], ancang * (1 - lempar)), kanan = campur(campur([44, 160], [-40, -170], lempar), [92, 110], ancang * (1 - lempar)), lem = lompat > 0 && (fase % 1) < 0.12 ? 1 : 0;
       pak.paint(D.petani({
         mouth: t < Q.rem - 0.25 ? "datar" : t < Q.muat[0] - 0.2 ? "senyum" : t < Q.senang ? (lempar > 0.3 ? "bicara" : "datar") : sadar > 0.5 ? "datar" : "senyum",
         blink: Math.max(kedip(t, 0.2), t > Q.senang && sadar < 0.5 ? 0.15 : 0, tonjol(t, Q.topi + 0.62, 0.16)),
-        handL: campur(campur(kiri, [-62 + ayun, -196], sm), [-28, 172], sadar), handR: campur(campur(kanan, [62 + ayun, -196], sm), [28, 172], sadar),
+        handL: campur(campur(kiri, [-62 + ayun, -196], sm), [-44, 160], sadar), handR: campur(campur(kanan, [62 + ayun, -196], sm), [44, 160], sadar),
         breath: Math.sin(t * 4.5), turn: toleh, look: [toleh, sadar * 0.9], alis: t < Q.senang ? (t > Q.muat[0] - 0.2 ? 0.7 : 0) : sadar * -0.2,
         lean: -lempar * 0.1 + ancang * 0.08, kepala: sadar * -0.09 + pegas(t, Q.rem, 14, 5) * 0.03, langkah: Math.sin(fase * Math.PI) * 0.25 * (lompat > 0 ? 1 : 0), hat: t < Q.topi, topi: [lompat * 90 + lempar * 14, -lempar * 0.05],
       })).at(1.2, lompat, 1.0, 0, 1 + ancang * 0.04 + lem * 0.04, 1 - ancang * 0.06 + lempar * 0.04 - lem * 0.06); bPak(1.2, 1.0, 1 - lompat * 2);
