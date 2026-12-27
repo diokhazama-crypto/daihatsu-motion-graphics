@@ -18,6 +18,6 @@ for a,pan,f0,g in ((8.4,-1,92,.8),(10.0,1,118,.8),(19.6,1,100,1),(21.4,-1,126,.8
     x=t-a; e=np.exp(-(x/.55)**2); fr=f0*(1-.09*np.tanh(x*3)); ph=2*np.pi*np.cumsum(fr)/SR; s=sum(np.sin(ph*k+k)/k for k in range(1,9))*e*.022*g+nz(500,2500)*e*.018*g
     p=np.clip(pan*x*1.2,-.9,.9); mix[:,0]+=s*np.sqrt((1-p)/2)*1.41; mix[:,1]+=s*np.sqrt((1+p)/2)*1.41
 st(nz(150,900)*.010*dalam)                                            # ruang showroom
-for i,k in enumerate(NYALA): x=np.clip(t-NYALA[k],0,None); a=(t>=NYALA[k]); st(a*(np.sin(2*np.pi*58*x)*np.exp(-x*5)*.16+np.sin(2*np.pi*(660+110*i)*x)*np.exp(-x*7)*.020+filt(R.normal(size=N),1500,7000)*np.exp(-x*60)*.10),1,(-.4,-.1,.2,0)[i])   # lampu menyala
+for i,k in enumerate(NYALA if SENJA else ()): x=np.clip(t-NYALA[k],0,None); a=(t>=NYALA[k]); st(a*(np.sin(2*np.pi*58*x)*np.exp(-x*5)*.16+np.sin(2*np.pi*(660+110*i)*x)*np.exp(-x*7)*.020+filt(R.normal(size=N),1500,7000)*np.exp(-x*60)*.10),1,(-.4,-.1,.2,0)[i])   # lampu menyala
 mix*=np.minimum(1,np.minimum(t/.5,(DUR-t)/2))[:,None]; print('puncak',abs(mix).max().round(3)); o=(np.clip(mix,-1,1)*32767).astype('<i2')
 with wave.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../public/drone/sfx.wav'),'wb') as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes(o.tobytes())
