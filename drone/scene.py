@@ -464,7 +464,7 @@ for x in (19.86,22.13): G.box('white',x-.07,x+.07,BY0-.36,BY0-.1,3.4,wz1)
 for i in range(3): G.quad('lamp',(18.5+i*2.27,BY0-.10,9.7),(19.0+i*2.27,BY0-.10,9.7),(19.0+i*2.27,BY0-.10,9.95),(18.5+i*2.27,BY0-.10,9.95))
 # blok Dayak: rangka putih, kawat gelap, panel ukir (sisi jalan & sisi halaman)
 DX0,DX1,DY0,DY1 = -33,-20.6,11.5,24
-G.box('concrete',DX0,DX1,DY0+.5,DY1+38,.19,.5); G.box('dark',DX0+.8,DX1-.9,DY0+.9,DY1+38,3.6,16.8,top='concrete'); G.box('white',DX0,DX1,DY0,DY1+38,3.0,3.7); G.box('white',DX0,DX1,DY0,DY1+38,16.6,17.4,top='atapputih')
+G.box('concrete' if os.environ.get('LANTAI')=='lama' else 'halaman',DX0,DX1,DY0+.5,DY1+38,.19,.5); G.box('dark',DX0+.8,DX1-.9,DY0+.9,DY1+38,3.6,16.8,top='concrete'); G.box('white',DX0,DX1,DY0,DY1+38,3.0,3.7); G.box('white',DX0,DX1,DY0,DY1+38,16.6,17.4,top='atapputih')
 for z in (7.9,12.3): G.box('white',DX0+.4,DX1-.4,DY0+.4,DY1+38,z,z+.25)
 for x,y in ((DX0,DY0),(DX1-.6,DY0),(DX1-.6,DY1-1.4),(DX0,DY1+37),(DX0,DY1)): G.box('white',x-.04,x+.64,y-.04,y+.64,.2,17.45)
 for i in range(5):    # garis rangka hitam
@@ -784,6 +784,9 @@ elif mode=='anim60':   # anim60 <dir> <pct> <spp> <total proses> <proses ke-> : 
 elif mode=='anchors': frames=[]
 else: st=int(argv[6]) if len(argv)>6 else 1; of=int(argv[7]) if len(argv)>7 else 0; frames=range(int(argv[1])+of,int(argv[2])+1,st); out=argv[3]
 if mode=='blend': bpy.ops.wm.save_as_mainfile(filepath=argv[1])
+if os.environ.get('DAFTAR'): frames=[int(x) for x in open(os.environ['DAFTAR']).read().split()]   # hanya frame tertentu
+if os.environ.get('KOTAK'):   # x0,x1,y0,y1 (0-1, y dari bawah): render potongan kecil saja
+    sc.render.use_border=sc.render.use_crop_to_border=True; sc.render.border_min_x,sc.render.border_max_x,sc.render.border_min_y,sc.render.border_max_y=map(float,os.environ['KOTAK'].split(','))
 for f in frames:
     fn=f"{out}/{f:05d}.jpg"
     if mode in('anim','anim60') and os.path.exists(fn) and os.path.getsize(fn)>1000: continue
