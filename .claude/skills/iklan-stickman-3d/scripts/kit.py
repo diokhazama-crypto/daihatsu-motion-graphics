@@ -322,20 +322,20 @@ class Stick:
             ball(self.hc, w, (0, .1, .1), (.35, .26, .33), seg=24)
         elif hair == "cap":
             c = M("cap", "#1f6fe0", rough=.7)
-            lathe(self.hc, c, [(.35, .185), (.352, .22), (.32, .31), (.2, .4), (.03, .425)], sy=.87, ol=ol)
-            ball(self.hc, c, (0, -.33, .235), (.25, .2, .028), (math.radians(-6), 0, 0), ol=ol)
-            ball(self.hc, wht, (0, -.285, .305), (.08, .02, .055), (math.radians(-25), 0, 0))
+            lathe(self.hc, c, [(.335, .225), (.335, .25), (.31, .33), (.2, .415), (.03, .44)], sy=.87, ol=ol)
+            ball(self.hc, c, (0, -.31, .28), (.25, .2, .028), (math.radians(-12), 0, 0), ol=ol)
+            ball(self.hc, wht, (0, -.262, .35), (.075, .02, .045), (math.radians(-25), 0, 0))
         else:
             h = M("hair", hair or "#2a1a12", rough=.6)
-            lathe(self.hc, h, [(.345, .19), (.35, .22), (.32, .3), (.2, .385), (.03, .405)], sy=.9, ol=ol)
+            lathe(self.hc, h, [(.33, .23), (.335, .25), (.31, .32), (.2, .395), (.03, .415)], sy=.9, ol=ol)
             for i, (x, z, r) in enumerate([(-.2, .32, .13), (-.05, .4, .15), (.12, .39, .15), (.25, .28, .12)]):
                 ball(self.hc, h, (x, -.12, z), (r, r * .9, r * .8), (0, .5 * x, 0), ol=ol, seg=20)
         # wajah
         self.face = empty(name + "_f", self.hc)
         self.eyes, self.pup, self.lid, self.brow = [], [], [], []
         for s in (-1, 1):
-            e = empty("eye", self.face, (s * .125, -.262, .05), (0, 0, math.radians(s * 20)))
-            ball(e, blk, (0, .008, 0), (.102, .03, .123))
+            e = empty("eye", self.face, (s * .122, -.268, .045), (0, 0, math.radians(s * 13)))
+            ball(e, blk, (0, .016, 0), (.102, .03, .123))
             ball(e, wht, (0, 0, 0), (.093, .034, .114))
             p = empty("pup", e)
             ball(p, blk, (0, -.03, 0), (.043, .014, .054))

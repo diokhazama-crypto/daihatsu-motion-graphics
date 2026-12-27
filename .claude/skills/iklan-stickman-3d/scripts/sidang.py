@@ -217,7 +217,7 @@ class Film:
     def frame(self, t):
         T = math.floor(t * 12 + 1e-6) / 12  # tokoh "on twos" (12 fps); kamera tetap mulus 24 fps
         J0 = dict(x=0, y=7.35, z=2.72, hL=(-.55, -.62, .56), hR=(.55, -.62, .56), kL="open", kR="fist", rL=-.3, rR=.2, ba=.9, bh=-.3, eye=.8, smile=-.7, look=(0, -.8))
-        A0 = dict(x=.95, y=-.6, yaw=0, hL=(-.36, -.08, .66), hR=(.36, -.08, .66), smile=0, look=(0, 0))
+        A0 = dict(x=.95, y=-.6, yaw=0, hL=(-.36, -.08, .66), hR=(.36, -.08, .66), smile=0, look=(0, 0), ba=-.35)
         B0 = dict(x=-1.15, y=-.3, yaw=.25, hL=(-.36, -.08, .66), hR=(.36, -.08, .66), smile=-.4)
         SHOCK = dict(eye=1.18, ew=1.1, ps=.5, bh=1.6, ba=-.6, mo=.1, mw=.09)
         J, A, B = dict(J0), dict(A0), dict(B0)

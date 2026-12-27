@@ -57,10 +57,10 @@ const EndCard: React.FC = () => {
       <div style={{ fontFamily: "Anton", fontWeight: 400, fontSize: 118, lineHeight: 1.1, color: "#fff", ...outline(20), transform: `scale(${a}) rotate(-2deg)` }}>{CTA.brand}</div>
       <div style={{ display: "flex", justifyContent: "center", gap: 14, marginTop: 14, transform: `scale(${b})` }}>
         {CTA.promo.map((p, i) => (
-          <span key={p} style={{ background: ["#ffd92e", "#fff", "#ffd92e"][i], border: "6px solid #15101a", borderRadius: 24, padding: "4px 20px 0", fontSize: 38, color: "#15101a", whiteSpace: "nowrap" }}>{p}</span>
+          <span key={p} style={{ background: ["#ffd92e", "#fff", "#ffd92e"][i], border: "6px solid #15101a", borderRadius: 24, padding: "4px 16px 0", fontSize: 35, color: "#15101a", whiteSpace: "nowrap" }}>{p}</span>
         ))}
       </div>
-      <div style={{ display: "inline-block", marginTop: 20, background: "#18b85a", color: "#fff", border: "7px solid #15101a", borderRadius: 36, padding: "8px 40px 2px", fontSize: 66, lineHeight: 1.15, boxShadow: "0 10px 0 rgba(0,0,0,.3)", transform: `scale(${c})` }}>
+      <div style={{ display: "inline-block", marginTop: 20, background: "#18b85a", color: "#fff", border: "7px solid #15101a", borderRadius: 36, padding: "8px 40px 2px", fontSize: 56, whiteSpace: "nowrap", lineHeight: 1.15, boxShadow: "0 10px 0 rgba(0,0,0,.3)", transform: `scale(${c})` }}>
         {CTA.name} · {CTA.phone}
       </div>
     </div>
