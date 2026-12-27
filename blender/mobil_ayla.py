@@ -32,7 +32,7 @@ KAP = [(.4, 1.0), (.85, .985), (1.05, .962), (1.3, .922), (1.55, .866), (1.75, .
 ATAP = [(-1.75, 1.375), (-1.55, 1.418), (-1.3, 1.452), (-1.0, 1.482), (-.7, 1.500), (-.4, 1.507), (-.1, 1.497), (.15, 1.470), (.45, 1.42)]
 MUKA = [(.12, 1.80), (.18, 1.875), (.25, 1.905), (.35, 1.905), (.45, 1.903), (.60, 1.900), (.70, 1.890), (.76, 1.872), (.84, 1.82), (.95, 1.72)]
 BURIT = [(.12, -1.72), (.18, -1.79), (.24, -1.818), (.36, -1.826), (.45, -1.832), (.545, -1.830), (.58, -1.819), (.625, -1.817), (.675, -1.797), (.80, -1.794), (.868, -1.790), (.92, -1.774), (.99, -1.752), (1.2, -1.672), (1.38, -1.590), (1.5, -1.53)]
-def medan(p):
+def medan_ayla(p):
     x, y, z = p[..., 0], np.abs(p[..., 1]), p[..., 2]; s = np.zeros_like(x)
     # sisi
     w = tab(x, PLAN)-tab(z-.03*ss(.6, -1.2, x), MIRING)
@@ -58,6 +58,9 @@ def medan(p):
     f = smin(smin(side, top, .075), z-.165, .05)
     f = smin(f, (muka-x)*.95, .06)
     return smin(f, (x-bur)*.95, .055)
+atas_ayla = lambda x: float(np.clip(np.maximum(tab(np.array(x), KAP), np.minimum(tab(np.array(x), ATAP), (.955-x)*.575+.972)), 0, 2))
+BENTUK = [medan_ayla, atas_ayla]                                              # bodi yang sedang dipakai; mobil lain boleh menggantinya
+def medan(p): return BENTUK[0](p)
 def normal(p, e=1.5e-3):
     g = np.stack([medan(p-np.eye(3)[i]*e)-medan(p+np.eye(3)[i]*e) for i in range(3)], -1); return g/np.linalg.norm(g, axis=-1, keepdims=True)
 def cari(o, d, t1, f=medan, lv=0, n=48):
@@ -72,7 +75,7 @@ def cari(o, d, t1, f=medan, lv=0, n=48):
 def kulit(h, hs, f=medan, lv=0, kotak_=((-1.8, 1.88), (-.8, .8), (.17, None)), pus=(-1.15, 1.35, .60)):
     """jaring tertutup: titik kotak ditembakkan dari sumbu tengah ke permukaan"""
     (x0, x1), (y0, y1), (z0, z1) = kotak_; X, Y = np.linspace(x0, x1, int((x1-x0)/h)), np.linspace(y0, y1, int((y1-y0)/hs)); Z = np.linspace(0, 1, int((1.5 if z1 is None else z1-z0)/hs*.72)+2)
-    pt = lambda x: z1 if z1 is not None else float(np.clip(np.maximum(tab(np.array(x), KAP), np.minimum(tab(np.array(x), ATAP), (.955-x)*.575+.972)), 0, 2))
+    pt = lambda x: z1 if z1 is not None else BENTUK[1](x)
     P, I, F = [], {}, []
     def id_(i, j, k):
         q = (i, j, k)
@@ -254,7 +257,7 @@ def jok(x, y, G, m, l=.46, belakang=False):
     for k in ((0,) if l < .6 else (-.36, .36)): bant(.24, .09, .15, (-.40, k, .72), -14, .04); cyl(.007, .12, (-.375, k-.05, .65), mat('grey', .3, .8), E, 0, (0, -14, 0), 8); cyl(.007, .12, (-.375, k+.05, .65), mat('grey', .3, .8), E, 0, (0, -14, 0), 8)
 
 def ayla(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, plate='AYLA', lights=0):
-    G = empty(loc, rot, scale, parent); cat = mat(color or '#CC0C08', .30, .10, .9); hk = mat('#0B0D12', .12, 0, 1); hd = mat('#15181E', .55); kab = mat('#565C68', .8); kr = mat('#DDE2E8', .12, 1); krt = mat('#0E0F12', .6)
+    BENTUK[:] = [medan_ayla, atas_ayla]; G = empty(loc, rot, scale, parent); cat = mat(color or '#CC0C08', .30, .10, .9); hk = mat('#0B0D12', .12, 0, 1); hd = mat('#15181E', .55); kab = mat('#565C68', .8); kr = mat('#DDE2E8', .12, 1); krt = mat('#0E0F12', .6)
     gls, gls2, ben = kaca_('#DCE8EA', .86, 'kaca_ayla'), kaca_('#B4C0C6', .80, 'kaca_ayla'), kaca_('#F4F8FF', .97, 'mika_ayla'); led = mat('#F2F7FF', .2, 0, 0, .8+lights*3)
     kunci_ = '_bodi_ayla'; simpan = next((m for m in bpy.data.meshes if m.get(kunci_) == cat.name), None)
     if not simpan: simpan = badan(cat, mat('#08090C', .75), kab); simpan[kunci_] = cat.name
