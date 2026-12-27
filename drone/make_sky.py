@@ -29,4 +29,4 @@ def langit(nama,zen,mid,hor,terang,gelap,glow,rapat):
     c=mix(c,g,.55*(1-ss(.02,.22,t))); g=mix(g,c,den*rapat*ss(.012,.10,t)); g[el<0]=np.asarray(hor)
     Image.fromarray((np.clip(g,0,1)**1*255+R.random(g.shape)-.5).clip(0,255).astype(np.uint8)).save(os.path.join(os.path.dirname(os.path.abspath(__file__)),'tex',nama+os.environ.get('UJI','')+'.png'))
 langit('sky_day',[.07,.24,.58],[.34,.60,.90],[.90,.90,.88],[1.0,.95,.87],[.60,.62,.74],[.70,.36,.08],.95)
-langit('sky_dusk',[.08,.13,.31],[.34,.31,.52],[1.0,.60,.42],[1.0,.60,.48],[.20,.17,.35],[.60,.22,.05],.92)
+langit('sky_dusk',[.045,.10,.30],[.40,.29,.52],[1.0,.60,.32],[1.0,.62,.42],[.17,.15,.34],[.75,.32,.06],.92)

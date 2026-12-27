@@ -111,7 +111,7 @@ def mat(name, col=(.8,.8,.8), rough=.6, metal=0, tex=None, ts=1, vcol=False, obj
         else: b.inputs['Emission Color'].default_value = (*ecol, 1)
         s.l(s.lev(s.math('ADD', s.math('MULTIPLY', s.night(), em), ealways)), b.inputs['Emission Strength'])
     sh = b.outputs[0]
-    if vcol or name in ('paving','yard','concrete','paint','black','yellow','soil','plinth','tambal','redm','wallo','deck','atapputih'): sh = s.lampu(sh, c or col, 1.1)
+    if vcol or name in ('paving','yard','concrete','paint','black','yellow','soil','plinth','tambal','redm','wallo','deck','atapputih','halaman'): sh = s.lampu(sh, c or col, .45 if name=='halaman' else 1.1)
     return s.finish(sh)
 
 def glass_mat(name, tint, opac, em=0):
@@ -131,7 +131,7 @@ MT = dict(
  asphalt=None, paint=mat("paint", (.82,.82,.80), .6),
  black=mat("black", (.03,.03,.032), .5), yellow=mat("yellow", (.85,.52,.05), .7),
  paving=mat("paving", (.62,.56,.52), .8, tex="paving", ts=.42), yard=mat("yard", (.58,.55,.52), .30, tex="paving", ts=.42, rvar=.03, spec=1, bump="paving", bs=.12),
- deck=mat("deck", (.44,.36,.30), .7), atapputih=mat("atapputih", (.86,.87,.88), .42), garis=mat("garis", (.20,.21,.23), .6), concrete=mat("concrete", (1.0,.97,.92), .8, tex="asphalt", ts=1/12, kotor=.75),
+ halaman=mat("halaman", (.56,.585,.62), .14, spec=.8), nat=mat("nat", (.30,.31,.33), .5), deck=mat("deck", (.44,.36,.30), .7), atapputih=mat("atapputih", (.86,.87,.88), .42), garis=mat("garis", (.20,.21,.23), .6), concrete=mat("concrete", (1.0,.97,.92), .8, tex="asphalt", ts=1/12, kotor=.75),
  ground=mat("ground", (.36,.37,.26), .95), grass=mat("grass", (.30,.56,.10), .95, tex="asphalt", ts=.2), sand=mat("sand", (.95,.88,.75), .95, tex="sand", ts=.05),
  white=mat("white", (.88,.89,.90), .28), red=mat("red", (.72,.025,.055), .32, em=.55, ecol=(.8,.03,.06)),
  plinth=mat("plinth", (.075,.078,.082), .35), dark=mat("dark", (.05,.055,.06), .4), mesh=mat("mesh", (.09,.095,.10), .5),
@@ -145,14 +145,6 @@ MT = dict(
  head=mat("head", (.9,.9,.9), .15, em=9, ealways=6, ecol=(1,.92,.78)), cloth=mat("cloth", rough=.8, objcol=True), skin=mat("skin", (.42,.24,.15), .6),
  pants=mat("pants", (.04,.05,.09), .8), tank=mat("tank", (.85,.45,.06), .5), tankr=mat("tankr", (.50,.06,.05), .5), green=mat("green", (.04,.34,.24), .5), soil=mat("soil", (.16,.20,.07), .95),
  redm=mat("redm", (.45,.06,.05), .5), wallo=mat("wallo", (.86,.40,.035), .55), lace0=mat("lace0", (.42,.44,.46), .6), pool=mat("pool", (.03,.42,.62), .25), gpark=mat("gpark", (1,1,1), .5, tex="gpark", etex="gpark", em=.5))
-def marmer_mat():   # lantai marmer mengilap: urat halus abu & emas
-    s=M('floor'); b=s.n("ShaderNodeBsdfPrincipled"); g=s.n("ShaderNodeNewGeometry").outputs[0]
-    def urat(sk,dis,lebar):
-        n=s.n("ShaderNodeTexNoise"); n.inputs['Scale'].default_value=sk; n.inputs['Detail'].default_value=7; n.inputs['Distortion'].default_value=dis; s.l(g,n.inputs['Vector'])
-        a=s.math('ABSOLUTE',s.math('SUBTRACT',n.outputs[0],.5)); return s.math('MAXIMUM',s.math('SUBTRACT',1,s.math('DIVIDE',a,lebar)),0)
-    c=s.mixc(s.math('MULTIPLY',urat(.30,.5,.16),.40),(.66,.645,.62),(.55,.54,.525)); c=s.mixc(s.math('MULTIPLY',urat(.42,.55,.0075),.50),c,(.34,.325,.31)); c=s.mixc(s.math('MULTIPLY',urat(.62,.6,.005),.45),c,(.52,.40,.24))
-    s.l(c,b.inputs['Base Color']); b.inputs['Roughness'].default_value=.035; b.inputs['Specular IOR Level'].default_value=.85; return s.finish(b.outputs[0])
-MT['floor']=marmer_mat()
 def rumput_mat():   # rumput median: helai & bercak warna, tidak polos
     s=M('soil'); b=s.n("ShaderNodeBsdfPrincipled"); g=s.n("ShaderNodeNewGeometry").outputs[0]
     def nz(sk,det): n=s.n("ShaderNodeTexNoise"); n.inputs['Scale'].default_value=sk; n.inputs['Detail'].default_value=det; s.l(g,n.inputs['Vector']); r=s.n("ShaderNodeMapRange"); s.l(n.outputs[0],r.inputs[0]); r.inputs[1].default_value=.34; r.inputs[2].default_value=.66; return r.outputs[0]
@@ -406,7 +398,9 @@ for x in range(-190,200,38): D_.cyl('plinth',x,4.6,.42,.42,.0,.015,20); D_.cyl('
 # tambalan tidak dibangun: jalan dibuat mulus (perulangan di atas dibiarkan supaya urutan acak benda lain tetap)
 # ================= DEALER =================
 G = Batch()
-G.quad('yard',(-40,10.4,.19),(38,10.4,.19),(38,66,.19),(-40,66,.19)); G.quad('yard',(-7,7,.20),(12,7,.20),(12,10.5,.20),(-7,10.5,.20))
+G.quad('halaman',(-40,10.4,.19),(38,10.4,.19),(38,66,.19),(-40,66,.19)); G.quad('halaman',(-7,7,.20),(12,7,.20),(12,10.5,.20),(-7,10.5,.20))   # ubin putih bersih seperti rooftop
+for x in range(-38,38,4): G.quad('nat',(x-.016,10.5,.193),(x+.016,10.5,.193),(x+.016,23,.193),(x-.016,23,.193))      # nat ubin halus
+for y in (14.4,18.4,22.4): G.quad('nat',(-40,y-.016,.193),(38,y-.016,.193),(38,y+.016,.193),(-40,y+.016,.193))
 # sayap utama
 X0,X1,Y0,Y1 = -20,15,23,63
 G.box('plinth',X0,X1,Y0,Y1,0,.9); G.quad('floor',(X0,Y0,.92),(X1,Y0,.92),(X1,Y0+14,.92),(X0,Y0+14,.92))
