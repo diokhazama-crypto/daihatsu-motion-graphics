@@ -28,6 +28,17 @@ def kubah(P, y, tebal, m, G=None, r=.06, bulat=.05, isi=0, lekuk=True):
     for f in (.7, .4, .12): R.append([(c+(q[0]-c)*f, tebal+isi*(1-f*f)) for q in R[5]])
     V = [(-q.x, (lengkung(q.x, y) if lekuk else y)+h, q.y) for b in R for q, h in b]; nr = len(R); return mesh(V, [(i*n+j, i*n+(j+1) % n, i*n+n+(j+1) % n, i*n+n+j) for i in range(nr-1) for j in range(n)]+[tuple((nr-1)*n+j for j in range(n))], m, G, True)
 def kain(): return mat('#121316', .8)                                          # jok hitam polos, tanpa tekstur
+def bingkai_kaca(ab, hi, kaca):
+    """bingkai kaca depan pipih yang utuh: pilar miring + lis atas, rangka jendela pintu, spion luar"""
+    O = tumpul([(-2.14, 1.60), (2.14, 1.60), (1.28, 3.93), (-1.28, 3.93)], .24, 12); n = len(O); yb = lambda z: -2.32+(z-1.60)*.50; N = []
+    for i in range(n): t = (O[(i+1) % n]-O[i-1]).normalized(); N.append(Vector((t.y, -t.x)))
+    def cincin(L, m): V = [(-(o.x+q.x*d*lb(o)), yb(o.y)+h, o.y+q.y*d) for d, h in L for o, q in zip(O, N)]; mesh(V, [(r*n+i, r*n+(i+1) % n, r*n+n+(i+1) % n, r*n+n+i) for r in range(len(L)-1) for i in range(n)], m, None, True)
+    lb = lambda o: 1+.55*max(0, (2.9-o.y)/1.3)                                   # pilar melebar ke bawah
+    cincin([(-.035, -.10), (-.035, .0), (.0, .015)], hi); cincin([(.0, .015), (.02, .035), (.10, .050), (.17, .045), (.20, .02), (.205, -.10)], ab); cincin([(.20, -.02), (.21, .02), (.25, .03), (.265, .0), (.27, -.10)], hi)
+    for sg in (-1, 1):
+        kubah([(sg*x, z) for x, z in ([(2.20, 1.80), (2.62, 1.80), (2.62, 2.06), (2.24, 2.52)] if sg < 0 else [(2.24, 2.52), (2.62, 2.06), (2.62, 1.80), (2.20, 1.80)])], -1.98, .10, hi, None, .05, .03, 0, False)
+        P = [(2.36, -1.55, 2.00), (2.90, -1.62, 2.02), (2.94, -1.62, 2.30), (2.80, -1.62, 2.42), (2.46, -1.58, 2.40), (2.36, -1.55, 2.26)]; Q = [(x, z) for x, _, z in P]; kubah([(sg*x, z) for x, z in (Q if sg < 0 else Q[::-1])], -1.72, .12, hi, None, .08, .05, .0, False)
+        c = (2.64, 2.21); kubah([(sg*(c[0]+(x-c[0])*.86), c[1]+(z-c[1])*.80) for x, z in (Q if sg < 0 else Q[::-1])], -1.595, .006, mat('#8FA0BC', .06, 1), None, .06, .004, 0, False)
 def setir_sigra(G, hi, h2, pr):
     o = selang([Vector((.64*Co(a), 0, .64*S(a))) for a in (2*pi*i/96 for i in range(96))], [.070]*96, hi, G, 16); o.data.splines[0].use_cyclic_u = True
     for sg in (-1, 1):
@@ -71,10 +82,11 @@ def dasbor(dio_=True, x_dio=-XS):
         for i in range(n): a = math.radians(-125+250*i/(n-1)); q = r-.045; G = empty((-X-q*S(a), YG+.024, 1.91+q*Co(a))); G.rotation_euler[1] = -a; box((.011, .006, .034 if r > .2 else .02), (0, 0, -.017), mat('#F2F5FA', .4, emit=1.4), G, 0)
         selang([Vector((-X, YG+.030, 1.91)), Vector((-X+.55*r, YG+.030, 1.91+.45*r))], [.010, .004], mat('#FF4A3D', .4, emit=1.8), None, 6)
     ST = empty((-XS, -.88, 1.64)); ST.rotation_euler = (math.radians(-22), 0, 0); setir_sigra(ST, hi, h2, pr); selang([Vector((-XS, -1.45, 1.36)), Vector((-XS, -.98, 1.60))], [.17, .13], h2, None, 16)
+    bingkai_kaca(mat('#4B4F56', .8), h2, pr)
     # pilar, plafon, pelindung matahari, spion
-    for sg in (-1, 1): selang([Vector((sg*2.22, -2.35, 1.75)), Vector((sg*2.02, -1.75, 2.95)), Vector((sg*1.72, -1.10, 4.05))], [.15, .14, .15], ab, None, 14); box((.2, 6, 1.7), (sg*2.28, 1.4, .1), hi, None, .06); box((.14, 2.2, .50), (sg*2.18, .1, .72), mr, None, .06); box((.17, 2.4, .10), (sg*2.15, .1, 1.24), pr, None, .03)
-    box((5.6, 5.6, .16), (0, 1.35, 4.03), pf, None, .05); box((3.8, .26, .20), (0, -1.10, 3.90), pf, None, .09)
-    for sg in (-1, 1): G = empty((sg*.98, -.92, 3.93)); G.rotation_euler[0] = math.radians(24); kubah([(-.66, 0), (.66, 0), (.66, -.30), (.52, -.42), (-.52, -.42), (-.66, -.30)], -.03, .07, mat('#3A3D43', .9), G, .09, .03, 0, False)
+    for sg in (-1, 1): box((.2, 6, 1.7), (sg*2.28, 1.4, .1), hi, None, .06); box((.14, 2.2, .50), (sg*2.18, .1, .72), mr, None, .06); box((.17, 2.4, .10), (sg*2.15, .1, 1.24), pr, None, .03)
+    box((5.6, 5.6, .16), (0, 1.35, 4.03), pf, None, .05); box((5.6, .30, .20), (0, -1.02, 3.93), pf, None, .08)
+    for sg in (-1, 1): G = empty((sg*.74, -.92, 3.93)); G.rotation_euler[0] = math.radians(24); kubah([(-.52, 0), (.52, 0), (.52, -.24), (.42, -.34), (-.42, -.34), (-.52, -.24)], -.03, .07, mat('#3A3D43', .9), G, .09, .03, 0, False)
     kubah([(-.17, 4.0), (.17, 4.0), (.14, 3.78), (-.14, 3.78)], -1.02, .12, mat('#7D828A', .6), None, .05, .04, 0, False); M = Vector((0, -1.0, 3.44)); a = (MDL.KM5-M).normalized(); b = (Vector((x_dio-.05, -.20, 2.66))-M).normalized(); G = empty(M); G.rotation_mode = 'QUATERNION'; G.rotation_quaternion = (a+b).to_track_quat('Y', 'Z'); Q = [(-.50, .13), (-.44, .185), (.44, .185), (.50, .13), (.46, -.14), (.40, -.185), (-.40, -.185), (-.46, -.14)]; kubah(Q, -.10, .10, h2, G, .05, .04, 0, False); kubah([(x*.92, z*.84) for x, z in Q], -.004, .008, mat('#FFFFFF', .02, 1), G, .05, .004, 0, False); selang([Vector((0, -1.12, 3.52)), Vector((0, -1.0, 3.85))], [.03, .035], h2, None, 8)
     # jok kain
     for x in (-XS, XS+.02):
