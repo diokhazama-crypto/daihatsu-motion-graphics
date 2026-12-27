@@ -96,7 +96,7 @@ def takarir(im, t):
         x = o[2]; f = FT(64); L = Image.new('RGBA', (W, 230)); d = ImageDraw.Draw(L); kt = x.split(' '); br = [x]
         if d.textlength(x, font=f) > 920: m = min(range(1, len(kt)), key=lambda i: abs(len(' '.join(kt[:i]))-len(' '.join(kt[i:])))); br = [' '.join(kt[:m]), ' '.join(kt[m:])]
         kn = any(p in x.lower() for p in POKOK); [d.text((W/2, (115 if len(br) == 1 else 70+88*i)), b, font=f, anchor='mm', fill=(255, 220, 60) if kn else 'white', stroke_width=9, stroke_fill=(14, 16, 28)) for i, b in enumerate(br)]; return L
-    L = simpan(('tk', o[0]), buat, 60); u = io(seg(t, o[0], .13)); s = .92+.08*u; k = L.resize((int(W*s), int(230*s)), Image.BICUBIC) if u < 1 else L
+    L = simpan(('tk', o[0]), buat, 60); u = io(seg(t, o[0], .13)) if o[0] > .1 else 1; s = .92+.08*u; k = L.resize((int(W*s), int(230*s)), Image.BICUBIC) if u < 1 else L
     if u < 1: k.putalpha(k.getchannel('A').point(lambda v: int(v*u)))
     im.paste(k, (int(W/2-k.width/2), int(1610-k.height/2)), k)
 def frame(f):
