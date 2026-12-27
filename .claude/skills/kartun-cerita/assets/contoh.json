@@ -1,0 +1,29 @@
+{
+  "judul": "Digaji buat tidur",
+  "tokoh": {
+    "joko": { "nama": "Joko", "warna": "#1e6fd8", "baju": "kemeja", "rambut": "keriting", "suara": { "nada": 1.13, "cepat": 1.12 } },
+    "sari": { "nama": "Bu Sari", "gender": "p", "kulit": "#eab078", "warna": "#8e44ad", "baju": "celemek", "rambut": "jilbab", "warnaJilbab": "#f0538c", "suara": { "nada": 1.42, "cepat": 1.05 } },
+    "darmo": { "nama": "Pak Darmo", "kulit": "#d9945c", "warna": "#1c8a5a", "baju": "batik", "rambut": "pendek", "topi": "songkok", "kacamata": true, "kumis": true, "suara": { "nada": 0.82, "cepat": 1.05 } }
+  },
+  "tempat": { "warung": { "jenis": "warung", "papan": "KOPI MELEK BU SARI", "menu": "KOPI • TEH • ROTI" }, "kampung": { "jenis": "kampung" } },
+  "adegan": [
+    { "tempat": "warung", "kamera": "sedang", "aktor": [{ "id": "joko", "wajah": "senang", "pose": "angkat", "pegang": "uang" }], "teks": "Pria ini digaji *15 juta* per bulan, cuma buat *tidur!*", "judul": ["GAJI Rp15 JUTA", "BUAT TIDUR!"], "efek": ["sinar", "uang", "kilau"], "bunyi": ["dramatis", "kaching@0.5"] },
+    { "tempat": "kampung", "kamera": "sedang", "aktor": [{ "id": "joko", "wajah": "sedih", "jalan": { "dari": -2.6, "lama": 1.3 } }], "teks": "Namanya Joko, sudah *dua tahun* nganggur.", "judul": ["JOKO", "28 TAHUN"], "bunyi": "pop@0.1" },
+    { "tempat": "warung", "kamera": "penuh", "kameraX": 0.1, "aktor": [{ "id": "joko", "x": -0.85, "hadap": 0.35, "wajah": "netral", "wajahLalu": ["kaget", 1.6], "pose": "pikir" }], "papan": { "x": 0.95, "baris": [{ "teks": "LOWONGAN", "pita": "#d3202f", "warna": "#fff6df" }, "TUKANG TIDUR", { "teks": "Rp15 JUTA", "besar": 1.4, "warna": "#d3202f" }, { "teks": "LANGSUNG KERJA", "besar": 0.7 }] }, "teks": "Suatu hari dia menemukan lowongan yang *sangat aneh.*", "bunyi": "whoosh" },
+    { "tempat": "warung", "kamera": "sedang", "aktor": [{ "id": "sari", "wajah": "senyum", "pose": "sapa" }], "teks": "Pemiliknya adalah Bu Sari.", "judul": "BU SARI", "efek": ["sinar"], "bunyi": "ding" },
+    { "tempat": "warung", "kamera": "dekat", "aktor": [{ "id": "joko", "wajah": "bingung", "pose": "tunjuk" }], "oleh": "joko", "teks": "Bu, ini beneran kerjanya *cuma tidur?*", "efek": ["tanya"], "bunyi": "pop" },
+    { "tempat": "warung", "kamera": "dekat", "aktor": [{ "id": "sari", "wajah": "licik", "pose": "pinggang" }], "oleh": "sari", "teks": "Bener. Tapi tidurnya harus di *depan warung.*" },
+    { "tempat": "warung", "kamera": "sedang", "aktor": [{ "id": "joko", "wajah": "tidur", "duduk": true }], "teks": "Besoknya, Joko pun mulai bekerja.", "efek": ["zzz"], "bunyi": "ngorok@0.2", "jeda": 0.3 },
+    { "tempat": "warung", "kamera": "penuh", "aktor": [{ "id": "joko", "x": -0.85, "wajah": "tidur", "duduk": true }], "kameraX": 0.1, "papan": { "x": 0.95, "baris": ["ORANG INI", { "teks": "BELUM", "besar": 1.4, "warna": "#d3202f" }, "MINUM KOPI", "BU SARI"] }, "teks": "Tapi di sebelahnya, Bu Sari memasang *sebuah papan.*", "efek": ["zzz:joko"], "bunyi": "boing@0.1", "jeda": 0.9 },
+    { "tempat": "kampung", "kamera": "lebar", "warga": { "jumlah": 9, "susun": "antre", "x": -0.4 }, "teks": "Dan ternyata, orang langsung *antre panjang!*", "judul": "300 PEMBELI!", "bunyi": ["sorak", "kaching@1"] },
+    { "tempat": "warung", "kamera": "sedang", "aktor": [{ "id": "sari", "wajah": "senang", "pose": "angkat", "pegang": "uang", "lompat": true }], "teks": "Omzetnya naik *4 juta rupiah* dalam sehari.", "judul": ["+ Rp4.000.000", "SEHARI!"], "efek": ["sinar", "uang"], "bunyi": "kaching" },
+    { "tempat": "kampung", "kamera": "sedang", "aktor": [{ "id": "darmo", "wajah": "marah", "pose": "pinggang" }], "teks": "Pak Darmo, pemilik warung sebelah, *tidak terima.*", "judul": "PAK DARMO", "efek": ["marah"], "bunyi": "tegang" },
+    { "tempat": "warung", "kamera": "berdua", "aktor": [{ "id": "darmo", "x": -1.08, "hadap": 0.4, "wajah": "licik", "pose": "sodor", "pegang": "kopi" }, { "id": "joko", "x": 1.08, "hadap": -0.3, "wajah": "tidur", "duduk": true }], "teks": "Diam-diam, dia menyuapi Joko *segelas kopi.*", "waktu": "malam", "efek": ["zzz:joko"], "bunyi": "whoosh" },
+    { "tempat": "warung", "kamera": "ekstrem", "aktor": [{ "id": "joko", "wajah": "tidur", "wajahLalu": ["kaget", 0.35], "duduk": true }], "teks": "Joko langsung *melek.*", "waktu": "malam", "efek": ["sinar"], "bunyi": "dramatis@0.3", "jeda": 0.6 },
+    { "tempat": "warung", "kamera": "berdua", "aktor": [{ "id": "joko", "x": -1.08, "hadap": 0.35, "wajah": "panik", "pose": "bahu" }, { "id": "sari", "x": 1.08, "hadap": -0.35, "wajah": "kaget", "pose": "diam" }], "oleh": "joko", "teks": "Bu, gawat! Saya udah *tiga hari* nggak bisa tidur!", "efek": ["keringat:joko"], "bunyi": "sedih@2.4", "jeda": 0.7 },
+    { "tempat": "warung", "kamera": "dekat", "aktor": [{ "id": "sari", "wajah": "licik", "pose": "pikir" }], "teks": "Tapi Bu Sari justru *tersenyum.*" },
+    { "tempat": "warung", "kamera": "dekat", "aktor": [{ "id": "sari", "wajah": "senyum", "pose": "tunjuk" }], "oleh": "sari", "teks": "Bagus. Mulai besok, kamu jadi *satpam malam.*", "bunyi": "ding" },
+    { "tempat": "warung", "kamera": "sedang", "waktu": "malam", "hp": { "grup": "Grup Warga RT 05", "pesan": [{ "dari": "Pak Darmo", "teks": "DICARI: tukang tidur." }, { "dari": "Pak Darmo", "teks": "Gaji 30 JUTA!" }] }, "teks": "Malam itu juga, Pak Darmo mengirim pesan ke *grup warga.*", "subY": 0.78, "bunyi": ["notif@0.35", "notif@1.25"] },
+    { "tempat": "kampung", "kamera": "dekat", "waktu": "malam", "aktor": [{ "id": "joko", "wajah": "kaget", "pose": "pegang", "pegang": "hp" }], "teks": "Bersambung...", "sub": false, "judul": { "teks": "BERSAMBUNG...", "y": 0.72 }, "efek": ["sinar", "keringat"], "bunyi": "dramatis", "minimal": 2.4 }
+  ]
+}
