@@ -17,7 +17,7 @@ _img = {}
 def img(n, nc=False):
     k = (n, nc)
     if k not in _img:
-        i = bpy.data.images.load(TEX + n + ".png", check_existing=False)
+        i = bpy.data.images.load(TEX + n + (".jpg" if n.startswith("sky_") else ".png"), check_existing=False)
         if nc: i.colorspace_settings.name = "Non-Color"
         _img[k] = i
     return _img[k]
@@ -75,7 +75,7 @@ class M:
         if fog:   # udara jernih: kebiruan tipis hanya di kejauhan (sinar kamera)
             lp = s.n("ShaderNodeLightPath"); d = s.math('DIVIDE', lp.outputs['Ray Length'], 2300.)
             f = s.math('SUBTRACT', 1, s.math('EXPONENT', s.math('MULTIPLY', s.math('POWER', d, 1.35), -1)))
-            f = s.math('MULTIPLY', s.math('MULTIPLY', f, .80), lp.outputs['Is Camera Ray'])
+            f = s.math('MULTIPLY', s.math('MULTIPLY', f, .50), lp.outputs['Is Camera Ray'])
             em = s.n("ShaderNodeEmission"); s.l(s.mixc(s.night(), (.80, .87, .96), (.60, .36, .32)), em.inputs[0])
             mx = s.n("ShaderNodeMixShader"); s.l(f, mx.inputs[0]); s.l(sh, mx.inputs[1]); s.l(em.outputs[0], mx.inputs[2]); sh = mx.outputs[0]
         s.l(sh, out.inputs[0]); return s.m
@@ -151,6 +151,13 @@ def rumput_mat():   # rumput median: helai & bercak warna, tidak polos
     h=nz(26,4); c=s.mixc(h,(.030,.075,.012),(.17,.30,.055)); c=s.mixc(s.math('MULTIPLY',nz(1.1,3),.45),c,(.20,.19,.07)); s.l(c,b.inputs['Base Color']); b.inputs['Roughness'].default_value=.9
     bp=s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value=.9; bp.inputs['Distance'].default_value=.06; s.l(h,bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal']); return s.finish(s.lampu(b.outputs[0],c,1.1))
 MT['soil']=rumput_mat()
+def tanah_mat():   # tanah kota & bukit: rumput, semak, dan tanah terbuka bercampur
+    s=M('ground'); b=s.n("ShaderNodeBsdfPrincipled"); g=s.n("ShaderNodeNewGeometry").outputs[0]
+    def nz(sk,det,a,z): n=s.n("ShaderNodeTexNoise"); n.inputs['Scale'].default_value=sk; n.inputs['Detail'].default_value=det; s.l(g,n.inputs['Vector']); r=s.n("ShaderNodeMapRange"); s.l(n.outputs[0],r.inputs[0]); r.inputs[1].default_value=a; r.inputs[2].default_value=z; return r.outputs[0]
+    c=s.mixc(nz(.9,7,.32,.68),(.035,.075,.014),(.15,.24,.055)); c=s.mixc(s.math('MULTIPLY',nz(.045,6,.50,.66),.85),c,(.36,.29,.19)); c=s.mixc(s.math('MULTIPLY',nz(.22,6,.52,.62),.75),c,(.030,.065,.015))
+    c=s.mixc(s.math('MULTIPLY',nz(5.5,5,.40,.60),.65),s.mixc(1,c,(.38,.42,.32),'MULTIPLY'),s.mixc(1,c,(1.35,1.3,1.15),'MULTIPLY'))      # helai & semak kecil
+    s.l(c,b.inputs['Base Color']); b.inputs['Roughness'].default_value=.95; return s.finish(s.lampu(b.outputs[0],c,1.1))
+MT['ground']=tanah_mat()
 MT['kayu0']=mat('kayu0',(.22,.12,.06),.6); MT['ac']=mat('ac',(.72,.72,.70),.5); MT['logam0']=mat('logam0',(.45,.45,.46),.5)
 def logo_mat():
     s = M("logo"); t = s.tex("logo"); b = s.n("ShaderNodeBsdfPrincipled"); s.l(t.outputs[0], b.inputs['Base Color']); s.l(t.outputs[0], b.inputs['Emission Color'])
@@ -695,6 +702,7 @@ for _ in range(70): x=FP.uniform(-150,175); inst(PERSON,(x,shore(x)+FP.uniform(1
 Q_.build("pantai")
 for x,y in CITY['trees']:
     if abs(x)<380+max(y,0)*.6: inst(rnd.choice(TREES[:3]),(x,y,hgt(x,y)-.3),rnd.random()*6,rnd.uniform(.7,1.35))
+exec(compile(open(HERE+"/hijau.py").read(),"hijau.py","exec"))      # pohon tambahan di lahan kosong & bukit
 for i in range(46): x,y=rnd.uniform(115,204),rnd.uniform(13,58); math.dist((x,y),(159,34.7))>15 and inst(rnd.choice(TREES[:3]),(x,y,0),rnd.random()*6,rnd.uniform(.9,1.5))
 for x in np.arange(-330,330,3.1):   # median: perdu di depan dealer, pohon besar di luar itu
     if not closed(x,True): continue
