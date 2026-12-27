@@ -115,3 +115,19 @@ export const SampulKlandasan: React.FC = () => (
     <div style={{ textAlign: "left" }}><Watermark /></div>
   </AbsoluteFill>
 );
+
+// Thumbnail: teks di y 290-700 supaya tetap utuh saat grid profil memotong ke 3:4 (y 240-1680)
+export type ThumbProps = { img: string; pill: string; l1: string; l2: string; s1: number; s2: number; sub: string };
+export const ThumbKlandasan: React.FC<ThumbProps> = ({ img, pill, l1, l2, s1, s2, sub }) => (
+  <AbsoluteFill style={{ background: "#000", fontFamily: F, color: "#fff", textAlign: "center" }}>
+    <Img src={staticFile(img)} style={{ width: W, height: H, objectFit: "cover" }} />
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(8,10,28,.55) 0%, rgba(8,10,28,.74) 26%, rgba(8,10,28,.45) 34%, rgba(8,10,28,0) 41%)" }} />
+    <div style={{ position: "absolute", top: 268, width: W, textShadow: SH, fontWeight: 800, whiteSpace: "nowrap" }}>
+      <div style={{ display: "inline-block", background: RED, borderRadius: 14, padding: "9px 30px", fontSize: 42, textShadow: "none" }}>{pill}</div>
+      <div style={{ fontSize: s1, lineHeight: 1, letterSpacing: -3, marginTop: 16 }}>{l1}</div>
+      <div style={{ fontSize: s2, lineHeight: 1, letterSpacing: -4, color: "#FFD21F" }}>{l2}</div>
+      <div style={{ fontSize: 46, marginTop: 14 }}>{sub}</div>
+    </div>
+    <div style={{ textAlign: "left" }}><Watermark /></div>
+  </AbsoluteFill>
+);

@@ -1,1 +1,2 @@
 - Balas dalam bahasa Indonesia, dan panggil pengguna "Star Lord".
+- Caption dan hashtag selalu diriset dulu (lihat postingan sejenis yang ramai), jangan asal. Sertakan juga thumbnail.
