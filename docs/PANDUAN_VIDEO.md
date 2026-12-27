@@ -47,3 +47,20 @@ Bagian ilmiah harus memakai gaya ini (cek dengan `SKALA=0.35 scripts/still.sh Ni
 - proses diceritakan sebagai aksi yang terlihat (dikemas, dikirim, ditahan), lalu kembali ke wajah karakter untuk memperlihatkan akibatnya;
 - judul serif besar + satu baris keterangan di atas, pil keterangan di bawah.
 Pakai gaya ini untuk isi yang berbeda; jangan mengulang adegan melanosit yang sama persis.
+
+## Retention (WAJIB di setiap video, permintaan pemilik)
+Tujuan: penonton bertahan sampai akhir. TikTok menilainya dari grafik retention, persentase yang menonton sampai habis, dan rata-rata waktu tonton. Rancang ini saat storyboard, bukan setelah render.
+- **Detik 0–3:** masalah atau kejutan langsung terlihat dan terdengar. Tanpa salam, logo, atau pembukaan. Teks hook terbaca walau tanpa suara.
+- **Pertanyaan yang belum dijawab:** hook membuka rasa penasaran, jawaban lengkapnya baru datang di bagian akhir. Jawabannya harus benar-benar ada; jangan menipu penonton.
+- **Tidak ada bagian datar:** tiap 2–4 detik ada hal baru (gambar, aksi, sudut kamera, teks). Kalau satu adegan lebih dari 4 detik, beri kejadian baru di dalamnya.
+- **Pancingan ulang:** hook tengah di 40–60%, ditambah kejutan kecil kira-kira tiap 10 detik.
+- **Produk masuk sebagai bagian cerita**, sesuai urutan naskah, tidak terasa seperti iklan yang memotong penjelasan.
+- **Akhir singkat:** selesai begitu pesan selesai, tanpa layar diam. Bila cocok, gambar terakhir menyambung ke gambar pertama supaya enak terputar ulang.
+- **Naskah/audio dari pemilik tidak dipotong atau diubah diam-diam.** Kalau ada bagian yang lambat, bantu dengan gambar dan sarankan perbaikannya ke pemilik.
+
+Sebelum render penuh, buat **peta retention**: tabel detik | yang dilihat | alasan penonton tetap menonton. Baris yang alasannya kosong atau lemah harus diperbaiki dulu. Saat mengirim video, sebutkan detik hook, hook tengah, dan bagian yang paling berisiko ditinggal.
+
+Kalau pemilik mengirim tangkapan layar grafik retention video yang sudah tayang, cari detik penurunan terbesar, cocokkan dengan adegannya, dan tulis pelajarannya di bawah ini untuk video berikutnya. Jangan menjanjikan FYP atau angka tertentu.
+
+### Pelajaran dari grafik asli
+(belum ada data)
