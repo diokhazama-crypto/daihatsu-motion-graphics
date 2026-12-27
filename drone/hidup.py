@@ -55,7 +55,11 @@ orang(12.5,YB-3.7,Z1,math.pi,pose='duduk'); orang(12.5,YB-2.9,Z1,math.pi,pose='d
 for P,t0,z,k in (([(13.5,Y0+1.6),(4.5,Y0+1.7),(5,Y0+4)],3,Z1,{}),([(-13.2,Y0+1.3),(-13.0,Y0+7.2),(-10.5,Y0+12.2)],6,Z1,UN),([(-18,Y0+2.3),(12,Y0+2.0)],9,Z2,{}),([(12,Y0+8),(-17,Y0+7.4)],2,Z2,UN),([(-12,Y0+1.4),(5,Y0+1.5)],14,Z2,{})): rute(orang(0,0,z,pose='jalan',**k),P,1.15,z,t0)
 DLM=[]
 for x0,x1,z,pw in ((X0+1,X1-1,5.6,520),(X0+1,X1-1,14.2,420)):    # cahaya ruangan
-    d=bpy.data.lights.new('dlm','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=x1-x0,11; d.color=(1,.80,.55); d.energy=pw*2.9; DLM.append((d,pw*2.9)); q=bpy.data.objects.new('dlm',d); q.location=((x0+x1)/2,Y0+7,z); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)
+    d=bpy.data.lights.new('dlm','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=x1-x0,11; d.color=(1,.87,.70); d.energy=pw*1.15; DLM.append((d,pw*1.15)); q=bpy.data.objects.new('dlm',d); q.location=((x0+x1)/2,Y0+7,z); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)
+
+for x,y,z in ((-1.9,Y0+2.55,5.0),(4.2,Y0+9.2,5.0),(-7.6,Y0+9.4,5.0),(11.4,Y0+5.8,5.0),(-16.2,Y0+4.3,5.0)):    # sorotan ke tiap mobil pajangan
+    for dx,dy,pw,wr in ((-1.6,-2.0,900,(1,.93,.82)),(1.9,1.6,620,(.86,.93,1))):
+        d=bpy.data.lights.new('sorotmobil','SPOT'); d.spot_size=1.25; d.spot_blend=.75; d.shadow_soft_size=.16; d.color=wr; d.energy=pw; DLM.append((d,pw)); q=bpy.data.objects.new('sorotmobil',d); q.location=(x+dx,y+dy,z+1.1); q.rotation_euler=(Vector((x,y,1.4))-q.location).to_track_quat('-Z','Y').to_euler(); COL.objects.link(q)
 
 # ---------- halaman dealer ----------
 orang(12.0,21.2,.2,-1.7,pose='sapa',kepala=0,**UN)

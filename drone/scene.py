@@ -76,7 +76,7 @@ class M:
             lp = s.n("ShaderNodeLightPath"); d = s.math('DIVIDE', lp.outputs['Ray Length'], 2300.)
             f = s.math('SUBTRACT', 1, s.math('EXPONENT', s.math('MULTIPLY', s.math('POWER', d, 1.35), -1)))
             f = s.math('MULTIPLY', s.math('MULTIPLY', f, .80), lp.outputs['Is Camera Ray'])
-            em = s.n("ShaderNodeEmission"); s.l(s.mixc(s.night(), (.93, .82, .72), (.60, .36, .32)), em.inputs[0])
+            em = s.n("ShaderNodeEmission"); s.l(s.mixc(s.night(), (.80, .87, .96), (.60, .36, .32)), em.inputs[0])
             mx = s.n("ShaderNodeMixShader"); s.l(f, mx.inputs[0]); s.l(sh, mx.inputs[1]); s.l(em.outputs[0], mx.inputs[2]); sh = mx.outputs[0]
         s.l(sh, out.inputs[0]); return s.m
 
@@ -137,7 +137,7 @@ MT = dict(
  plinth=mat("plinth", (.075,.078,.082), .35), dark=mat("dark", (.05,.055,.06), .4), mesh=mat("mesh", (.09,.095,.10), .5),
  gblock=mat("gblock", (1,1,1), .14, tex="glassblock", ts=.27, bump="glassblock_h", bs=.35, etex="glassblock_e", em=6.6, ealways=.9),
  dayak=None, winglass=mat("winglass", (.05,.065,.08), .08, em=.22, spec=.8), winlit=mat("winlit", (.25,.18,.10), .2, em=3.1, ealways=.75),
- glass=glass_mat("glass", (.74,.84,.86), .10), interior=mat("interior", (.86,.85,.83), .5, em=.55, ealways=.12, ecol=(1,.88,.72)),
+ glass=glass_mat("glass", (.74,.84,.86), .10), interior=mat("interior", (.80,.79,.77), .5, em=.30, ealways=.03, ecol=(1,.88,.72)), plafon=mat("plafon", (.115,.115,.12), .55),
  floor=mat("floor", (.60,.57,.53), .05, spec=.8), lamp=mat("lamp", (1,1,1), .5, em=16, ealways=5, ecol=(1,.9,.75)),
  signs=mat("signs", (1,1,1), .5, tex="signs", etex="signs", em=.9), bark=mat("bark", (.16,.10,.065), .9),
  leaf=mat("leaf", (1,1,1), .6, vcol=True), carpaint=mat("carpaint", rough=.28, objcol=True, coat=1), carglass=mat("carglass", (.015,.02,.025), .04, spec=.9),
@@ -145,6 +145,20 @@ MT = dict(
  head=mat("head", (.9,.9,.9), .15, em=9, ealways=6, ecol=(1,.92,.78)), cloth=mat("cloth", rough=.8, objcol=True), skin=mat("skin", (.42,.24,.15), .6),
  pants=mat("pants", (.04,.05,.09), .8), tank=mat("tank", (.85,.45,.06), .5), tankr=mat("tankr", (.50,.06,.05), .5), green=mat("green", (.04,.34,.24), .5), soil=mat("soil", (.16,.20,.07), .95),
  redm=mat("redm", (.45,.06,.05), .5), wallo=mat("wallo", (.86,.40,.035), .55), lace0=mat("lace0", (.42,.44,.46), .6), pool=mat("pool", (.03,.42,.62), .25), gpark=mat("gpark", (1,1,1), .5, tex="gpark", etex="gpark", em=.5))
+def marmer_mat():   # lantai marmer mengilap: urat halus abu & emas
+    s=M('floor'); b=s.n("ShaderNodeBsdfPrincipled"); g=s.n("ShaderNodeNewGeometry").outputs[0]
+    def urat(sk,dis,lebar):
+        n=s.n("ShaderNodeTexNoise"); n.inputs['Scale'].default_value=sk; n.inputs['Detail'].default_value=7; n.inputs['Distortion'].default_value=dis; s.l(g,n.inputs['Vector'])
+        a=s.math('ABSOLUTE',s.math('SUBTRACT',n.outputs[0],.5)); return s.math('MAXIMUM',s.math('SUBTRACT',1,s.math('DIVIDE',a,lebar)),0)
+    c=s.mixc(s.math('MULTIPLY',urat(.30,.5,.16),.40),(.66,.645,.62),(.55,.54,.525)); c=s.mixc(s.math('MULTIPLY',urat(.42,.55,.0075),.50),c,(.34,.325,.31)); c=s.mixc(s.math('MULTIPLY',urat(.62,.6,.005),.45),c,(.52,.40,.24))
+    s.l(c,b.inputs['Base Color']); b.inputs['Roughness'].default_value=.035; b.inputs['Specular IOR Level'].default_value=.85; return s.finish(b.outputs[0])
+MT['floor']=marmer_mat()
+def rumput_mat():   # rumput median: helai & bercak warna, tidak polos
+    s=M('soil'); b=s.n("ShaderNodeBsdfPrincipled"); g=s.n("ShaderNodeNewGeometry").outputs[0]
+    def nz(sk,det): n=s.n("ShaderNodeTexNoise"); n.inputs['Scale'].default_value=sk; n.inputs['Detail'].default_value=det; s.l(g,n.inputs['Vector']); r=s.n("ShaderNodeMapRange"); s.l(n.outputs[0],r.inputs[0]); r.inputs[1].default_value=.34; r.inputs[2].default_value=.66; return r.outputs[0]
+    h=nz(26,4); c=s.mixc(h,(.030,.075,.012),(.17,.30,.055)); c=s.mixc(s.math('MULTIPLY',nz(1.1,3),.45),c,(.20,.19,.07)); s.l(c,b.inputs['Base Color']); b.inputs['Roughness'].default_value=.9
+    bp=s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value=.9; bp.inputs['Distance'].default_value=.06; s.l(h,bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal']); return s.finish(s.lampu(b.outputs[0],c,1.1))
+MT['soil']=rumput_mat()
 MT['kayu0']=mat('kayu0',(.22,.12,.06),.6); MT['ac']=mat('ac',(.72,.72,.70),.5); MT['logam0']=mat('logam0',(.45,.45,.46),.5)
 def logo_mat():
     s = M("logo"); t = s.tex("logo"); b = s.n("ShaderNodeBsdfPrincipled"); s.l(t.outputs[0], b.inputs['Base Color']); s.l(t.outputs[0], b.inputs['Emission Color'])
@@ -417,6 +431,10 @@ for a in ((X0-.5,X1+.4,Y0-1.5,Y0-1.1),(X0-.5,X1+.4,Y1,Y1+.4),(X0-.5,X0-.1,Y0-1.1
 for y in (30,38,46,54): G.quad('garis',(X0+1,y+3.1,18.215),(X1-1,y+3.1,18.215),(X1-1,y+3.2,18.215),(X0+1,y+3.2,18.215))
 for i in range(12):
     for y in (28.0,36.0,44.0,52.0): x=X0+1.2+i*2.85; G.quad('garis',(x-.05,y-2.5,18.216),(x+.05,y-2.5,18.216),(x+.05,y+2.6,18.216),(x-.05,y+2.6,18.216))
+for z_ in (6.292,14.542): G.quad('plafon',(X0+.5,Y0+.35,z_),(X0+.5,Y0+13.9,z_),(X1,Y0+13.9,z_),(X1,Y0+.35,z_))
+FY=Y0-1.504                                                       # sambungan panel aluminium pada fasia putih
+for i in range(1,12): x=X0-.5+i*(X1-X0+.9)/12; G.quad('garis',(x-.018,FY,14.42),(x+.018,FY,14.42),(x+.018,FY,19.24),(x-.018,FY,19.24))
+for z_ in (16.0,17.62): G.quad('garis',(X0-.5,FY,z_-.016),(X1+.4,FY,z_-.016),(X1+.4,FY,z_+.016),(X0-.5,FY,z_+.016))
 # papan nama
 G.quad('logo',(-19.2,Y0-.78,6.32),(-9.6,Y0-.78,6.32),(-9.6,Y0-.78,8.24),(-19.2,Y0-.78,8.24),[(.012,.0),(1,.0),(1,1),(.012,1)])
 G.quad('logo',(-6.2,Y0-1.53,15.1),(6.2,Y0-1.53,15.1),(6.2,Y0-1.53,17.55),(-6.2,Y0-1.53,17.55),[(.012,.0),(1,.0),(1,1),(.012,1)]) if False else None
@@ -717,7 +735,7 @@ tc=t.nodes.new("ShaderNodeTexCoord"); mp=t.nodes.new("ShaderNodeMapping"); mp.in
 e=[]
 for n in ("sky_day","sky_dusk"): i=t.nodes.new("ShaderNodeTexEnvironment"); i.image=img(n); t.links.new(mp.outputs[0],i.inputs[0]); e.append(i)
 g=t.nodes.new("ShaderNodeGroup"); g.node_tree=NG; mx=t.nodes.new("ShaderNodeMix"); mx.data_type='RGBA'; t.links.new(g.outputs[0],mx.inputs[0]); t.links.new(e[0].outputs[0],mx.inputs[6]); t.links.new(e[1].outputs[0],mx.inputs[7])
-bg=t.nodes.new("ShaderNodeBackground"); lp=t.nodes.new("ShaderNodeLightPath"); m1=t.nodes.new("ShaderNodeMath"); m1.operation='SUBTRACT'; m1.inputs[0].default_value=1; t.links.new(g.outputs[0],m1.inputs[1]); m2=t.nodes.new("ShaderNodeMath"); m2.operation='MULTIPLY_ADD'; m2.inputs[2].default_value=1; m3=t.nodes.new("ShaderNodeMath"); m3.operation='MULTIPLY'; m3.inputs[1].default_value=.35; t.links.new(lp.outputs['Is Camera Ray'],m3.inputs[0]); t.links.new(m3.outputs[0],m2.inputs[0]); t.links.new(m1.outputs[0],m2.inputs[1]); t.links.new(m2.outputs[0],bg.inputs[1]); t.links.new(mx.outputs[2],bg.inputs[0]); o=t.nodes.new("ShaderNodeOutputWorld"); t.links.new(bg.outputs[0],o.inputs[0])
+bg=t.nodes.new("ShaderNodeBackground"); lp=t.nodes.new("ShaderNodeLightPath"); m1=t.nodes.new("ShaderNodeMath"); m1.operation='SUBTRACT'; m1.inputs[0].default_value=1; t.links.new(g.outputs[0],m1.inputs[1]); m2=t.nodes.new("ShaderNodeMath"); m2.operation='MULTIPLY_ADD'; m2.inputs[2].default_value=1; m3=t.nodes.new("ShaderNodeMath"); m3.operation='MULTIPLY'; m3.inputs[1].default_value=.40; t.links.new(lp.outputs['Is Camera Ray'],m3.inputs[0]); t.links.new(m3.outputs[0],m2.inputs[0]); t.links.new(m1.outputs[0],m2.inputs[1]); t.links.new(m2.outputs[0],bg.inputs[1]); t.links.new(mx.outputs[2],bg.inputs[0]); o=t.nodes.new("ShaderNodeOutputWorld"); t.links.new(bg.outputs[0],o.inputs[0])
 sl = bpy.data.lights.new("sun",'SUN'); sl.angle=.02; sun=bpy.data.objects.new("sun",sl); sun.rotation_euler=SUN.to_track_quat('Z','Y').to_euler(); COL.objects.link(sun)
 cd = bpy.data.cameras.new("cam"); cd.clip_end=6000; cd.sensor_width=36; cam=bpy.data.objects.new("cam",cd); COL.objects.link(cam); sc.camera=cam; cam.rotation_mode='QUATERNION'
 NL=[]   # lampu malam dealer
@@ -742,12 +760,12 @@ argv=sys.argv[1:]; mode=argv[0]
 pct=float(argv[3 if mode=='still' else 4]) if mode!='anim60' and len(argv)>(3 if mode=='still' else 4) else 50
 spp=int(argv[4 if mode=='still' else 5]) if mode!='anim60' and len(argv)>(4 if mode=='still' else 5) else 16
 sc.render.resolution_x,sc.render.resolution_y,sc.render.resolution_percentage=round(1080*pct/100),round(1920*pct/100),100
-cy.samples=spp; cy.use_adaptive_sampling=False; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter='FAST'; cy.denoising_quality=os.environ.get('DQ','BALANCED')
+cy.samples=spp; cy.use_adaptive_sampling=False; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter=os.environ.get('PF','ACCURATE'); cy.denoising_quality=os.environ.get('DQ','HIGH')
 cy.max_bounces=3; cy.diffuse_bounces=1; cy.glossy_bounces=2; cy.transmission_bounces=2; cy.transparent_max_bounces=6; cy.caustics_reflective=False; cy.caustics_refractive=False
 cy.sample_clamp_indirect=4; cy.use_light_tree=False; cy.use_fast_gi=os.environ.get('GI','1')=='1'; cy.fast_gi_method='REPLACE'; cy.ao_bounces_render=1; w.cycles.sampling_method='MANUAL'; w.cycles.sample_map_resolution=256
 for m in bpy.data.materials: m.cycles.emission_sampling='NONE'
 cy.debug_use_spatial_splits=True; sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('THR','4')); sc.render.use_persistent_data=True; sc.render.use_motion_blur=os.environ.get('MB','0')=='1'; sc.render.motion_blur_shutter=float(os.environ.get('SHUT','.14'))
-sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=.08
+sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=float(os.environ.get('EX','.08'))
 sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=96
 # orang yang terlalu dekat drone (menutupi gambar) disembunyikan; daftar dari drone/cek_dekat.py
 for n_ in open(HERE+'/sembunyi.txt').read().split():
