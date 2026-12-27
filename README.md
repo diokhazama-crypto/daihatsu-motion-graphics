@@ -9,6 +9,7 @@ Potongan, zoom, flash dan teks semuanya dikunci ke ketukan lagu.
 |----|-----|--------|
 | `GranMaxPromo` | v1-v2: jedag jedug TikTok, sinkron lagu MP3 | 60 detik |
 | `GranMaxIklan` | v3: iklan profesional, pakai lagu MP3 yang sama, potongan tiap bar | 60 detik |
+| `Kartun25D` | kartun 2.5D (karakter 2D di dunia 3D), panduan di `.claude/skills/kartun-25d/SKILL.md` | 12 detik |
 
 Render versi 3:
 
