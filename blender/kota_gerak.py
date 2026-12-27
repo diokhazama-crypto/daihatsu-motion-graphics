@@ -295,7 +295,7 @@ def k16():
 def k17():
     """massa bertoa mencari Dio; Dio kabur diam-diam di belakang mereka"""
     jln(); isi(); P = [Emak('rol', (-1.75, -1.0, 0), 0, K), Sopir((1.75, -1.0, 0), 0, K), Kakek((0, -1.75, 0), 0, K), walikota((.78, .35, 0), 0, K), Emak('keriting', (-.80, .35, 0), 0, K)]; TB = [pasang_toa(T) for T in P]; G = ev(9, 4.4, 0, 4, 1.62, True); D = Tokoh('dio', (0, 0, 0), 0, 1.12); kam((0, 0, 3.0), 10.2, 14); a = W_('kabur'); b = W_('bunyi', 1); c = W_('dikira', 7)
-    D.G.parent = G; D.G.location = (.05, -.1, .62); D.G.scale = (.82,)*3; D.G.rotation_euler[2] = math.radians(20); l = lampu_titik((0, 0, 0), 10, '#FFF1DC', .2); l.parent = G; l.location = (.3, -.75, 1.35)
+    D.G.parent = G; D.G.location = (.05, -.1, .62); D.G.scale = (.82,)*3; D.G.rotation_euler[2] = math.radians(20); l = lampu_titik((0, 0, 0), 10, '#FFF1DC', .2); l.parent = G; l.location = (.3, -.75, 1.35); l.visible_camera = l.visible_glossy = l.visible_transmission = False
     def pose(t):
         u = seg(t, a-.35, 3.4); G.location.x = lerp(-7.2, 9.5, .82*u+.18*io(u)); kk = dict(DASAR, mata='lebar', kepala_rot=(4, 0, 12*S2(t, .6)), alis=-.6, ki=(-.2, -.4, .95), ka=(.2, -.4, .95), siku_ki=(-1, .1, -.5), siku_ka=(1, .1, -.5), keringat=3); aksi(D, kk, t, [('i', .8)], 0, .4); polos(D)
         for i, T in enumerate(P):

@@ -85,7 +85,7 @@ def bagi():
         ws = k['kata']; grp = []; n = 0
         for i, q in enumerate(ws):
             grp.append(q); n += len(q['t'])+1; sisa = len(' '.join(v['t'] for v in ws[i+1:]))
-            if i == len(ws)-1 or (n >= 9 and q['t'][-1] in ',.') or q['t'].lower() not in ('satu', 'pak', 'mas') and (n >= 20 and sisa > 7 or n >= 27): O.append([grp[0]['a'], grp[-1]['b'], ' '.join(v['t'] for v in grp)]); grp = []; n = 0
+            if i == len(ws)-1 or (n >= 9 and q['t'][-1] in ',.') or q['t'].lower() not in ('satu', 'pak', 'mas') and (n >= 20 and sisa > 9 or n >= 27): O.append([grp[0]['a'], grp[-1]['b'], ' '.join(v['t'] for v in grp)]); grp = []; n = 0
     for i, o in enumerate(O): o[1] = min(o[1]+.45, O[i+1][0] if i+1 < len(O) else 88.1); o[0] = max(0, o[0]-.04)
     return O
 TK = bagi(); POKOK = ('jangan beli', 'mobil listrik!', 'dikira', 'gempa', 'perang', 'curhat', 'kebakaran', 'demam', 'meninggal', 'kentut', 'mobil bensin.', 'koper', '100', 'seratus spk', 'pom bensin.')
