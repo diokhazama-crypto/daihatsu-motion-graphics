@@ -27,16 +27,14 @@ def kubah(P, y, tebal, m, G=None, r=.06, bulat=.05, isi=0, lekuk=True):
     for d, h in ((0, 0), (0, 1-min(1, bulat/tebal)), (.10, 1-.62*min(1, bulat/tebal)), (.34, 1-.22*min(1, bulat/tebal)), (.7, 1-.04*min(1, bulat/tebal)), (1, 1)): R.append([(p-(p-c).normalized()*bulat*d, h*tebal) for p in O])
     for f in (.7, .4, .12): R.append([(c+(q[0]-c)*f, tebal+isi*(1-f*f)) for q in R[5]])
     V = [(-q.x, (lengkung(q.x, y) if lekuk else y)+h, q.y) for b in R for q, h in b]; nr = len(R); return mesh(V, [(i*n+j, i*n+(j+1) % n, i*n+n+(j+1) % n, i*n+n+j) for i in range(nr-1) for j in range(n)]+[tuple((nr-1)*n+j for j in range(n))], m, G, True)
-def kain():
-    """kain jok abu gelap bergaris halus"""
-    m = bpy.data.materials.new('kain_sigra'); m.use_nodes = True; t = m.node_tree; b = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value = .95; c = t.nodes.new('ShaderNodeTexCoord'); w = t.nodes.new('ShaderNodeTexWave'); w.inputs['Scale'].default_value = 22; w.inputs['Distortion'].default_value = 1.2; w.inputs['Detail'].default_value = 1; w.bands_direction = 'DIAGONAL'; t.links.new(c.outputs['Object'], w.inputs['Vector'])
-    r = t.nodes.new('ShaderNodeValToRGB'); from lib import lin; r.color_ramp.elements[0].color = (*lin('#44474D'), 1); r.color_ramp.elements[1].color = (*lin('#53575E'), 1); t.links.new(w.outputs[0], r.inputs[0]); t.links.new(r.outputs[0], b.inputs['Base Color']); u = t.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .12; t.links.new(w.outputs[0], u.inputs['Height']); t.links.new(u.outputs[0], b.inputs['Normal']); return m
+def kain(): return mat('#121316', .8)                                          # jok hitam polos, tanpa tekstur
 def setir_sigra(G, hi, h2, pr):
     o = selang([Vector((.64*Co(a), 0, .64*S(a))) for a in (2*pi*i/96 for i in range(96))], [.070]*96, hi, G, 16); o.data.splines[0].use_cyclic_u = True
     for sg in (-1, 1):
         kubah([(sg*.20, .15), (sg*.40, .13), (sg*.62, .13), (sg*.63, -.04), (sg*.44, -.06), (sg*.24, -.17)], -.045, .11, pr, G, .05, .035, .01, False); selang([Vector((-sg*.12, .01, -.20)), Vector((-sg*.17, .01, -.40)), Vector((-sg*.24, 0, -.60))], [.062, .055, .06], hi, G, 12)
     kubah([(-.31, .17), (-.18, .235), (.18, .235), (.31, .17), (.27, -.10), (.15, -.31), (-.15, -.31), (-.27, -.10)], -.05, .19, h2, G, .10, .07, .035, False)
-    D_ = tumpul([(-.125, -.070), (.050, -.070), (.125, -.005), (.105, .070), (-.075, .070)], .055); o = selang([Vector((-x, .188, z+.06)) for x, z in D_], [.017]*len(D_), pr, G, 10); o.data.splines[0].use_cyclic_u = True      # tanda D miring
+    E = empty((0, .165, .045), 0, 1, G); E.rotation_euler[0] = math.radians(4); o = selang([Vector((.150*Co(a), .024, .108*S(a))) for a in (2*pi*i/64 for i in range(64))], [.0135]*64, pr, E, 12); o.data.splines[0].use_cyclic_u = True; mesh([(.150*Co(a), .012, .108*S(a)) for a in (2*pi*i/64 for i in range(64))], [tuple(range(64))], h2, E)      # emblem: cincin oval + D
+    import ruang; ruang.logo((0, .022, 0), .205, E, 180, None, '#E6E9EE', .25)
 KV = -1.36                                                                      # kisi kiri digeser ke tengah supaya masuk bingkai tegak
 def dasbor(dio_=True, x_dio=-XS):
     dunia_('#2A3C66', .7); bpy.context.scene.view_settings.exposure = .1
@@ -67,12 +65,12 @@ def dasbor(dio_=True, x_dio=-XS):
     for X in (KV, 1.92):
         y = lengkung(X, -1.33)+(.15 if abs(X) > 1.5 else .10); cyl(.165, .26, (-X, y-.012, 1.585), pr, None, .02, (90, 0, 0)); cyl(.135, .08, (-X, y+.004, 1.585), kl, None, .01, (90, 0, 0)); [box((2*math.sqrt(.128**2-q*q), .02, .017), (-X, y+.045, 1.577+q), hi, None, .005) for q in (-.075, -.025, .025, .075)]
     # panel jarum
-    YG = lengkung(XS, -1.215); kubah([(.66, 1.98), (.92, 2.05), (1.44, 2.05), (1.70, 1.96), (1.62, 1.42), (.72, 1.42)], -1.50, .21, h2, None, .12, .06)
+    YG = lengkung(XS, -1.215); kubah([(.66, 2.10), (.92, 2.18), (1.44, 2.18), (1.70, 2.08), (1.62, 1.42), (.72, 1.42)], -1.50, .21, h2, None, .12, .06)
     for X, r in ((XS, .215), (XS-.30, .12), (XS+.30, .12)):
-        cyl(r, .03, (-X, YG, 1.76), pr, None, .006, (90, 0, 0)); cyl(r-.016, .034, (-X, YG+.002, 1.76), kl, None, .004, (90, 0, 0)); n = 11 if r > .2 else 7
-        for i in range(n): a = math.radians(-125+250*i/(n-1)); q = r-.045; G = empty((-X-q*S(a), YG+.024, 1.76+q*Co(a))); G.rotation_euler[1] = -a; box((.011, .006, .034 if r > .2 else .02), (0, 0, -.017), mat('#F2F5FA', .4, emit=1.4), G, 0)
-        selang([Vector((-X, YG+.030, 1.76)), Vector((-X+.55*r, YG+.030, 1.76+.45*r))], [.010, .004], mat('#FF4A3D', .4, emit=1.8), None, 6)
-    ST = empty((-XS, -.88, 1.42)); ST.rotation_euler = (math.radians(-22), 0, 0); setir_sigra(ST, hi, h2, pr); selang([Vector((-XS, -1.45, 1.22)), Vector((-XS, -.98, 1.38))], [.17, .13], h2, None, 16)
+        cyl(r, .03, (-X, YG, 1.91), pr, None, .006, (90, 0, 0)); cyl(r-.016, .034, (-X, YG+.002, 1.91), kl, None, .004, (90, 0, 0)); n = 11 if r > .2 else 7
+        for i in range(n): a = math.radians(-125+250*i/(n-1)); q = r-.045; G = empty((-X-q*S(a), YG+.024, 1.91+q*Co(a))); G.rotation_euler[1] = -a; box((.011, .006, .034 if r > .2 else .02), (0, 0, -.017), mat('#F2F5FA', .4, emit=1.4), G, 0)
+        selang([Vector((-X, YG+.030, 1.91)), Vector((-X+.55*r, YG+.030, 1.91+.45*r))], [.010, .004], mat('#FF4A3D', .4, emit=1.8), None, 6)
+    ST = empty((-XS, -.88, 1.64)); ST.rotation_euler = (math.radians(-22), 0, 0); setir_sigra(ST, hi, h2, pr); selang([Vector((-XS, -1.45, 1.36)), Vector((-XS, -.98, 1.60))], [.17, .13], h2, None, 16)
     # pilar, plafon, pelindung matahari, spion
     for sg in (-1, 1): selang([Vector((sg*2.22, -2.35, 1.75)), Vector((sg*2.02, -1.75, 2.95)), Vector((sg*1.72, -1.10, 4.05))], [.15, .14, .15], ab, None, 14); box((.2, 6, 1.7), (sg*2.28, 1.4, .1), hi, None, .06); box((.14, 2.2, .50), (sg*2.18, .1, .72), mr, None, .06); box((.17, 2.4, .10), (sg*2.15, .1, 1.24), pr, None, .03)
     box((5.6, 5.6, .16), (0, 1.35, 4.03), pf, None, .05); box((3.8, .26, .20), (0, -1.10, 3.90), pf, None, .09)
@@ -89,7 +87,7 @@ def kamera5(): t = Vector((.06, -1.3, 2.08)); v = MDL.KM5-t; h = math.hypot(v.x,
 MDL.KM5 = Vector((.30, 5.2, 3.35))
 def dio_nyetir():
     D = Tokoh('dio', (-XS, .10, 0), 0, K); k = dict(SET, kepala_rot=(0, 0, 8), mata='lebar', lirik=(3, 2)); q = dict(k)
-    for s_, a in (('ki', 160), ('ka', 20)): r = math.radians(a); tangan_di(D, q, Vector((-XS+.66*Co(r), -.86, 1.44+.62*S(r))), s_); k[s_] = q[s_]
+    for s_, a in (('ki', 160), ('ka', 20)): r = math.radians(a); tangan_di(D, q, Vector((-XS+.66*Co(r), -.86, 1.66+.62*S(r))), s_); k[s_] = q[s_]
     pasang_pose(D, k, 1, [('kaget', .8)]); return D
 if __name__ == '__main__':
     L = ARG[1] == '0'; reset(); KV = -1.80 if L else KV; dasbor(not L); sk = float(ARG[2]) if len(ARG) > 2 else 1; sp = int(ARG[3]) if len(ARG) > 3 else 64

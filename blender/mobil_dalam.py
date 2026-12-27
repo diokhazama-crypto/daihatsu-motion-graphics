@@ -16,7 +16,7 @@ def jalan_malam():
     from PIL import ImageChops
     return ImageChops.screen(im, L.filter(ImageFilter.GaussianBlur(5)))
 def jok(x, y, w, h, z0=.6, kepala=True, m=None, m2=None):
-    G = empty((x, y, z0)); G.rotation_euler[0] = math.radians(-7); box((w, .34, h), (0, 0, h/2), m, G, .13); box((w*.62, .06, h*.84), (0, -.17, h*.08), m2, G, .028); [box((w*.60, .02, .016), (0, -.205, h*(.14+.13*i)), mat('#4A505C', .9), G, .006) for i in range(6)]
+    G = empty((x, y, z0)); G.rotation_euler[0] = math.radians(-7); box((w, .34, h), (0, 0, h/2), m, G, .13); box((w*.62, .06, h*.84), (0, -.17, h*.08), m2, G, .028)
     if kepala:                                                                   # sandaran kepala menyatu, mengecil ke atas
         R_ = [(w*.44, .15, h-.22), (w*.36, .15, h+.02), (.33, .13, h+.22), (.29, .12, h+.52), (.24, .09, h+.60), (.05, .03, h+.62)]; V = [(a*abs(Co(q))**.5*(1 if Co(q) > 0 else -1), b*abs(S(q))**.5*(1 if S(q) > 0 else -1), z) for a, b, z in R_ for q in (2*pi*i/32 for i in range(32))]; mesh(V, [(32*r+i, 32*r+(i+1) % 32, 32*r+32+(i+1) % 32, 32*r+32+i) for r in range(5) for i in range(32)], m, G)
     return G
@@ -26,7 +26,7 @@ def ktp():
     for s_, sz, x, z in (('KARTU PENDUDUK', .066, 0, .205), ('NAMA   : UDIN', .056, .13, .09), ('LAHIR  : 1901', .056, .13, .005), ('BERLAKU HINGGA', .050, .13, -.095), ('SEUMUR HIDUP', .080, .13, -.20)): text(s_, sz, (x, -.014, z), g if 'SEUMUR' not in s_ else mat('#B3202B', .6), G, (90, 0, 0), .002, 900, bevel=0)
     box((.24, .01, .30), (-.31, -.012, -.17), mat('#D8412F', .6), G, .004); ball(.075, (-.31, -.02, .03), mat('#E9EDF2', .8), G, 3, (1, .25, 1.15)); box((.17, .012, .12), (-.31, -.02, -.165), mat('#E9EDF2', .8), G, .005); return G
 def kabin():
-    dunia_('#22345C', .55); bpy.context.scene.view_settings.exposure = 0; ab, gl, hr, mr = mat('#363B45', .85), mat('#30333A', .95), mat('#0E1116', .45, .2, .3), mat('#3C4048', .98); plf = mat('#33363D', .95)
+    dunia_('#22345C', .55); bpy.context.scene.view_settings.exposure = 0; ab, gl, hr, mr = mat('#363B45', .85), mat('#16181C', .8), mat('#0E1116', .45, .2, .3), mat('#16181C', .8); plf = mat('#33363D', .95)
     p = mesh([(-13, 9, -3.2), (13, 9, -3.2), (13, 9, 9.8), (-13, 9, 9.8)], [(0, 1, 2, 3)], gambar_mat('jalanmalam', jalan_malam, 1, (1, 1), 1.25), None); u = p.data.uv_layers.new(name='UVMap') if not p.data.uv_layers else p.data.uv_layers[0]; [setattr(u.data[i], 'uv', q) for i, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]
     box((5.4, 6.4, .16), (0, 1.4, 4.03), plf, None, .05); box((.62, .40, .07), (.05, .35, 3.93), gl, None, .02); box((.40, .24, .03), (.05, .35, 3.89), mat('#FFF1D2', .4, emit=2.4), None, .01)          # plafon dan lampu kabin
     box((4.4, .22, 1.95), (0, 3.55, .95), ab, None, .06); box((4.4, .2, .30), (0, 3.55, 3.92), ab, None, .06); [box((.50, .2, 2.4), (sg*1.80, 3.55, 2.7), ab, None, .08, (0, 0, 0)) for sg in (-1, 1)]    # rangka kaca belakang
