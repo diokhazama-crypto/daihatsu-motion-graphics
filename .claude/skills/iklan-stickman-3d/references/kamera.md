@@ -23,8 +23,9 @@ Aturan: ganti ukuran shot di setiap potongan; jangan dua push-in berturut-turut;
 
 ## Gerak tokoh
 
-- Tokoh "on twos" (12 fps), kamera 24 fps mulus. Itu yang memberi rasa kartun buatan tangan.
-- Pindah pose = antisipasi 0,08 dtk (memendek) -> `spring()` melewati target -> tenang. Pakai `seq(t, (waktu, pose), ...)`.
+- Tokoh dan kamera bergerak penuh 30 fps. Jangan "on twos"/12 fps: di HP terlihat patah-patah.
+- Pindah pose minimal 0,42 dtk; ayunan tangan maksimal ±3 kali per detik; handheld bergoyang pelan (±1 Hz), getaran cepat hanya saat benturan.
+- Pindah pose = antisipasi 0,12 dtk (memendek) -> `spring()` melewati target -> tenang. Pakai `seq(t, (waktu, pose), ...)`.
 - Benda berat: gepeng saat mendarat, memantul, semua tokoh ikut terlonjak, ada debu.
 - Ekspresi kaget: mata membesar `eye 1.18`, pupil mengecil `ps .5`, alis naik `bh 1.6`. Marah: `ba .9`, `bh -.3`.
 

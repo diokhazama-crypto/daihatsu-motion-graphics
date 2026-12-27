@@ -5,7 +5,7 @@ import naskah from "../.claude/skills/iklan-stickman-3d/scripts/naskah.json";
 
 // Lapisan 2D di atas render Blender: subtitel pop-in, bar muatan, kartu penutup.
 // Gambar: public/sidang_raw.mp4 (sidang.py), suara: public/sidang.wav (suara.py).
-export const SIDANG = { fps: 24, frames: 732 };
+export const SIDANG = { fps: 60, frames: 1830 };
 
 const CTA = {
   brand: "DAIHATSU GRAN MAX",
@@ -79,7 +79,7 @@ export const SidangGranMax: React.FC = () => {
       {t >= 13.5 && t < 15.7 && <LoadBar t={t} />}
       {t >= 26.7 && <EndCard />}
       {t >= 26.7 && <div style={{ position: "absolute", bottom: 150, width: "100%", textAlign: "center", fontFamily: FONT, fontSize: 30, color: "#fff", ...outline(7) }}>{CTA.fine}</div>}
-      <AbsoluteFill style={{ background: "#000", opacity: interpolate(f, [SIDANG.frames - 6, SIDANG.frames - 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }} />
+      <AbsoluteFill style={{ background: "#000", opacity: interpolate(f, [SIDANG.frames - 15, SIDANG.frames - 1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }} />
     </AbsoluteFill>
   );
 };

@@ -1,14 +1,13 @@
 """Film "Sidang Gran Max" (30,5 dtk). Contoh lengkap pemakaian kit.py.
 
   python sidang.py --stills 0.5,2,3.5 --size 360 --out DIR
-  python sidang.py --range 0 732 --size 810 --spp 12 --out DIR      (melanjutkan bila terputus)
+  python sidang.py --range 0 1830 --step 2 --size 720 --spp 4 --out DIR   (30 fps; ulangi --range 1 1830 --step 2 untuk 60 fps)
 """
 import argparse
 import json
 import math
 import os
 import random
-import shutil
 import sys
 import time
 
@@ -19,7 +18,7 @@ from mathutils import Matrix, Vector
 import kit as K
 from kit import mat
 
-FPS, DUR = 24, 30.5
+FPS, DUR = 60, 30.5
 HERE = os.path.dirname(os.path.abspath(__file__))
 LINES = json.load(open(os.path.join(HERE, "naskah.json")))["lines"]
 
@@ -30,10 +29,10 @@ smooth = lambda x: (lambda u: u * u * (3 - 2 * u))(clamp(x))
 eout = lambda x: 1 - (1 - clamp(x)) ** 3
 
 
-def spring(t, t0, d=.35, z=5.0, f=1.6):
-    """0 -> 1 dengan overshoot lalu tenang."""
+def spring(t, t0, d=.45, z=5.0, w=6.5):
+    """0 -> 1: mulai pelan (kecepatan awal nol), lewat ±9%, lalu tenang."""
     u = (t - t0) / d
-    return 0. if u <= 0 else 1 - math.exp(-z * u) * math.cos(2 * math.pi * f * u * .75)
+    return 0. if u <= 0 else 1 - math.exp(-z * u) * (math.cos(w * u) + z / w * math.sin(w * u))
 
 
 def mix(a, b, u):
@@ -50,23 +49,26 @@ def mix(a, b, u):
     return o
 
 
-def seq(t, *keys, d=.3):
-    """keys: (waktu, pose). Pindah pose dengan snap + overshoot + antisipasi kecil."""
-    p = keys[0][1]
+def seq(t, *keys, d=.45):
+    """keys: (waktu, pose). Pindah pose: antisipasi (memendek halus) -> spring -> tenang."""
+    p, d = keys[0][1], max(d, .42)
     for t0, q in keys[1:]:
-        if t >= t0 - .08:
-            if t < t0:
-                p = mix(p, {"sq": .93}, 1)
-            else:
-                p = mix(p, {**q, "sq": 1 + .1 * math.exp(-6 * (t - t0) / d) * math.cos(12 * (t - t0) / d)}, spring(t, t0, d))
+        if t < t0 - .12:
+            break
+        if t < t0:
+            p = {**p, "sq": 1 - .06 * smooth((t - t0 + .12) / .12)}
+        else:
+            v = (t - t0) / d
+            p = mix(p, q, spring(t, t0, d))
+            p["sq"] = 1 - .06 * math.exp(-5 * v) * math.cos(9 * v)
     return p
 
 
 def talk(t, who):
     for a, b, w, *_ in LINES:
         if w == who and a <= t < b:
-            f = abs(math.sin(t * 23.0) * .65 + math.sin(t * 37.0 + 1) * .35)
-            return {"mo": .04 + .1 * f, "mw": .1 + .035 * abs(math.sin(t * 17)), "nod": .05 * math.sin(t * 21)}
+            f = abs(math.sin(t * 13.0) * .7 + math.sin(t * 21.0 + 1) * .3)
+            return {"mo": .04 + .1 * f, "mw": .1 + .035 * abs(math.sin(t * 17)), "nod": .045 * math.sin(t * 13)}
     return {}
 
 
@@ -215,7 +217,7 @@ class Film:
                 o.scale = (q,) * 3
 
     def frame(self, t):
-        T = math.floor(t * 12 + 1e-6) / 12  # tokoh "on twos" (12 fps); kamera tetap mulus 24 fps
+        T = t  # gerakan penuh tiap frame (jangan dibulatkan ke 12 fps: terlihat patah-patah)
         J0 = dict(x=0, y=7.35, z=2.72, hL=(-.55, -.62, .56), hR=(.55, -.62, .56), kL="open", kR="fist", rL=-.3, rR=.2, ba=.9, bh=-.3, eye=.8, smile=-.7, look=(0, -.8))
         A0 = dict(x=.95, y=-.6, yaw=0, hL=(-.36, -.08, .66), hR=(.36, -.08, .66), smile=0, look=(0, 0), ba=-.35)
         B0 = dict(x=-1.15, y=-.3, yaw=.25, hL=(-.36, -.08, .66), hR=(.36, -.08, .66), smile=-.4)
@@ -239,7 +241,7 @@ class Film:
             hz = lerp(lerp(1.55, .74, a), 1.3, .8 * up)
             J = mix(J0, dict(hR=(.62, -.5, hz), kR="fist", rR=gav, lean=.12 * a - .1 * up, hL=(-.75, -.4, .9), rL=-.5, look=(.3, -.9), smile=-1, **talk(T, "B") and {}), 1)
             J.update(mo=.12, mw=.12, ba=1.1)
-            k = clamp((T - hit) / .12)
+            k = spring(T, hit - .06, .5)
             b = abs(math.sin((T - hit) * 13)) * .35 * math.exp(-3 * max(0, T - hit)) if T > hit else 0
             A = mix(A0, dict(z=b, hL=(-.5, -.1, 1.75), hR=(.5, -.1, 1.75), look=(0, 1), nod=-.25, **SHOCK), k)
             B = mix(B0, dict(z=b * .7, hL=(-.42, -.1, 1.5), hR=(.42, -.1, 1.5), nod=-.2, yaw=.1, **SHOCK), k)
@@ -250,7 +252,7 @@ class Film:
             u = t - 1.4
             B = seq(T, (0, {**B0, "hR": (.1, -.2, 1.2), "kR": "point", "rR": -.3}),
                     (1.75, dict(hR=(.78, -.15, .98), kR="point", rR=1.5, lean=.2, yaw=.35, ba=1.1, bh=-.2, look=(1, 0), hL=(-.38, .05, .85), kL="fist", fL=(-.28, 0, 0), fR=(.26, -.1, 0))), d=.25)
-            tr = .025 * (1 if int(T * 12) % 2 else -1)
+            tr = .018 * math.sin(T * 48)
             A = {**A0, "x": .95 + tr, "hL": (-.24, -.3, 1.05), "hR": (.24, -.3, 1.05), "lean": .12, "yaw": -.3, "look": (-1, .1), **SHOCK, "mo": .05, "mw": .07}
             J.update(look=(0, -1), nod=.12)
             self.set_cam((-.12, -4.1, .55), (.02, 3, 2.0), 23, -.05, 0, t, (0, -.4, 1.2))
@@ -259,7 +261,7 @@ class Film:
             J = seq(T, (0, J0), (3.15, dict(hR=(.5, -.85, 1.2), kR="open", rR=.35, tilt=.14, ba=.6, bh=.5, look=(.3, -.6), turn=.12)), d=.3)
             self.set_cam((.5, lerp(-.2, .9, smooth(u / 1.5)), 4.2), (.05, 7, 6.65), 27, .05, 0, t, (0, 6.4, 7))
         elif t < 5.4:     # 4 tertuduh melambai "nggak"
-            w = math.sin(T * 26)
+            w = math.sin(T * 19)
             A = {**A0, "hL": (-.42 + .14 * w, -.35, 1.3), "hR": (.42 + .14 * w, -.35, 1.3), "rL": -.2 + .4 * w, "rR": .2 + .4 * w, "turn": .28 * w, "lean": -.05 * w, **SHOCK, "ps": .7}
             showB = False
             self.set_cam((.95, -3.5, 1.3), (.95, 0, 1.33), 30, 0, 0, t, (.95, -.8, 1.4), 2.8)
@@ -267,22 +269,22 @@ class Film:
             u = t - 5.4
             B = seq(T, (0, {**B0, "x": -.75, "y": -.9, "yaw": .3}), (5.5, dict(hR=(.62, -.1, 1.5), kR="point", rR=.8, lean=-.12, look=(1, .9), nod=-.15, turn=.3, ba=-.6, bh=1, eye=1.15, hL=(-.45, -.1, 1.05), fL=(-.3, 0, 0))), d=.25)
             fall, showA = (5.65, (1.75, 2.0)), False
-            self.set_cam((-.5 + .35 * u, -4.5, .45), (.35 + .2 * u, 3, lerp(1.6, 2.6, smooth(u))), 23, .07 * math.sin(u * 3), .035, t, (-.7, -.9, 1.3))
+            self.set_cam((-.5 + .35 * u, -4.5, .45), (.35 + .2 * u, 3, lerp(1.6, 2.6, smooth(u))), 23, .07 * math.sin(u * 3), .07, t * .13, (-.7, -.9, 1.3))
         elif t < 8.0:     # 6 saksi panik pegang kepala
             u = t - 6.7
-            w = math.sin(T * 24)
+            w = math.sin(T * 17)
             B = {**B0, "x": .35, "y": -1.2, "yaw": 0, "hL": (-.4, -.1, 1.68), "hR": (.4, -.1, 1.68), "rL": .7, "rR": -.7, "bL": (-1, 0, .3), "bR": (1, 0, .3), "tilt": .16 * w, "sq": 1 + .04 * w, **SHOCK}
             fall, showA = (6.8, (-2.0, 2.4)), False
-            self.set_cam((.7 - .4 * u, -4.4, .5), (.05, 3, 2.3), 23, -.08 + .05 * u, .03, t, (.35, -1.2, 1.3))
+            self.set_cam((.7 - .4 * u, -4.4, .5), (.05, 3, 2.3), 23, -.08 + .05 * u, .07, t * .13, (.35, -1.2, 1.3))
         elif t < 8.9:     # 7 lari melintas
             u = t - 8.0
-            ph = T * 21
+            ph = T * 15
             x = lerp(2.9, -2.9, (T - 8) / .9)
             B = {**B0, "x": x, "y": -1.3, "z": .12 * abs(math.sin(ph)), "yaw": -1.05, "pitch": .25, "hL": (-.4, -.3 * math.sin(ph) - .1, 1.6), "hR": (.4, .3 * math.sin(ph) - .1, 1.6),
                  "fL": (-.12, .38 * math.sin(ph), .25 * max(0, math.cos(ph))), "fR": (.12, -.38 * math.sin(ph), .25 * max(0, -math.cos(ph))), "fyL": 0, "fyR": 0, **SHOCK, "mo": .13}
             fall, showA = (8.0, (1.2, 2.6)), False
             J.update(look=(clamp(x / 2, -1, 1), -.9), tilt=.1)
-            self.set_cam((.1, -5, .4), (x * .16, 3, 2.2), 22, .1 * math.cos(u * 4), .05, t, (0, -1.2, 1))
+            self.set_cam((.1, -5, .4), (x * .16, 3, 2.2), 22, .1 * math.cos(u * 4), .08, t * .15, (0, -1.2, 1))
         elif t < 10.2:    # 8 hakim condong, crash zoom fisheye
             u = t - 8.9
             J = seq(T, (0, J0), (9.0, dict(pitch=.32, y=6.9, hs=1.12, hL=(-.6, -.9, .52), hR=(.6, -.9, .52), eye=1.15, ew=1.1, ps=.75, ba=.3, bh=.9, look=(0, -.55), nod=-.05)), d=.35)
@@ -291,7 +293,7 @@ class Film:
             land = 11.05
             A = seq(T, (0, {**A0, "x": -.98, "y": -1.3, "hL": (-.42, -.25, .98), "hR": (.42, -.25, .98), "rL": -1.2, "rR": 1.2, "bh": .7, "tilt": .15, "smile": .6, "ba": -.2, "look": (.3, .2)}),
                     (10.55, dict(hR=(.62, -.1, 1.45), kR="thumb", hL=(-.3, -.12, .72), kL="fist", rR=.6, rL=0, tilt=-.1, smile=1, look=(1, .3), bh=.6)))
-            fallz = max(0, 11 * (1 - (T - 10.6) / (land - 10.6)) ** 1) if T > 10.6 else 12
+            fallz = max(0, 11 * (1 - ((T - 10.6) / (land - 10.6)) ** 2)) if T > 10.6 else 12
             sq = 1 - .3 * math.exp(-6 * (T - land)) * math.cos(16 * (T - land)) if T >= land else 1.12
             truck = dict(x=1.0, y=1.5, z=fallz, yaw=.42, sq=sq)
             if T >= land:
@@ -352,7 +354,7 @@ class Film:
             A["bz"] = idle
             J.update(ba=-.2, bh=.6, eye=1, smile=1)
             showB = False
-            self.set_cam((0, -3.75 + .2 * u, 1.35), (.04, 0, 1.36), 31, 0, .012, t * .35, (0, -1.3, 1.45), 2.4)
+            self.set_cam((0, -3.75 + .2 * u, 1.35), (.04, 0, 1.36), 31, 0, .02, t * .1, (0, -1.3, 1.45), 2.4)
         elif t < 26.4:    # 16 pikap melaju ke kamera, angle cacing
             u = (T - 24.2) / 2.2
             d = 3.1 * eout(u) + 4 * u
@@ -362,7 +364,7 @@ class Film:
             showA = showB = False
             J.update(ba=-.2, bh=.8, eye=1.1, smile=1, hL=(-.8, -.4, 1.4), hR=(.8, -.4, 1.4), kR="open", rL=-.3, rR=.3)
             uc = eout((t - 24.2) / 2.2)
-            self.set_cam((-1.0, lerp(-1.6, -4.7, uc), .35), (.3, 3.2, lerp(1.7, 1.75, uc)), 21, .08, .02 * (1 - u), t, (.5, -1, 1), 5.6)
+            self.set_cam((-1.0, lerp(-1.6, -4.7, uc), .35), (.3, 3.2, lerp(1.7, 1.75, uc)), 21, .08, .04, t * .13, (.5, -1, 1), 5.6)
         else:             # 17 crane naik penutup
             u = smooth((t - 26.4) / 3.9)
             nload = 99
@@ -479,19 +481,12 @@ if __name__ == "__main__":
         jobs = [(float(x), f"s_{float(x):05.2f}.jpg") for x in a.stills.split(",")]
     else:
         jobs = [(i / FPS, f"f_{i:04d}.jpg") for i in range(a.range[0], a.range[1], a.step)]
-    last = None
     for t, n in jobs:
         p = os.path.join(a.out, n)
         if not a.stills and os.path.exists(p):
             continue
         t1 = time.time()
         f.frame(t)
-        # kamera diam + tokoh 12 fps -> frame ganjil identik, cukup disalin
-        key = (math.floor(t * 12 + 1e-6), tuple(round(v, 5) for v in (*f.cam.location, *f.cam.rotation_euler)))
-        if last and last[0] == key and os.path.exists(last[1]):
-            shutil.copy(last[1], p)
-            continue
-        last = (key, p)
         bpy.context.scene.render.filepath = p + ".tmp.jpg"
         bpy.ops.render.render(write_still=True)
         os.replace(p + ".tmp.jpg", p)
