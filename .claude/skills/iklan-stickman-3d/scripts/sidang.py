@@ -211,7 +211,7 @@ class Film:
                 a = k * 2.399
                 d = r * eout(u) * (1 + .4 * (k % 3))
                 o.location = (c[0] + d * math.cos(a), c[1] + d * math.sin(a) * .7, c[2] + .15 + .35 * eout(u) * (1 + k % 2))
-                q = .3 * r ** .5 * math.sin(math.pi * min(1, u * .9 + .12)) * (1 - .35 * (k % 3) * .5)
+                q = .17 * r ** .5 * math.sin(math.pi * min(1, u * .9 + .12)) * (1 - .35 * (k % 3) * .5)
                 o.scale = (q,) * 3
 
     def frame(self, t):
@@ -256,7 +256,7 @@ class Film:
             self.set_cam((-.12, -4.1, .55), (.02, 3, 2.0), 23, -.05, 0, t, (0, -.4, 1.2))
         elif t < 4.5:     # 3 close-up hakim, push-in
             u = t - 3
-            J = seq(T, (0, J0), (3.15, dict(hR=(.5, -.85, 1.3), kR="point", rR=.1, tilt=.14, ba=.6, bh=.5, look=(.3, -.6), turn=.12)), d=.3)
+            J = seq(T, (0, J0), (3.15, dict(hR=(.5, -.85, 1.2), kR="open", rR=.35, tilt=.14, ba=.6, bh=.5, look=(.3, -.6), turn=.12)), d=.3)
             self.set_cam((.5, lerp(-.2, .9, smooth(u / 1.5)), 4.2), (.05, 7, 6.65), 27, .05, 0, t, (0, 6.4, 7))
         elif t < 5.4:     # 4 tertuduh melambai "nggak"
             w = math.sin(T * 26)

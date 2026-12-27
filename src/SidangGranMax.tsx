@@ -51,7 +51,7 @@ const LoadBar: React.FC<{ t: number }> = ({ t }) => {
 };
 
 const EndCard: React.FC = () => {
-  const a = usePop(26.7), b = usePop(27.3), c = usePop(27.9);
+  const a = usePop(26.7), b = usePop(27.3, 22), c = usePop(27.9);
   return (
     <div style={{ position: "absolute", top: 120, left: 50, right: 50, textAlign: "center", fontFamily: FONT, fontWeight: 800 }}>
       <div style={{ fontFamily: "Anton", fontWeight: 400, fontSize: 118, lineHeight: 1.1, color: "#fff", ...outline(20), transform: `scale(${a}) rotate(-2deg)` }}>{CTA.brand}</div>

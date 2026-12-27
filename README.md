@@ -9,6 +9,7 @@ Potongan, zoom, flash dan teks semuanya dikunci ke ketukan lagu.
 |----|-----|--------|
 | `GranMaxPromo` | v1-v2: jedag jedug TikTok, sinkron lagu MP3 | 60 detik |
 | `GranMaxIklan` | v3: iklan profesional, pakai lagu MP3 yang sama, potongan tiap bar | 60 detik |
+| `SidangGranMax` | v4: komedi stickman 3D "Sidang Gran Max" (Blender + Remotion), panduan di `.claude/skills/iklan-stickman-3d/SKILL.md` | 30,5 detik |
 
 Render versi 3:
 

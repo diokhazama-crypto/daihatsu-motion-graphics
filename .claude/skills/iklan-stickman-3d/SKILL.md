@@ -45,7 +45,7 @@ Ganti teks/nomor/promo saja: ubah `CTA` di `src/SidangGranMax.tsx`, ulangi langk
 
 ## Cek sebelum dikirim
 
-- Wajah, tangan, dan benda penting tidak terpotong tepi; jempol terbaca sebagai jempol.
+- Wajah, tangan, dan benda penting tidak terpotong tepi; jempol terbaca sebagai jempol, telunjuk TIDAK terbaca sebagai jari tengah (lihat dari dekat).
 - Mobil/benda tidak menembus podium.
 - Subtitel di aspal (±75% tinggi layar), tidak menutupi wajah dan di atas tombol TikTok.
 - Efek suara jatuh tepat di potongan/hantaman (waktu di `suara.py` harus ikut bila shot digeser).

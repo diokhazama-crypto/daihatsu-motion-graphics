@@ -372,9 +372,13 @@ class Stick:
                             tube(q, wht, [(-s * .055, -.05, .0 + .036 * k), (s * .045, -.062, .0 + .036 * k)], .021, ol * .8)
                         tube(q, wht, [(s * .035, -.02, .1), (s * .05, -.02, .17), (s * .075, -.02, .245)], .036, ol)
                     for k in range(3 if kind != "thumb" else 0):
+                        if kind == "point" and k == (0 if s > 0 else 2):
+                            continue
                         ball(q, wht, (-.045 + .045 * k, -.035, .095), (.028, .036, .034), ol=ol * .7, seg=14)
                     if kind == "point":
-                        tube(q, wht, [(0, -.01, .1), (0, -.02, .25)], .027, ol)
+                        # telunjuk di TEPI kepalan + jempol terbuka ke samping, supaya tidak terbaca jari tengah
+                        tube(q, wht, [(-s * .058, -.01, .07), (-s * .066, -.02, .27)], .031, ol)
+                        tube(q, wht, [(-s * .04, -.02, .035), (-s * .15, -.03, .075)], .028, ol)
                 g[kind] = q
             lathe(h, sleeve if style == "toga" else wht, [(.05, -.035), (.062, -.03), (.062, .0), (.05, .005)] if style != "toga"
                   else [(.075, -.14), (.115, -.02), (.118, .0), (.06, .005)], ol=ol)
