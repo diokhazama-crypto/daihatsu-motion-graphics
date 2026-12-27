@@ -73,7 +73,7 @@ def adegan(n, f):
     if n == 'k12': konfeti(im, t, 53.5)
     if n == 'k13': a1 = W_('knalpotnya')-.05; asap(im, t, 57.3, a1, 395, 1150, -90, 4, 22, naik=200); q = im.copy(); asap(q, t, a1, 61.4, 395, 1150, -30, 11, 62, naik=560); yb = H if t < 60.2 else 985; im.paste(q.crop((0, 0, W, yb)), (0, 0)); siram(im, t, 60.80, 520, 1050, 640, 1230); siram(im, t, 60.92, 870, 1090, 690, 1240)
     if n == 'k15': dering(im, t, 690, 1140)
-    if n == 'k17': kentut(im, t, W_('bunyi', 1)+.1, 1010, 1080, .62, -1)
+    if n == 'k17': kentut(im, t, W_('bunyi', 1)+.1, 1000, 840, .62, -1)
     z0, z1, cx, cy = ZOOM[n]; im = Z(im, max(1.006 if dx or dy else 1, lerp(z0, z1, u*.6+.4*io(u))), cx, cy, dx, dy)
     if n == 'k12': label(im, t, W_('seratus')+1.35, 57.5, '100 SPK!', 540, 330, 96)
     if n == 'k14' and t > W_('meninggal')+.25: label(im, t, W_('meninggal')+.25, 73, 'MASIH HIDUP', 610, 1120, 50, (30, 120, 66))
@@ -98,7 +98,7 @@ def takarir(im, t):
         kn = any(p in x.lower() for p in POKOK); [d.text((W/2, (115 if len(br) == 1 else 70+88*i)), b, font=f, anchor='mm', fill=(255, 220, 60) if kn else 'white', stroke_width=9, stroke_fill=(14, 16, 28)) for i, b in enumerate(br)]; return L
     L = simpan(('tk', o[0]), buat, 60); u = io(seg(t, o[0], .13)) if o[0] > .1 else 1; s = .92+.08*u; k = L.resize((int(W*s), int(230*s)), Image.BICUBIC) if u < 1 else L
     if u < 1: k.putalpha(k.getchannel('A').point(lambda v: int(v*u)))
-    im.paste(k, (int(W/2-k.width/2), int(1610-k.height/2)), k)
+    im.paste(k, (int(W/2-k.width/2), int((430 if 28.2 < o[0] < 31 else 1610)-k.height/2)), k)   # saat warga tiarap, takarir pindah ke langit
 def frame(f):
     t = f/30; L = [n for n in URUT if rentang(n)[0] <= f < rentang(n)[1]]; im = adegan(L[0], f)
     if len(L) > 1: q = SHOT[L[1]][0]; im = Image.blend(im, adegan(L[1], f), io(seg(t, q-PIN/2, PIN)))
