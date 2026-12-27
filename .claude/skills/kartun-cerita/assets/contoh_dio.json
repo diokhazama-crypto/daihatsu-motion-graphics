@@ -1,0 +1,12 @@
+{"judul":"Closing modal gorengan","tokoh":{"dio":"dio","rahmat":"rahmat"},
+"tempat":{"dealer":{"jenis":"showroom","papan":"DAIHATSU","warnaPapan":"#f7f3ee","warnaTeks":"#e0262f"}},
+"adegan":[
+{"tempat":"dealer","kamera":"sedang","aktor":[{"id":"dio","wajah":"senang","pose":"angkat","pegang":"gorengan"}],"teks":"Sales ini closing mobil, cuma modal *gorengan!*","judul":["CLOSING MOBIL","MODAL GORENGAN!"],"efek":["sinar","kilau"],"bunyi":["dramatis","kaching@0.6"]},
+{"tempat":"dealer","kamera":"sedang","aktor":[{"id":"dio","wajah":"senyum","pose":"jempol"}],"teks":"Namanya Dio, *sales Daihatsu.*","judul":"DIO","efek":["sinar"],"bunyi":"ding","jeda":0.3},
+{"tempat":"dealer","kamera":"sedang","aktor":[{"id":"rahmat","wajah":"netral","pose":"tunjuk","jalan":{"dari":-2.6,"lama":0.7}}],"oleh":"rahmat","teks":"Mas, saya cuma mau *lihat-lihat* ya.","judul":"PAK RAHMAT","bunyi":"pop"},
+{"tempat":"dealer","kamera":"dekat","aktor":[{"id":"dio","wajah":"licik","wajahLalu":["senyum",0.7],"pose":"pegang","pegang":"gorengan"}],"oleh":"dio","teks":"Siap, Pak! Sambil *makan gorengan* aja dulu."},
+{"tempat":"dealer","kamera":"berdua","aktor":[{"id":"dio","x":-1.08,"hadap":0.35,"wajah":"senang","pose":"sodor","pegang":"gorengan"},{"id":"rahmat","x":1.08,"hadap":-0.35,"wajah":"senang","pose":"diam","lompat":true}],"teks":"Satu gorengan, dua gorengan, Pak Rahmat *makin betah.*","bunyi":["boing","boing@1"]},
+{"tempat":"dealer","kamera":"dekat","aktor":[{"id":"rahmat","wajah":"bingung","wajahLalu":["kaget",0.9],"pose":"pegang","pegang":"kertas"}],"oleh":"rahmat","teks":"Loh, kok saya udah *tanda tangan?*","efek":["seru"],"bunyi":"dramatis@0.8","jeda":0.5},
+{"tempat":"dealer","kamera":"lebar","warga":{"jumlah":12,"susun":"kumpul","wajah":"senang","lompat":true},"teks":"Besoknya, *satu kampung* datang ke dealer!","bunyi":"sorak"},
+{"tempat":"dealer","kamera":"lebar","warga":{"jumlah":12,"susun":"kumpul","wajah":"marah","pose":"angkat"},"oleh":"warga","teks":"Mas, *gorengannya* mana?!","bunyi":"klakson"},
+{"tempat":"dealer","kamera":"dekat","aktor":[{"id":"dio","wajah":"panik","pose":"bahu"}],"teks":"Bersambung...","sub":false,"judul":{"teks":"BERSAMBUNG...","y":0.72},"efek":["sinar","keringat"],"bunyi":"dramatis","minimal":2.4}]}

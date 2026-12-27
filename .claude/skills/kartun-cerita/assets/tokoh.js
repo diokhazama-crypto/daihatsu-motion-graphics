@@ -36,12 +36,14 @@ export function gambarWajah(g, W, H, c, wajah, buka, t, seed) {
     }
     const [mir, naik] = f.alis[s < 0 ? 0 : 1];
     g.save(); g.translate(x, ey - (f.mata === 'besar' ? 48 : 40) - naik); g.rotate(mir); g.fillStyle = rambut;
-    const tb = c.gender === 'p' ? 5 : 10; g.beginPath(); g.moveTo(-32, 4); g.quadraticCurveTo(0, -tb * 1.7, 32, 2); g.quadraticCurveTo(0, tb * .6, -32, 4); g.fill(); g.lineWidth = 4; g.strokeStyle = rambut; g.stroke(); g.restore();
+    const tb = c.gender === 'p' ? 5 : c.alisTebal ? 15 : 10; g.beginPath(); g.moveTo(-32, 4); g.quadraticCurveTo(0, -tb * 1.7, 32, 2); g.quadraticCurveTo(0, tb * .6, -32, 4); g.fill(); g.lineWidth = c.alisTebal ? 9 : 4; g.strokeStyle = rambut; g.stroke(); g.restore();
     if (c.gender === 'p' && f.mata !== 'besar') { g.lineWidth = 5; g.beginPath(); g.moveTo(x + s * 15, ey - 7); g.lineTo(x + s * 28, ey - 16); g.stroke(); }
   }
   if (c.kacamata) { g.strokeStyle = INK; g.lineWidth = 7; for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * dx, ey + 3, 47, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(cx - dx + 47, ey); g.quadraticCurveTo(cx, ey - 13, cx + dx - 47, ey); g.stroke(); }
   // mulut
-  const my = H * .72; g.strokeStyle = INK; g.lineWidth = 8;
+  const my = H * .72; for (const [x, y] of c.tahiLalat || []) { g.fillStyle = '#4a2a1c'; g.beginPath(); g.arc(cx + x, H / 2 + y, 5.5, 0, 7); g.fill(); }
+  if (c.hidung) { g.strokeStyle = 'rgba(150,75,45,.85)'; g.lineWidth = 6; g.beginPath(); g.arc(cx, ey + 44, 12, .35, Math.PI - .35); g.stroke(); }
+  g.strokeStyle = INK; g.lineWidth = 8;
   const lubang = (w, h) => {
     const m = new Path2D(); m.moveTo(cx - w, my - h * .35); m.quadraticCurveTo(cx, my - h * .75, cx + w, my - h * .35); m.bezierCurveTo(cx + w, my + h * .95, cx - w, my + h * .95, cx - w, my - h * .35); m.closePath();
     g.save(); g.clip(m); g.fillStyle = '#4a1024'; g.fillRect(cx - w, my - h, w * 2, h * 2); g.fillStyle = '#f0607a'; g.beginPath(); g.ellipse(cx, my + h * .62, w * .7, h * .42, 0, 0, 7); g.fill();
@@ -81,6 +83,22 @@ function pakaian(body, c) {
     for (const s of [-1, 1]) mesh(box(.22, .13, .04), '#ffffff', { pos: [s * .12, .9, .35], rot: [-.5, 0, s * .6], parent: body });
   } else if (jenis === 'batik') {
     for (let i = 0; i < 4; i++) for (const x of [-.2, .2]) mesh(box(.085, .085, .02), '#f4c23c', { ink: false, shadow: false, pos: [x, .22 + i * .19, .43 - Math.abs(i - 1) * .03], rot: [0, x, Math.PI / 4], parent: body });
+  } else if (jenis === 'sales') { // polo berkerah + tali ID card
+    for (const s of [-1, 1]) { mesh(box(.24, .13, .04), c.warnaKerah || '#ffffff', { pos: [s * .12, .9, .36], rot: [-.5, 0, s * .6], parent: body }); mesh(box(.035, .5, .02), '#231733', { ink: false, pos: [s * .1, .67, .43], rot: [-.14, 0, s * .32], parent: body }); }
+    mesh(box(.2, .25, .03), '#ffffff', { pos: [0, .36, .5], parent: body }); mesh(box(.2, .07, .035), c.warnaKerah || '#1e6fd8', { ink: false, pos: [0, .45, .505], parent: body }); mesh(box(.08, .09, .035), c.kulit || '#f6c98f', { ink: false, pos: [0, .34, .505], parent: body });
+  } else if (jenis === 'seragam') { // seragam sales Dio: kerah besar, lanyard, ID card, tulisan dada, motif samping
+    for (const s of [-1, 1]) {
+      mesh(box(.27, .17, .04), w, { pos: [s * .14, .9, .36], rot: [-.5, 0, s * .75], parent: body });
+      for (let i = 0; i < 6; i++) mesh(box(.05, .095, .02), i === 5 ? '#ff4f7e' : '#4fb8ea', { ink: false, shadow: false, pos: [s * (.185 - i * .031), .87 - i * .085, .4 + i * .016], rot: [-.14, 0, s * -.34], parent: body });
+      const t = canvasTex(256, 128, g => { [['#f3ecd0', 20, 60, 46], ['#5fc0ee', 62, 100, 60], ['#f3ecd0', 118, 124, 26], ['#2f7fd6', 120, 76, 54], ['#f3ecd0', 176, 54, 34], ['#5fc0ee', 200, 38, 40]].forEach(([c, x, h, b]) => { g.fillStyle = c; g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.moveTo(x, 128); g.lineTo(x + b * .3, 128 - h); g.lineTo(x + b * .75, 128 - h * .8); g.lineTo(x + b, 128); g.closePath(); g.fill(); g.stroke(); }); });
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(.468, .45, .4, 16, 1, true, s * Math.PI / 2 - .55 - s * .1, 1.1), new THREE.MeshToonMaterial({ map: t, transparent: true })); m.position.y = .3; body.add(m);
+    }
+    for (const y of [.8, .68, .56]) btn(0, y, .41 + (.8 - y) * .15, '#e9edf7', .022);
+    mesh(box(.27, .34, .035), '#aeb6c6', { pos: [0, .26, .5], parent: body });
+    const kartu = canvasTex(160, 210, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 160, 210); g.fillStyle = w; g.fillRect(0, 0, 160, 34); g.fillStyle = '#8f9bb0'; g.beginPath(); g.arc(80, 82, 25, 0, 7); g.fill(); g.beginPath(); g.ellipse(80, 142, 42, 28, 0, Math.PI, 0); g.fill(); g.fillStyle = w; g.font = '900 46px Pop'; g.textAlign = 'center'; g.fillText(c.teksKartu || '', 80, 194); });
+    const k = new THREE.Mesh(new THREE.PlaneGeometry(.22, .29), new THREE.MeshBasicMaterial({ map: kartu })); k.position.set(0, .26, .521); body.add(k);
+    if (c.teksDada) { const t = canvasTex(256, 56, g => { g.fillStyle = '#fff'; g.font = '900 46px Pop'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c.teksDada, 128, 32, 250); }); const m = new THREE.Mesh(new THREE.PlaneGeometry(.24, .052), new THREE.MeshBasicMaterial({ map: t, transparent: true })); m.position.set(.27, .72, .36); m.rotation.set(-.1, .62, 0); body.add(m); }
+    mesh(box(.17, .15, .03), w, { pos: [.27, .57, .37], rot: [-.05, .6, 0], parent: body }); mesh(box(.02, .09, .02), INK, { ink: false, pos: [.25, .65, .405], parent: body });
   } else if (jenis === 'celemek') {
     mesh(new THREE.CylinderGeometry(.44, .485, .6, 20, 1, true, -.75, 1.5), toon('#fff4dc', { side: THREE.DoubleSide }), { ink: false, pos: [0, .42, .01], parent: body });
     mesh(box(.3, .15, .03), w, { pos: [0, .34, .48], parent: body });
@@ -109,6 +127,13 @@ function kepalaAtas(head, c) {
   if (H !== 'botak') {
     cap(.945, 1.3, r);
     if (c.topi) { /* rambut depan tertutup topi */ } else if (H === 'pendek') { mesh(ball(.42, 20), r, { pos: [-.3, .74, .42], scale: [1.5, .62, .8], rot: [.3, 0, .18], parent: head }); mesh(ball(.36, 20), r, { pos: [.38, .74, .4], scale: [1.35, .6, .8], rot: [.3, 0, -.32], parent: head }); mesh(ball(.13, 12), r, { pos: [.02, 1.02, .28], scale: [1.4, .8, 1], rot: [0, 0, .5], parent: head }); }
+    if (H === 'jambul' && !c.topi) for (const [x, y, z, a, b, q] of [[-.38, .74, .44, 1.3, .7, .25], [.02, .98, .46, 1.5, .95, -.1], [.46, .86, .36, 1.2, .9, -.45]]) mesh(ball(.38, 20), r, { pos: [x, y, z], scale: [a, b, .85], rot: [.25, 0, q], parent: head });
+    if (H === 'sisir' && !c.topi) { // klimis disisir ke belakang, volume di atas, helai jatuh di dahi kiri layar
+      for (let i = 0; i < 9; i++) { const u = i / 4 - 1, y = .66 + .25 * (1 - u * u); mesh(ball(.5, 20), r, { pos: [u * .7, y + (u > 0 ? .02 : .07), .5 - Math.abs(u) * .16], scale: [.42, .92, .52], rot: [-.95, 0, -.55 - u * .5], parent: head }); }
+      for (let i = 0; i < 7; i++) { const u = i / 3 - 1; mesh(ball(.5, 20), r, { pos: [u * .55, .92 - Math.abs(u) * .14, -.02], scale: [.44, .5, 1.1], rot: [.05, 0, -u * .5], parent: head }); }
+      for (const [x, y, z, a, L] of [[-.66, .5, .62, .5, .34], [-.77, .4, .52, .32, .4], [-.52, .58, .7, .7, .24]]) mesh(new THREE.ConeGeometry(.075, L, 10), r, { pos: [x, y, z], rot: [Math.PI + .25, 0, -a], parent: head });
+      for (const s of [-1, 1]) mesh(ball(.2, 14), r, { pos: [s * .9, .22, .2], scale: [.45, 1.5, .8], rot: [0, 0, s * .12], parent: head });
+    }
     if (H === 'sanggul') { mesh(ball(.34), r, { pos: [0, 1.08, -.1], scale: [1, .85, 1], parent: head }); for (const s of [-1, 1]) mesh(ball(.4, 20), r, { pos: [s * .42, .68, .44], scale: [1.2, .5, .7], rot: [.2, 0, -s * .55], parent: head }); }
     if (H === 'panjang') { for (const s of [-1, 1]) { mesh(ball(.4, 20), r, { pos: [s * .42, .66, .46], scale: [1.2, .5, .7], rot: [.2, 0, -s * .55], parent: head }); mesh(ball(.3, 18), r, { pos: [s * .86, -.4, -.12], scale: [.6, 2.1, .9], parent: head }); } }
     if (H === 'keriting' && !c.topi) for (let i = 0; i < 15; i++) { const a = i * 2.4, q = .25 + .6 * (i / 15); mesh(ball(.27, 12), r, { pos: [Math.cos(a) * q * .95, .98 - q * .45, Math.sin(a) * q * .8 + .02], parent: head }); }
@@ -125,6 +150,7 @@ export const POSE = { // posisi tangan [kiri, kanan] relatif pangkal lengan; t =
   tunjuk: t => [[-.16, -.78, .06], [.66, -.05 + .05 * Math.sin(t * 5), .4]],
   sapa: t => [[-.16, -.78, .06], [.5 + .1 * Math.sin(t * 9), .5, .3]],
   angkat: t => [[-.58, .42 + .06 * Math.sin(t * 9), .25], [.58, .42 + .06 * Math.cos(t * 9), .25]],
+  jempol: t => [[-.16, -.78, .06], [.5, -.02 + .04 * Math.sin(t * 6), .5]],
   pikir: t => [[-.16, -.78, .06], [-.12, .06, .66]],
   pinggang: t => [[-.22, -.5, .16], [.22, -.5, .16]],
   pegang: t => [[-.16, -.78, .06], [.44, -.2, .52]],
@@ -139,9 +165,19 @@ export function buatBenda(nama) {
     mesh(cyl(.155, .155, .02, 20), nama === 'kopi' ? '#a8683a' : '#eef8ff', { pos: [0, .31, 0], ink: false, parent: g });
   } else if (nama === 'sendok') { mesh(cyl(.028, .028, .6, 10), '#cdd6e6', { pos: [0, .25, 0], parent: g }); mesh(ball(.12, 16), '#e6ecf6', { pos: [0, .63, 0], scale: [1, 1.35, .35], parent: g }); }
   else if (nama === 'uang') for (let i = 0; i < 3; i++) mesh(box(.5, .24, .015), ['#59b06f', '#e8879a', '#59b06f'][i], { pos: [0, .14 + i * .03, i * .04], rot: [0, 0, (i - 1) * .3], parent: g });
+  else if (nama === 'gorengan') { mesh(cyl(.34, .24, .07, 24), '#fffaf0', { pos: [0, .06, .1], parent: g }); const q = rng(8); for (let i = 0; i < 9; i++) mesh(ball(.11, 10), ['#e8a03c', '#d98a2b', '#f0b552'][i % 3], { pos: [(q() - .5) * .36, .15 + (i > 5 ? .12 : 0), .1 + (q() - .5) * .3], scale: [1.25, .75, .9], rot: [0, q() * 3, q() * .6], parent: g }); }
   else if (nama === 'hp') { mesh(box(.22, .4, .04), INK, { pos: [0, .2, 0], parent: g }); }
   else if (nama === 'kunci') { mesh(new THREE.TorusGeometry(.1, .03, 8, 18), '#f4b92c', { pos: [0, .1, 0], parent: g }); mesh(box(.06, .34, .03), '#dfe6f2', { pos: [0, .36, 0], parent: g }); }
   else if (nama === 'kertas') mesh(box(.42, .56, .02), '#fffdf2', { pos: [0, .28, 0], parent: g });
+  return g;
+}
+function sneaker(w, parent) {
+  const g = new THREE.Group(); parent.add(g);
+  mesh(ball(.17, 18), w, { pos: [0, .045, .02], scale: [.86, .8, 1.35], parent: g });
+  mesh(cyl(.17, .17, .045, 24), '#e0262f', { ink: false, pos: [0, -.028, .02], scale: [.93, 1, 1.42], parent: g });
+  mesh(cyl(.175, .175, .07, 24), '#fffaf0', { pos: [0, -.075, .02], scale: [.93, 1, 1.42], parent: g });
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) mesh(box(.02, .1, .024), '#ffffff', { ink: false, shadow: false, pos: [s * .138, .055, .1 - i * .05], rot: [.35, 0, s * .35], parent: g });
+  for (let i = 0; i < 3; i++) mesh(box(.13, .018, .022), '#ffffff', { ink: false, shadow: false, pos: [0, .165 - i * .03, .1 + i * .05], rot: [.6, 0, 0], parent: g });
   return g;
 }
 export class Tokoh {
@@ -149,6 +185,7 @@ export class Tokoh {
     this.c = c; this.seed = seed; const kulit = c.kulit || '#f6c98f', baju = c.warna || '#1e6fd8', celana = c.celana || '#231733';
     const R = this.root = new THREE.Group(), T = this.torso = new THREE.Group(); R.add(T);
     const body = this.body = mesh(bodyGeo, c.baju === 'dasi' ? '#f6f6ff' : baju, { pos: [0, .8, 0], parent: T });
+    const warnaLengan = c.lenganKulit ? kulit : celana;
     const lenganBaju = c.baju === 'dasi' ? '#f6f6ff' : baju;
     pakaian(body, c);
     const head = this.head = new THREE.Group(); head.position.y = KY; T.add(head);
@@ -158,8 +195,12 @@ export class Tokoh {
     const face = new THREE.Mesh(new THREE.SphereGeometry(.932, 36, 24, Math.PI / 2 - 1, 2, .92, 1.45), new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthWrite: false }));
     face.scale.set(1.06, 1, 1); head.add(face);
     kepalaAtas(head, c);
-    this.arms = [-1, 1].map(s => ({ s, a: new THREE.Vector3(s * .36, 1.62, .02), u: mesh(lengan, celana, { parent: T }), l: mesh(lengan, celana, { parent: T }), e: mesh(ball(.063, 10), celana, { ink: false, parent: T }), sl: mesh(sleeve, lenganBaju, { parent: T }), h: mesh(ball(.105, 14), kulit, { parent: T }) }));
-    this.legs = [-1, 1].map(s => ({ s, u: mesh(cyl(.075, .075, 1, 10), celana, { parent: R }), l: mesh(cyl(.075, .075, 1, 10), celana, { parent: R }), f: mesh(ball(.15, 16), c.sepatu || '#2c1d3d', { scale: [.95, .75, 1.35], parent: R }) }));
+    this.arms = [-1, 1].map(s => ({ s, a: new THREE.Vector3(s * .36, 1.62, .02), u: mesh(lengan, warnaLengan, { parent: T }), l: mesh(lengan, warnaLengan, { parent: T }), e: mesh(ball(.063, 10), warnaLengan, { ink: false, parent: T }), sl: mesh(sleeve, lenganBaju, { parent: T }), h: mesh(ball(.105, 14), kulit, { parent: T }) }));
+    if (c.lisLengan) for (const A of this.arms) mesh(cyl(.166, .172, .045, 16), c.lisLengan, { ink: false, pos: [0, -.165, 0], parent: A.sl });
+    if (c.jam) this.jam = mesh(cyl(.092, .092, .075, 14), '#1c1c26', { parent: T });
+    const R2 = c.kakiTebal || .075;
+    this.jempol = mesh(ball(.055, 12), kulit, { scale: [1, 2, 1], parent: T });
+    this.legs = [-1, 1].map(s => ({ s, u: mesh(cyl(R2, R2, 1, 12), celana, { parent: R }), l: mesh(cyl(R2, R2, 1, 12), celana, { parent: R }), f: c.sneaker ? sneaker(c.sneaker, R) : mesh(ball(.15, 16), c.sepatu || '#2c1d3d', { scale: [.95, .75, 1.35], parent: R }) }));
     this.benda = {};
   }
   update(o, t, lt, bicara) {
@@ -186,6 +227,8 @@ export class Tokoh {
       antara(A.u, A.a, mid); antara(A.l, mid, h); A.e.position.copy(mid); A.h.position.copy(h);
       vb.copy(mid).sub(A.a).normalize().multiplyScalar(.3).add(A.a); antara(A.sl, vb.clone(), A.a, false);
     });
+    const Rk = this.arms[1]; if (this.jam) { this.jam.position.copy(Rk.e.position).lerp(Rk.h.position, .68); this.jam.quaternion.copy(Rk.l.quaternion); }
+    this.jempol.visible = o.pose === 'jempol' && k > .3; this.jempol.position.copy(Rk.h.position).add(vb.set(-.01, .15, .03));
     this.legs.forEach((L, i) => {
       const sw = jalan ? Math.sin(step + i * Math.PI) : 0;
       const hip = new THREE.Vector3(L.s * .17, .92 - drop + lompat, 0), foot = new THREE.Vector3(L.s * .19, .13 + lompat + Math.max(0, sw) * .15, duduk ? .55 : sw * .32), knee = duduk ? new THREE.Vector3(L.s * .2, .56, .55) : hip.clone().add(foot).multiplyScalar(.5);

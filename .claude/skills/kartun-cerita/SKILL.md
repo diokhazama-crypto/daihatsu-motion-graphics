@@ -10,7 +10,7 @@ Naskah ditulis di satu file `cerita.json`; skrip mengurus suara, subtitle, gerak
 ## Alur kerja
 
 1. **Siapkan** (sekali per mesin): `bash $SKILL/scripts/siapkan.sh`
-2. **Tulis cerita** ke `cerita.json` di folder kerja (mis. `out/<judul>/`, jangan di folder skill). Baca `$SKILL/references/format.md` untuk semua pilihan, dan tiru `$SKILL/assets/contoh.json` (cerita 52 detik yang utuh).
+2. **Tulis cerita** ke `cerita.json` di folder kerja (mis. `out/<judul>/`, jangan di folder skill). Baca `$SKILL/references/format.md` untuk semua pilihan, dan tiru `$SKILL/assets/contoh.json` (cerita 52 detik yang utuh). Untuk cerita sales, tiru `assets/contoh_dio.json`: Dio adalah karakter milik pengguna, jadikan pemeran utama kecuali diminta lain.
 3. **Suara & timeline**: `python3 $SKILL/scripts/suara.py cerita.json kerja/`. Durasi tiap adegan mengikuti panjang suaranya.
 4. **Cek gambar**: `node $SKILL/scripts/render.mjs kerja cek`, lalu LIHAT `kerja/cek.png`. Render penuh makan beberapa menit, jadi salah framing lebih murah ketahuan di sini. Perbesar adegan yang meragukan: `... cek 3,7`.
    Cari: tokoh terpotong atau bertumpuk, judul menutupi mata, papan kepotong, ekspresi tidak cocok dengan kalimat.

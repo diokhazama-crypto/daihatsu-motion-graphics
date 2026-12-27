@@ -69,7 +69,7 @@ export function showroom(o) {
   const g = new THREE.Group(); mesh(new THREE.PlaneGeometry(60, 40), '#c9d3de', { ink: false, shadow: false, rot: [-Math.PI / 2, 0, 0], parent: g });
   for (let i = -8; i < 9; i++) mesh(box(.03, .01, 14), '#a8b5c4', { ink: false, shadow: false, pos: [i * 1.4, .01, 0], parent: g });
   mesh(box(13, 4.6, .2), '#a9dcee', { pos: [0, 2.3, -5], parent: g }); for (let i = -4; i <= 4; i++) mesh(box(.14, 4.6, .3), '#f3f5fa', { pos: [i * 1.55, 2.3, -4.9], parent: g }); mesh(box(13, .14, .3), '#f3f5fa', { pos: [0, 3.3, -4.9], parent: g });
-  const w = o.warnaPapan || '#d81f2a'; mesh(box(13.4, 1.9, .9), w, { pos: [0, 5.4, -4.8], parent: g }); const b = board(6.4, 1.3, { bg: w, fg: '#ffffff', border: null, lines: [{ t: o.papan || 'DEALER MOBIL' }] }); b.position.set(0, 5.4, -4.3); g.add(b);
+  const w = o.warnaPapan || '#d81f2a'; mesh(box(13.4, 1.9, .9), w, { pos: [0, 5.4, -4.8], parent: g }); const b = board(6.4, 1.3, { bg: w, fg: o.warnaTeks || '#ffffff', border: null, lines: [{ t: o.papan || 'DEALER MOBIL' }] }); b.position.set(0, 5.4, -4.3); g.add(b);
   const a = mobil(o.warnaMobil || '#f4f4f8', o.mobil || 'pickup'); a.position.set(-1.1, 0, -2.7); a.rotation.y = -.45; g.add(a);
   const c = mobil('#e0453a', 'minibus'); c.position.set(4.6, 0, -3.1); c.rotation.y = -.6; g.add(c);
   return g;

@@ -13,20 +13,20 @@ Isi: [atas](#tingkat-atas) · [tokoh](#tokoh) · [tempat](#tempat) · [adegan](#
 | `fps`, `lebar`, `tinggi` | bawaan 24, 1080, 1920 |
 
 ## tokoh
-`"joko": { ... }`, kuncinya dipakai sebagai `id`.
+`"joko": { ... }`, kuncinya dipakai sebagai `id`. Tokoh siap pakai cukup ditulis namanya: `"dio": "dio"` (ada di `assets/tokoh/`: `dio` = karakter milik pengguna, sales Daihatsu; `rahmat` = pelanggan).
 - `gender`: `"l"` / `"p"` (alis tipis, bulu mata)
 - `kulit`, `warna` (baju), `celana`, `sepatu`, `warnaRambut`: kode warna
-- `baju`: `kemeja` · `dasi` · `batik` · `celemek` · `polos`
-- `rambut`: `pendek` · `keriting` · `botak` · `sanggul` · `panjang` · `jilbab` (+`warnaJilbab`)
+- `baju`: `kemeja` · `dasi` · `batik` · `celemek` · `sales` (polo + ID card, `warnaKerah`) · `seragam` (kerah, lanyard, ID card; `teksDada`, `teksKartu`) · `polos`
+- `rambut`: `pendek` · `sisir` (klimis ke belakang) · `jambul` · `keriting` · `botak` · `sanggul` · `panjang` · `jilbab` (+`warnaJilbab`)
 - `topi`: `songkok` · `peci` · `topi` · `caping` · `helm` (+`warnaTopi`)
-- `kacamata`, `kumis`, `jenggot`, `pipi`: `true`
+- `kacamata`, `kumis`, `jenggot`, `pipi`, `alisTebal`, `hidung`, `jam`, `lenganKulit`: `true`; `lisLengan`, `sneaker`: warna; `kakiTebal`: .075-.12; `tahiLalat`: `[[x,y]]` dari tengah wajah (±150, ±110)
 - `suara`: `{ "nada": 0.8-1.45, "cepat": 0.9-1.2 }`. Bapak berat 0.82, pemuda 1.1, ibu 1.4.
 
 Beri tiap tokoh utama warna baju dan siluet kepala yang berbeda, supaya langsung dikenali.
 
 ## tempat
 `"warung": { "jenis": "warung", "papan": "KOPI BU SARI", "menu": "KOPI • TEH" }`
-- `jenis`: `warung` (`papan`, `menu`, `dinding`) · `kampung` · `kantor` (`papan`, `dinding`) · `showroom` (`papan`, `warnaPapan`, `warnaMobil`, `mobil`: `pickup`/`minibus`)
+- `jenis`: `warung` (`papan`, `menu`, `dinding`) · `kampung` · `kantor` (`papan`, `dinding`) · `showroom` (`papan`, `warnaPapan`, `warnaTeks`, `warnaMobil`, `mobil`: `pickup`/`minibus`)
 - Papan warung terpotong di kamera dekat; nama ≤ 16 huruf lebih mudah terbaca.
 
 ## adegan
@@ -57,8 +57,8 @@ Beri tiap tokoh utama warna baju dan siluet kepala yang berbeda, supaya langsung
 `{ "id":"joko", "x":0, "z":0, "wajah":"senang", "pose":"tunjuk", ... }`
 - `wajah`: `netral` `senyum` `senang` `licik` `bingung` `sedih` `kaget` `marah` `panik` `tidur`
 - `wajahLalu`: `["kaget", 1.6]` = berganti di detik 1.6 (bagus untuk reaksi)
-- `pose`: `diam` `tunjuk` `sapa` `angkat` `pikir` `pinggang` `pegang` `sodor` `bahu` `lipat`
-- `pegang`: `kopi` `gelas` `sendok` `uang` `hp` `kunci` `kertas` (di tangan kanan layar; pakai pose `pegang`, `sodor`, atau `angkat`)
+- `pose`: `diam` `tunjuk` `sapa` `angkat` `jempol` `pikir` `pinggang` `pegang` `sodor` `bahu` `lipat`
+- `pegang`: `kopi` `gelas` `sendok` `uang` `hp` `kunci` `kertas` `gorengan` (di tangan kanan layar; pakai pose `pegang`, `sodor`, atau `angkat`)
 - `hadap`: radian; + = menoleh ke kanan layar. Dua tokoh berhadapan: kiri `x:-1.08, hadap:.35`, kanan `x:1.08, hadap:-.35`
 - `toleh` (kepala saja), `miring`, `geleng`, `lompat`, `gemetar`, `duduk`, `skala`
 - `jalan`: `{ "dari": -2.6, "lama": 1.3 }` = masuk berjalan ke `x`

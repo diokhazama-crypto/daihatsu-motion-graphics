@@ -115,6 +115,11 @@ def musik(total, suasana, bpm=112):
 def main():
     src, kerja = Path(sys.argv[1]), Path(sys.argv[2]); kerja.mkdir(parents=True, exist_ok=True)
     D = json.loads(src.read_text()); fps = D.setdefault("fps", 24); D.setdefault("lebar", 1080); D.setdefault("tinggi", 1920)
+    for k, v in D["tokoh"].items():  # "dio": "dio" -> assets/tokoh/dio.json
+        if isinstance(v, str):
+            p = Path(__file__).parent.parent / "assets/tokoh" / f"{v}.json"
+            if not p.exists(): raise SystemExit(f'Tokoh siap pakai "{v}" tidak ada di {p.parent}')
+            D["tokoh"][k] = json.loads(p.read_text())
     suara = {"narator": D.get("narator", {"nada": 1.0, "cepat": 1.12})}
     suara |= {k: v.get("suara", {}) for k, v in D["tokoh"].items()}; suara["warga"] = {"nada": 1.12, "cepat": 1.1}
     t, vo, fx = 0.0, [], []
