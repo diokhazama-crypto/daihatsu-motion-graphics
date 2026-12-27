@@ -67,8 +67,8 @@ def adegan(n, f):
     t = f/30; a, b = SHOT[n]; u = seg(t, a-.3, b-a+.6); im = potongan(n, f); dx = dy = 0
     if n == 'k1': garis_suara(im, t, .05, 1.95, 545, 790, 90, .9)
     if n == 'k3': kentut(im, t, KT, 555, 1580, 1.15, 1)
-    if n == 'k4': g = W_('nyalakan')+.45; asap(im, t, g, 99, 330, 1250, -300, 8, 44); e = seg(t, g, .2); dx, dy = 3*e*S(t*61), 3*e*S(t*53)
-    if n == 'k5': e = seg(t, 18.6, .2)*(1-seg(t, 21.2, .7)); dx, dy = 5*e*S(t*57), 6*e*S(t*47)
+    if n == 'k4': g = W_('nyalakan')+.45; asap(im, t, g, 99, 330, 1250, -300, 8, 44); e = seg(t, g, .2); dx, dy = 1.2*e*S(t*30), 1.2*e*S(t*26)
+    if n == 'k5': e = seg(t, 18.6, .2)*(1-seg(t, 20.0, 1.0)); dx, dy = 4*e*S(t*21), 3*e*S(t*26)
     if n == 'k6': garis_suara(im, t, W_('jangan', 1), 27.8, 535, 700, 90, .9)
     if n == 'k12': konfeti(im, t, 53.5)
     if n == 'k13': a1 = W_('knalpotnya')-.05; asap(im, t, 57.3, a1, 395, 1150, -90, 4, 22, naik=200); q = im.copy(); asap(q, t, a1, 61.4, 395, 1150, -30, 11, 62, naik=560); yb = H if t < 60.2 else 985; im.paste(q.crop((0, 0, W, yb)), (0, 0)); siram(im, t, 60.80, 520, 1050, 640, 1230); siram(im, t, 60.92, 870, 1090, 690, 1240)
