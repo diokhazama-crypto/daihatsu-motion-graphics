@@ -98,7 +98,7 @@ def takarir(im, t):
         kn = any(p in x.lower() for p in POKOK); [d.text((W/2, (115 if len(br) == 1 else 70+88*i)), b, font=f, anchor='mm', fill=(255, 220, 60) if kn else 'white', stroke_width=9, stroke_fill=(14, 16, 28)) for i, b in enumerate(br)]; return L
     L = simpan(('tk', o[0]), buat, 60); u = io(seg(t, o[0], .13)) if o[0] > .1 else 1; s = .92+.08*u; k = L.resize((int(W*s), int(230*s)), Image.BICUBIC) if u < 1 else L
     if u < 1: k.putalpha(k.getchannel('A').point(lambda v: int(v*u)))
-    im.paste(k, (int(W/2-k.width/2), int((430 if 28.2 < o[0] < 31 else 1610)-k.height/2)), k)   # saat warga tiarap, takarir pindah ke langit
+    im.paste(k, (int(W/2-k.width/2), int((430 if 28.2 < o[0] < 31 or 'koper' in o[2] else 1610)-k.height/2)), k)   # saat warga tiarap dan koper jatuh, takarir pindah ke langit
 def frame(f):
     t = f/30; L = [n for n in URUT if rentang(n)[0] <= f < rentang(n)[1]]; im = adegan(L[0], f)
     if len(L) > 1: q = SHOT[L[1]][0]; im = Image.blend(im, adegan(L[1], f), io(seg(t, q-PIN/2, PIN)))
