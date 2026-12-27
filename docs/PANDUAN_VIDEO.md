@@ -63,4 +63,6 @@ Sebelum render penuh, buat **peta retention**: tabel detik | yang dilihat | alas
 Kalau pemilik mengirim tangkapan layar grafik retention video yang sudah tayang, cari detik penurunan terbesar, cocokkan dengan adegannya, dan tulis pelajarannya di bawah ini untuk video berikutnya. Jangan menjanjikan FYP atau angka tertentu.
 
 ### Pelajaran dari grafik asli
-(belum ada data)
+- Detik 0-3 sudah cukup kuat di video 3D; kebocoran terbesar ada di **detik 4-15**, saat penjelasan dimulai. Di rentang ini beri kejadian baru tiap ±2 detik dan jangan masuk ke penjelasan sel/molekul yang panjang sebelum ada janji jawaban yang jelas.
+- Hampir semua penonton pergi sebelum akhir pada video 50-80 detik. **Sarankan naskah 20-35 detik** untuk video baru. Kalau audio pemilik lebih panjang, jangan dipotong tanpa izin; tawarkan versi pendek.
+- Retention bagus membantu tetapi tidak menjamin tayangan. Jangan menjanjikan hasil.
