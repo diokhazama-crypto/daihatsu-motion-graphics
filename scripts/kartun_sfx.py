@@ -20,10 +20,17 @@ for i, n in enumerate(np.arange(0, C["durasi"] - .3, .3)):
     if Q["jatuh"] - .1 < n < C["wipes"][0]["t"] + .3 or n > Q["topi"]: continue
     f = [130.8, 196, 164.8, 196][i % 4]; t = T(.25); add(n, np.sin(2*np.pi*f*t)*np.exp(-t*16), .16)
 add(Q["goyang"], slide(300, 520, 1.1) * (1 + .5*np.sin(2*np.pi*7*T(1.1))), .07)
-for i in range(5): add(Q["jatuh"] + .35 + i*.07, thud(), .42)
+for i in range(5): add(Q["jatuh"] + .45 + i*.07, thud(), .42)
+# motor: ketukan mesin yang melambat, lalu decit rem
+d = Q["rem1"] + .2; t = T(d); f = 34 - 14*(t/d)**3
+add(0, halus(np.sign(np.sin(2*np.pi*np.cumsum(f)/SR)) * (1 + .4*rnd.normal(size=len(t))), 60) * np.minimum(1, (d-t)*4), .2)
+add(Q["rem1"] - .1, slide(1700, 1150, .4), .05)
+# karung terakhir jatuh ke kepala, lalu hening
+add(Q["terakhir"], slide(1400, 500, .3), .09); add(Q["terakhir"] + .3, thud(), .9); add(Q["terakhir"] + .3, pop(260), .4)
+for i in range(3): add(Q["senang"] + i*.36, pop(480 + 90*i), .25)
 add(Q["kaget"], pop(700), .4)
 add(Q["rem"] - .3, slide(1500, 1050, .3), .06); add(Q["rem"], thud(), .35)
-for i, q in enumerate(Q["muat"]): add(q + .3, thud(), .5); add(q + .3, pop(420 + 70*i), .35)
+for i, q in enumerate(Q["muat"]): add(q, whoosh(.3), .16); add(q + .42, thud(), .5); add(q + .42, pop(420 + 70*i), .35)
 add(Q["topi"], pop(800), .4)
 for i, f in enumerate([523, 659, 784]): add(11.0 + i*.07, ding(f), .16)
 out = np.tanh(out * 1.3); out *= .8 / np.abs(out).max()

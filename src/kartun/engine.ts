@@ -46,17 +46,17 @@ export const textureOf = (w: number, h: number, draw: Draw) => {
 export type Palette = {
   skyTop: string; skyMid: string; skyLow: string; cloud: string; cloudShade: string;
   sun: string; sunPower: number; fill: string; ground: string; fillPower: number;
-  tint: string; far: string; near: string; sunPos: [number, number, number];
+  tint: string; tanah: string; debu: string; bayang: string; far: string; near: string; sunPos: [number, number, number];
 };
 export const SIANG: Palette = {
-  skyTop: "#1565cf", skyMid: "#4b9df0", skyLow: "#cfeaff", cloud: "#ffffff", cloudShade: "#b9d3ee",
-  sun: "#fff0d0", sunPower: 3.4, fill: "#bcd8ff", ground: "#a5693c", fillPower: 1.5,
-  tint: "#ffffff", far: "#6fa3c4", near: "#4c8f5a", sunPos: [-5, 8, 5],
+  skyTop: "#1a5cc0", skyMid: "#4a94e4", skyLow: "#cfeaff", cloud: "#ffffff", cloudShade: "#b9d3ee",
+  sun: "#fff0d0", sunPower: 3.1, fill: "#c4dcff", ground: "#a5693c", fillPower: 0.75,
+  tint: "#ffffff", tanah: "#ffe9d2", debu: "#e9c79c", bayang: "#3a1c10", far: "#86aecb", near: "#5f9468", sunPos: [-5, 8, 5],
 };
 export const SENJA: Palette = {
-  skyTop: "#6a3a93", skyMid: "#dc5590", skyLow: "#ffc36e", cloud: "#ffdcb8", cloudShade: "#cf7ba5",
-  sun: "#ffb070", sunPower: 3.0, fill: "#c98ad8", ground: "#7a3040", fillPower: 1.3,
-  tint: "#ffe6e0", far: "#a4588c", near: "#6d4463", sunPos: [-6, 5, 4],
+  skyTop: "#6a3a93", skyMid: "#d0558c", skyLow: "#ffc36e", cloud: "#ffdcb8", cloudShade: "#cf7ba5",
+  sun: "#ffc49a", sunPower: 3.4, fill: "#d8a0dc", ground: "#7a3040", fillPower: 0.8,
+  tint: "#ffe9df", tanah: "#d08a98", debu: "#f0a58c", bayang: "#2c0d24", far: "#b3608f", near: "#7d4a6d", sunPos: [-6, 5, 4],
 };
 
 // ---------- papan karakter ----------
@@ -98,7 +98,7 @@ export class Board {
 
 // ---------- satu adegan ----------
 export type Shot = { pos: [number, number, number]; look: [number, number, number]; focus?: number; fov?: number };
-export type Stage = { scene: THREE.Scene; faceCamera: THREE.Object3D[]; update: (t: number) => Shot };
+export type Stage = { scene: THREE.Scene; env?: THREE.Scene; faceCamera: THREE.Object3D[]; update: (t: number) => Shot };
 
 const VERT = "varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }";
 // Depth of field (gather, spiral emas) + vignette + saturasi. Inilah yang memberi rasa "miniatur".
@@ -106,7 +106,7 @@ const FRAG = `
 varying vec2 v; uniform sampler2D tC; uniform sampler2D tD; uniform vec2 px;
 uniform float near, far, focus, blurFar, blurNear;
 float dist(vec2 u){ float z=texture2D(tD,u).x; return near*far/(far-z*(far-near)); }
-float coc(float d){ float k=(d-focus)/d; return k>0. ? clamp((k-.12)*1.35,0.,1.)*blurFar : clamp((-k-.10)*1.2,0.,1.)*blurNear; }
+float coc(float d){ float k=(d-focus)/d; return k>0. ? clamp((k-.16)*1.5,0.,1.)*blurFar : clamp((-k-.10)*1.2,0.,1.)*blurNear; }
 void main(){
   float d0=dist(v), c0=coc(d0); vec3 acc=texture2D(tC,v).rgb; float tot=1.;
   float R=max(blurFar,blurNear), r=1.; 
@@ -117,10 +117,11 @@ void main(){
     float m=smoothstep(r-.7,r+.7,c); acc+=mix(acc/tot,texture2D(tC,u).rgb,m); tot+=1.; r+=2.2/r;
   }
   vec3 col=acc/tot;
-  float l=dot(col,vec3(.2126,.7152,.0722)); col=mix(vec3(l),col,1.14);
+  float l=dot(col,vec3(.2126,.7152,.0722)); col=mix(vec3(l),col,1.08);
   vec2 q=v-.5; col*=1.-.55*dot(q,q);
   col=clamp(col,0.,1.);
   col=mix(col*12.92,1.055*pow(col,vec3(1./2.4))-.055,step(.0031308,col));
+  col=mix(col,smoothstep(0.,1.,col),.28);
   gl_FragColor=vec4(col,1.);
 }`;
 
@@ -143,7 +144,7 @@ export class Engine {
       vertexShader: VERT, fragmentShader: FRAG, depthTest: false,
       uniforms: {
         tC: { value: this.rt.texture }, tD: { value: this.rt.depthTexture }, px: { value: new THREE.Vector2(1 / W, 1 / H) },
-        near: { value: 0.2 }, far: { value: 200 }, focus: { value: 6 }, blurFar: { value: 8 }, blurNear: { value: 15 },
+        near: { value: 0.2 }, far: { value: 200 }, focus: { value: 6 }, blurFar: { value: 14 }, blurNear: { value: 16 },
       },
     });
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.post);
@@ -151,6 +152,11 @@ export class Engine {
     this.quad.add(q);
   }
   draw(stage: Stage, t: number, out: CanvasRenderingContext2D) {
+    if (stage.env && !stage.scene.environment) {
+      const pm = new THREE.PMREMGenerator(this.renderer);
+      stage.scene.environment = pm.fromScene(stage.env, 0.02).texture; // pantulan langit di cat & kaca
+      stage.scene.environmentIntensity = 0.55;
+    }
     const s = stage.update(t);
     this.cam.fov = s.fov ?? 40;
     this.cam.position.set(...s.pos);

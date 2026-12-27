@@ -37,13 +37,26 @@ Selipkan **lelucon berulang** tanpa disebut narator (emu mencuri topi komandan -
 
 ```
 src/kartun/engine.ts     DOF, kamera, papan karakter (Board), palet SIANG/SENJA, wipe, pop/ease/rng
-src/kartun/draw.ts       gambar 2D: petani, ayam, motor, karung, tekstur, benda penyapu
-src/kartun/dunia.ts      buatDunia(palet) = set lengkap, debu(), buatPikap() 3D
+src/kartun/tekstur.ts    tekstur ber-relief: tanah retak (Voronoi), goni, kayu, kartu padi, pelepah, awan
+src/kartun/dunia.ts      buatDunia(palet) = set lengkap; buatMotor(), buatPikap(), karung3D(); debu(), blob()
+src/kartun/draw.ts       karakter 2D: petani(Pose), ayam, caping, tanda seru, benda penyapu
 src/kartun/adegan.ts     EDIT DI SINI: tiap adegan = set + update(t) yang mengembalikan kamera
 src/kartun/cerita.json   EDIT DI SINI: durasi, caption, waktu wipe, cue aksi
 src/kartun/Kartun.tsx    komposisi `Kartun25D`
 scripts/kartun_sfx.py    SFX sinkron dari cue yang sama (numpy + ffmpeg)
 ```
+
+## Standar kualitas (jangan turun dari sini)
+
+- **Hanya makhluk hidup yang 2D.** Kendaraan, karung, pohon, pagar, rumah, batu: 3D, kena cahaya, melempar & menerima bayangan. Kalau properti ikut ditempel sebagai gambar, hasilnya langsung terlihat murahan.
+- Setiap permukaan besar punya normal map. Tidak ada bidang luas berwarna polos.
+- Tanaman = ribuan kartu instanced dengan warna acak dan goyangan angin, bukan satu gambar lebar.
+- Cat & kaca memantulkan langit (`env`), benda di tanah punya `blob()` bayangan kontak.
+- Karakter: kepala menoleh (`turn`), bola mata mendahului kepala, alis, kelopak, jari, topi yang tertinggal saat bergerak. Tiap aksi: ancang-ancang -> aksi -> pegas mereda.
+- Tiap adegan ada perpindahan nyata (datang, ngerem, lempar, lompat). Adegan pertama sudah bergerak di frame 0.
+- Fisika kecil di mana-mana: suspensi mengangguk, karung gepeng saat mendarat, debu saat kontak.
+- Warna latar sedikit kusam & buram, karakter paling jenuh. Kalau mata lari ke latar, kaburkan atau jauhkan.
+- **Wajib**: sebelum menyerahkan, tempel still hasil di samping frame rujukan (`ffmpeg hstack`) dan sebutkan bedanya.
 
 ## Alur kerja
 

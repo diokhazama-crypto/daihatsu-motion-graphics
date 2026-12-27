@@ -1,13 +1,78 @@
 {
   "fps": 30,
   "durasi": 12.2,
-  "wipes": [{ "t": 5.6, "dur": 0.55, "arah": -1 }],
-  "captions": [
-    [0.0, "Pak Tani"], [0.75, "angkut panen"], [1.55, "pakai motor."],
-    [2.9, "Hasilnya?"], [4.05, "Tumpah."],
-    [5.87, "Besoknya,"], [6.6, "datang"], [7.0, "Gran Max."],
-    [8.2, "Muat"], [8.6, "semua."],
-    [9.9, "Sekali jalan."], [11.0, "Beres."]
+  "wipes": [
+    {
+      "t": 5.75,
+      "dur": 0.55,
+      "arah": -1
+    }
   ],
-  "cues": { "goyang": 2.7, "jatuh": 3.9, "kaget": 4.2, "pasrah": 5.0, "rem": 7.0, "muat": [8.0, 8.35, 8.7, 9.05], "senang": 9.3, "topi": 10.7 }
+  "captions": [
+    [
+      0.0,
+      "Pak Tani"
+    ],
+    [
+      0.75,
+      "angkut panen"
+    ],
+    [
+      1.55,
+      "pakai motor."
+    ],
+    [
+      2.9,
+      "Hasilnya?"
+    ],
+    [
+      4.05,
+      "Tumpah."
+    ],
+    [
+      6.02,
+      "Besoknya,"
+    ],
+    [
+      6.65,
+      "datang"
+    ],
+    [
+      7.0,
+      "Gran Max."
+    ],
+    [
+      8.2,
+      "Muat"
+    ],
+    [
+      8.6,
+      "semua."
+    ],
+    [
+      9.9,
+      "Sekali jalan."
+    ],
+    [
+      11.0,
+      "Beres."
+    ]
+  ],
+  "cues": {
+    "rem1": 2.35,
+    "goyang": 2.45,
+    "jatuh": 3.85,
+    "kaget": 4.1,
+    "pasrah": 4.75,
+    "terakhir": 5.05,
+    "rem": 7.0,
+    "muat": [
+      7.95,
+      8.3,
+      8.65,
+      9.0
+    ],
+    "senang": 9.4,
+    "topi": 10.6
+  }
 }
