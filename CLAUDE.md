@@ -15,3 +15,19 @@ Tujuan: penonton bertahan sampai habis. Cek daftar ini **sebelum** membuat adega
 
 ### Pelajaran dari grafik retention
 (belum ada data)
+
+## Rumus naskah VO (pakai sebelum VO direkam)
+Urutan kerja: ide -> naskah dengan rumus ini -> pemilik setuju -> pemilik rekam VO -> baru buat adegan. Kalau pemilik langsung mengirim VO, bandingkan dulu dengan rumus ini dan sampaikan bagian yang perlu dipotong sebelum membuat adegan.
+
+| Detik | Isi |
+|---|---|
+| 0-3 | Kejadian paling aneh, satu kalimat pendek (maks. 8 kata) |
+| 3-10 | Siapa tokohnya dan masalahnya |
+| 10-25 | Masalah memburuk, tiap kalimat ada kejadian baru |
+| 25-35 | Kejutan tengah |
+| 35-50 | Akibatnya, lebih lucu atau lebih tegang |
+| 50-58 | Kejutan terbesar, lalu selesai; kalimat akhir menyambung ke pembuka bila cocok |
+
+- Panjang naskah 100-125 kata untuk 50-60 detik; kalimat maks. 10 kata; satu kalimat satu kejadian yang bisa digambar.
+- Maks. 3 tokoh dan 4 tempat, utamakan yang sudah ada di proyek.
+- Sertakan jeda dan nada bicara di naskah, serta judul sampul.
