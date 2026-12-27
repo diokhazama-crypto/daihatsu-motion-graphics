@@ -36,6 +36,7 @@ def kota(ayla_=True, sopir=True, jauh=99):
     if ayla_:
         G = ayla((0, 2.45, .03), 0, CM, lights=.3)
         if sopir: Q = Tokoh('dio', (0, 0, 0), 0, 1.12); naik(Q, G, .03, -.36, 1.08, 78); pasang_pose(Q, dict(SOP, mata='buka', naik=2, kepala_rot=(-10, 0, -12)), 1, [('teriak', .7)]); polos(Q); l = lampu_titik((0, 0, 0), 34, '#FFF1DC', .2); l.parent = G; l.location = (.42, -.30, 1.22)
+        bpy.context.view_layer.update(); [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.type == 'MESH' and not o.parent and max(o.dimensions) < .5 and (o.matrix_world@Vector(o.bound_box[0])).length < .6]      # cetakan sepatu di titik nol
         return G
 def kabin_siang(f):
     """kabin gelap yang sama, kursi polos, pemandangan siang dari kota di atas"""
@@ -68,7 +69,7 @@ def adegan_(n, f):
     def pegang(s_, a): r = math.radians(a); q = dict(k); tangan_di(D, q, Vector((XD+.62*Co(r), -1.06, 1.36+.60*S(r))), s_); k[s_] = q[s_]
     sabuk(XD-.36, XD+.40, -.50 if n == '1' else -.40, 1.92, 1.08, .055, '#8D96A5'); pegang('ki', 158)
     if n == '1': k.update(kepala_rot=(-2, 0, 8), mata='lebar', alis=-.6, naik=6, ka=(.42, -.46, 1.24), bentuk_ka='buka', siku_ka=(1, .1, -.7)); m = [('teriak', .75)]; kam((-.26, 0, 2.42), 4.1, 3, 0, 7.5)
-    else: pegang('ka', 22); k.update(kepala_rot=(-2, 0, 44), mata='buka', alis=-.3, naik=4); m = [('o', .7)]; kam((XD+.02, -.30, 2.48), 2.95, 3, 47, 3.3)
+    else: pegang('ka', 22); k.update(kepala_rot=(-2, 0, 44), mata='buka', alis=-.3, naik=4); m = [('o', .7)]; kam((XD+.02, -.30, 2.60), 2.70, 3, 47, 3.3)
     pasang_pose(D, k, 1, m); return (1080, 1920)
 if __name__ == '__main__':
     sk = float(ARG[2]) if len(ARG) > 2 else 1; sp = int(ARG[3]) if len(ARG) > 3 else 48; os.makedirs(ARG[0], exist_ok=True)
