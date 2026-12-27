@@ -1,6 +1,7 @@
 """Seri "Cerita Sales di Jalan": bagian dalam mobil keluarga dilihat dari dasbor; Dio menyetir, jok belakang kelihatan.
 python mobil_dalam.py <folder> <1,2,3,4> [skala] [sampel]"""
-import sys, os; ARG = sys.argv[1:]; sys.argv = ['x']
+import sys, os
+if __name__ == '__main__': ARG = sys.argv[1:]; sys.argv = ['x']
 from brosur_gerak import *
 from PIL import Image, ImageDraw, ImageFilter
 XD, XP = -.60, .74                                                              # letak Dio (setir kanan) dan penumpang belakang
