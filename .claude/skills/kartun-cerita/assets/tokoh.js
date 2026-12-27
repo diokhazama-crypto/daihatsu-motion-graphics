@@ -110,8 +110,8 @@ function pakaian(body, c) {
 export const MODEL = {};
 export async function muatModel(daftar) { for (const c of Object.values(daftar)) if (/^model:/.test(c.rambut || '') && !MODEL[c.rambut]) { const r = await fetch(`/engine/tokoh/${c.rambut.slice(6)}.bin`); if (!r.ok) throw new Error(`Model rambut ${c.rambut} tidak ada`); MODEL[c.rambut] = { data: await r.arrayBuffer() }; } }
 // ramp lebih tajam daripada kulit/baju supaya alur sisir terbaca sebagai garis
-const ramp2 = new THREE.DataTexture(new Uint8Array([40, 60, 85, 120, 150, 175, 190, 255].flatMap(v => [v, v, v, 255])), 8, 1); ramp2.minFilter = ramp2.magFilter = THREE.LinearFilter; ramp2.needsUpdate = true;
-const rambutMat = w => new THREE.MeshToonMaterial({ color: w, gradientMap: ramp2 });
+const ramp2 = new THREE.DataTexture(new Uint8Array([95, 110, 130, 155, 180, 200, 215, 230].flatMap(v => [v, v, v, 255])), 8, 1); ramp2.minFilter = ramp2.magFilter = THREE.LinearFilter; ramp2.needsUpdate = true;
+const rambutMat = w => new THREE.MeshToonMaterial({ color: w, gradientMap: ramp2, vertexColors: true });
 function kepalaAtas(head, c) {
   const r = c.warnaRambut || '#231733', H = c.rambut || 'pendek', cap = (rad, th, col, tilt = -.38, k = 1) => mesh(new THREE.SphereGeometry(rad, 32, 18, 0, Math.PI * 2, 0, th), toon(col, { side: THREE.DoubleSide }), { rot: [tilt, 0, 0], scale: [1.06, k, 1.02], parent: head });
   if (H === 'jilbab') {
@@ -132,7 +132,9 @@ function kepalaAtas(head, c) {
   if (MODEL[H]) { // rambut hasil ekspor (assets/tokoh/<nama>.bin): cangkang + gumpalan helai
     if (!MODEL[H].geo) {
       const D = MODEL[H].data, [nP, nI] = new Uint32Array(D, 0, 3), q = new Int16Array(D, 12, nP * 3), g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(Float32Array.from(q, v => v / 16000), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(D, Math.ceil((12 + nP * 6) / 4) * 4, nI), 1)); g.computeVertexNormals(); MODEL[H].geo = g;
+      g.setAttribute('position', new THREE.Float32BufferAttribute(Float32Array.from(q, v => v / 16000), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(D, Math.ceil((12 + nP * 6) / 4) * 4, nI), 1)); g.computeVertexNormals();
+      const sh = new Uint8Array(D, Math.ceil((12 + nP * 6) / 4) * 4 + nI * 4, nP), col = new Float32Array(nP * 3); for (let i = 0; i < nP; i++) col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = sh[i] / 80; // alur gelap & kilau
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3)); MODEL[H].geo = g;
     }
     mesh(MODEL[H].geo, rambutMat(r), { parent: head });
   } else if (H !== 'botak') {
