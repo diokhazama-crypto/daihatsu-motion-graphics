@@ -33,10 +33,10 @@ def bingkai_kaca(ab, hi, kaca):
     O = tumpul([(-2.14, 1.60), (2.14, 1.60), (1.28, 3.93), (-1.28, 3.93)], .24, 12); n = len(O); yb = lambda z: -2.32+(z-1.60)*.50; N = []
     for i in range(n): t = (O[(i+1) % n]-O[i-1]).normalized(); N.append(Vector((t.y, -t.x)))
     def cincin(L, m): V = [(-(o.x+q.x*d*lb(o)), yb(o.y)+h, o.y+q.y*d) for d, h in L for o, q in zip(O, N)]; mesh(V, [(r*n+i, r*n+(i+1) % n, r*n+n+(i+1) % n, r*n+n+i) for r in range(len(L)-1) for i in range(n)], m, None, True)
-    lb = lambda o: 1+.55*max(0, (2.9-o.y)/1.3)                                   # pilar melebar ke bawah
-    cincin([(-.035, -.10), (-.035, .0), (.0, .015)], hi); cincin([(.0, .015), (.02, .035), (.10, .050), (.17, .045), (.20, .02), (.205, -.10)], ab); cincin([(.20, -.02), (.21, .02), (.25, .03), (.265, .0), (.27, -.10)], hi)
+    lb = lambda o: 1+.35*max(0, (2.9-o.y)/1.3)                                   # sedikit melebar ke bawah
+    cincin([(-.012, -.05), (-.012, .0), (.0, .008)], hi); cincin([(.0, .008), (.012, .018), (.035, .022), (.058, .018), (.068, .005), (.070, -.05)], ab)
     for sg in (-1, 1):
-        kubah([(sg*x, z) for x, z in ([(2.20, 1.80), (2.62, 1.80), (2.62, 2.06), (2.24, 2.52)] if sg < 0 else [(2.24, 2.52), (2.62, 2.06), (2.62, 1.80), (2.20, 1.80)])], -1.98, .10, hi, None, .05, .03, 0, False)
+        kubah([(sg*x, z) for x, z in ([(2.08, 1.80), (2.60, 1.80), (2.60, 2.06), (2.06, 2.46)] if sg < 0 else [(2.06, 2.46), (2.60, 2.06), (2.60, 1.80), (2.08, 1.80)])], -1.98, .10, hi, None, .05, .03, 0, False)
         P = [(2.36, -1.55, 2.00), (2.90, -1.62, 2.02), (2.94, -1.62, 2.30), (2.80, -1.62, 2.42), (2.46, -1.58, 2.40), (2.36, -1.55, 2.26)]; Q = [(x, z) for x, _, z in P]; kubah([(sg*x, z) for x, z in (Q if sg < 0 else Q[::-1])], -1.72, .12, hi, None, .08, .05, .0, False)
         c = (2.64, 2.21); kubah([(sg*(c[0]+(x-c[0])*.86), c[1]+(z-c[1])*.80) for x, z in (Q if sg < 0 else Q[::-1])], -1.595, .006, mat('#8FA0BC', .06, 1), None, .06, .004, 0, False)
 def setir_sigra(G, hi, h2, pr):
