@@ -76,7 +76,7 @@ def adegan(n, f):
     if n == 'k17': kentut(im, t, W_('bunyi', 1)+.1, 1000, 840, .62, -1)
     z0, z1, cx, cy = ZOOM[n]; im = Z(im, max(1.006 if dx or dy else 1, lerp(z0, z1, u*.6+.4*io(u))), cx, cy, dx, dy)
     if n == 'k12': label(im, t, W_('seratus')+1.35, 57.5, '100 SPK!', 540, 330, 96)
-    if n == 'k14' and t > W_('meninggal')+.25: label(im, t, W_('meninggal')+.25, 73, 'MASIH HIDUP', 610, 1120, 50, (30, 120, 66))
+    if n == 'k14' and t > W_('meninggal')-.35: label(im, t, W_('meninggal')-.35, 73, 'MASIH HIDUP', 600, 640, 74, (30, 120, 66))
     return im
 # ---------------------------------------------------------------- takarir
 def bagi():
