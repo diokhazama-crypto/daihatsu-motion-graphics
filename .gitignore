@@ -5,3 +5,7 @@ public/music.wav
 public/iklan_music.wav
 assets/
 .DS_Store
+public/sidang_raw.mp4
+public/sidang.wav
+public/voice/
+__pycache__/
