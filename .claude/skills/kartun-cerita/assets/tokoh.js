@@ -35,8 +35,8 @@ export function gambarWajah(g, W, H, c, wajah, buka, t, seed) {
       if (f.mata === 'sipit') { g.lineWidth = 8; g.beginPath(); g.moveTo(x - 25, ey - 3); g.lineTo(x + 25, ey - 3); g.stroke(); }
     }
     const [mir, naik] = f.alis[s < 0 ? 0 : 1];
-    g.save(); g.translate(x, ey - (f.mata === 'besar' ? 48 : 40) - naik); g.rotate(mir); g.fillStyle = rambut;
-    const tb = c.gender === 'p' ? 5 : c.alisTebal ? 15 : 10; g.beginPath(); g.moveTo(-32, 4); g.quadraticCurveTo(0, -tb * 1.7, 32, 2); g.quadraticCurveTo(0, tb * .6, -32, 4); g.fill(); g.lineWidth = c.alisTebal ? 9 : 4; g.strokeStyle = rambut; g.stroke(); g.restore();
+    g.save(); g.translate(x, ey - (f.mata === 'besar' ? 48 : 40) - naik); g.rotate(mir); g.fillStyle = c.warnaAlis || rambut;
+    const tb = c.gender === 'p' ? 5 : c.alisTebal ? 15 : 10; g.beginPath(); g.moveTo(-32, 4); g.quadraticCurveTo(0, -tb * 1.7, 32, 2); g.quadraticCurveTo(0, tb * .6, -32, 4); g.fill(); g.lineWidth = c.alisTebal ? 9 : 4; g.strokeStyle = c.warnaAlis || rambut; g.stroke(); g.restore();
     if (c.gender === 'p' && f.mata !== 'besar') { g.lineWidth = 5; g.beginPath(); g.moveTo(x + s * 15, ey - 7); g.lineTo(x + s * 28, ey - 16); g.stroke(); }
   }
   if (c.kacamata) { g.strokeStyle = INK; g.lineWidth = 7; for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * dx, ey + 3, 47, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(cx - dx + 47, ey); g.quadraticCurveTo(cx, ey - 13, cx + dx - 47, ey); g.stroke(); }
@@ -107,6 +107,11 @@ function pakaian(body, c) {
     mesh(box(.17, .15, .03), w, { pos: [.2, .6, .43], rot: [-.12, .4, 0], parent: body });
   }
 }
+export const MODEL = {};
+export async function muatModel(daftar) { for (const c of Object.values(daftar)) if (/^model:/.test(c.rambut || '') && !MODEL[c.rambut]) { const r = await fetch(`/engine/tokoh/${c.rambut.slice(6)}.bin`); if (!r.ok) throw new Error(`Model rambut ${c.rambut} tidak ada`); MODEL[c.rambut] = { data: await r.arrayBuffer() }; } }
+// ramp lebih tajam daripada kulit/baju supaya alur sisir terbaca sebagai garis
+const ramp2 = new THREE.DataTexture(new Uint8Array([40, 60, 85, 120, 150, 175, 190, 255].flatMap(v => [v, v, v, 255])), 8, 1); ramp2.minFilter = ramp2.magFilter = THREE.LinearFilter; ramp2.needsUpdate = true;
+const rambutMat = w => new THREE.MeshToonMaterial({ color: w, gradientMap: ramp2 });
 function kepalaAtas(head, c) {
   const r = c.warnaRambut || '#231733', H = c.rambut || 'pendek', cap = (rad, th, col, tilt = -.38, k = 1) => mesh(new THREE.SphereGeometry(rad, 32, 18, 0, Math.PI * 2, 0, th), toon(col, { side: THREE.DoubleSide }), { rot: [tilt, 0, 0], scale: [1.06, k, 1.02], parent: head });
   if (H === 'jilbab') {
@@ -124,16 +129,16 @@ function kepalaAtas(head, c) {
     mesh(cyl(.42, .7, .55, 24), col, { pos: [0, -.98, .02], parent: head });
     return;
   }
-  if (H !== 'botak') {
+  if (MODEL[H]) { // rambut hasil ekspor (assets/tokoh/<nama>.bin): cangkang + gumpalan helai
+    if (!MODEL[H].geo) {
+      const D = MODEL[H].data, [nP, nI] = new Uint32Array(D, 0, 3), q = new Int16Array(D, 12, nP * 3), g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(Float32Array.from(q, v => v / 16000), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(D, Math.ceil((12 + nP * 6) / 4) * 4, nI), 1)); g.computeVertexNormals(); MODEL[H].geo = g;
+    }
+    mesh(MODEL[H].geo, rambutMat(r), { parent: head });
+  } else if (H !== 'botak') {
     cap(.945, 1.3, r);
     if (c.topi) { /* rambut depan tertutup topi */ } else if (H === 'pendek') { mesh(ball(.42, 20), r, { pos: [-.3, .74, .42], scale: [1.5, .62, .8], rot: [.3, 0, .18], parent: head }); mesh(ball(.36, 20), r, { pos: [.38, .74, .4], scale: [1.35, .6, .8], rot: [.3, 0, -.32], parent: head }); mesh(ball(.13, 12), r, { pos: [.02, 1.02, .28], scale: [1.4, .8, 1], rot: [0, 0, .5], parent: head }); }
     if (H === 'jambul' && !c.topi) for (const [x, y, z, a, b, q] of [[-.38, .74, .44, 1.3, .7, .25], [.02, .98, .46, 1.5, .95, -.1], [.46, .86, .36, 1.2, .9, -.45]]) mesh(ball(.38, 20), r, { pos: [x, y, z], scale: [a, b, .85], rot: [.25, 0, q], parent: head });
-    if (H === 'sisir' && !c.topi) { // klimis disisir ke belakang, volume di atas, helai jatuh di dahi kiri layar
-      for (let i = 0; i < 9; i++) { const u = i / 4 - 1, y = .66 + .25 * (1 - u * u); mesh(ball(.5, 20), r, { pos: [u * .7, y + (u > 0 ? .02 : .07), .5 - Math.abs(u) * .16], scale: [.42, .92, .52], rot: [-.95, 0, -.55 - u * .5], parent: head }); }
-      for (let i = 0; i < 7; i++) { const u = i / 3 - 1; mesh(ball(.5, 20), r, { pos: [u * .55, .92 - Math.abs(u) * .14, -.02], scale: [.44, .5, 1.1], rot: [.05, 0, -u * .5], parent: head }); }
-      for (const [x, y, z, a, L] of [[-.66, .5, .62, .5, .34], [-.77, .4, .52, .32, .4], [-.52, .58, .7, .7, .24]]) mesh(new THREE.ConeGeometry(.075, L, 10), r, { pos: [x, y, z], rot: [Math.PI + .25, 0, -a], parent: head });
-      for (const s of [-1, 1]) mesh(ball(.2, 14), r, { pos: [s * .9, .22, .2], scale: [.45, 1.5, .8], rot: [0, 0, s * .12], parent: head });
-    }
     if (H === 'sanggul') { mesh(ball(.34), r, { pos: [0, 1.08, -.1], scale: [1, .85, 1], parent: head }); for (const s of [-1, 1]) mesh(ball(.4, 20), r, { pos: [s * .42, .68, .44], scale: [1.2, .5, .7], rot: [.2, 0, -s * .55], parent: head }); }
     if (H === 'panjang') { for (const s of [-1, 1]) { mesh(ball(.4, 20), r, { pos: [s * .42, .66, .46], scale: [1.2, .5, .7], rot: [.2, 0, -s * .55], parent: head }); mesh(ball(.3, 18), r, { pos: [s * .86, -.4, -.12], scale: [.6, 2.1, .9], parent: head }); } }
     if (H === 'keriting' && !c.topi) for (let i = 0; i < 15; i++) { const a = i * 2.4, q = .25 + .6 * (i / 15); mesh(ball(.27, 12), r, { pos: [Math.cos(a) * q * .95, .98 - q * .45, Math.sin(a) * q * .8 + .02], parent: head }); }

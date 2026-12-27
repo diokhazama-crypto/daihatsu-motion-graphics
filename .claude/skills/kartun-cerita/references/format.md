@@ -17,7 +17,7 @@ Isi: [atas](#tingkat-atas) · [tokoh](#tokoh) · [tempat](#tempat) · [adegan](#
 - `gender`: `"l"` / `"p"` (alis tipis, bulu mata)
 - `kulit`, `warna` (baju), `celana`, `sepatu`, `warnaRambut`: kode warna
 - `baju`: `kemeja` · `dasi` · `batik` · `celemek` · `sales` (polo + ID card, `warnaKerah`) · `seragam` (kerah, lanyard, ID card; `teksDada`, `teksKartu`) · `polos`
-- `rambut`: `pendek` · `sisir` (klimis ke belakang) · `jambul` · `keriting` · `botak` · `sanggul` · `panjang` · `jilbab` (+`warnaJilbab`)
+- `rambut`: `pendek` · `model:rambut_dio` (rambut Dio, ekspor dari model Blender) · `jambul` · `keriting` · `botak` · `sanggul` · `panjang` · `jilbab` (+`warnaJilbab`)
 - `topi`: `songkok` · `peci` · `topi` · `caping` · `helm` (+`warnaTopi`)
 - `kacamata`, `kumis`, `jenggot`, `pipi`, `alisTebal`, `hidung`, `jam`, `lenganKulit`: `true`; `lisLengan`, `sneaker`: warna; `kakiTebal`: .075-.12; `tahiLalat`: `[[x,y]]` dari tengah wajah (±150, ±110)
 - `suara`: `{ "nada": 0.8-1.45, "cepat": 0.9-1.2 }`. Bapak berat 0.82, pemuda 1.1, ibu 1.4.

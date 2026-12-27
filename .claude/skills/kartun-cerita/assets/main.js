@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { INK, clamp, lerp, smooth, pop, rng, mesh, board, inkMat, fitText } from './kit.js';
-import { Tokoh, figuran, buatBenda } from './tokoh.js';
+import { Tokoh, figuran, buatBenda, muatModel } from './tokoh.js';
 import { LATAR, mobil } from './latar.js';
 
 const D = await (await fetch('/data/timeline.json')).json();
 await Promise.all([document.fonts.load('900 40px Pop'), document.fonts.load('800 40px Pop')]);
+await muatModel(D.tokoh);
 const W = D.lebar, H = D.tinggi, S = W / 1080, FPS = D.fps, out = document.getElementById('out');
 out.width = W; out.height = H; const g = out.getContext('2d', { willReadFrequently: false });
 const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H, false);
