@@ -29,7 +29,7 @@ def hidup(k, t, p=0, g=1):
     tambah(k, pinggul=(.010*g*S2(t, .38, p), 0, .006*S2(t, .62, p)-.004), condong=(.9*g*S2(t, .45, p+1), 1.0*g*S2(t, .38, p), 0), kepala_rot=(1.3*g*S2(t, .53, p+2), 1.4*g*S2(t, .41, p+.6), 2.2*g*S2(t, .33, p+3)),
            ki=(0, .008*g*S2(t, .62, p+.5), .010*g*S2(t, .62, p)), ka=(0, .008*g*S2(t, .57, p+2), .010*g*S2(t, .57, p+1.4)))
 def kedip(t, *T): return 1-.88*max([0]+[S(pi*seg(t, a, .20))**.8 for a in T])
-LEBAR = dict(diam=(9, .5, .9, 0, 0), teriak=(14, 4, 20, -1.5, 5), a=(11.5, 3.0, 14, 1.2, 4.6), tawa=(16, 1.2, 15, 5.2, 5), i=(14.5, .8, 6, 3.6, 3.8), o=(8, 5, 12, 0, 1), senyum=(13, .5, 1.2, 4.2, 0), nyengir=(16, .8, 8, 5.6, 6))
+LEBAR = dict(diam=(9, .5, .9, 0, 0), teriak=(14, 4, 20, -1.5, 5), a=(11.5, 3.0, 14, 1.2, 4.6), tawa=(16, 1.2, 15, 5.2, 5), i=(14.5, .8, 6, 3.6, 3.8), o=(8, 5, 12, 0, 1), senyum=(13, .5, 1.2, 4.2, 0), nyengir=(16, .8, 8, 5.6, 6), panik=(13.5, 2.2, 7, -2.6, 6.5))
 def mulut(T, *L):
     """L = (bentuk, berat); campuran angka bentuk mulut, jadi berubah halus"""
     w = sum(b for _, b in L); v = [sum(LEBAR[n][i]*b for n, b in L)/w for i in range(5)]; spv_kambing.VOKAL['_'] = (*v, 1 if v[2] > 7 else 0); bicara(T, '_')

@@ -2,6 +2,7 @@
 python promo_gerak.py uji <folder> <adegan:detik,...> [skala] [sampel]
 python promo_gerak.py render <folder> <adegan,...> [skala] [sampel]     (bisa dilanjutkan; tiap frame NNNN.png)"""
 import sys, os, time
+import numpy as np
 ARG = sys.argv[1:]; sys.argv = ['x']
 import kota_gerak as KG
 from kota_gerak import *
@@ -87,7 +88,8 @@ def kamera(M, h, t0, dist, az, el, lens=42, geser=(0, 0, 0)):
 def arah_halus(s, r=9): return sum(belok(s+q*r/3) for q in range(-3, 4))/7                                     # kamera tidak ikut menyentak saat mobil belok
 def dio(t, m=None, **k):
     """Dio menyetir: tangan di setir, badan mengayun pelan"""
-    q = dict(SOP, mata='buka', naik=1.5, alis=0, keringat=0, kepala_rot=(-4+1.2*S(t*1.7), 1.5*S(t*1.1), 6*S(t*.55)+4), condong=(0, 0, 1.6*S(t*.9))); q.update(k); q.pop('keringat'); pasang_pose(H['D'], q, kedip((t*1.0) % 3.1, 1.2), m or [('senyum', 1)]); polos(H['D'])
+    rasa = k.pop('rasa', 'senyum'); m = [(rasa if b == 'diam' else b, w) for b, w in (m or [('senyum', 1)])]; bc = sum(w for b, w in m if b != rasa)          # mulut kembali ke ekspresi, bukan datar
+    q = dict(SOP, mata='buka', naik=1.5, alis=0, kepala_rot=(-4+1.2*S(t*1.7), 1.5*S(t*1.1), 6*S(t*.55)+4), condong=(0, 0, 1.6*S(t*.9))); q.update(k); q['keringat'] = k.get('keringat', 0); q['naik'] += 2.2*bc; r_ = q['kepala_rot']; q['kepala_rot'] = (r_[0]+3*bc, r_[1], r_[2]); pasang_pose(H['D'], q, kedip((t*1.0) % 3.1, 1.2), m or [('senyum', 1)]); polos(H['D'])
 # ---------------------------------------------------------------- benda
 def huruf(s, uk, c, sisi='#8C1B1B', tebal=.35):
     o = text(s, uk, (0, 0, 0), mat(c, .9, emit=.6), None, (90, 0, 0), tebal, 900, bevel=.03); o.data.materials.append(mat(sisi, .9)); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); p = link('huruf', me); me.transform(Matrix.Rotation(pi/2, 4, 'X')); me.update(); bpy.data.objects.remove(o)
@@ -132,11 +134,14 @@ def p1():
     dt = 1/240; X_ = [0.0]
     for i in range(1500): X_.append(X_[-1]+dt*V_(i*dt))
     jr = lambda t: (lambda q: X_[int(q)]+(X_[int(q)+1]-X_[int(q)])*(q-int(q)))(min(1498, max(0, t/dt)))
+    W_ = [0.0]                                                               # waktu dunia melambat sesaat begitu angka pecah
+    for i in range(1300): x_ = i*dt; W_.append(W_[-1]+dt*(1-.74*(halus((x_-T0-.05)/.07)-halus((x_-T0-.38)/.35))))
+    wt = lambda t: W_[min(1299, max(0, round(t/dt)))] if t > T0 else t
     s0 = 20; sT = s0+jr(T0)+4.4; TJ = (-.20, -.10, .02, .14); D_ = .36; buka(-50, 190, terbuka=[(-30, 100)], median=False); H['h'] = [huruf(c, 7.4, '#F23B2F', '#7E1414', .5) for c in '2027']; H['o'] = tuple(6.7+q for q in (5.4, 1.8, -1.8, -5.4)); R = random.Random(4)
     H['b'] = [box((R.uniform(.4, 1.1), R.uniform(.4, 1.0), R.uniform(.4, .9)), (0, 0, 0), mat(R.choice(('#F23B2F', '#7E1414', '#FFD95A')), .9), None, 0) for _ in range(34)]; H['rb'] = [(R.uniform(4, 15), R.uniform(-9, 9), R.uniform(5, 15), R.uniform(-6, 6), R.uniform(-5, 5)) for _ in range(34)]
     H['kr'] = [(box((R.uniform(.15, .5), R.uniform(.15, .45), R.uniform(.12, .3)), (0, 0, 0), mat(R.choice(('#4C5054', '#6B7176', '#8E9AA0')), .9), None, 0), i % 4, R.uniform(0, 2*pi), R.uniform(2.5, 7), R.uniform(4, 9)) for i in range(40)]; tutup_set()
     def p(t):
-        s = s0+jr(t); M, st = mobil_di(s); q = t-T0; tukik = 3.2*(seg(t, .36, .22)-seg(t, .80, .35))-2.6*(seg(t, 1.80, .25)-seg(t, 2.55, .4)); H['G'].rotation_euler[1] = math.radians(tukik)
+        n = wt(t); s = s0+jr(n); M, st = mobil_di(s); q = n-T0; tukik = 3.2*(seg(t, .36, .22)-seg(t, .80, .35))-2.6*(seg(t, 1.80, .25)-seg(t, 2.55, .4)); H['G'].rotation_euler[1] = math.radians(tukik)
         for i, (o, of, a) in enumerate(zip(H['h'], H['o'], TJ)):
             y = jatuh_(t, a, D_); taruh(o, sT, of, .05+11*y); g_ = max(0, 1-(t-a-D_)/.45) if t > a+D_ else 0; o.rotation_euler[0] = .10*g_*S(26*t+i); o.rotation_euler[1] = (.28, -.2, .22, -.25)[i]*(1-cl((t-a)/D_))
             if q > 0: a_ = (-1, -1.4, 1.2, 1)[i]*-1; d = Vector((Co(belok(sT)), S(belok(sT)), 0)); n = Vector((-d.y, d.x, 0)); v = (9, 15, 16, 9)[i]; o.location += d*v*q+n*(5, 4.2, -4.2, -5)[i]*q+Vector((0, 0, (8, 12, 11, 7)[i]*q-9*q*q)); o.rotation_euler = ((-2.0, -3.4, -3.8, -2.2)[i]*q, a_*1.5*q, o.rotation_euler[2]+a_*q)
@@ -147,19 +152,19 @@ def p1():
             o.hide_render = q < 0
             if q > 0: d = belok(sT); z = max(.0, 2+c*q-13*q*q); g = min(q, 1.3); pp, _ = titik_jalan(sT, LAJUR+b*.35); o.location = pp+Vector((Co(d)*a*g-S(d)*b*g, S(d)*a*g+Co(d)*b*g, z)); o.rotation_euler = (e*g, f*g, e*g)
         kg = seg(t, .55, .14)*(1-seg(t, 1.46, .16)); tk = seg(t, 1.46, .16); u = halus((t-1.75)/1.0); v = halus((t-2.7)/1.7)
-        dio(t, ngomong(t, .05, 2.0) if t < 2.1 else ngomong(t, 2.86, 4.1, 'teriak', 'a', 2.2), alis=-.55*tk if t < 3 else 0, naik=3+6*kg, mata='lebar' if kg > .3 else 'buka', kepala_rot=(-4-7*kg+5*tk, 0, 4), condong=(-7*kg+6*tk, 0, 0))
+        dio(t, ngomong(t, .05, 2.0, 'teriak' if kg > .3 else 'a') if t < 2.1 else ngomong(t, 2.86, 4.1, 'teriak', 'a', 2.2), rasa='o' if kg > .3 else 'nyengir', alis=-.7*kg+.55*tk if t < 3 else 0, naik=3+7*kg-3*tk, mata='lebar' if kg > .3 else 'buka', kepala_rot=(-4-7*kg+5*tk, 0, 4), condong=(-7*kg+6*tk, 0, 0))
         gt = Vector((0, 0, .16*sum(math.exp(-9*(t-a-D_))*S(48*(t-a-D_)) for a in TJ if t > a+D_)+.20*(math.exp(-7*q)*S(46*q) if q > 0 else 0)))
-        if .72 <= t < 1.72: w = halus((t-.72)/1.0); kamera(M, 0, (.35, -.60, 2.62), lerp(4.5, 3.7, w), math.degrees(belok(s))+lerp(84, 92, w), 5, 40, gt*.3)                      # wajah Dio dari depan
+        if .72 <= t < 1.72: w = halus((t-.72)/1.0); kamera(M, 0, (.35, -.66, 2.78), lerp(4.1, 3.5, w), math.degrees(belok(s))+lerp(84, 92, w), 5, 46, gt*.3)                      # wajah Dio dari depan
         elif t < .72: w = halus(t/.8); kamera(M, 0, (lerp(8, 9, w), 1.2, lerp(5.2, 4.6, w)), lerp(25, 24, w), math.degrees(arah_halus(s))-84, 12, 30, gt)
-        else: kamera(M, 0, (7-6.5*v, -.4*u*(1-v), lerp(3.4, 3.8, u)), lerp(22, 23, u)+4*v, math.degrees(arah_halus(s))+lerp(-86, -70, u)+58*v, lerp(17, 13, u)+1*v, 34, gt)
+        else: kamera(M, 0, (lerp(7, 3.4, u)-3*v, 1.5*u-1.0*v, lerp(3.4, 3.7, u)-.5*v), lerp(22, 21, u)+3*v, math.degrees(arah_halus(s))+lerp(-86, -66, u)+54*v, lerp(17, 13, u)+1*v, 34, gt)
     return p
 def p2():
     """perkenalan; petunjuk pertama: jilbab hijau mengintip dari jok belakang, lalu cepat bersembunyi"""
     buka(60, 260, ibu=True); tutup_set()
     def p(t):
-        s = 140+LAJU*.8*t; M, st = mobil_di(s); lr = seg(t, 2.35, .22)*(1-seg(t, 2.95, .25)); dio(t, ngomong(t, .15, 1.75) if t < 2 else ngomong(t, 2.2, 3.4), naik=3, mata='buka', lirik=(3.0*lr, 1.5*lr), kepala_rot=(-5+2*S(t*2.1), 2*S(t*1.4), 4+5*S(t*.9)+5*lr)); u = halus(t/3.6)
-        z = lerp(-1.8, -1.24, halus((t-1.15)/.45)); z = lerp(z, -1.8, halus((t-2.30)/.20)); ibu_ngumpet(t, z, .10, mata='buka', naik=6)
-        kamera(M, 0, (.35, -.62+.22*u, 2.80), lerp(8.4, 4.1, halus(t/1.7)), math.degrees(belok(s))+lerp(62, 90, halus(t/1.8)), lerp(8, 5, u), 38)
+        s = 140+LAJU*.8*t; M, st = mobil_di(s); lr = seg(t, 2.35, .22)*(1-seg(t, 2.95, .25)); dio(t, ngomong(t, .15, 1.75) if t < 2 else ngomong(t, 2.2, 3.4), rasa='nyengir' if t < 1.9 else 'senyum', naik=3+3*S(pi*seg(t, 1.75, .5)), mata='buka', lirik=(3.0*lr, 1.5*lr), kepala_rot=(-5+2*S(t*2.1), 2*S(t*1.4), 4+5*S(t*.9)+5*lr)); u = halus(t/3.6)
+        z = lerp(-1.8, -1.44, halus((t-1.15)/.45)); z = lerp(z, -1.8, halus((t-2.30)/.20)); ibu_ngumpet(t, z, .10, mata='buka', naik=6)
+        kamera(M, 0, (.35, -.62+.20*u, 2.80+.12*u), lerp(8.4, 4.1, halus(t/1.7)), math.degrees(belok(s))+lerp(62, 90, halus(t/1.8)), lerp(8, 5, u), lerp(38, 47, halus(t/1.7)))
     return p
 def p3():
     """kado promo berjatuhan di trotoar dan spanduk PROMO terbentang; kamera memutari mobil"""
@@ -179,7 +184,7 @@ def p4():
     def p(t):
         s = 370+LAJU*.8*t; M, st = mobil_di(s); u = halus(t/2.3); w = seg(t, 1.05, .28)*(1-seg(t, 2.15, .25)); k = dict(mata='buka' if w < .5 else 'senang', naik=3, kepala_rot=(-4, 0, lerp(4, -66, halus(t/.9))))
         if w: k.update(ki=tuple(lerp(a, b, halus(w)) for a, b in zip(SOP['ki'], (-.30, -.62, 1.30))), siku_ki=(-1, .1, -.4), bentuk_ki='tunjuk')
-        dio(t, ngomong(t, .2, 1.1) if t < 1.2 else ngomong(t, 1.3, 1.8, 'a', 'u'), **k); kamera(M, 0, (.32, -.72, 2.50), lerp(4.9, 4.3, u), math.degrees(belok(s))+lerp(4, 16, u), lerp(5, 7, u), 40)
+        dio(t, ngomong(t, .2, 1.1) if t < 1.2 else ngomong(t, 1.3, 1.8, 'a', 'u'), **k); kamera(M, 0, (.32, -.72, 2.66), lerp(4.7, 4.1, u), math.degrees(belok(s))+lerp(4, 16, u), lerp(5, 7, u), 40)
     return p
 def p5():
     s0 = 396; sJ = s0+LAJU*.75*1.45+10; buka(330, 530, kosong=[(330, 530, -1)], terbuka=[(sJ-16, sJ+16)], median=False); H['e'] = [huruf(q, z, '#FFC21F', '#B26A00', .7) for q, z in (('10', 6.4), ('JUTA', 4.4))]; H['kn'] = [coin((0, 0, 0), .55, None, (90, 0, 0), .14, None) for _ in range(16)]; R = random.Random(3); H['rk'] = [(R.uniform(-9, 9), R.uniform(12.6, 17.5), R.uniform(0, 1.1), R.uniform(4, 9)) for _ in range(16)]; tutup_set()
@@ -228,24 +233,55 @@ def p8():
         s = 800+LAJU*.8*t; M, st = mobil_di(s); hujan(t, Matrix.Translation(M.translation), 130, 18); b = S(t*5.2)*seg(t, 3.4, .3)*(1-seg(t, 5.1, .4)); dio(t, ngomong(t, .2, .6) if t < .7 else ngomong(t, .8, 2.1) if t < 2.2 else ngomong(t, 2.7, 3.2) if t < 3.3 else ngomong(t, 3.5, 4.7) if t < 4.9 else ngomong(t, 5.2, 6.7), kepala_rot=(-4, 5*b, 4+4*S(t*.7)), mata='senang' if 2.6 < t < 4.9 else 'buka', naik=3)
         w = halus((t-5.75)/.22)*(1-halus((t-6.75)/.2)); z = .012*S(t*1.6); pasang_pose(H['A'], dict(SOP, mata='intip' if w > .5 else 'senang', lirik=(4*w, 0), naik=4*w, alis=0, kepala_rot=(16+2*S(t*1.6)-8*w, 13-6*w, -8+16*w), ki=(-.12, -.34, .86), ka=(.12, -.34, .86), pinggul=(0, 0, z), keringat=0), 1 if w > .5 else .12, [('diam', 1)]); polos(H['A'])
         n = halus((t-1.35)/.35)*(1-halus((t-2.45)/.30)); m = halus((t-5.35)/.45); g = S(t*22)*.03*n*(1.75 < t < 2.4)
-        I = ibu_ngumpet(t, lerp(-1.25, -.18, m), .46, -.80, naik=6, mata='buka' if m > 0 else 'senang'); k_.location = (-.40, .24, lerp(.45, 1.20, n)+g); k_.rotation_euler = (0, .15+g*3, pi/2); k_.scale = (1 if .01 < n else .001,)*3
-        u = halus(t/4.6); v = halus((t-4.7)/1.1); kamera(M, 0, (lerp(.35, -.85, v), lerp(-.42, .16, v), 2.80-.25*v), lerp(4.9, 4.5, u)+.5*v, math.degrees(belok(s))+lerp(76, 88, u)+2*v, lerp(9, 7, u)-3.5*v, lerp(36, 56, v))
+        I = ibu_ngumpet(t, lerp(-1.25, -.52, m)+.05*m*S(t*7), .46, -.80, naik=6, mata='buka' if m > 0 else 'senang'); k_.location = (-.40, .24, lerp(.45, 1.20, n)+g); k_.rotation_euler = (0, .15+g*3, pi/2); k_.scale = (1 if .01 < n else .001,)*3
+        u = halus(t/4.6); v = halus((t-4.7)/1.1); kamera(M, 0, (lerp(.35, -.85, v), lerp(-.42, .16, v), 2.98-.40*v), lerp(4.8, 4.4, u)+.6*v, math.degrees(belok(s))+lerp(76, 88, u)+2*v, lerp(9, 7, u)-3.5*v, lerp(47, 57, v))
     return p
 TIDUR = ()
+def lembar(tgl):
+    """satu lembar kalender Desember; koordinat (kiri-kanan, atas-bawah, tebal) dalam -.5...5"""
+    V, F, I_ = [], [], []; mt = [mat(c, .85) for c in ('#FBF7EC', '#D3202C', '#22303C')]
+    def kisi(y0, y1, w, m, nx=10, ny=10):
+        k = len(V); V.extend(((-.5+x/nx), y0+(y1-y0)*y/ny, w) for y in range(ny+1) for x in range(nx+1))
+        for y in range(ny):
+            for x in range(nx): a = k+y*(nx+1)+x; F.append((a, a+1, a+nx+2, a+nx+1)); I_.append(m)
+    def tulis(q, uk, x, y, m):
+        o = huruf(q, uk*10, '#22303C', '#22303C', .04); k = len(V); V.extend((v.co.x/10+x, v.co.z/10+y, .014-.03*v.co.y) for v in o.data.vertices)
+        for f in o.data.polygons: F.append(tuple(k+a for a in f.vertices)); I_.append(m)
+        bpy.data.objects.remove(o)
+    kisi(-.5, .5, 0, 0); kisi(.24, .5, .008, 1); tulis('DES', .22, 0, .30, 0); tulis(str(tgl), .56, 0, -.27, 2)
+    me = bpy.data.meshes.new('lembar'); me.from_pydata(V, [], F); [me.materials.append(m) for m in mt]; [setattr(f, 'material_index', a) for f, a in zip(me.polygons, I_)]; o = bpy.data.objects.new('lembar', me); bpy.context.scene.collection.objects.link(o); return o, [Vector(v) for v in V]
 def p9():
-    """senja di depan masjid kubah emas"""
-    s0 = 1012-LAJU*2.1; buka(900, 1120, 'senja', '#F3A97C', kosong=[(940, 1085, -1), (940, 1085, 2)], median=False); tutup_set()
+    """senja di depan masjid kubah emas; lembar kalender Desember beterbangan, satu menempel di kaca depan lalu disapu wiper tepat di kata Belum"""
+    from mobil_sigra import titik as kaca_; import mobil_sigra
+    s0 = 1036; buka(920, 1150, 'senja', '#F3A97C', kosong=[(940, 1085, -1), (940, 1085, 2)], median=False); R = random.Random(12); G = H['G']; H['lb'] = []
+    for i in range(30): o, _ = lembar((28, 29, 30, 31)[i % 4]); sg = 1 if i % 2 else -1; H['lb'].append((o, i*.12-1.1+R.uniform(0, .1), sg*R.uniform(1.7, 4.2), R.uniform(1.2, 5.4), R.uniform(3, 7), R.uniform(0, 6), R.uniform(1.05, 1.45)))
+    U, HV = lembar(31); U.parent = G; wp = [o for o in G.children if o.get('wiper')]; [setattr(o, 'hide_render', True) for o in wp]; mh = mat('#15171B', .5); H['wp'] = []; tutup_set()
+    Kc = lambda a, y, o: Vector(kaca_('t', a, abs(y), o, 1 if y >= 0 else -1)[0])
+    tempel_ = [Kc(.62-.40*v.y, -.33+.44*v.x, .030+.5*max(0, v.z)) for v in HV]; T1, T2 = 1.42, 2.44
+    def sapu(P, sudut, L=.63): return [Kc(P[0]-.84*L*u*S(sudut), P[1]+L*u*Co(sudut), .016) for u in np.linspace(0, 1, 15)]
     def p(t):
-        s = s0+LAJU*t; M, st = mobil_di(s); dio(t, ngomong(t, .25, 2.0) if t < 2.2 else ngomong(t, 2.5, 3.3), kepala_rot=(-4, 0, 14 if t < 2.3 else lerp(14, -4, seg(t, 2.3, .3))), alis=.4); u = halus(t/3.9)
-        kamera(M, 0, (lerp(3, -2.5, u), 4, lerp(7.5, 9.5, u)), lerp(32, 40, u), math.degrees(arah_halus(s))+lerp(-32, 12, u), lerp(8, 11, u), 34)
+        s = s0+LAJU*t; M, st = mobil_di(s); kena = seg(t, T1, .10)*(1-seg(t, 1.95, .3)); lp = t > T2+.10
+        dio(t, ngomong(t, .25, 2.0) if t < 2.2 else ngomong(t, 2.5, 3.3, 'teriak', 'u'), rasa='o' if kena > .2 else 'nyengir' if lp else 'senyum', mata='lebar' if kena > .2 else 'buka', alis=.45 if lp else -.5*kena, naik=3+5*kena, lirik=(0, 2.5*seg(t, .8, .3)*(1-seg(t, T1, .1))), kepala_rot=(-4-6*kena, 0, 4+(11*S((t-2.5)*7.5)*(1-seg(t, 3.3, .3)) if t > 2.5 else 0)))
+        for o, a, y, z, w, f, k in H['lb']: e = t-a; o.hide_render = not 0 < e < 2.6; o.matrix_world = M@Matrix.Translation((17-11*e, y+.5*S(e*4+f), z+.45*S(e*5+f)))@Matrix.Rotation(w*e*.7+f, 4, 'Z')@Matrix.Rotation(.9*S(w*e+f), 4, 'X')@Matrix.Rotation(pi/2, 4, 'X')@Matrix.Scale(k, 4)
+        # lembar utama: terbang -> menempel -> tersapu ke samping
+        c = Kc(.62, -.33, .03); u = cl((t-.55)/(T1-.55)); e = max(0, t-T2); r = Matrix.Rotation(pi/2, 4, 'Z')@Matrix.Rotation(pi/2, 4, 'X')
+        if e > 0: X = Matrix.Translation(c+Vector((-.5*e, -2.6*e, .9*e-.2*e*e)))@Matrix.Rotation(7*e, 4, 'X')@Matrix.Rotation(3*e, 4, 'Z')@r
+        else: X = Matrix.Translation(c+Vector((1.25*(1-u)+.3*S(pi*u), .95*(1-u)+.12*S(8*u)*(1-u), 1.15*(1-u)**1.4)))@Matrix.Rotation(7*(1-u), 4, 'Y')@Matrix.Rotation(2.5*(1-u), 4, 'X')@r
+        k = seg(t, T1-.09, .09) if e <= 0 else 1-seg(t, T2, .10); fl = .012*S(t*31)*(T1 < t < T2)
+        for v, hv, q in zip(U.data.vertices, HV, tempel_): v.co = (X@Vector((hv.x*.46, hv.y*.52, hv.z*.4))).lerp(q+Vector((fl*(hv.y+.5)*.6, 0, fl*(hv.y+.5))), k)
+        U.data.update(); U.hide_render = t < .55 or e > .9
+        th = lerp(.25, 1.72, halus((t-2.30)/.26)) if t < 2.60 else lerp(1.72, .25, halus((t-2.62)/.34)); [bpy.data.objects.remove(o) for o in H['wp']]; H['wp'] = []
+        for P in ((.955, -.42), (.985, .10)): T = sapu(P, th*(1 if P[1] < 0 else .97)); H['wp'] += [mobil_sigra.selang(T, [.0085]*4+[.0065]*11, mh, G)]
+        w = halus(t/1.35); kamera(M, 0, (lerp(1.0, .35, w), lerp(.6, -.52, w), lerp(3.7, 2.88, w)), lerp(19, 4.3, w), math.degrees(arah_halus(s))*(1-w)+math.degrees(belok(s))*w+lerp(48, 88, w), lerp(5, 6, w), lerp(36, 46, w), Vector((0, 0, .03*math.exp(-9*(t-T1))*S(50*(t-T1)) if t > T1 else 0)))
     return p
 def p10():
     """hitung mundur: angka raksasa meledak saat mobil lewat, lalu kembang api"""
-    s0 = 1052; T_ = (2.54, 3.62, 4.64, 5.24); buka(980, 1230, 'malam', '#23305A', kosong=[(1080, 1140, 2)], terbuka=[(1080, 1140)]); H['a'] = [huruf(c, 9.6, k, k2, .7) for c, k, k2 in (('3', '#FFC21F', '#B26A00'), ('2', '#FF8A1F', '#9A3F00'), ('1', '#F23B2F', '#7E1414'))]; H['sa'] = [s0+LAJU*(q+d)+5.2 for q, d in zip(T_, (.62, .62, .50))]; tutup_set()
+    s0 = 1052; T_ = (2.54, 3.62, 4.64, 5.24); buka(980, 1230, 'malam', '#23305A', kosong=[(1080, 1140, 2)], terbuka=[(1080, 1140)]); H['a'] = [huruf(c, 9.6, k, k2, .7) for c, k, k2 in (('3', '#FFC21F', '#B26A00'), ('2', '#FF8A1F', '#9A3F00'), ('1', '#F23B2F', '#7E1414'))]; H['sa'] = [s0+LAJU*(q+d)+5.2 for q, d in zip(T_, (.62, .62, .50))]; tutup_set(); [setattr(l, 'energy', l.energy*3.2) for l in bpy.data.lights if l.name.startswith('kabin')]
     def p(t):
-        s = s0+LAJU*t; M, st = mobil_di(s); dio(t, ngomong(t, .3, 1.9) if t < 2.2 else ngomong(t, *next(((a, a+.45) for a in T_ if a <= t < a+.6), (9, 9.5)), 'teriak', 'i', 1.4), mata='lebar' if 2.4 < t < 5.2 else 'senang' if t > 5.2 else 'buka', naik=3)
-        for o, sa, a in zip(H['a'], H['sa'], T_): v = timbul(t, a-.10, .32); q = s+3.6-sa; taruh(o, sa, LAJUR, .05, sk=max(.001, v)); o.hide_render = t < a-.10 or q > 0
+        s = s0+LAJU*t; M, st = mobil_di(s); jm = seg(t, .55, .25)*(1-seg(t, 1.75, .25)); pn = t < 5.2; dio(t, ngomong(t, .3, 1.9) if t < 2.2 else ngomong(t, *next(((a, a+.45) for a in T_ if a <= t < a+.6), (9, 9.5)), 'teriak', 'i', 1.4), rasa='panik' if pn else 'tawa', mata='lebar' if pn else 'senang', alis=-.85 if pn else 0, naik=5, keringat=3 if pn else 0, lirik=(3*S(t*5.5)*(1-jm), -2.5*jm), kepala_rot=(-4+7*jm, 1.5*S(t*13)*(t > 2.4), 4+(7*S(t*2.6) if t < 2.4 else 5*S(t*9))), condong=(4*seg(t, 2.2, .3), 0, 0)); muka = t < 2.36 or 3.98 <= t < 4.58
+        for o, sa, a in zip(H['a'], H['sa'], T_): v = timbul(t, a-.10, .32); q = s+3.6-sa; taruh(o, sa, LAJUR, .05, sk=max(.001, v)); o.hide_render = t < a-.10 or q > 0 or muka
         for i, (a, x, y, z, c) in enumerate(((5.24, 26, 9, 21, '#FFD95A'), (5.45, 34, -9, 25, '#FF6A5A'), (5.75, 22, -3, 27, '#7FE0FF'), (6.05, 38, 6, 22, '#FFF1C0'))): pp, h_ = titik_jalan(s0+LAJU*5.2+x, y); kembang(t, pp+Vector((0, 0, z)), a, c)
+        if muka: w = halus(t/2.4) if t < 3 else 1+.6*seg(t, 3.98, .6); kamera(M, 0, (.35, -.60, 2.86), lerp(4.7, 3.8, w), math.degrees(belok(s))+lerp(70, 90, min(w, 1)), 5, 46); return
         u = halus(t/2.4); v = halus((t-4.7)/1.6); kamera(M, 0, (lerp(1, 5, u), 0, lerp(1.6, 3.2, u)+3.4*v), lerp(15, 21, u)+3*v, math.degrees(arah_halus(s))+lerp(-34, -80, u)-12*v, lerp(20, 10, u)-5*v, 32)
     return p
 def p11():
@@ -265,8 +301,8 @@ def p12():
     def p(t):
         s = 1215+LAJU*.7*t; M, st = mobil_di(s); v = halus((t-1.2)/.38); w = seg(t, 2.9, .22); I = H['I']; z = lerp(-1.05, 0, v)+.05*S(pi*seg(t, 1.5, .3)); I.G.location.z = .65-.735/CS+z*.75/CMB*1.0
         aksi(I, dict(SOP, naik=4, keringat=0, kepala_rot=(-6, 4*S(t*5)*v, 8), mata='senang', ki=(-.12, -.40, .92), ka=(.34, -.45, lerp(.9, 1.62, v)) if t < 4.4 else (.12, -.40, .92), bentuk_ka='tunjuk'), t, ngomong(t, 1.5, 2.7) if t < 2.8 else [('tawa', 1)], mata=False)
-        dio(t, [('senyum', 1)] if t < 1.5 else [('nganga', w), ('diam', 1-w)] if t < 3.6 else ngomong(t, 3.7, 5.2, 'a', 'u'), mata='buka' if t < 1.5 else 'lebar', naik=lerp(2, 7, w), kepala_rot=(-4-5*w, 0, lerp(4, 24, halus((t-1.7)/.4))-24*w+3*S(t*30)*w*(t < 3.4)), lirik=(lerp(0, .8, seg(t, 1.7, .3))*(1-w), 0)); u = halus(t/1.2)
-        kamera(M, 0, (.15, -.22, 2.88), lerp(4.6, 4.9, u), math.degrees(belok(s))+lerp(82, 92, u), 7, 40)
+        dio(t, [('senyum', 1)] if t < 1.5 else [('teriak', 1.1*w), ('senyum', 1-w)] if t < 3.6 else ngomong(t, 3.7, 5.2, 'a', 'u'), mata='buka' if t < 1.5 else 'lebar', naik=lerp(2, 10, w), rasa='o' if t > 2.9 else 'senyum', alis=-.75*w, keringat=3 if w > .5 else 0, kepala_rot=(-4-7*w, 0, lerp(4, 24, halus((t-1.7)/.4))-24*w+3*S(t*30)*w*(t < 3.4)), lirik=(lerp(0, .8, seg(t, 1.7, .3))*(1-w), 0)); u = halus(t/1.2)
+        kamera(M, 0, (.15, -.22, 2.98), lerp(4.3, 4.5, u), math.degrees(belok(s))+lerp(82, 92, u), 7, 45)
     return p
 def mulai(n): p = globals()[n](); H['pose'] = p; return p
 def pose_(t):

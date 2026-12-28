@@ -403,7 +403,7 @@ def sigra(loc=(0, 0, 0), rot=0, scale=1, color=None, parent=None, steer=0, plate
     zt = float(ATAS(-1.62))-.04; box((.010, .24, .016), (-1.872, 0, zt-.008), bahan('reflek', '#C20E18', .2, 0, 1, .15), G, .003)
     # wiper: dua di depan, satu di belakang
     for a, b in (((.955, -.42), (.80, .20)), ((.985, .10), (.845, .56))):
-        T = [titik('t', a[0]+(b[0]-a[0])*u, abs(a[1]+(b[1]-a[1])*u), .013, 1 if a[1]+(b[1]-a[1])*u >= 0 else -1)[0] for u in np.linspace(0, 1, 15)]; selang(T, [.0075]*4+[.0055]*11, ht, G); selang([v+Vector((-.004, 0, -.006)) for v in T[4:]], [.005]*11, B['karet'], G); ball(.017, T[0], ht, G, 3)
+        n0_ = set(G.children); T = [titik('t', a[0]+(b[0]-a[0])*u, abs(a[1]+(b[1]-a[1])*u), .013, 1 if a[1]+(b[1]-a[1])*u >= 0 else -1)[0] for u in np.linspace(0, 1, 15)]; selang(T, [.0075]*4+[.0055]*11, ht, G); selang([v+Vector((-.004, 0, -.006)) for v in T[4:]], [.005]*11, B['karet'], G); ball(.017, T[0], ht, G, 3); [o.__setitem__('wiper', 1) for o in set(G.children)-n0_]
     T = [titik('r', abs(y), z, .012, 1 if y >= 0 else -1)[0] for y, z in zip(np.linspace(0, .33, 12), np.linspace(1.085, 1.155, 12))]; selang(T, [.010]*3+[.0065]*9, ht, G); ball(.022, T[0], ht, G, 3)
     # antena sirip hiu
     zt = float(ATAS(-1.30)); V = [];
