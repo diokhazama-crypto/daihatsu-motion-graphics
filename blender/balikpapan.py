@@ -5,7 +5,7 @@ import jalan_toon as J
 from jalan_toon import M_, titik, belok, pita, semak
 S, Co, pi = math.sin, math.cos, math.pi
 while len(J._P) < 3600: x, y, _ = J._P[-1]; a = belok(J.S0+(len(J._P)-1)*.5); J._P.append((x+.5*Co(a), y+.5*S(a), a))
-MALAM = [False]
+MALAM = [False]; HD_ = False
 MED, L, TR, LAJUR = 1.4, 12.0, 6.5, 6.4                                     # setengah median, tepi jalan, lebar trotoar, lajur mobil
 KACA, KACA2, KUSEN, GELAP = '#3E6E86', '#5B8FA3', '#F2EBDD', '#23303A'
 T_ = lambda x=0, y=0, z=0, r=0: Matrix.Translation((x, y, z))@Matrix.Rotation(r, 4, 'Z')
@@ -95,51 +95,48 @@ def lapangan(K, M):
     K.kotak(M, (22, 1.4, 1.2), (0, -1.6, 0), '#8E9AA0'); K.kotak(M, (22.6, 1.8, .25), (0, -1.6, 1.2), '#EDE4D2'); tulis(M, 'LAPANGAN MERDEKA', 1.75, 0, -1.6, 1.55, '#D3392C', .25)
 def kuda(K, M, s=1, fase=0, c='#A8743A', c2='#6E451C'):
     """kuda perunggu berlari; menghadap +x lokal"""
-    N = M@Matrix.Scale(s, 4)
+    N = M@Matrix.Scale(s, 4); Nb = [N@T_(-1.2, 0, 2.4)@Matrix.Rotation(-.86, 4, 'Y')@T_(1.2, 0, -2.4) if fase == 2 else N]
     def ruas(P, R, w, n=9):
         V = []
         for i, p in enumerate(P):
             t = (P[min(i+1, len(P)-1)]-P[max(i-1, 0)]).normalized(); a = Vector((0, 1, 0)); b = t.cross(a).normalized(); V += [p+(a*Co(q)*(R[i][0] if isinstance(R[i], tuple) else R[i])+b*S(q)*(R[i][1] if isinstance(R[i], tuple) else R[i])) for q in (2*pi*k/n for k in range(n))]
-        K.muka(V, [(i*n+k, i*n+(k+1) % n, (i+1)*n+(k+1) % n, (i+1)*n+k) for i in range(len(P)-1) for k in range(n)]+[tuple(range(n)), tuple(range((len(P)-1)*n, len(P)*n))], w, N)
+        K.muka(V, [(i*n+k, i*n+(k+1) % n, (i+1)*n+(k+1) % n, (i+1)*n+k) for i in range(len(P)-1) for k in range(n)]+[tuple(range(n)), tuple(range((len(P)-1)*n, len(P)*n))], w, Nb[0])
     v = lambda *a: Vector(a); ruas([v(-1.55, 0, 2.55), v(-1.25, 0, 2.72), v(-.5, 0, 2.55), v(.35, 0, 2.62), v(1.05, 0, 2.85), v(1.4, 0, 3.0)], [(.34, .40), (.52, .62), (.50, .56), (.50, .60), (.48, .66), (.34, .50)], c, 12)
     ruas([v(1.1, 0, 3.0), v(1.6, 0, 3.6), v(1.95, 0, 4.25), v(2.1, 0, 4.6)], [(.34, .56), (.27, .44), (.22, .33), (.20, .26)], c); ruas([v(1.98, 0, 4.72), v(2.35, 0, 4.62), v(2.8, 0, 4.25), v(3.0, 0, 4.05)], [(.20, .24), (.23, .30), (.16, .19), (.13, .14)], c)
     for q in (-1, 1): ruas([v(2.02, q*.13, 4.85), v(2.0, q*.15, 5.18)], [.09, .02], c, 5)
-    for i in range(7): u = i/6; p = v(1.0+1.0*u, 0, 3.55+1.35*u); K.muka([(p.x-.05, 0, p.z-.5), (p.x+.25, 0, p.z), (p.x-.55, .10*(-1)**i, p.z+.10), (p.x-.75, .16*(-1)**i, p.z-.35)], [(0, 1, 2, 3)], c2, N)
-    ruas([v(-1.6, 0, 2.95), v(-2.15, 0, 3.15), v(-2.8, 0, 2.95), v(-3.3, 0, 2.5)], [.12, .22, .20, .04], c2, 7)
+    for i in range(7): u = i/6; p = v(1.0+1.0*u, 0, 3.55+1.35*u); K.muka([(p.x-.05, 0, p.z-.5), (p.x+.25, 0, p.z), (p.x-.55, .10*(-1)**i, p.z+.10), (p.x-.75, .16*(-1)**i, p.z-.35)], [(0, 1, 2, 3)], c2, Nb[0])
+    A_ = Nb[0]
+    if fase == 2: Nb[0] = N; ruas([v(-1.65, 0, 2.35), v(-2.15, 0, 2.15), v(-2.45, 0, 1.3), v(-2.35, 0, .25)], [.12, .24, .24, .06], c2, 7)
+    else: ruas([v(-1.6, 0, 2.95), v(-2.15, 0, 3.15), v(-2.8, 0, 2.95), v(-3.3, 0, 2.5)], [.12, .22, .20, .04], c2, 7)
     kaki = (((.95, 2.45), (1.75, 2.05), (1.95, 1.25), (2.35, 1.05)), ((.85, 2.4), (1.25, 1.55), (.75, 1.05), (.55, .75)), ((-1.2, 2.4), (-1.75, 1.6), (-2.35, 1.1), (-2.75, .62)), ((-1.05, 2.35), (-.85, 1.5), (-1.45, .85), (-1.6, .35))); kaki = kaki if fase == 0 else (((.95, 2.45), (1.55, 1.85), (1.35, 1.0), (1.7, .7)), ((.85, 2.4), (1.45, 2.0), (1.95, 1.45), (2.3, 1.55)), ((-1.2, 2.4), (-1.35, 1.45), (-2.0, .85), (-2.2, .3)), ((-1.05, 2.35), (-1.6, 1.7), (-2.1, 1.05), (-2.6, .9)))
-    for i, P in enumerate(kaki): y = .27*(1 if i % 2 else -1); ruas([v(a, y, b) for a, b in P], [.30, .18, .115, .10], c, 7); a, b = P[-1]; K.kotak(N, (.30, .24, .16), (a+.05, y, b-.12), c2)
+    if fase == 2: kaki = (((.95, 2.45), (1.85, 2.2), (2.15, 1.45), (2.6, 1.25)), ((.85, 2.4), (1.7, 1.75), (1.55, 1.0), (1.85, .72)), ((-1.2, 2.5), (-.55, 1.65), (-1.35, .95), (-1.05, .2)), ((-1.1, 2.5), (-.75, 1.6), (-1.6, .95), (-1.4, .2)))
+    for i, P in enumerate(kaki): Nb[0] = A_ if i < 2 else N; y = .27*(1 if i % 2 else -1); ruas([v(a, y, b) for a, b in P], [.30, .18, .115, .10], c, 7); a, b = P[-1]; K.kotak(Nb[0], (.30, .24, .16), (a+.05, y, b-.12), c2)
 def bsb(K, M):
-    """Mall BSB: gerbang patung kuda di depan, fasad lebar berlapis, atrium kaca lengkung, menara di belakang. Lebar 84"""
-    p, a_ = '#EFE8DA', '#C8703A'; K.kotak(M, (78, 20, 19), (0, 26, 0), p); K.kotak(M, (80, 20.6, 1.0), (0, 26, 19), '#D8CDB8')
-    for x0, x1, c, h, y in ((-39, -23, '#C8703A', 21.5, 14.6), (-23, -11, '#E7DCC6', 17, 15.2), (11, 25, '#E7DCC6', 17, 15.2), (25, 39, '#2F6C94', 21.5, 14.6)):
-        w = x1-x0; m = (x0+x1)/2; K.kotak(M, (w, 3, h), (m, y+1.5, 0), c); K.kotak(M, (w-1.6, .3, 4.6), (m, y-.1, .4), KACA); [K.kotak(M, (.2, .5, 4.6), (x0+.8+(w-1.6)*i/6, y-.15, .4), KUSEN) for i in range(7)]; K.kotak(M, (w-.6, 2.6, .5), (m, y-1.2, 5.3), '#F7F1E4')
-        for f in range(2): [K.kotak(M, (w/5-.7, .3, 3.6), (x0+w*(i+.5)/5, y-.1, 7.2+f*4.7), KACA2 if (i+f) % 2 else KACA) for i in range(5)]; K.kotak(M, (w, .5, .35), (m, y-.15, 6.5+f*4.7), '#F7F1E4')
-        [K.kotak(M, (.35, .9, h-6), (x0+w*i/5, y-.3, 6), '#F7F1E4') for i in range(6)]
-    n = 14; V = [];                                                                          # atrium kaca lengkung
-    for k in range(n+1): q = pi*k/n; x, y = -11*Co(q), 15.2-4.6*S(q); V += [(x, y, 0), (x, y, 20.5)]
-    K.muka(V, [(2*i, 2*i+2, 2*i+3, 2*i+1) for i in range(n)], '#4E86A0', M)
-    for k in range(n+1): q = pi*k/n; x, y = -11.1*Co(q), 15.2-4.75*S(q); K.kotak(M@T_(x, y, 0, 0), (.24, .24, 20.8), (0, 0, 0), '#F2F4F1')
-    for z in (4.6, 8.6, 12.6, 16.6, 20.5):
-        for k in range(n): q0, q1 = pi*k/n, pi*(k+1)/n; a, b = Vector((-11.1*Co(q0), 15.2-4.78*S(q0), z)), Vector((-11.1*Co(q1), 15.2-4.78*S(q1), z)); up = Vector((0, 0, .34)); K.muka([a[:], b[:], (b+up)[:], (a+up)[:]], [(0, 1, 2, 3)], '#F2F4F1', M)
-    K.kotak(M, (25, 8, 1.2), (0, 14.4, 21), a_); K.kotak(M, (12, 5, .6), (0, 8.6, 5.6), a_); [K.tiang(M, .3, 5.6, (x, 6.8, 0), '#F2F4F1', 10) for x in (-5, 5)]; tulis(M, 'BSB', 5.0, 0, 11.2, 22.5, '#C8322A', .5); tulis(M, 'E-WALK', 2.1, -31, 14.2, 17.4, '#FFF6E2', .2); tulis(M, 'PENTACITY', 1.8, 32, 14.2, 17.5, '#FFF6E2', .2)
-    for x, y, w, h, c in ((-26, 44, 15, 62, '#DCD6C8'), (-6, 48, 14, 74, '#CBD5D8'), (17, 46, 16, 56, '#E3D6BF')):
-        K.kotak(M, (w, 12, h), (x, y, 0), c); [K.kotak(M, (w-2, .3, 1.7), (x, y-6.05, 22+3.3*f), KACA if f % 4 else KACA2) for f in range(int((h-24)/3.3))]; [K.kotak(M, (.5, .7, h-20), (x-w/2+w*i/4, y-6.1, 20), '#F2EBDD') for i in range(5)]; K.kotak(M, (w+.8, 12.8, 1), (x, y, h), '#F2EBDD'); K.kotak(M, (w*.4, 5, 3), (x, y, h+1), c)
-    # gerbang: dinding batu melengkung, tulisan, kuda berlari di atasnya
-    K.kotak(M, (78, 13, .12), (0, 6.6, 0), '#D9CDB8'); K.kotak(M, (34, 3.6, 2.9), (0, .4, 0), '#6E7B82'); K.kotak(M, (34.8, 4.2, .35), (0, .4, 2.9), '#EDE4D2'); K.kotak(M, (32, 2.8, .8), (0, .6, 3.25), '#8A979C'); [K.kotak(M, (2.2, .1, .5), (-15+3*i, -1.42, .1+2.2*(i % 2)), '#7F8C92') for i in range(11)]
-    for i, x in enumerate((-11.6, -5.4, .8, 7.0)): kuda(K, M@T_(x, .5+.5*(i % 2), 3.95), 1.42, i % 2)
-    K.kotak(M, (34, 1.2, .1), (0, -2.3, .1), '#4FA3BF'); tulis(M, 'BALIKPAPAN SUPERBLOCK', 1.95, 0, -1.55, .78, '#FFD95A', .2); [semak(K, M@T_(x, -.6, .1), 6, int(x)) for x in (-37, -31, -25, 19.5, 26, 32)]
-    for x in (-21, 21): [K.kotak(M, (1.6, 1.6, 9), (x, .5, 0), '#8A979C'), K.kotak(M, (2.0, 2.0, .4), (x, .5, 9), '#EDE4D2'), K.bola(M, .8, (x, .5, 10.1), '#FFE9A8', 1, 2)]
-def grand_city(K, M):
-    """Gerbang Grand City: dua sayap dinding batu melengkung, menara jam, pos jaga, palem, cluster rumah di belakang. Lebar 72"""
-    bt, bt2 = '#B9A88C', '#9C8A6E'; K.kotak(M, (72, 40, .14), (0, 19, 0), '#6FAE57'); K.kotak(M, (15, 42, .06), (0, 18, .13), '#66727A'); K.kotak(M, (2.2, 34, .5), (0, 21, .13), '#6FAE57'); [K.kotak(M, (.3, 42, .3), (x, 18, .1), '#F7F0DA') for x in (-7.6, 7.6)]
-    for sg in (-1, 1):
-        for i in range(10):
-            u = i/9; x = sg*(9.5+20*u); y = 7-9*u**1.6; h = 7.4-3.4*u; K.kotak(M, (2.35, 1.6, h), (x, y, 0), bt if i % 2 else '#C6B699'); K.kotak(M, (2.5, 2.0, .4), (x, y, h), '#F2EBDD'); [K.kotak(M, (1.0, .1, .42), (x+(.5 if j % 2 else -.5), y-.83, .5+.9*j), bt2) for j in range(int(h/.9)-1)]
-        K.kotak(M, (3.4, 3.4, 15), (sg*9.2, 8.2, 0), bt); [K.kotak(M, (3.8, 3.8, .45), (sg*9.2, 8.2, z), '#F2EBDD') for z in (5, 10, 15)]; K.kotak(M, (1.6, .2, 3.4), (sg*9.2, 6.45, 10.9), KACA); atap(K, M@T_(sg*9.2, 0, 0), 3.6, 3.6, 15.4, 3.2, '#5C3B2C', '#432A1F', .9, 6.4); K.kotak(M, (4.0, 4.0, 4.6), (sg*13.6, 13, 0), '#F2EBDD'); K.kotak(M, (3, .1, 2), (sg*13.6, 10.95, 1.8), KACA); atap(K, M@T_(sg*13.6, 0, 0), 4, 4, 4.7, 2, '#5C3B2C', '#432A1F', .9, 11)
-        [semak(K, M@T_(sg*(12+5*j)-1.2, 3.4-1.8*j, .1), 5, j) for j in range(4)]; K.kotak(M, (18, 2.4, .5), (sg*20, .2-1.5, 0), '#D86B4A')
-        for j in range(4):
-            for k in range(2): x, y = sg*(15+13*j*.95), 24+15*k; N = M@T_(x, y); K.kotak(N, (9.5, 8, 7.5), (0, 4, 0), ('#F2E6D0', '#E4D2B6', '#D9DED6')[(j+k) % 3]); K.kotak(N, (3.4, 1.2, 8.6), (-2.4, -.3, 0), '#A9724A'); [jendela(K, N, q, z, 1.9, 2.0, 0, 1) for q in (1.2, 3.6) for z in (1.4, 4.9)]; atap(K, N, 9.5, 8, 7.5, 3.6, '#6B4636', '#4D3025', .9)
-    K.kotak(M, (20.5, 2.4, 3.2), (0, 8.2, 11), '#F2EBDD'); K.kotak(M, (21, 2.8, .5), (0, 8.2, 14.2), bt2); K.kotak(M, (21, 2.8, .4), (0, 8.2, 10.7), bt2); tulis(M, 'GRAND CITY', 2.15, 0, 6.85, 12.15, '#8C5A1E', .2); tulis(M, 'BALIKPAPAN', .82, 0, 6.85, 11.2, '#5C6A70', .1); [tulis(M, 'GRAND CITY', 1.25, sg*18.8, 7-9*(9.3/20)**1.6-2.2, 2.6, '#FFE9B0', .3) for sg in (1,)]
+    """Mall BSB menurut foto udara: gerbang kanopi putih bersirip dengan kuda perunggu melompat keluar, pelataran, menara kaca hijau melebar di bawah. Lebar 84"""
+    pt, ab = '#F2F1EC', '#AEB8BD'; K.kotak(M, (84, 24, .10), (0, 11, 0), '#66727A')
+    # gedung utama: bidang putih, kaca hijau lengkung yang melebar di bawah, hotel berjendela kotak
+    K.kotak(M, (46, 18, 34), (-6, 35, 0), pt); K.kotak(M, (47, 19, 1.2), (-6, 35, 34), ab); K.kotak(M, (12, 10, 4), (-6, 36, 35.2), ab)
+    n, m_ = 16, 12; lb = lambda u: 6.6+5.2*max(0, 1-u*2.6)**2; P = lambda k, j: (lambda q, u: (-12-lb(u)*Co(q), 26-lb(u)*.62*S(q), 7+27*u))(pi*k/n, j/m_)
+    K.muka([P(k, j) for j in range(m_+1) for k in range(n+1)], [(j*(n+1)+k, j*(n+1)+k+1, (j+1)*(n+1)+k+1, (j+1)*(n+1)+k) for j in range(m_) for k in range(n)], '#2C5A55', M)
+    def bilah(a, b, w, c=pt): a, b = Vector(a), Vector(b); d = (b-a).normalized(); u = Vector((0, -1, 0)); v = d.cross(u); v = v.normalized() if v.length > .1 else Vector((1, 0, 0)); u = v.cross(d); K.muka([(q+v*i*w+u*j*w)[:] for q in (a, b) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], c, M)
+    [bilah(P(k, j), P(k, j+1), .10) for k in range(0, n+1, 2) for j in range(m_)]; [bilah(P(k, j), P(k+1, j), .09) for j in range(0, m_+1, 1) for k in range(n)]
+    K.kotak(M, (27, 9, 1.3), (-12, 21.6, 6.2), ab); K.kotak(M, (28, 9.8, .5), (-12, 21.6, 7.5), pt); [bilah((x*1.0-12, 17.4, 0), (x*.86-12, 18.4, 6.3), .55, ab) for x in (-12, -6, 6, 12)]; K.kotak(M, (22, .3, 5.4), (-12, 24.6, .3), KACA); K.bola(M, 1.5, (-12, 17.0, 9.0), '#D3392C', 3, 3); tulis(M, 'e-Walk', 2.5, -5.6, 16.6, 7.9, '#D3392C', .25)
+    for f in range(8):
+        for i in range(6): x, z = 1.4+2.75*i, 8.8+3.05*f; K.kotak(M, (1.75, .3, 1.75), (x, 25.95, z), '#3E7690'); K.kotak(M, (2.1, .5, .22), (x, 25.8, z-.22), ab); K.kotak(M, (.12, .5, 1.75), (x, 25.85, z), pt)
+        [K.kotak(M, (1.3, .3, 1.5), (-27+2.6*i, 25.95, 8.8+3.05*f), '#3E7690' if (f*3+i) % 4 else '#5FA3A0') for i in range(3) if f < 7]
+    [K.kotak(M, (2.4, .4, 3.2), (1.6+2.4*i, 25.8, .8+3.3*j), ('#2F6C94', pt, '#7FB4D0')[(i+j) % 3]) for i in range(7) for j in range(2)]; tulis(M, 'BSB', 5.4, -12, 25.0, 35.6, '#C8322A', .6)
+    # sayap kanan: mal panjang, papan biru; kiri: gedung kotak-kotak toska
+    K.kotak(M, (25, 16, 17), (30, 36, 0), pt); K.kotak(M, (25.8, 17, .9), (30, 36, 17), ab); [K.kotak(M, (2.3, .4, 2.4), (19.2+2.45*i, 27.9, 1+2.5*j), ('#2F6C94', pt, '#7FB4D0', ab)[(i*2+j) % 4]) for i in range(10) for j in range(5)]; K.kotak(M, (18, 2.4, 1.0), (30, 27, 5.8), '#D9A62E'); tulis(M, 'PENTACITY', 2.3, 30, 27.2, 14.0, '#2F6C94', .25)
+    K.kotak(M, (13, 14, 27), (-36, 40, 0), pt); [K.kotak(M, (1.5, .3, 1.9), (-41+2.0*i, 32.9, 3+2.3*f), ('#5FA3A0', '#3E7690', ab)[(i*2+f) % 3]) for i in range(6) for f in range(10)]; K.kotak(M, (4.4, 14.4, 31), (-36, 40, 0), '#B4324A')
+    # gerbang: pilar putih, kanopi, sirip melengkung ke arah jalan, kuda di pulau tiap lajur
+    K.kotak(M, (80, 4.6, .55), (0, 6.6, 6.6), pt); [K.kotak(M, (80, .16, .30), (0, 4.6+.55*i, 7.15), '#E1E4E2') for i in range(8)]; X = (-34, -20.4, -6.8, 6.8, 20.4, 34)
+    for i, x in enumerate(X):
+        K.kotak(M, (2.0, 2.6, 10.2), (x+5.2, 7.4, 0), pt); K.kotak(M, (2.4, 3.0, .4), (x+5.2, 7.4, 10.2), ab); K.kotak(M, (3.0, 12.5, .42), (x, 4.4, 0), '#8E9AA0'); K.kotak(M, (2.5, 12.0, .10), (x, 4.4, .42), '#6FB257'); [K.kotak(M, (.62, .34, .44), (x-1.2+.8*j, -1.9, .02), ('#E8B21E', '#22282C')[j % 2]) for j in range(4)]; [K.kotak(M, (.34, .8, .44), (x+sg*1.52, -1.2+.95*j, .02), ('#E8B21E', '#22282C')[j % 2]) for j in range(13) for sg in (-1, 1)]
+        for j in range(18):                                                                 # rumpun pipa putih: naik dari tanah lalu mekar ke arah jalan
+            q_ = (j%9)/8*2-1; la = j//9; B_ = [(x+q_*(.75+.25*u+3.0*max(0, u-.42)**1.5), 4.6-.55*la-(8.6-1.1*la-1.2*abs(q_))*max(0, u-.36)**1.35*1.75, (.5+6.6*min(1, u/.62)**.85+2.1*max(0, u-.5)-.45*la)) for u in (q/9 for q in range(10))]; [bilah(B_[q], B_[q+1], .115) for q in range(9)]
+        K.kotak(M, (1.7, 2.6, 2.7), (x, 8.2, .5), '#EDE4D2'); K.kotak(M, (1.8, 1.6, 1.1), (x, 8.0, 1.6), KACA); K.kotak(M, (2.3, 3.2, .25), (x, 8.2, 3.2), '#D3392C')
+        K.kotak(M, (2.4, 5.6, .35), (x, 3.0, 8.0), pt); K.kotak(M, (2.0, 4.8, .3), (x, 3.0, 8.35), '#3A2A1C'); K.kotak(M, (.5, 2.6, 1.4), (x, 5.2, 6.7), pt); kuda(K, M@T_(x, 2.5, 8.6, -pi/2+.45), 1.32, 2, '#3A2A1C', '#2A1E14'); semak(K, M@T_(x-.4, -.6, .5), 2, i)
+    [palem(K, M@T_(x, 13.5, .1), .62, int(x)) for x in (-29, -1, 11, 27)]; K.kotak(M, (17, .8, 1.0), (27.2, 11.6, 0), '#7F8C92'); tulis(M, 'BALIKPAPAN', 2.5, 27.2, 11.4, 1.0, '#2F78B8', .3)
 def plaza(K, M):
     """Balikpapan Plaza: mal lama bertingkat dengan papan besar"""
     K.kotak(M, (42, 18, 22), (0, 10, 0), '#E4DCCB'); K.kotak(M, (13, 2.4, 25), (-11, .4, 0), '#B8322A'); K.kotak(M, (24, .3, 13), (7.5, .85, 6.5), KACA)
@@ -177,20 +174,61 @@ def orang(K, M, baju, celana='#2B3340', rambut='#1D1712', kulit='#C98F66', s=1.0
     """pejalan kaki berproporsi sederhana"""
     N = M@Matrix.Scale(s, 4); [K.tiang(N, .19, 1.55, (x, y*pose, 0), celana, 8, .24) for x, y in ((-.22, .25), (.22, -.25))]; [K.kotak(N, (.26, .5, .16), (x, y*pose-.08, 0), '#2A2D33') for x, y in ((-.22, .25), (.22, -.25))]; K.tiang(N, .40, 1.35, (0, 0, 1.5), baju, 10, .46); K.tiang(N, .46, .25, (0, 0, 2.85), baju, 10, .18); K.bola(N, .44, (0, 0, 3.5), kulit, 1, 2, 1.1); K.bola(N, .47, (0, .08, 3.66), rambut, 2, 2, .95)
     for q in (-1, 1): K.muka([(q*.46, -.12, 2.85), (q*.46, .12, 2.85), (q*.66, .10-.25*pose*q, 1.75), (q*.66, -.10-.25*pose*q, 1.75), (q*.64, 0, 2.85), (q*.84, -.25*pose*q, 1.75)], [(0, 1, 2, 3), (1, 4, 5, 2), (4, 0, 3, 5)], baju, N); K.bola(N, .13, (q*.74, -.25*pose*q, 1.66), kulit, 3)
+# bangunan Jalan Sudirman menurut rekaman udara
+def lengkung(K, M, cx, cy, r, a0, a1, z0, z1, c, n=20, t=0):
+    P = [(cx+r*Co(a0+(a1-a0)*k/n), cy+r*S(a0+(a1-a0)*k/n)) for k in range(n+1)]; K.muka([(x, y, z) for x, y in P for z in (z0, z1)], [(2*k, 2*k+2, 2*k+3, 2*k+1) for k in range(n)], c, M); return P
+def dealer(K, M):
+    """Dealer Daihatsu: ruang pamer putih memanjang berkaca penuh, sudut kaca melengkung, garis merah, kanopi putih, tiang papan nama merah, tempat parkir. Lebar 60"""
+    p, ab = '#F2F1EC', '#AEB8BD'; K.kotak(M, (60, 34, .10), (0, 16, 0), '#66727A'); [K.kotak(M, (.14, 5.4, .02), (-20+3.5*i, 3.6, .10), '#F7F3E6') for i in range(11)]; K.kotak(M, (60, .9, .5), (0, .1, 0), '#7F8C92'); [semak(K, M@T_(-28+6*i, .1, .45), 6, i) for i in range(9) if i not in (4, 5)]
+    K.kotak(M, (46, 15, 7.6), (5, 23, 0), p); K.kotak(M, (46.6, 15.8, .8), (5, 23, 7.6), ab); K.kotak(M, (40, .3, 5.0), (3, 15.4, .5), KACA); [K.kotak(M, (.18, .45, 5.2), (-17+2.5*i, 15.3, .45), p) for i in range(17)]; K.kotak(M, (40, .4, .16), (3, 15.3, 2.8), p); K.kotak(M, (46, .5, .55), (5, 15.2, 5.75), '#D3202C'); K.kotak(M, (46, .4, 1.5), (5, 15.25, 6.35), p)
+    K.kotak(M, (9, 16, 13), (25.5, 23, 0), p); K.kotak(M, (9.4, 16.4, .5), (25.5, 23, 13), ab); K.kotak(M, (6.6, .3, 9.4), (25.5, 14.9, .6), KACA); [K.kotak(M, (.16, .5, 9.6), (22.4+1.55*i, 14.85, .5), p) for i in range(5)]
+    for x in (-3, 14): K.kotak(M, (7.6, 6.0, .7), (x, 12.6, 5.6), p); [K.kotak(M, (.5, .5, 5.6), (x+q, 10.0, 0), p) for q in (-3.4, 3.4)]; K.kotak(M, (7.7, .12, .22), (x, 9.55, 5.84), '#D3202C')
+    lengkung(K, M, -20, 20, 7.4, pi*.55, pi*1.75, .5, 8.4, KACA2, 30); lengkung(K, M, -20, 20, 7.9, 0, 2*pi, 8.4, 10.0, p, 40); K.tiang(M, 7.9, .3, (-20, 20, 9.7), ab, 40); K.tiang(M, 7.8, .5, (-20, 20, 0), ab, 40)
+    for k in range(17): a = pi*(.55+1.2*k/16); K.kotak(M@T_(-20+7.45*Co(a), 20+7.45*S(a)), (.2, .2, 8.2), (0, 0, .4), p)
+    lengkung(K, M, -20, 20, 8.0, 0, 2*pi, 8.5, 8.85, '#D3202C', 40); tulis(M, 'DAIHATSU', 1.25, -20, 11.65, 8.98, '#D3202C', .18, w=900); tulis(M, 'DAIHATSU  BALIKPAPAN', .95, 5, 14.95, 6.72, '#2E3338', .06)
+    for x in (-27.6, -24.4): K.kotak(M, (.42, .42, 10.4), (x, 2.4, 0), '#8A979C')                                    # papan nama merah
+    K.kotak(M, (4.6, .7, 3.2), (-26, 2.4, 7.4), '#D3202C'); K.kotak(M, (4.6, .72, 1.3), (-26, 2.4, 6.1), p); tulis(M, 'DAIHATSU', .72, -26, 2.0, 6.5, '#2E3338', .03)
+    q = tulis(M, 'D', 2.7, -26.2, 2.0, 8.05, '#FFFFFF', .05); q.data.shear = .35
+    K.kotak(M, (7, 5, .18), (17, 4.6, 3.2), '#D3202C'); [K.kotak(M, (.14, .14, 3.2), (17+x, 4.6+y, 0), '#8A979C') for x in (-3.3, 3.3) for y in (-2.3, 2.3)]; [(K.tiang(M, .10, 6.2, (-14+7*i, .6, .4), '#8A979C', 8), K.kotak(M, (1.3, .06, 3.6), (-13.3+7*i, .6, 2.7), ('#D3202C', '#F2F1EC')[i % 2])) for i in range(3)]
+def merah_marun(K, M):
+    """gedung parkir kuning gading beratap merah marun. Lebar 30"""
+    k, a_ = '#E3CFA4', '#D08A2E'; K.kotak(M, (28, 22, 23), (0, 13, 0), k); K.kotak(M, (28.4, 22.4, 4.4), (0, 13, 0), a_)
+    for f in range(4):
+        z = 5.6+4.4*f; [K.kotak(M, (5.6, .5, 1.7), (-10.2+6.8*i, 1.9, z+.9), '#2E3338') for i in range(4)]; K.kotak(M, (28.6, .7, .5), (0, 1.8, z), '#F2EBDD')
+    [K.kotak(M, (.7, 1.0, 19), (-13.6+6.8*i, 1.7, 4.4), '#C6B699') for i in range(5)]; K.kotak(M, (28.6, 22.6, 1.2), (0, 13, 23), '#F2EBDD'); atap(K, M, 28, 22, 24.2, 7.5, '#8E2F3C', '#6E2430', 1.6, y0=2); K.kotak(M, (12, 3, .4), (0, 0, 4.2), '#F2EBDD'); [toko_ for toko_ in (K.kotak(M, (5.4, .2, 3.0), (-9+6*i, 1.75, .4), KACA) for i in range(4))]
+def masjid(K, M):
+    """masjid putih bersudut merah dengan kubah emas dan menara. Lebar 28"""
+    p = '#F2F1EC'; K.kotak(M, (22, 20, 10), (0, 13, .6), p); K.kotak(M, (26, 25, .6), (0, 12, 0), '#D8CDB8'); K.kotak(M, (22.8, 20.8, .8), (0, 13, 10.6), p); [K.kotak(M, (2.6, .4, 9.6), (x, 2.9, .7), '#B4413A') for x in (-9.6, 9.6)]; K.kotak(M, (13, .5, 6.4), (0, 2.85, 2.2), '#D9CDB8'); K.kotak(M, (4, .3, 4.8), (0, 2.5, .6), '#2C5A55')
+    for i in range(5): x = -5+2.5*i; K.muka([(x-.8, 2.5, 5.2)]+[(x-.8*Co(a), 2.5, 5.2+1.5*S(a)) for a in (pi*k/12 for k in range(1, 12))]+[(x+.8, 2.5, 5.2), (x+.8, 2.5, 3), (x-.8, 2.5, 3)], [tuple(range(15))], '#2C5A55', M)
+    n, q = 26, 12; K.tiang(M, 4.0, 1.6, (0, 13, 11.4), p, 26); K.muka([(r*Co(2*pi*i/n), 13+r*S(2*pi*i/n), z) for r, z in ((4.3*max(.02, Co(u*pi/2)**.7)*(1+.10*S(u*pi)), 12.9+5.6*u) for u in (k/q for k in range(q+1))) for i in range(n)], [(k*n+i, k*n+(i+1) % n, (k+1)*n+(i+1) % n, (k+1)*n+i) for k in range(q) for i in range(n)], '#D9A43A', M); K.tiang(M, .12, 1.8, (0, 13, 18.4), '#D9A43A', 8)
+    K.tiang(M, 1.2, 21, (12.2, 3, 0), p, 14, 1.0); [K.tiang(M, 1.7, .5, (12.2, 3, z), '#B4413A', 14) for z in (9, 21)]; K.tiang(M, .9, 3.4, (12.2, 3, 21.5), p, 14); K.tiang(M, 1.1, 2.6, (12.2, 3, 24.9), '#D9A43A', 14, .05); tulis(M, 'MASJID', 1.3, 0, 2.55, 8.9, '#8C5A1E', .08)
+def menara_biru(K, M, seed=0):
+    """kantor bersirip tegak abu-biru dengan bidang kuning. Lebar 24"""
+    K.kotak(M, (22, 18, 6), (0, 12, 0), '#AEB8BD'); K.kotak(M, (17, 15, 30), (0, 13, 6), '#3E7690'); [K.kotak(M, (.45, .8, 29), (-8.2+1.17*i, 5.2, 6.5), '#D5DBDD' if i % 3 else '#8A979C') for i in range(15)]; [K.kotak(M, (17.3, .5, .3), (0, 5.3, 9.6+3.4*f), '#AEB8BD') for f in range(8)]; K.kotak(M, (1.2, 4, 31), (8.9, 6.4, 6), '#E2B33C'); K.kotak(M, (18, 16, 1), (0, 13, 36), '#F2F1EC'); K.kotak(M, (9, 5, .6), (3, .6, 5.0), '#2C4E9C'); [K.kotak(M, (.4, .4, 5), (x, -1.2, 0), '#8A979C') for x in (-1, 7)]; K.kotak(M, (14, .3, 3.6), (-2, 2.85, .5), KACA)
+def merah_besar(K, M):
+    """toko besar serba merah dengan sayap kuning. Lebar 36"""
+    K.kotak(M, (22, 24, 15), (-6, 14, 0), '#C9222C'); K.kotak(M, (22.6, 24.6, .8), (-6, 14, 15), '#A81C26'); K.kotak(M, (12, 20, 11), (11, 14, 0), '#E8C93A'); K.kotak(M, (12.4, 20.4, .6), (11, 14, 11), '#F2F1EC'); [K.kotak(M, (.3, .5, 14), (-16+2.2*i, 1.9, .6), '#A81C26') for i in range(10)]; K.kotak(M, (19, .4, 3.8), (-6, 1.8, .4), KACA); [K.kotak(M, (3, .4, 2.4), (7.4+3.6*i, 3.8, z), KACA2) for i in range(3) for z in (1.0, 6.4)]; tenda(K, M, -16, 5, 4.6, 1.8, '#F2F1EC', maju=2.2); tulis(M, 'PASAR SUDIRMAN', 1.5, -6, 1.6, 10.4, '#FFF6E2', .15)
+def hotel_abu(K, M):
+    """hotel abu muda bertingkat undak dengan jendela biru dan podium lengkung. Lebar 44"""
+    p = '#D5DBDD'; K.kotak(M, (42, 20, 5.2), (0, 14, 0), '#F2F1EC'); lengkung(K, M, 0, 16, 21, pi*1.12, pi*1.88, 3.4, 5.6, '#F2F1EC', 30); tulis(M, 'HOTEL SUDIRMAN', 1.5, 0, -5.4, 4.0, '#2F5F9C', .15)
+    for x, w, y, h in ((-14, 14, 17, 22), (14, 14, 17, 22), (-5, 9, 21, 27), (5, 9, 21, 27)):
+        K.kotak(M, (w, 13, h), (x, y+4, 5), p); [K.kotak(M, (w*.8/3, .3, 1.5), (x+(i-1)*w*.3, y-2.55, 7+2.9*f), '#3E7690') for i in range(3) for f in range(int((h-2)/2.9))]; K.kotak(M, (w+.5, 13.5, .7), (x, y+4, h+5), '#F2F1EC')
 # letak tetap: (s tengah, sisi, bangunan, lebar). sisi +1 = kota (kiri), -1 = pantai (kanan)
-PETAK = [(66, 1, balai, 48), (112, 1, plaza, 44), (274, 1, bsb, 84), (60, -1, lapangan, 46), (1012, 1, grand_city, 74), (1120, -1, lapangan, 46), (490, 1, masjid, 28), (420, 1, lambda K, M: hotel(K, M, 0, 'HOTEL KLANDASAN'), 27), (560, 1, lambda K, M: bank(K, M, 'BANK KALTIM'), 24), (620, 1, lambda K, M: hotel(K, M, 1, 'HOTEL MELAWAI', 8), 27), (160, 1, lambda K, M: bank(K, M, 'GRAHA SUDIRMAN', '#8C3B2A'), 24), (700, 1, balai_ := (lambda K, M: hotel(K, M, 2, 'HOTEL BEKAPAI', 13)), 27), (860, 1, lambda K, M: bank(K, M, 'GEDUNG NIAGA', '#1F6B5A'), 24), (930, 1, lambda K, M: hotel(K, M, 0, 'HOTEL MANGGAR', 9), 27), (1190, 1, lambda K, M: hotel(K, M, 1, 'HOTEL KEMALA', 12), 27), (1260, 1, masjid, 28),
-         (190, -1, warung, 22), (350, -1, warung, 22), (520, -1, warung, 22), (760, -1, warung, 22), (900, -1, warung, 22), (330, 1, lambda K, M: bank(K, M, 'MENARA BPN', '#C8703A'), 24)]
+PETAK = [(66, 1, balai, 48), (121, 1, dealer, 60), (174, 1, merah_marun, 30), (210, 1, menara_biru, 24), (1135, 1, dealer, 60), (384, 1, plaza, 44), (150, -1, merah_besar, 36), (205, -1, hotel_abu, 44), (610, -1, merah_besar, 36), (1010, -1, hotel_abu, 44), (274, 1, bsb, 84), (60, -1, lapangan, 46), (1012, 1, masjid, 28), (1120, -1, lapangan, 46), (490, 1, masjid, 28), (420, 1, lambda K, M: hotel(K, M, 0, 'HOTEL KLANDASAN'), 27), (560, 1, lambda K, M: bank(K, M, 'BANK KALTIM'), 24), (620, 1, lambda K, M: hotel(K, M, 1, 'HOTEL MELAWAI', 8), 27), (700, 1, balai_ := (lambda K, M: hotel(K, M, 2, 'HOTEL BEKAPAI', 13)), 27), (860, 1, lambda K, M: bank(K, M, 'GEDUNG NIAGA', '#1F6B5A'), 24), (930, 1, lambda K, M: hotel(K, M, 0, 'HOTEL MANGGAR', 9), 27), (1190, 1, lambda K, M: hotel(K, M, 1, 'HOTEL KEMALA', 12), 27), (1260, 1, masjid, 28),
+         (330, 1, menara_biru, 24)]
 def isi_petak():
     """isi celah sisi kota dengan ruko"""
-    P = [p for p in PETAK]; T = sorted((s-w/2, s+w/2) for s, g, _, w in PETAK if g > 0); a = -160; i = 0
-    for x0, x1 in T+[(1500, 1500)]:
-        while a+20.5 <= x0: P.append((a+10.2, 1, (lambda k: (lambda K, M: ruko(K, M, k)))(i), 20.4)); a += 20.5; i += 1
-        a = max(a, x1)
+    P = [p for p in PETAK]; i = 0
+    for g_ in (1, -1):
+        T = sorted((s-w/2, s+w/2) for s, g, _, w in PETAK if g == g_); a = -160
+        for x0, x1 in T+[(1500, 1500)]:
+            while a+20.5 <= x0: P.append((a+10.2, g_, (lambda k: (lambda K, M: ruko(K, M, k)))(i), 20.4)); a += 20.5; i += 1
+            a = max(a, x1)
     return P
-TERBUKA = [(52, 80), (250, 298), (996, 1028), (478, 502)]                                 # depan bangunan penting: tanpa pohon tinggi
+TERBUKA = [(52, 80), (92, 152), (1104, 1168), (250, 298), (996, 1028), (478, 502)]                                 # depan bangunan penting: tanpa pohon tinggi
 def kota(s0, s1, kosong=(), terbuka=(), median=True):
     K = Kumpul(); c = titik((s0+s1)/2)[0]; KJ = '#5F6B74'
-    pita(K, s0, s1, -L, L, 0, KJ); pita(K, s0, s1, L, L+TR, .22, '#D9CCB4'); pita(K, s0, s1, -L-TR, -L, .22, '#D9CCB4'); pita(K, s0, s1, L+TR, L+TR+70, -.02, '#9FA79B'); pita(K, s0, s1, -L-TR-13, -L-TR, .10, '#7DB35C'); pita(K, s0, s1, -L-TR-30, -L-TR-13, -.1, '#EBD6A8'); pita(K, s0, s1, -L-TR-34, -L-TR-30, -.16, '#BFE6DE'); pita(K, s0, s1, -L-TR-46, -L-TR-34, -.2, '#5DBCC0'); pita(K, s0, s1, -L-TR-400, -L-TR-46, -.24, '#2F8FA6', 6)
+    pita(K, s0, s1, -L, L, 0, KJ); pita(K, s0, s1, L, L+TR, .22, '#D9CCB4'); pita(K, s0, s1, -L-TR, -L, .22, '#D9CCB4'); pita(K, s0, s1, L+TR, L+TR+70, -.02, '#9FA79B'); pita(K, s0, s1, -L-TR-70, -L-TR, -.02, '#9FA79B'); pita(K, s0, s1, -L-TR-600, -L-TR-190, -.24, '#2F8FA6', 6)
     pita(K, s0, s1, -MED, MED, .30, '#7DB35C')
     for sg in (-1, 1):
         for o, w in ((L-.55, .09), (MED+.6, .09)): pita(K, s0, s1, sg*o-w, sg*o+w, .014, '#F7F3E6')
@@ -210,8 +248,8 @@ def kota(s0, s1, kosong=(), terbuka=(), median=True):
         if not median and i % 3 < 2: semak(K, M_(s-1.5, 0, 0, .3), 5, i)
         elif i % 3 == 0:
             lampu(K, M)
-            if MALAM[0]: [K.muka([(3.6*r*Co(a), o+3.0*r*S(a), z) for a in (2*pi*k/28 for k in range(28))], [tuple(range(28))], c, M_(s)) for o in (-6.6, 6.6) for r, z, c in ((1.9, .0045, '#77756F'), (1.35, .0052, '#94897A'), (.8, .0058, '#B5A184'))]
-        else: palem(K, M, .82, i) if i % 3 == 1 else [K.bola(M, .62, (-1.8+1.2*j, 0, .45), ('#D8567A', '#E8A23C', '#6FAA4C', '#D8567A')[j % 4], i+j, 2) for j in range(4)]
+            if MALAM[0] and not HD_: [K.muka([(3.6*r*Co(a), o+3.0*r*S(a), z) for a in (2*pi*k/28 for k in range(28))], [tuple(range(28))], c, M_(s)) for o in (-6.6, 6.6) for r, z, c in ((1.9, .0045, '#77756F'), (1.35, .0052, '#94897A'), (.8, .0058, '#B5A184'))]
+        else: pohon(K, M, .84, i, False) if i % 3 == 1 else [K.bola(M, .62, (-1.8+1.2*j, 0, .45), ('#D8567A', '#E8A23C', '#6FAA4C', '#D8567A')[j % 4], i+j, 2) for j in range(4)]
     for i in range(math.floor(s0/13), int(s1/13)+1):                                                             # trotoar kota
         s = i*13+3; M = M_(s, L+1.4, 0, .22); R = random.Random(i)
         if not kosong_(s, 1):
@@ -221,17 +259,14 @@ def kota(s0, s1, kosong=(), terbuka=(), median=True):
             if i % 4 == 1 and not lapang(s+5): orang(K, M_(s+5, L+3.6, R.choice((0, pi)), .22), R.choice(('#E2673F', '#3C78C2', '#F0D28A', '#4E9B6B', '#E9E4D6')), pose=1)
             if i % 5 == 2 and not lapang(s+4): [motor(K, M_(s+3+1.5*k, L+4.6, pi/2+.25, .22), ('#C9382F', '#2C6FB0', '#2F3D4D')[k]) for k in range(3)]
         if not kosong_(s, -1):
-            if i % 3: palem(K, M_(s, -L-TR-2.5, 0, .1), R.uniform(.95, 1.2), i+50)
-            else: pohon(K, M_(s, -L-TR-4, 0, .1), .8, i+9, False)
-            i % 3 == 1 and semak(K, M_(s+4, -L-TR-1.2, 0, .1), 6, i); i % 4 == 2 and J.bangku(K, M_(s+5, -L-1.8, 0, .22)); i % 5 == 0 and orang(K, M_(s+6, -L-3.8, R.choice((0, pi)), .22), R.choice(('#E2673F', '#8A5BB5', '#F0D28A')), pose=1)
+            if i % 2 and not lapang(s): pohon(K, M_(s+6, -L-1.4, 0, .22), .78, i+50)
+            i % 3 == 1 and J.bangku(K, M_(s+1, -L-1.8, 0, .22)); i % 5 == 0 and orang(K, M_(s+2, -L-3.8, R.choice((0, pi)), .22), R.choice(('#E2673F', '#8A5BB5', '#F0D28A')), pose=1); i % 4 == 2 and [motor(K, M_(s+1.5*k, -L-4.6, -pi/2+.25, .22), ('#C9382F', '#2C6FB0', '#2F3D4D')[k]) for k in range(3)]
         if i % 6 == 0 and not kosong_(s, 1) and not lapang(s+7): rambu(K, M_(s+7, L+.9, 0, .22))
         if i % 9 == 4 and not kosong_(s, 1) and not lapang(s): halte(K, M_(s, L+3.6, 0, .22))
-    for i in range(math.floor(s0/3), int(s1/3)): K.kotak(M_(i*3, -L-TR+.2), (.3, .3, 1.7), (0, 0, .1), '#F2EBDD'); K.kotak(M_(i*3+1.5, -L-TR+.2), (3.05, .16, .16), (0, 0, 1.55), '#F2EBDD'); K.kotak(M_(i*3+1.5, -L-TR+.2), (3.05, .1, .1), (0, 0, .9), '#F2EBDD')
     for s, g, f, w in isi_petak():
         if s+w/2 < s0-10 or s-w/2 > s1+10 or kosong_(s, g): continue
         f(K, M_(s, g*(L+TR+1.6), 0 if g > 0 else pi))
     for i, (d, h, w) in enumerate(((150, 46, 26), (190, 70, 22), (170, 34, 34), (230, 90, 24), (210, 52, 30))):       # gedung jauh, warna pudar
         for j in range(math.floor(s0/180)-1, int(s1/180)+2): M = M_(j*180+i*37, d, .3*i); K.kotak(M, (w, w*.8, h), (0, 0, 0), ('#B9C8CC', '#C6CFCB', '#AFC1C8')[i % 3]); [K.kotak(M, (w+.2, w*.8+.2, .9), (0, 0, 5+4.2*f), '#A3B7BF') for f in range(int((h-6)/4.2))]
     for i in range(8): M = M_((s0+s1)/2+(i-4)*60, 330+20*(i % 3)); K.bola(M, 75, (0, 0, -40), '#7FA38C', i, 2, .9)                                      # bukit di belakang kota
-    for i in range(4): M = M_((s0+s1)/2+(i-1.5)*70, -190-35*(i % 2)); K.muka([(-14, -3, .2), (14, -3, .2), (12, -3, 4), (-12, -3, 4), (-16, 0, 4.4), (17, 0, 4.4)], [(0, 1, 2, 3)], '#B4452F', M); K.kotak(M, (30, 6, 3.4), (0, 0, .2), '#2F4A5C'); K.kotak(M, (7, 5, 6), (-9, 0, 3.6), '#F2EBDD'); [K.kotak(M, (4, 5, 2.4), (-1+4.6*k, 0, 3.6), ('#C9573C', '#2F8FD0', '#E8A62E')[k]) for k in range(3)]
     return K

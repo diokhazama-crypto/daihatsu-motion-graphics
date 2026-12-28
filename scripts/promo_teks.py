@@ -22,9 +22,6 @@ def f(u, w=800): return ImageFont.truetype(f'{A}/blender/fonts/Inter-{w}.ttf', u
 @lru_cache(1)
 def gradasi():
     y = np.linspace(0, 1, H)[:, None]; a = np.clip(1-y/.40, 0, 1)**1.15*.80; b = np.clip((y-.80)/.20, 0, 1)*.30; x = np.zeros((H, W, 4), 'u1'); x[..., :3] = (10, 36, 44); x[..., 3] = ((a+b)*255*np.ones((1, W))).astype('u1'); return Image.fromarray(x, 'RGBA')
-@lru_cache(1)
-def lencana():
-    im = Image.new('RGBA', (430, 76), (0, 0, 0, 0)); d = ImageDraw.Draw(im); a, b = 'Dio', 'Daihatsu'; F = f(38); wa, wb = d.textlength(a, F), d.textlength(b, F); d.rounded_rectangle((0, 0, 30+wa+14+wb+34, 70), 18, (12, 12, 14, 255)); d.rounded_rectangle((30+wa+10, 7, 30+wa+14+wb+26, 63), 13, (222, 18, 44, 255)); d.text((22, 12), a, P, F); d.text((30+wa+18, 12), b, P, F); return im
 def pasang(im, n, t):
     im = im.convert('RGBA'); im.alpha_composite(gradasi()); L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L); B = [q for q in TEKS.get(n, []) if q[0] <= t < q[1]+.18]; kel = {}
     for q in TEKS.get(n, []): kel.setdefault(q[1], []).append(q)
@@ -35,5 +32,5 @@ def pasang(im, n, t):
                 m = min(1, (t-a)/.16); k = min(1, max(0, 1-(t-b)/.18)); z = 1+.22*(1-m)**2 if u >= 140 else 1; F = f(max(8, round(u*z)), 900 if u >= 110 else 800); al = int(255*m*k); dy = 0 if u >= 140 else 18*(1-m)**2
                 d.text((70, y+dy+u*.5), s, (*c, al), F, anchor='lm', stroke_width=max(2, u//26), stroke_fill=(8, 28, 36, int(al*.85)))
             y += u*1.13 if u > 60 else u*1.5
-    im.alpha_composite(L); im.alpha_composite(lencana(), (70, 1492)); return im.convert('RGB')
+    im.alpha_composite(L); return im.convert('RGB')
 if __name__ == '__main__': pasang(Image.open(sys.argv[1]).convert('RGB').resize((W, H), Image.LANCZOS), sys.argv[2], float(sys.argv[3])).save(sys.argv[4], quality=93)

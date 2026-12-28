@@ -8,7 +8,10 @@ from kota_gerak import *
 import toon, jalan_toon as J, balikpapan as B
 from toon import *
 from jalan_toon import M_, titik as titik_jalan, belok
+import hd
 from mobil_sigra import sigra
+HD = os.environ.get('HD', '1') == '1'
+if HD: hd.pasang_hd()
 from rice import Anak
 CMB, LAJU, LAJUR = 2.1, 14.0, B.LAJUR
 H = {}                                                                    # isi adegan yang sedang dibuka
@@ -27,21 +30,48 @@ def cerahkan():
     """warna wajah dan kabin tetap hangat walau di dalam bayangan"""
     terang([o for T in H['orang'] for o in T.G.children_recursive]); [terang([o for o in G.children_recursive if any(q.material and ('jok' in q.material.name or 'dasbor' in q.material.name) for q in getattr(o, 'material_slots', ()))], .7) for G in H['mobil']]
 def buka(s0, s1, suas='siang', langit='#A9D5DC', orang=('dio',), ibu=False, anak=False, kosong=(), set_=None, terbuka=(), median=True):
-    reset(); GERAK.clear(); TOKOH_.clear(); H.clear(); H.update(orang=[], mobil=[], set=[]); toon_lama(); B.MALAM[0] = suas == 'malam'
+    reset(); GERAK.clear(); TOKOH_.clear(); H.clear(); H.update(orang=[], mobil=[], set=[], rentang=(s0, s1)); toon_lama(); B.MALAM[0] = suas == 'malam'
     K = B.kota(s0, s1, kosong, terbuka, median); H['K'] = K
     if set_: set_(K)
     K.jadi(nyala=H.get('nyala', {})); G = sigra((0, 0, 0), 0, CMB); H['G'] = G; H['mobil'].append(G); bayangan(G)
     for m in bpy.data.materials:
         if m.name.startswith('sigra_jok'): m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*lin('#15161A' if 'jokm' in m.name else '#34373E'), 1)
     [setattr(o, 'hide_render', True) for o in G.children if abs(o.location.z-1.36) < .002 and abs(o.location.x-.26) < .002]                    # kaca spion tengah menutupi penumpang
+    parkir(s0, s1)
     D = Tokoh('dio', (0, 0, 0), 0, 1.12); naik(D, G, .03, -.36, 1.08, 90); H['D'] = D; H['orang'].append(D)
     if ibu: I = Emak('promo', (0, 0, 0), 0, 1.12); naik(I, G, -.70, .03, 1.0, 90); H['I'] = I; H['orang'].append(I)
     if anak: A = Anak((0, 0, 0), 0, 1.12); naik(A, G, -.62, .02, 1.12, 90); H['A'] = A; H['orang'].append(A)
-    matahari(); dunia_datar(langit); cycles_datar(6); bpy.context.view_layer.update(); H['suas'] = suas
+    (hd.langit_hd(suas), hd.cycles_hd()) if HD else (matahari(), dunia_datar(langit), cycles_datar(6)); bpy.context.view_layer.update(); H['suas'] = suas
+def parkir(s0, s1):
+    """Sigra pajangan di halaman dealer: satu koleksi dipakai berulang, hemat memori"""
+    D = [s for s, g, f, w in B.PETAK if f is B.dealer and s0 < s+w/2 and s-w/2 < s1]
+    if not D or not HD: return
+    X = sigra((0, 0, 0), 0, CMB); bpy.context.view_layer.update(); C = bpy.data.collections.new('pajangan')
+    for o in [X, *X.children_recursive]: [c.objects.unlink(o) for c in list(o.users_collection)]; C.objects.link(o)
+    for s in D:
+        for x in (-12.6, -9.1, -5.6, 2.0, 5.5, 9.0, 24): e = bpy.data.objects.new('pj', None); bpy.context.scene.collection.objects.link(e); e.instance_type = 'COLLECTION'; e.instance_collection = C; e.matrix_world = M_(s, B.L+B.TR+1.6)@Matrix.Translation((x+.25, 4.4, .10))@Matrix.Rotation(-pi/2, 4, 'Z')
 def toon_lama():
     for g in list(bpy.data.node_groups): bpy.data.node_groups.remove(g)
-def bayangan(G): mesh([(x, y, .006) for x, y in ((2.08, .55), (1.75, .86), (-1.75, .86), (-1.98, .6), (-1.98, -.6), (-1.75, -.86), (1.75, -.86), (2.08, -.55))], [tuple(range(8))], mat('#3B484F', .9), G)
+def bayangan(G): HD or mesh([(x, y, .006) for x, y in ((2.08, .55), (1.75, .86), (-1.75, .86), (-1.98, .6), (-1.98, -.6), (-1.75, -.86), (1.75, -.86), (2.08, -.55))], [tuple(range(8))], mat('#3B484F', .9), G)
+def tutup_hd():
+    bpy.context.view_layer.update(); [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.type == 'MESH' and not o.parent and max(o.dimensions) < .5 and (o.matrix_world@Vector(o.bound_box[0])).length < .6]
+    for m in bpy.data.materials:
+        m.cycles.emission_sampling = 'NONE'
+        if m.use_nodes and not m.name.startswith(('HD_', 'sigra', 'rocky', 'MB_')) and not m.get('mobil') and H['suas'] != 'malam':
+            for n in m.node_tree.nodes:
+                if n.type == 'BSDF_PRINCIPLED' and 0 < n.inputs['Emission Strength'].default_value < 2: n.inputs['Emission Strength'].default_value *= .15
+    if H['suas'] == 'malam': [setattr(n.inputs['Emission Strength'], 'default_value', 1.6) for m in bpy.data.materials if m.get('kaca') for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']
+    hd.kaca_bersih()
+    if H['suas'] == 'malam':
+        for s_ in range(int(H['rentang'][0])//33*33, int(H['rentang'][1]), 33):
+            for o_ in (-3.6, 3.6):
+                l = bpy.data.lights.new('jalan', 'SPOT'); l.energy = 9000; l.color = lin('#FFC98A'); l.spot_size = 2.1; l.spot_blend = .9; l.shadow_soft_size = .25; o = bpy.data.objects.new('jalan', l); bpy.context.scene.collection.objects.link(o); o.matrix_world = M_(s_, o_, 0, 13.0); o.visible_glossy = False
+        for y_ in (-.55, .55): l = bpy.data.lights.new('sorot', 'SPOT'); l.energy = 2600; l.color = lin('#FFF3DC'); l.spot_size = .9; l.spot_blend = .6; l.shadow_soft_size = .08; o = bpy.data.objects.new('sorot', l); bpy.context.scene.collection.objects.link(o); o.parent = H['G']; o.location = (2.15, y_, .72); o.rotation_euler = (0, -math.radians(82), 0)
+    k = {'siang': 1.0, 'senja': .7, 'malam': .30}.get(H['suas'], .62)
+    for G in H['mobil']:
+        for p_, e_, c_, r_ in (((.98, .30, 1.16), 60, '#FFF1DC', .22), ((.05, .0, 1.30), 26, '#FFE0B8', .25), ((-1.0, .30, 1.25), 14, '#DCEBFF', .2)): l = bpy.data.lights.new('kabin', 'POINT'); l.energy = e_*k; l.color = lin(c_); l.shadow_soft_size = r_; o = bpy.data.objects.new('kabin', l); bpy.context.scene.collection.objects.link(o); o.parent = G; o.location = p_; o.visible_glossy = o.visible_transmission = o.visible_camera = False
 def tutup_set():
+    if HD: return tutup_hd()
     [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.type == 'MESH' and not o.parent and max(o.dimensions) < .5 and (o.matrix_world@Vector(o.bound_box[0])).length < .6]; tooni(bening='semua'); suasana(H['suas']); cerahkan()
     if H['suas'] == 'malam':
         for m in bpy.data.materials:
@@ -112,11 +142,11 @@ def p2():
     buka(60, 260); tutup_set()
     def p(t):
         s = 140+LAJU*.8*t; M, st = mobil_di(s); dio(t, ngomong(t, .15, 1.75) if t < 2 else ngomong(t, 2.2, 3.4), naik=3, mata='senang' if 1.75 < t < 2.15 else 'buka', kepala_rot=(-5+2*S(t*2.1), 2*S(t*1.4), 4+5*S(t*.9))); u = halus(t/3.6)
-        kamera(M, 0, (.35, -.62+.10*u, 2.50), lerp(4.6, 4.0, u), math.degrees(belok(s))+lerp(78, 99, u), lerp(8, 6, u), 40)
+        kamera(M, 0, (.35, -.62+.10*u, 2.80), lerp(8.4, 3.9, halus(t/2.0)), math.degrees(belok(s))+lerp(62, 90, halus(t/2.6)), lerp(8, 4, u), 38)
     return p
 def p3():
     """kado promo berjatuhan di trotoar dan spanduk PROMO terbentang; kamera memutari mobil"""
-    s0 = 232; buka(150, 390, median=False)
+    s0 = 232; buka(150, 390, kosong=[(150, 390, -1)], median=False)
     H['k'] = [(kado(c, p_, r), s0+x, o, a) for c, p_, r, x, o, a in (('#E23B34', '#FFD95A', 1.2, 22, 14.4, 1.0), ('#2F8FD0', '#FFFFFF', 1.0, 27, 1.0, 1.5), ('#FFC83D', '#E23B34', 1.3, 33, 14.2, 2.0), ('#35A66B', '#FFF3D0', 1.0, 46, 1.0, 2.4), ('#E23B34', '#FFFFFF', 1.3, 52, 14.4, 2.75), ('#7A55C7', '#FFD95A', 1.0, 58, .6, 3.0), ('#FFC83D', '#FFFFFF', 1.1, 63, 14.8, 3.2), ('#2F8FD0', '#FFD95A', 1.2, 69, 14.2, 3.45), ('#E23B34', '#FFD95A', 1.0, 72, 1.0, 3.7))]
     H['sp'] = []
     for x, a in ((74, 3.05),): g = empty(); box((11.4, .20, 2.6), (0, 0, 0), mat('#E23B34', .9), g, 0); q = huruf('PROMO', 2.1, '#FFF7E0', '#C9A23A', .05); q.parent = g; q.location = (0, -.16, .55); [cyl(.16, 9.4, (x_, 0, -6.8), mat('#1F3A4A', .9), g, 0, n=10) for x_ in (-5.7, 5.7)]; H['sp'].append((g, s0+x, a))
@@ -135,7 +165,7 @@ def p4():
         dio(t, ngomong(t, .2, 1.1) if t < 1.2 else ngomong(t, 1.3, 1.8, 'a', 'u'), **k); kamera(M, 0, (.32, -.72, 2.50), lerp(4.9, 4.3, u), math.degrees(belok(s))+lerp(4, 16, u), lerp(5, 7, u), 40)
     return p
 def p5():
-    s0 = 396; sJ = s0+LAJU*.75*1.45+10; buka(330, 530, terbuka=[(sJ-16, sJ+16)], median=False); H['e'] = [huruf(q, z, '#FFC21F', '#B26A00', .7) for q, z in (('10', 6.4), ('JUTA', 4.4))]; H['kn'] = [coin((0, 0, 0), .55, None, (90, 0, 0), .14, None) for _ in range(16)]; R = random.Random(3); H['rk'] = [(R.uniform(-9, 9), R.uniform(12.6, 17.5), R.uniform(0, 1.1), R.uniform(4, 9)) for _ in range(16)]; tutup_set()
+    s0 = 396; sJ = s0+LAJU*.75*1.45+10; buka(330, 530, kosong=[(330, 530, -1)], terbuka=[(sJ-16, sJ+16)], median=False); H['e'] = [huruf(q, z, '#FFC21F', '#B26A00', .7) for q, z in (('10', 6.4), ('JUTA', 4.4))]; H['kn'] = [coin((0, 0, 0), .55, None, (90, 0, 0), .14, None) for _ in range(16)]; R = random.Random(3); H['rk'] = [(R.uniform(-9, 9), R.uniform(12.6, 17.5), R.uniform(0, 1.1), R.uniform(4, 9)) for _ in range(16)]; tutup_set()
     def p(t):
         s = s0+LAJU*.75*t; M, st = mobil_di(s); dio(t, ngomong(t, .25, 2.2), kepala_rot=(-5, 0, lerp(4, 26, seg(t, 1.4, .3))), mata='lebar' if t > 1.4 else 'buka', naik=4 if t > 1.4 else 2)
         for o, z, a, d in zip(H['e'], (4.6, .2), (1.42, 1.26), (0, 0)): y = jatuh_(t, a, .34); taruh(o, sJ, 15.0, z+15*y, -pi/2+.55+pi/2+.35); o.hide_render = t < a
@@ -144,7 +174,7 @@ def p5():
     return p
 def p6():
     """empat gerbang cicilan; mobil melewati satu per satu"""
-    s0 = 470; buka(400, 680, kosong=[(500, 572, 2)], terbuka=[(500, 572)]); H['g'] = []; L = 13.5
+    s0 = 470; buka(400, 680, kosong=[(500, 572, 2), (400, 680, -1)], terbuka=[(500, 572)]); H['g'] = []; L = 13.5
     for i in range(4):
         g = empty(); c = ('#2F8FD0', '#35A66B', '#F08A1D', '#E23B34')[i]; [box((1.0, 1.0, 7.4), (x, 0, 0), mat(c, .9), g, 0) for x in (-5.7, 5.7)]; box((12.4, 1.0, 3.3), (0, 0, 6.6), mat(c, .9), g, 0); box((11.6, .2, 2.6), (0, -.5, 6.95), mat('#FFF7E0', .9), g, 0); q = huruf(f'BULAN {i+1}', 1.95, '#1F3A4A', '#1F3A4A', .04); q.parent = g; q.location = (0, -.64, 7.5); q2 = huruf(f'BULAN {i+1}', 1.95, '#FFF7E0', '#FFF7E0', .04); q2.parent = g; q2.location = (0, .56, 7.5); q2.rotation_euler = (0, 0, pi); H['g'].append((g, s0+LAJU*2.9+6+i*L*.86, 1.75+i*.30))
     tutup_set()
@@ -155,14 +185,14 @@ def p6():
     return p
 def p7():
     """hujan; pengendara motor berteduh di bawah jembatan penyeberangan, Sigra melaju terus"""
-    s0 = 640; sj = s0+LAJU*3.7; G_, BT = '#3A6E8C', '#C9D0D3'
+    s0 = 640; sj = s0+LAJU*3.7; G_, BT = '#B8566A', '#C77A88'
     def set_(K):
         M = M_(sj); K.kotak(M, (5.0, 2*(B.L+5.8), .8), (0, -1.2, 11), '#8E9AA3'); K.kotak(M, (6.4, 2*(B.L+6.6), .3), (0, -1.2, 16.2), G_); [B.pagar(K, M@B.T_(x, 0, 0, pi/2), -B.L-4, B.L+4, 0, 11.8, 1.7, BT, 1.0) for x in (-2.4, 2.4)]; [K.kotak(M, (.22, .22, 4.6), (x, y, 11.8), G_) for x in (-2.4, 2.4) for y in range(-16, 17, 4)]
         [K.kotak(M, (2.4, 1.2, 11), (0, y, 0), '#7B8891') for y in (-B.L-6.6, B.L+2.2)]; K.kotak(M, (.3, 17, 2.2), (-2.7, B.L-5.5, 12.4), '#E23B34'); B.tulis(M@B.T_(-2.88, B.L-5.5, 0, -pi/2), 'PROMO AKHIR TAHUN', 1.25, 0, 0, 13.0, '#FFF6E2', .05)
         for sg in (1,):
             for i in range(15): K.kotak(M, (.9, 2.6, .25), (sg*(3+.85*i), sg*(B.L+4.4), 11-.72*i), '#A3AEB4')
         for x, y, c, h_, m in ((-1.9, B.L-1.7, '#E7B02B', '#C9382F', '#C9382F'), (.2, B.L-1.9, '#3C78C2', '#F3F3F0', '#2C6FB0'), (2.1, B.L-1.6, '#C7503F', '#2B2F36', '#2F3D4D'), (-3.4, B.L+1.8, '#4E9B6B', '#E9E4D6', None), (3.2, B.L+1.6, '#8A5BB5', '#E0A93A', None)): orang_neduh(K, M@Matrix.Translation((x, y, .22 if y > B.L else 0))@Matrix.Rotation(-pi/2 if m else 0, 4, 'Z'), c, h_, m)
-    buka(560, 790, 'hujan', '#7E95A8', terbuka=[(sj-24, sj+20)], median=False, set_=set_); tutup_set()
+    buka(560, 790, 'hujan', '#7E95A8', kosong=[(560, 790, -1)], terbuka=[(sj-24, sj+20)], median=False, set_=set_); tutup_set()
     def p(t):
         s = s0+LAJU*t; M, st = mobil_di(s); dio(t, ngomong(t, .3, 1.3) if t < 1.6 else ngomong(t, 2.2, 2.9) if t < 3 else ngomong(t, 3.4, 4.9)); hujan(t, Matrix.Translation(M.translation), 230, 20); u = halus(t/3.0); v = halus((t-1.9)/2.0)
         kamera(M, 0, (1.2+1.5*v, 1.6*v, 1.5+2.0*v), lerp(34, 23, u), math.degrees(arah_halus(s))+lerp(-70, -40, u)+lerp(0, 96, v), lerp(48, 24, u)-13*v, 36)
@@ -172,12 +202,12 @@ def p8():
     def p(t):
         s = 800+LAJU*.8*t; M, st = mobil_di(s); hujan(t, Matrix.Translation(M.translation), 130, 18); b = S(t*5.2)*seg(t, 3.4, .3)*(1-seg(t, 5.1, .4)); dio(t, ngomong(t, .2, .6) if t < .7 else ngomong(t, .8, 2.1) if t < 2.2 else ngomong(t, 2.7, 3.2) if t < 3.3 else ngomong(t, 3.5, 4.7) if t < 4.9 else ngomong(t, 5.2, 6.7), kepala_rot=(-4, 5*b, 4+4*S(t*.7)), mata='senang' if 2.6 < t < 4.9 else 'buka', naik=3)
         z = .012*S(t*1.6); pasang_pose(H['A'], dict(SOP, mata='tidur' if 'tidur' in TIDUR else 'senang', naik=0, alis=0, kepala_rot=(16+2*S(t*1.6), 13, -8), ki=(-.12, -.34, .86), ka=(.12, -.34, .86), pinggul=(0, 0, z), keringat=0), .12, [('diam', 1)]); polos(H['A'])
-        u = halus(t/4.6); v = halus((t-4.7)/1.7); kamera(M, 0, (lerp(.35, -.9, v), lerp(-.55, -.02, v), 2.45-.15*v), lerp(4.8, 4.4, u)+.4*v, math.degrees(belok(s))+lerp(74, 88, u)+2*v, lerp(9, 7, u)-3.5*v, lerp(40, 62, v))
+        u = halus(t/4.6); v = halus((t-4.7)/1.7); kamera(M, 0, (lerp(.35, -.9, v), lerp(-.55, -.02, v), 2.80-.25*v), lerp(4.8, 4.4, u)+.4*v, math.degrees(belok(s))+lerp(74, 88, u)+2*v, lerp(9, 7, u)-3.5*v, lerp(40, 62, v))
     return p
 TIDUR = ()
 def p9():
-    """senja di depan gerbang Grand City"""
-    s0 = 1012-LAJU*2.1; buka(900, 1120, 'senja', '#F3A97C', median=False); tutup_set()
+    """senja di depan masjid kubah emas"""
+    s0 = 1012-LAJU*2.1; buka(900, 1120, 'senja', '#F3A97C', kosong=[(940, 1085, -1), (940, 1085, 2)], median=False); tutup_set()
     def p(t):
         s = s0+LAJU*t; M, st = mobil_di(s); dio(t, ngomong(t, .25, 2.0) if t < 2.2 else ngomong(t, 2.5, 3.3), kepala_rot=(-4, 0, 14 if t < 2.3 else lerp(14, -4, seg(t, 2.3, .3))), alis=.4); u = halus(t/3.9)
         kamera(M, 0, (lerp(3, -2.5, u), 4, lerp(7.5, 9.5, u)), lerp(32, 40, u), math.degrees(arah_halus(s))+lerp(-32, 12, u), lerp(8, 11, u), 34)
@@ -193,14 +223,14 @@ def p10():
     return p
 def p11():
     """tiga mobil berjejer"""
-    s0 = 1150; buka(1080, 1290, kosong=[(1120, 1290, 2)], median=False)
+    s0 = 1150; buka(1080, 1290, kosong=[(1120, 1290, 2), (1080, 1290, -1)], terbuka=[(1080, 1290)], median=False)
     from mobil_ayla import ayla; from mobil_rocky import rocky
     n0 = set(bpy.data.materials.keys()); A = ayla((0, 0, 0), 0, CMB); R_ = rocky((0, 0, 0), 0, CMB)
     for m in bpy.data.materials:
         if m.name not in n0: m['mobil'] = 1
     [bayangan(g) for g in (A, R_)]; H['mobil'] += [A, R_]; tutup_set()
     def p(t):
-        s = s0+LAJU*.8*t; M, st = mobil_di(s+2.4, None, 6.6); mobil_di(s-lerp(12, 1.2, halus(t/1.3)), A, 10.15); mobil_di(s-lerp(16, 1.2, halus((t-.3)/1.5)), R_, 3.05); dio(t, [('tawa', 1)], mata='senang'); u = halus(t/5); kamera(M, 0, (.6, 0, 1.5), lerp(17, 20, u), math.degrees(arah_halus(s))+lerp(66, 104, u), lerp(15, 25, u), 36)
+        s = s0+LAJU*.8*t; M, st = mobil_di(s+2.4, None, 6.6); mobil_di(s-lerp(12, 1.2, halus(t/1.3)), A, 10.15); mobil_di(s-lerp(16, 1.2, halus((t-.3)/1.5)), R_, 3.05); dio(t, [('tawa', 1)], mata='senang'); u = halus(t/5); kamera(M, 0, (.6, 0, 1.5), lerp(17, 20, u), math.degrees(arah_halus(s))+lerp(106, 64, u), lerp(12, 17, u), 34)
     return p
 def p12():
     """Ibu muncul dari jok belakang"""
@@ -209,11 +239,11 @@ def p12():
         s = 1215+LAJU*.7*t; M, st = mobil_di(s); v = halus((t-1.2)/.38); w = seg(t, 2.9, .22); I = H['I']; z = lerp(-1.05, 0, v)+.05*S(pi*seg(t, 1.5, .3)); I.G.location.z = .65-.735/CS+z*.75/CMB*1.0
         aksi(I, dict(SOP, naik=4, keringat=0, kepala_rot=(-6, 4*S(t*5)*v, 8), mata='senang', ki=(-.12, -.40, .92), ka=(.34, -.45, lerp(.9, 1.62, v)) if t < 4.4 else (.12, -.40, .92), bentuk_ka='tunjuk'), t, ngomong(t, 1.5, 2.7) if t < 2.8 else [('tawa', 1)], mata=False)
         dio(t, [('senyum', 1)] if t < 1.5 else [('nganga', w), ('diam', 1-w)] if t < 3.6 else ngomong(t, 3.7, 5.2, 'a', 'u'), mata='buka' if t < 1.5 else 'lebar', naik=lerp(2, 7, w), kepala_rot=(-4-5*w, 0, lerp(4, 24, halus((t-1.7)/.4))-24*w+3*S(t*30)*w*(t < 3.4)), lirik=(lerp(0, .8, seg(t, 1.7, .3))*(1-w), 0)); u = halus(t/1.2)
-        kamera(M, 0, (.15, -.22, 2.45), lerp(4.6, 5.0, u), math.degrees(belok(s))+lerp(82, 92, u), 7, 40)
+        kamera(M, 0, (.15, -.22, 2.88), lerp(4.6, 4.9, u), math.degrees(belok(s))+lerp(82, 92, u), 7, 40)
     return p
 def mulai(n): p = globals()[n](); H['pose'] = p; return p
 def pose_(t):
-    H['pose'](t); tooni(bening='semua'); cerahkan()
+    H['pose'](t); HD or (tooni(bening='semua'), cerahkan())
 def simpan(f, sk, spp): r = bpy.context.scene.render; bpy.context.scene.cycles.samples = spp; r.resolution_x, r.resolution_y, r.resolution_percentage = round(1080*sk), round(1920*sk), 100; r.filepath = f; bpy.ops.render.render(write_still=True)
 if __name__ == '__main__':
     e = os.path.abspath(ARG[1]); os.makedirs(e, exist_ok=True); sk = float(ARG[3]) if len(ARG) > 3 else .4; spp = int(ARG[4]) if len(ARG) > 4 else 6

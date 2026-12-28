@@ -4,7 +4,7 @@ S, Co, pi = math.sin, math.cos, math.pi
 HJ, HJ2, KREM, KREM2, NAVY, BATA, ASP = '#4E8F4F', '#7DB454', '#EBDCBF', '#D9C8A8', '#1F3A4A', '#A8492F', '#647A84'
 LJ = 4.8                                                                  # setengah lebar jalan
 _ds, S0 = .5, -200.0; _P = [(0.0, 0.0, 0.0)]                            # S0 = jarak awal lintasan
-def belok(s): return .62*S(s/21)+.28*S(s/47+1)                            # arah jalan (radian) sepanjang jarak s
+def belok(s): return .15*S(s/38)+.13*S(s/90+1)                            # arah jalan (radian) sepanjang jarak s
 for i in range(2400): x, y, _ = _P[-1]; a = belok(S0+i*_ds); _P.append((x+_ds*Co(a), y+_ds*S(a), a))
 def titik(s, o=0):
     """(posisi, arah) di jarak s, geser o ke kiri"""
