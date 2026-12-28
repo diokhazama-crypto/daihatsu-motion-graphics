@@ -10,7 +10,7 @@ TEKS = dict(p1=[(0, 2.86, 'Nunggu', 128, P, 'ada', 'pecah'), (0, 2.86, 'tahun de
             p3=[(.2, 2.95, 'Dealer lagi', 100, P, 'geser', 'terbang'), (2.0, 2.95, 'kejar target!', 116, K, 'kejar', 'terbang'), (3.1, 9, 'PROMO', 186, K, 'jatuh', ''), (3.45, 9, 'keluar semua', 100, P, 'lompat', '')],
             p4=[(.15, 9, 'Yang untung?', 104, P, 'geser', ''), (1.05, 9, 'KAMU!', 210, K, 'tunjuk', '')],
             p5=[(.25, 9, 'Potongan', 100, P, 'lompat', ''), (.55, 9, '#Rp10 juta', 150, K, 'hitung', ''), (1.75, 9, 'Simulasi, bukan harga resmi', 40, P, 'pudar', '')],
-            p6=[(.3, 4.55, 'Cicilan 2,5 juta', 100, P, 'geser', 'terbang'), (2.4, 4.55, '= 4 bulan cicilan', 108, K, 'lompat', 'terbang'), (2.8, 4.55, 'Simulasi: 10 juta ÷ 2,5 juta', 40, P, 'pudar', 'pudar'), (4.85, 9, '4 BULAN!', 190, K, 'hantam', '')],
+            p6=[(.3, 2.35, 'Cicilan', 104, P, 'geser', 'terbang'), (.9, 2.35, '2,5 juta', 150, K, 'lompat', 'terbang'), (2.4, 4.92, '= 4 bulan cicilan', 108, K, 'lompat', 'pecah'), (2.8, 4.92, 'Simulasi: 10 juta ÷ 2,5 juta', 40, P, 'pudar', 'pudar'), *((a, b, c, 250, P, 'hantam', '', 400) for a, b, c in ((3.0, 3.64, '1'), (3.64, 4.28, '2'), (4.28, 4.92, '3'))), (4.92, 9, '4 BULAN!', 190, K, 'hantam', '')],
             p7=[(.25, 3.1, 'Bayangin...', 104, P, 'lompat', 'luntur'), (2.2, 3.1, 'hujan deras', 116, K, 'tetes', 'luntur'), (3.4, 9, 'Yang lain', 100, P, 'geser', ''), (3.75, 9, 'neduh', 150, K, 'tetes', '')],
             p8=[(.15, 2.45, 'Kamu?', 150, K, 'hantam', 'terbang'), (.85, 2.45, 'Di mobil baru', 100, P, 'geser', 'terbang'), (2.7, 5.05, 'Adem.', 130, K, 'pudar', 'pudar'), (3.5, 5.05, 'Musik nyala.', 104, P, 'joget', 'pudar'), (5.2, 9, 'Anak tidur', 104, P, 'pudar', ''), (5.7, 9, 'pulas', 140, K, 'napas', '')],
             p9=[(.2, 2.35, 'Tahun depan', 104, P, 'geser', 'terbang'), (1.2, 2.35, 'masih ada promo?', 104, K, 'lompat', 'terbang'), (2.5, 9, 'BELUM', 186, K, 'hantam', ''), (2.75, 9, 'TENTU', 186, P, 'hantam', '')],
@@ -34,10 +34,10 @@ def pantul(u):
     return 1-.04*max(0, 1-((u-.91)/.09)**2) if u < 1 else 1
 def pasang(im, n, t):
     im = im.convert('RGBA'); im.alpha_composite(gradasi()); L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); kel = {}
-    for q in TEKS.get(n, []): kel.setdefault(q[1], []).append(q)
+    for q in TEKS.get(n, []): kel.setdefault((q[1], len(q) > 7), []).append(q)
     for akhir, Q in kel.items():
-        y = 205
-        for a, b, s, u, c, msk, klr in Q:
+        y = Q[0][7] if len(Q[0]) > 7 else 205
+        for a, b, s, u, c, msk, klr in (q[:7] for q in Q):
             y0 = y+u*.86; y += u*1.13 if u > 60 else u*1.5
             if t < a or t > b+.75 or (t > b and not klr): continue
             w = 900 if u >= 110 else 800; F = f(u, w)

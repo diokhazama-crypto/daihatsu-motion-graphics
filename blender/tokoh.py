@@ -183,7 +183,9 @@ class Tokoh:
     def wajah(s, mata='buka', mulut='senyum', alis=0, naik=0, lirik=(0, 0), kacamata=False, pipi=1, keringat=0):
         H, a = s.kpl, s.sementara; hit = mat('#17130F', .3, 0, .4); put = mat('#FFFFFF', .22, 0, .5); X = 21; D = s.gaya == 'dio'
         if D: import dio
+        m0 = mata                                                                # 'intip': satu mata membuka, satunya terpejam
         for sg in (1, -1):
+            mata = ('buka' if sg == 1 else 'senang') if m0 == 'intip' else m0
             if kacamata: pass
             elif D and mata in ('buka', 'lebar', 'sipit'): dio.mata(s, sg, mata, lirik)
             elif mata in ('buka', 'lebar', 'sipit'):
