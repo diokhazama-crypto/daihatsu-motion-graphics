@@ -43,7 +43,7 @@ def buka(s0, s1, suas='siang', langit='#A9D5DC', orang=('dio',), ibu=False, anak
     D = Tokoh('dio', (0, 0, 0), 0, 1.12); naik(D, G, .03, -.36, 1.08, 90); D.G.location.z -= .022; H['D'] = D; H['orang'].append(D)
     if ibu: I = Emak('promo', (0, 0, 0), 0, 1.12); naik(I, G, -.70, .03, 1.0, 90); H['I'] = I; H['orang'].append(I)
     if anak: A = Anak((0, 0, 0), 0, 1.12); naik(A, G, -.62, .02, 1.12, 90); H['A'] = A; H['orang'].append(A)
-    (hd.langit_hd(suas), hd.cycles_hd()) if HD else (matahari(), dunia_datar(langit), cycles_datar(6)); bpy.context.view_layer.update(); H['suas'] = suas
+    (hd.langit_hd(suas), hd.cycles_hd(), setattr(bpy.context.scene.render, 'use_persistent_data', False)) if HD else (matahari(), dunia_datar(langit), cycles_datar(6)); bpy.context.view_layer.update(); H['suas'] = suas
 def parkir(s0, s1):
     """Sigra pajangan di halaman dealer: satu koleksi dipakai berulang, hemat memori"""
     D = [s for s, g, f, w in B.PETAK if f is B.dealer and s0 < s+w/2 and s-w/2 < s1]
@@ -308,12 +308,19 @@ def p12():
     def p(t):
         s = 1215+LAJU*.7*t; M, st = mobil_di(s); v = halus((t-1.2)/.38); w = seg(t, 2.9, .22); I = H['I']; z = lerp(-1.9, 0, v)+.05*S(pi*seg(t, 1.5, .3)); lm = v*(1-halus((t-4.1)/.7)); I.G.location.z = .65-.735/CS+z*.75/CMB*1.0
         aksi(I, dict(SOP, naik=4, keringat=0, kepala_rot=(-6, 4*S(t*5)*v, 8), mata='senang', ki=(-.12, -.40, .92), ka=(lerp(.14, .40, lm)+.03*S(t*9)*lm, -.42, lerp(.90, 1.50, lm)), siku_ka=(1, .2, -.5), bentuk_ka='buka'), t, ngomong(t, 1.45, 3.0) if t < 3.05 else [('tawa', 1)], mata=False); lantai(I)
+        if t < 1.2: [(setattr(o, 'hide_render', True), H['lantai'].add(o.name)) for o in I.G.children_recursive if not o.hide_render]                    # belum waktunya: benar-benar tak terlihat
         dio(t, [('senyum', 1)] if t < 1.5 else [('teriak', 1.1*w), ('senyum', 1-w)] if t < 3.6 else ngomong(t, 3.62, 3.95, 'teriak', 'a', 1.4) if t < 4.1 else ngomong(t, 4.2, 5.45, 'a', 'u'), mata='buka' if t < 1.5 else 'lebar', naik=lerp(2, 10, w), rasa='o' if t > 2.9 else 'senyum', alis=-.75*w, keringat=3 if w > .5 else 0, kepala_rot=(-4-7*w, 0, lerp(4, 24, halus((t-1.7)/.4))-24*w+3*S(t*30)*w*(t < 3.4)), lirik=(lerp(0, .8, seg(t, 1.7, .3))*(1-w), 0)); u = halus(t/1.2)
         kamera(M, 0, (.15, -.22, 2.98), lerp(4.3, 4.5, u), math.degrees(belok(s))+lerp(82, 92, u), 7, 45)
     return p
 def mulai(n): p = globals()[n](); H['pose'] = p; return p
 def pose_(t):
-    H['pose'](t); HD or (tooni(bening='semua'), cerahkan())
+    H['pose'](t); HD or (tooni(bening='semua'), cerahkan()); lampu_belakang()
+def lampu_belakang():
+    """dari depan mobil, lampu belakang disembunyikan supaya merahnya tidak mengintip lewat kabin"""
+    bpy.context.view_layer.update(); G = H['G']; Gi = G.matrix_world.inverted()
+    if 'lampu_blk' not in H: H['lampu_blk'] = [o for o in G.children_recursive if o.type == 'MESH' and o.data.materials and o.data.materials[0] and ('nyala' in o.data.materials[0].name or 'merah' in o.data.materials[0].name) and max((Gi@o.matrix_world@Vector(q)).x for q in o.bound_box) < -1.2]
+    c = Gi@bpy.context.scene.camera.matrix_world.translation; b = c.x > 1.5 and abs(c.y) < .6*c.x
+    for o in H['lampu_blk']: o.hide_render = b
 def simpan(f, sk, spp): r = bpy.context.scene.render; bpy.context.scene.cycles.samples = spp; r.resolution_x, r.resolution_y, r.resolution_percentage = round(1080*sk), round(1920*sk), 100; r.filepath = f; bpy.ops.render.render(write_still=True)
 if __name__ == '__main__':
     e = os.path.abspath(ARG[1]); os.makedirs(e, exist_ok=True); sk = float(ARG[3]) if len(ARG) > 3 else .4; spp = int(ARG[4]) if len(ARG) > 4 else 6
