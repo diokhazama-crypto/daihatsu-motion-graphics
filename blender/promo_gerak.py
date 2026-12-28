@@ -69,7 +69,7 @@ def tutup_hd():
         for y_ in (-.55, .55): l = bpy.data.lights.new('sorot', 'SPOT'); l.energy = 2600; l.color = lin('#FFF3DC'); l.spot_size = .9; l.spot_blend = .6; l.shadow_soft_size = .08; o = bpy.data.objects.new('sorot', l); bpy.context.scene.collection.objects.link(o); o.parent = H['G']; o.location = (2.15, y_, .72); o.rotation_euler = (0, -math.radians(82), 0)
     k = {'siang': 1.0, 'senja': .7, 'malam': .30}.get(H['suas'], 1.0)
     for G in H['mobil']:
-        for p_, e_, c_, r_ in (((.98, .30, 1.16), 60, '#FFF1DC', .22), ((.05, .0, 1.30), 26, '#FFE0B8', .25), ((-1.0, .30, 1.25), 14, '#DCEBFF', .2), ((.62, -.74, 1.18), 26, '#FFF1DC', .18)): l = bpy.data.lights.new('kabin', 'POINT'); l.energy = e_*k; l.color = lin(c_); l.shadow_soft_size = r_; o = bpy.data.objects.new('kabin', l); bpy.context.scene.collection.objects.link(o); o.parent = G; o.location = p_; o.visible_glossy = o.visible_transmission = o.visible_camera = False
+        for p_, e_, c_, r_ in (((.98, .30, 1.16), 60, '#FFF1DC', .22), ((.05, .0, 1.30), 26, '#FFE0B8', .25), ((-1.0, .30, 1.25), 14, '#DCEBFF', .2), ((.62, -.74, 1.18), 62, '#FFF1DC', .18)): l = bpy.data.lights.new('kabin', 'POINT'); l.energy = e_*k; l.color = lin(c_); l.shadow_soft_size = r_; o = bpy.data.objects.new('kabin', l); bpy.context.scene.collection.objects.link(o); o.parent = G; o.location = p_; o.visible_glossy = o.visible_transmission = o.visible_camera = False
 def tutup_set():
     if HD: return tutup_hd()
     [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.type == 'MESH' and not o.parent and max(o.dimensions) < .5 and (o.matrix_world@Vector(o.bound_box[0])).length < .6]; tooni(bening='semua'); suasana(H['suas']); cerahkan()
