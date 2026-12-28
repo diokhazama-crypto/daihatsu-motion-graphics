@@ -317,9 +317,15 @@ if __name__ == '__main__':
             if n != n0: mulai(n); n0 = n; bpy.context.scene.render.threads_mode = 'FIXED'; bpy.context.scene.render.threads = 1
             pose_(float(d)); t1 = time.time(); simpan(f'{e}/{n}_{float(d):05.2f}.png', sk, spp); print('OK', x, round(t1-t0, 1), round(time.time()-t1, 1), flush=True)
     else:
+        lc = int(os.environ.get('LONCAT', '1'))                            # 2 = hanya frame genap (cek gerakan)
         for n in ARG[2].split(','):
-            mulai(n); d = f'{e}/{n}'; os.makedirs(d, exist_ok=True); bpy.context.scene.render.threads_mode = 'FIXED'; bpy.context.scene.render.threads = 1; a, b = WAKTU[n]
-            for f in range(round((b-a)*30)):
+            d = f'{e}/{n}'; os.makedirs(d, exist_ok=True); a, b = WAKTU[n]; L_ = range(0, round(b*30)-round(a*30), lc); buka_ = False
+            for f in L_:
                 q = f'{d}/{f:04d}.png'
-                if os.path.exists(q) or os.path.exists(q+'.kunci'): continue
-                open(q+'.kunci', 'w').close(); pose_(f/30); simpan(q+f'.{os.getpid()}.tmp.png', sk, spp); os.replace(q+f'.{os.getpid()}.tmp.png', q); os.remove(q+'.kunci')
+                if os.path.exists(q): continue
+                try: os.close(os.open(q+'.kunci', os.O_CREAT | os.O_EXCL))
+                except FileExistsError: continue
+                if os.path.exists(q): os.remove(q+'.kunci'); continue
+                if not buka_: mulai(n); buka_ = True; bpy.context.scene.render.threads_mode = 'FIXED'; bpy.context.scene.render.threads = 1
+                t0 = time.time(); pose_(f/30); c = bpy.context.scene.camera; print('G', n, f, *(round(v, 4) for v in (*c.location, *(H['G'].matrix_world.inverted()@c.location), *c.rotation_euler, c.data.lens)), flush=True)
+                simpan(q+f'.{os.getpid()}.tmp.png', sk, spp); os.replace(q+f'.{os.getpid()}.tmp.png', q); os.remove(q+'.kunci'); print('T', round(time.time()-t0, 1), flush=True)
