@@ -35,6 +35,7 @@ def buka(s0, s1, suas='siang', langit='#A9D5DC', orang=('dio',), ibu=False, anak
     K = B.kota(s0, s1, kosong, terbuka, median); H['K'] = K
     if set_: set_(K)
     K.jadi(nyala=H.get('nyala', {})); G = sigra((0, 0, 0), 0, CMB); H['G'] = G; H['mobil'].append(G); bayangan(G)
+    [box((.015, .215, .50), (-1.65, y_, .96), mat('#0B0D11', .9), G, 0) for y_ in (-.675, .675)]                                   # lampu belakang tidak tembus terlihat dari kabin
     for m in bpy.data.materials:
         if m.name.startswith('sigra_jok'): m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*lin('#15161A' if 'jokm' in m.name else '#34373E'), 1)
     [setattr(o, 'hide_render', True) for o in G.children if abs(o.location.z-1.36) < .002 and abs(o.location.x-.26) < .002]                    # kaca spion tengah menutupi penumpang
@@ -279,7 +280,7 @@ def p10():
     s0 = 1052; T_ = (2.54, 3.62, 4.64, 5.24); buka(980, 1230, 'malam', '#23305A', kosong=[(1080, 1140, 2)], terbuka=[(1080, 1140)]); H['a'] = [huruf(c, 9.6, k, k2, .7) for c, k, k2 in (('3', '#FFC21F', '#B26A00'), ('2', '#FF8A1F', '#9A3F00'), ('1', '#F23B2F', '#7E1414'))]; H['sa'] = [s0+LAJU*(q+d)+5.2 for q, d in zip(T_, (.62, .62, .50))]; tutup_set(); [setattr(l, 'energy', l.energy*3.2) for l in bpy.data.lights if l.name.startswith('kabin')]
     def p(t):
         s = s0+LAJU*t; M, st = mobil_di(s); jm = seg(t, .55, .25)*(1-seg(t, 1.75, .25)); pn = t < 5.2; dio(t, ngomong(t, .3, 1.9) if t < 2.2 else ngomong(t, *next(((a, a+.45) for a in T_ if a <= t < a+.6), (9, 9.5)), 'teriak', 'i', 1.4), rasa='panik' if pn else 'tawa', mata='lebar' if pn else 'senang', alis=-.85 if pn else 0, naik=5, keringat=3 if pn else 0, lirik=(3*S(t*5.5)*(1-jm), -2.5*jm), kepala_rot=(-4+7*jm, 1.5*S(t*13)*(t > 2.4), 4+(7*S(t*2.6) if t < 2.4 else 5*S(t*9))), condong=(4*seg(t, 2.2, .3), 0, 0)); muka = t < 2.36 or 3.98 <= t < 4.58
-        for o, sa, a in zip(H['a'], H['sa'], T_): v = timbul(t, a-.10, .32); q = s+3.6-sa; taruh(o, sa, LAJUR, .05, sk=max(.001, v)); o.hide_render = t < a-.10 or q > 0 or muka
+        for o, sa, a in zip(H['a'], H['sa'], T_): v = timbul(t, a-.10, .32); q = s+3.6-sa; e_ = max(0, q/LAJU); taruh(o, sa+q*1.1*(q > 0), LAJUR, .05+(9*e_+4*S(min(1.5, 5*e_)))*(q > 0), sk=max(.001, v*(1-cl(e_/.42)))); o.rotation_euler[0] = -5*e_; o.rotation_euler[2] += 3.5*e_; o.hide_render = t < a-.10 or e_ > .42 or muka
         for i, (a, x, y, z, c) in enumerate(((5.24, 26, 9, 21, '#FFD95A'), (5.45, 34, -9, 25, '#FF6A5A'), (5.75, 22, -3, 27, '#7FE0FF'), (6.05, 38, 6, 22, '#FFF1C0'))): pp, h_ = titik_jalan(s0+LAJU*5.2+x, y); kembang(t, pp+Vector((0, 0, z)), a, c)
         if muka: w = halus(t/2.4) if t < 3 else 1+.6*seg(t, 3.98, .6); kamera(M, 0, (.35, -.60, 2.86), lerp(4.7, 3.8, w), math.degrees(belok(s))+lerp(70, 90, min(w, 1)), 5, 46); return
         u = halus(t/2.4); v = halus((t-4.7)/1.6); kamera(M, 0, (lerp(1, 5, u), 0, lerp(1.6, 3.2, u)+3.4*v), lerp(15, 21, u)+3*v, math.degrees(arah_halus(s))+lerp(-34, -80, u)-12*v, lerp(20, 10, u)-5*v, 32)
