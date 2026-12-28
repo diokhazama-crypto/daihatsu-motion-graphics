@@ -19,7 +19,8 @@ GY = dict(
     cepol=dict(G_, kulit='#D99A6C', baju='#F08A1D', motif=('batik', '#6B2E12', '#FFE2A8', '#A5470F'), lis='#7A2E12', rambut='#1C1210', kepala='cepol', bibir='#B8203A', sayu='#B57B3A'),
     keriting=dict(G_, kulit='#F3C7A6', baju='#6A3FB5', motif=('bunga', '#E9D8FF', '#FFD23F', '#58C4DD'), lis='#E9D8FF', rambut='#5A2E1C', kepala='keriting', bibir='#E0365C', sayu='#6E8FD0', kacamata=1),
     pashmina=dict(G_, kulit='#EDB68F', baju='#8E2440', motif=('bunga', '#F6C9B8', '#F2E2B8', '#C9566E'), lis='#5E1428', kepala='pashmina', jilbab='#E9CFA6', manset='#5E1428', lengan='panjang', uj=.93, bibir='#A81E3C', sayu='#B06A4A', panjang=.965),
-    senam=dict(G_, kulit='#DDA075', baju='#1FA7D8', motif=('garis', '#F6F33A', '#FFFFFF', '#F6F33A'), lis='#F6F33A', kepala='bergo', jilbab='#16305E', manset='#F6F33A', lengan='panjang', uj=.93, bibir='#E0406A', sayu='#4F7FC0', panjang=.86))
+    senam=dict(G_, kulit='#DDA075', baju='#1FA7D8', motif=('garis', '#F6F33A', '#FFFFFF', '#F6F33A'), lis='#F6F33A', kepala='bergo', jilbab='#16305E', manset='#F6F33A', lengan='panjang', uj=.93, bibir='#E0406A', sayu='#4F7FC0', panjang=.86),
+    promo=dict(G_, kulit='#D9A078', baju='#EFE3CC', motif=('garis', '#E3D2B2', '#EFE3CC', '#E3D2B2'), lis='#B98B4E', kepala='pashmina', jilbab='#2F6F73', manset='#EFE3CC', lengan='panjang', uj=.93, bibir='#B5574F', sayu='#C79A78', panjang=.965))
 AKT = [None]                                                                    # gaya yang sedang dibangun
 
 def _gambar(jenis, dasar, a, b, c):
