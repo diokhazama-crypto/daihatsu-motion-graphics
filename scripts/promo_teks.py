@@ -15,8 +15,8 @@ TEKS = dict(p1=[(0, 2.86, 'Nunggu', 128, P, 'ada', 'pecah'), (0, 2.86, 'tahun de
             p8=[(.15, 2.45, 'Kamu?', 150, K, 'hantam', 'terbang'), (.85, 2.45, 'Di mobil baru', 100, P, 'geser', 'terbang'), (2.7, 5.05, 'Adem.', 130, K, 'pudar', 'pudar'), (3.5, 5.05, 'Musik nyala.', 104, P, 'joget', 'pudar'), (5.2, 9, 'Anak tidur', 104, P, 'pudar', ''), (5.7, 9, 'pulas', 140, K, 'napas', '')],
             p9=[(.2, 2.35, 'Tahun depan', 104, P, 'geser', 'terbang'), (1.2, 2.35, 'masih ada promo?', 104, K, 'lompat', 'terbang'), (2.5, 9, 'BELUM', 186, K, 'hantam', ''), (2.75, 9, 'TENTU', 186, P, 'hantam', '')],
             p10=[(.3, 2.35, 'Tinggal', 104, P, 'geser', 'terbang'), (1.2, 2.35, 'hitungan hari', 124, K, 'lompat', 'terbang'), (5.24, 9, 'SELESAI!', 186, K, 'ledak', '')],
-            p11=[(.1, 9, 'Ayla, Sigra,', 110, P, 'kejar', ''), (.8, 9, 'atau Rocky?', 124, K, 'kejar', ''), (2.4, 9, 'Tulis di komentar', 76, P, 'joget', '')],
-            p12=[(1.5, 3.55, '“Mas, saya ambil', 88, P, 'lompat', 'terbang'), (1.8, 3.55, 'yang ini!”', 112, K, 'tunjuk', 'terbang'), (3.75, 9, 'Lah... Ibu', 110, P, 'gemetar', ''), (4.4, 9, 'dari tadi di situ?', 104, K, 'gemetar', '')])
+            p11=[(.35, 9, 'Kamu mau', 76, P, 'geser', ''), (1.2, 9, 'Ayla, Sigra,', 110, P, 'kejar', ''), (2.35, 9, 'atau Rocky?', 124, K, 'kejar', ''), (3.55, 9, 'Tulis di komentar', 76, P, 'joget', '')],
+            p12=[(1.45, 3.5, '“Mas, saya ambil', 88, P, 'lompat', 'terbang'), (2.3, 3.5, 'yang ini!”', 112, K, 'tunjuk', 'terbang'), (3.62, 9, 'Lah... Ibu', 110, P, 'gemetar', ''), (4.4, 9, 'dari tadi di situ?', 104, K, 'gemetar', '')])
 ASAL = dict(p4=(760, 1360), p12=(800, 1180))                                              # titik jari di layar
 @lru_cache(64)
 def f(u, w=800): return ImageFont.truetype(f'{A}/blender/fonts/Inter-{w}.ttf', u)
