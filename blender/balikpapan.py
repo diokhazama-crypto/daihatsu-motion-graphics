@@ -6,7 +6,7 @@ from jalan_toon import M_, titik, belok, pita, semak
 S, Co, pi = math.sin, math.cos, math.pi
 while len(J._P) < 3600: x, y, _ = J._P[-1]; a = belok(J.S0+(len(J._P)-1)*.5); J._P.append((x+.5*Co(a), y+.5*S(a), a))
 MALAM = [False]; HD_ = False
-MED, L, TR, LAJUR = 1.4, 12.0, 6.5, 6.4                                     # setengah median, tepi jalan, lebar trotoar, lajur mobil
+MED, L, TR, LAJUR = 1.4, 12.0, 6.5, 4.1                                     # setengah median, tepi jalan, lebar trotoar, lajur mobil
 KACA, KACA2, KUSEN, GELAP = '#3E6E86', '#5B8FA3', '#F2EBDD', '#23303A'
 T_ = lambda x=0, y=0, z=0, r=0: Matrix.Translation((x, y, z))@Matrix.Rotation(r, 4, 'Z')
 def tulis(M, s, uk, x, y, z, c, tebal=.06, sisi=None, w=900, putar=0):
@@ -198,8 +198,8 @@ def merah_marun(K, M):
     [K.kotak(M, (.7, 1.0, 19), (-13.6+6.8*i, 1.7, 4.4), '#C6B699') for i in range(5)]; K.kotak(M, (28.6, 22.6, 1.2), (0, 13, 23), '#F2EBDD'); atap(K, M, 28, 22, 24.2, 7.5, '#8E2F3C', '#6E2430', 1.6, y0=2); K.kotak(M, (12, 3, .4), (0, 0, 4.2), '#F2EBDD'); [toko_ for toko_ in (K.kotak(M, (5.4, .2, 3.0), (-9+6*i, 1.75, .4), KACA) for i in range(4))]
 def masjid(K, M):
     """masjid putih bersudut merah dengan kubah emas dan menara. Lebar 28"""
-    p = '#F2F1EC'; K.kotak(M, (22, 20, 10), (0, 13, .6), p); K.kotak(M, (26, 25, .6), (0, 12, 0), '#D8CDB8'); K.kotak(M, (22.8, 20.8, .8), (0, 13, 10.6), p); [K.kotak(M, (2.6, .4, 9.6), (x, 2.9, .7), '#B4413A') for x in (-9.6, 9.6)]; K.kotak(M, (13, .5, 6.4), (0, 2.85, 2.2), '#D9CDB8'); K.kotak(M, (4, .3, 4.8), (0, 2.5, .6), '#2C5A55')
-    for i in range(5): x = -5+2.5*i; K.muka([(x-.8, 2.5, 5.2)]+[(x-.8*Co(a), 2.5, 5.2+1.5*S(a)) for a in (pi*k/12 for k in range(1, 12))]+[(x+.8, 2.5, 5.2), (x+.8, 2.5, 3), (x-.8, 2.5, 3)], [tuple(range(15))], '#2C5A55', M)
+    p = '#F2F1EC'; K.kotak(M, (22, 20, 10), (0, 13, .6), p); K.kotak(M, (26, 25, .6), (0, 12, 0), '#D8CDB8'); K.kotak(M, (22.8, 20.8, .8), (0, 13, 10.6), p); [K.kotak(M, (2.6, .4, 9.6), (x, 2.9, .7), '#B4413A') for x in (-9.6, 9.6)]; K.kotak(M, (13, .5, 8.0), (0, 2.85, .6), '#C6B699')
+    for i in range(5): x = -5+2.5*i; K.muka([(x-.8, 2.5, 5.2)]+[(x-.8*Co(a), 2.5, 5.2+1.5*S(a)) for a in (pi*k/12 for k in range(1, 12))]+[(x+.8, 2.5, 5.2), (x+.8, 2.5, .9), (x-.8, 2.5, .9)], [tuple(range(15))], '#2C5A55', M)
     n, q = 26, 12; K.tiang(M, 4.0, 1.6, (0, 13, 11.4), p, 26); K.muka([(r*Co(2*pi*i/n), 13+r*S(2*pi*i/n), z) for r, z in ((4.3*max(.02, Co(u*pi/2)**.7)*(1+.10*S(u*pi)), 12.9+5.6*u) for u in (k/q for k in range(q+1))) for i in range(n)], [(k*n+i, k*n+(i+1) % n, (k+1)*n+(i+1) % n, (k+1)*n+i) for k in range(q) for i in range(n)], '#D9A43A', M); K.tiang(M, .12, 1.8, (0, 13, 18.4), '#D9A43A', 8)
     K.tiang(M, 1.2, 21, (12.2, 3, 0), p, 14, 1.0); [K.tiang(M, 1.7, .5, (12.2, 3, z), '#B4413A', 14) for z in (9, 21)]; K.tiang(M, .9, 3.4, (12.2, 3, 21.5), p, 14); K.tiang(M, 1.1, 2.6, (12.2, 3, 24.9), '#D9A43A', 14, .05); tulis(M, 'MASJID', 1.3, 0, 2.55, 8.9, '#8C5A1E', .08)
 def menara_biru(K, M, seed=0):

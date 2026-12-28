@@ -79,7 +79,7 @@ def palem(K, M, s=1, seed=0):
             for g in (-1, 1): e = p+sd*g*h*.86+d*h*.50-Vector((0, 0, h*(.38+.2*u))); m = len(V); mm = p.lerp(e, .5)+Vector((0, 0, .06)); V += [p-d*.05, p+d*.05, mm+d*.055, e, mm-d*.055]; F.append((m, m+1, m+2, m+3, m+4))
         K.muka([(v*s)[:] for v in V], F, c, M)
 def pasang_hd():
-    B.pohon, B.palem, B.semak, J.semak = pohon, palem, semak, semak; toon.kaca_gedung = bahan_hd
+    B.HD_ = True; B.pohon, B.palem, B.semak, J.semak = pohon, palem, semak, semak; toon.kaca_gedung = bahan_hd
     def jadi(s, G=None, nyala={}):
         O = []
         for c, (v, f) in s.D.items():
@@ -88,7 +88,7 @@ def pasang_hd():
             elif len(f) < 9000 and c not in RUMPUT+KACA_+('#5F6B74', '#D9CCB4', '#2F8FA6', '#5DBCC0', '#EBD6A8', '#C4B598', '#F7F3E6'): b = o.modifiers.new('b', 'BEVEL'); b.width = .045; b.segments = 2; b.limit_method = 'ANGLE'; b.angle_limit = math.radians(50); b.use_clamp_overlap = True; b.harden_normals = False
         return O
     Kumpul.jadi = jadi
-LANGIT = dict(siang=('#2F6FB8', '#A9CFE6', '#FFF3DE', 1.0, '#FFE2B8', 4.6, (-.55, -.62, .80), .0), hujan=('#5B6B7A', '#94A3AE', '#A9B4BC', .75, '#C9D6E2', .5, (-.4, -.5, 1), 1.0), senja=('#3E66A8', '#C9AFC0', '#FFC98E', .95, '#FFBE84', 3.8, (-.62, -.70, .42), .15), malam=('#101C4A', '#2C4080', '#5A5C96', .62, '#9DB4F0', .8, (-.4, -.5, 1), .1))
+LANGIT = dict(siang=('#2F6FB8', '#A9CFE6', '#FFF3DE', 1.0, '#FFE2B8', 4.6, (-.55, -.62, .80), .0), hujan=('#5B6B7A', '#A3B2BD', '#BAC5CC', 1.45, '#D9E4EC', .9, (-.4, -.5, 1), 1.0), senja=('#3E66A8', '#C9AFC0', '#FFC98E', .95, '#FFBE84', 3.8, (-.62, -.70, .42), .15), malam=('#101C4A', '#2C4080', '#5A5C96', .62, '#9DB4F0', .8, (-.4, -.5, 1), .1))
 LANGIT['kabin_hujan'] = LANGIT['hujan']
 def langit_hd(n):
     """langit bergradasi dengan awan; juga menerangi dan memantul di mobil"""

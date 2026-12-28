@@ -21,7 +21,7 @@ TEKS = dict(p1=[(0, 2.75, 'Nunggu', 128, P), (0, 2.75, 'tahun depan?', 128, K), 
 def f(u, w=800): return ImageFont.truetype(f'{A}/blender/fonts/Inter-{w}.ttf', u)
 @lru_cache(1)
 def gradasi():
-    y = np.linspace(0, 1, H)[:, None]; a = np.clip(1-y/.40, 0, 1)**1.15*.80; b = np.clip((y-.80)/.20, 0, 1)*.30; x = np.zeros((H, W, 4), 'u1'); x[..., :3] = (10, 36, 44); x[..., 3] = ((a+b)*255*np.ones((1, W))).astype('u1'); return Image.fromarray(x, 'RGBA')
+    y = np.linspace(0, 1, H)[:, None]; a = np.clip(1-y/.40, 0, 1)**1.3*.52; b = np.clip((y-.80)/.20, 0, 1)*.12; x = np.zeros((H, W, 4), 'u1'); x[..., :3] = (10, 36, 44); x[..., 3] = ((a+b)*255*np.ones((1, W))).astype('u1'); return Image.fromarray(x, 'RGBA')
 def pasang(im, n, t):
     im = im.convert('RGBA'); im.alpha_composite(gradasi()); L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L); B = [q for q in TEKS.get(n, []) if q[0] <= t < q[1]+.18]; kel = {}
     for q in TEKS.get(n, []): kel.setdefault(q[1], []).append(q)

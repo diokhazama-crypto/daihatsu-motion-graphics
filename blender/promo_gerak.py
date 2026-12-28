@@ -67,9 +67,9 @@ def tutup_hd():
             for o_ in (-3.6, 3.6):
                 l = bpy.data.lights.new('jalan', 'SPOT'); l.energy = 9000; l.color = lin('#FFC98A'); l.spot_size = 2.1; l.spot_blend = .9; l.shadow_soft_size = .25; o = bpy.data.objects.new('jalan', l); bpy.context.scene.collection.objects.link(o); o.matrix_world = M_(s_, o_, 0, 13.0); o.visible_glossy = False
         for y_ in (-.55, .55): l = bpy.data.lights.new('sorot', 'SPOT'); l.energy = 2600; l.color = lin('#FFF3DC'); l.spot_size = .9; l.spot_blend = .6; l.shadow_soft_size = .08; o = bpy.data.objects.new('sorot', l); bpy.context.scene.collection.objects.link(o); o.parent = H['G']; o.location = (2.15, y_, .72); o.rotation_euler = (0, -math.radians(82), 0)
-    k = {'siang': 1.0, 'senja': .7, 'malam': .30}.get(H['suas'], .62)
+    k = {'siang': 1.0, 'senja': .7, 'malam': .30}.get(H['suas'], 1.0)
     for G in H['mobil']:
-        for p_, e_, c_, r_ in (((.98, .30, 1.16), 60, '#FFF1DC', .22), ((.05, .0, 1.30), 26, '#FFE0B8', .25), ((-1.0, .30, 1.25), 14, '#DCEBFF', .2)): l = bpy.data.lights.new('kabin', 'POINT'); l.energy = e_*k; l.color = lin(c_); l.shadow_soft_size = r_; o = bpy.data.objects.new('kabin', l); bpy.context.scene.collection.objects.link(o); o.parent = G; o.location = p_; o.visible_glossy = o.visible_transmission = o.visible_camera = False
+        for p_, e_, c_, r_ in (((.98, .30, 1.16), 60, '#FFF1DC', .22), ((.05, .0, 1.30), 26, '#FFE0B8', .25), ((-1.0, .30, 1.25), 14, '#DCEBFF', .2), ((.62, -.74, 1.18), 26, '#FFF1DC', .18)): l = bpy.data.lights.new('kabin', 'POINT'); l.energy = e_*k; l.color = lin(c_); l.shadow_soft_size = r_; o = bpy.data.objects.new('kabin', l); bpy.context.scene.collection.objects.link(o); o.parent = G; o.location = p_; o.visible_glossy = o.visible_transmission = o.visible_camera = False
 def tutup_set():
     if HD: return tutup_hd()
     [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.type == 'MESH' and not o.parent and max(o.dimensions) < .5 and (o.matrix_world@Vector(o.bound_box[0])).length < .6]; tooni(bening='semua'); suasana(H['suas']); cerahkan()
@@ -124,7 +124,7 @@ def kembang(t, pusat, a, c, R=7, n=22):
 # ---------------------------------------------------------------- adegan
 def p1():
     """tembok angka 2027 menghadang jalan; Sigra menabraknya sampai berhamburan tepat di kata Salah"""
-    s0, T0 = 14, 2.86; sT = s0+LAJU*T0+4.4; buka(-50, 190, terbuka=[(-30, 100)], median=False); H['h'] = [huruf(c, 7.4, '#F23B2F', '#7E1414', .5) for c in '2027']; H['o'] = tuple(LAJUR+q for q in (5.4, 1.8, -1.8, -5.4)); R = random.Random(4)
+    s0, T0 = 14, 2.86; sT = s0+LAJU*T0+4.4; buka(-50, 190, terbuka=[(-30, 100)], median=False); H['h'] = [huruf(c, 7.4, '#F23B2F', '#7E1414', .5) for c in '2027']; H['o'] = tuple(6.7+q for q in (5.4, 1.8, -1.8, -5.4)); R = random.Random(4)
     H['b'] = [box((R.uniform(.4, 1.1), R.uniform(.4, 1.0), R.uniform(.4, .9)), (0, 0, 0), mat(R.choice(('#F23B2F', '#7E1414', '#FFD95A')), .9), None, 0) for _ in range(34)]; H['rb'] = [(R.uniform(4, 15), R.uniform(-9, 9), R.uniform(5, 15), R.uniform(-6, 6), R.uniform(-5, 5)) for _ in range(34)]; tutup_set()
     def p(t):
         s = s0+LAJU*t; M, st = mobil_di(s); q = t-T0
@@ -230,7 +230,7 @@ def p11():
         if m.name not in n0: m['mobil'] = 1
     [bayangan(g) for g in (A, R_)]; H['mobil'] += [A, R_]; tutup_set()
     def p(t):
-        s = s0+LAJU*.8*t; M, st = mobil_di(s+2.4, None, 6.6); mobil_di(s-lerp(12, 1.2, halus(t/1.3)), A, 10.15); mobil_di(s-lerp(16, 1.2, halus((t-.3)/1.5)), R_, 3.05); dio(t, [('tawa', 1)], mata='senang'); u = halus(t/5); kamera(M, 0, (.6, 0, 1.5), lerp(17, 20, u), math.degrees(arah_halus(s))+lerp(106, 64, u), lerp(12, 17, u), 34)
+        s = s0+LAJU*.8*t; M, st = mobil_di(s, None, 4.05); mobil_di(s-lerp(24, 10.5, halus(t/1.6)), A, 9.4); mobil_di(s-lerp(38, 21, halus((t-.3)/1.8)), R_, 4.05); dio(t, [('tawa', 1)], mata='senang'); u = halus(t/5); kamera(M, 0, (-2.6, .9, 1.6), lerp(19, 22, u), math.degrees(arah_halus(s))+lerp(112, 66, u), lerp(16, 20, u), 34)
     return p
 def p12():
     """Ibu muncul dari jok belakang"""
