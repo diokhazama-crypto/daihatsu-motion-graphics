@@ -83,6 +83,19 @@ def matriks(T, k):
     """ruang badan -> dunia untuk pose k, tanpa perlu membangun posenya"""
     g = k.get('gepeng', 1); G = Matrix.Translation(T.G.location) @ T.G.rotation_euler.to_matrix().to_4x4() @ Matrix.Diagonal((*T.G.scale, 1)); q = V(k['pinggul'])+V((0, 0, .20)); w = 1/math.sqrt(g)
     from mathutils import Euler; return G @ Matrix.Translation((0, 0, k.get('angkat', 0))) @ Matrix.Translation(q) @ Euler([math.radians(x) for x in k['condong']]).to_matrix().to_4x4() @ Matrix.Diagonal((w, w, g, 1))
+def senyum_halus(T, u, haru, kelopak):
+    """mulut dari senyum tertutup (u 0) sampai senyum sederet gigi (u 1) dan mata berkaca-kaca; hanya Pak Wisnu dan Pak Muhajir"""
+    W = isinstance(T, Wisnu); Y = -30.5; q = (11.8+3.2*u, 4.2+1.3*u, 1.0+6.8*u); tokoh.AKTIF[0] = True
+    try:
+        with (wisnu.jadi_wisnu if W else muhajir.jadi_muhajir)():
+            if u < .04: (wisnu.tenang_ if W else muhajir.bibir_)(T, -30 if W else Y)
+            elif W:
+                Y = -30.3; sb = lambda *a: wisnu.sabit(T, *q, *a); sb(1.07, 1.0+.8*(1-u), 1.17+1.6/q[2]*(1-u), Y, mat(wisnu.BIBIR, .5, 0, .05), .001, .008); sb(1, 0, 1, Y, mat('#54181A', .5), .0088); sb(.95, -.3*u, .80, Y, mat('#FFFBF4', .25, 0, .4), .0102, .002); u > .45 and wisnu.gigi_(T, q, Y, -.4, .74, .0128); wisnu.lesung(T, Y, 17.5+3*u)
+            else: muhajir.terbuka(T, *q, Y-.6, 0, .80)
+            if haru > .02 and kelopak > .55:
+                rx, lo = (11.4, 3.2) if W else (10.2, 3.7); X = 20.5 if W else 20; air = mat('#D3EEFF', .05, 0, 1, .22); lw = lambda x, sg: -lo*kelopak*max(0, 1-abs(x/rx)**2.5)**.7+.6*sg*x/rx
+                for sg in (1, -1): T.sementara.append(garis([(sg*X+x, .5+lw(x, sg)+.8) for x in (-rx*.86, -rx*.45, 0, rx*.45, rx*.86)], .0062*haru, air, T.kpl, .0140, .35)); T.sementara.append(ball(.0042*haru, tokoh.kepala(sg*X-1.2, .5+lw(-1.2, sg)+1.1, .0165), mat('#FFFFFF', .2, emit=.8), T.kpl, 2))
+    finally: tokoh.AKTIF[0] = False
 def pasang(T, k, kelopak=1):
     """T.pose dengan lengan yang memanjang halus bila sasaran jauh, tangan bentuk sendiri, dan kedip"""
     if 'tangan' not in T.__dict__: T.tangan = lambda *a: tangan_(T, *a)
@@ -90,8 +103,10 @@ def pasang(T, k, kelopak=1):
     if type(T).__name__ == 'Haris': k.setdefault('brosur', False)                  # tangan bebas
     asli = tokoh.sendi
     def sendi_(a, b, l1, l2, n): r = max(1, (V(b)-V(a)).length/.525) if l1 == .27 else 1; return asli(a, b, l1*r, l2*r, n)
+    k = dict(k); sn, hr = k.pop('senyum', None), k.pop('haru', 0)
+    if sn is not None: k['mulut'] = 'kosong'
     tokoh.sendi = muhajir.sendi = sendi_; dio.KELOPAK[0] = kelopak
-    try: T.pose(**k)
+    try: T.pose(**k); sn is None or senyum_halus(T, sn, hr, kelopak)
     finally: tokoh.sendi = muhajir.sendi = asli; dio.KELOPAK[0] = 1.
     return T
 def napas(k, t, p=0, g=1):
@@ -102,7 +117,7 @@ def napas(k, t, p=0, g=1):
 # ------------------------------------------------------------ 2. salaman
 JARAK = .96                                                                      # jarak dua tokoh dalam satuan tokoh (dikali skala)
 def jarak_salaman(skala=1.5, jarak=JARAK): return jarak*skala
-def posisi_salaman(pusat=(0, 0, 0), arah=0, skala=1.5, serong=50, jarak=JARAK):
+def posisi_salaman(pusat=(0, 0, 0), arah=0, skala=1.5, serong=44, jarak=JARAK):
     """((tempat, putar) Pak Muhajir di kiri layar, (tempat, putar) Pak Wisnu di kanan layar); arah = putaran pasangan (derajat)"""
     a = math.radians(arah); d = V((Co(a), S(a), 0))*jarak_salaman(skala, jarak)/2; c = V(pusat); return (tuple(c-d), arah+serong), (tuple(c+d), arah-serong)
 def posisi_mukti(pusat=(0, 0, 0), arah=0, skala=1.5): d, x = hadap(arah); return tuple(V(pusat)-d*.78*skala), arah
@@ -112,13 +127,17 @@ def ajak(B, t, dari, arah=0, mundur=.30, **wj):
     kaki_(k, melangkah(B, [tp(0, 0), tp(0, 1), tp(h, 0), tp(h, 1)], [(A, arah), (A-d*h*.5, arah), (A-d*h, arah)], 2*laju((t-2.0)/1.15, .3), .035), 0); b = seg_(t, .55, .8); P = dict(mukti.POSE, ajak=dict(ki=(-.14-.11*b, -.37, 1.0+.03*b), ka=(.14+.11*b, -.37, 1.0+.03*b), siku_ki=(-1, .2, -.9), siku_ka=(1, .2, -.9), jempol_ki=(-1, 0, .35), jempol_ka=(1, 0, .35))); g = 0      # telapak terbuka ke atas, membuka ke samping di celah antara keduanya
     for n, sg in (('ki', -1), ('ka', 1)):
         v = V(k[n]).lerp(V(P['ajak'][n])+V((-sg*g, 0, abs(g)*.5)), a).lerp(V(P['lipat'][n]), l); k[n] = tuple(v); [k.update({q+n: tuple(V(k[q+n]).lerp(V(P['ajak'][q+n]), a).lerp(V(P['lipat'][q+n]), l))}) for q in ('siku_', 'jempol_')]; k['bentuk_'+n] = dict(jari=campur_(SANTAI_, BUKA_, a*(1-l)))
-    k['kepala_rot'] = tuple(V(k['kepala_rot'])+V((0, 0, (-9*S(pi*cl01((t-.35)/.8))+9*S(pi*cl01((t-1.15)/.8)))))); k.update(wj); return pasang(B, k, KEDIP(t, .2, 3.4, 5.7, 8.1))
+    k['kepala_rot'] = tuple(V(k['kepala_rot'])+V((0, 0, (-9*S(pi*cl01((t-.35)/.8))+9*S(pi*cl01((t-1.15)/.8)))))); 
+    if t >= 5.8: k.update(mulut='haru', mata='haru', alis=-.42*seg_(t, 5.8, .7), naik=1.6*seg_(t, 5.8, .7))                 # berganti saat berkedip
+    k.update(wj); return pasang(B, k, KEDIP(t, .2, 3.4, 5.7, 8.5))
 def salaman(M, W, t):
     """9 detik. 0-1.3 mengulurkan tangan, 1.3-1.9 menggenggam, 2.0-4.2 goyang pelan 2 kali, 3.2-7.0 tangan kiri Pak Muhajir di bahu (tepuk 3 kali), 7.2-7.9 genggaman dilepas, 9.0 kembali tegak"""
     sk = M.G.scale[0]; ulur = seg_(t, .15, 1.15)*(1-seg_(t, 7.75, 1.15)); rapat = seg_(t, .95, .50)*(1-seg_(t, 7.62, .45)); g = cl01((t-1.35)/.60)*(1-cl01((t-7.05)/.62)); bahu = seg_(t, 2.7, 1.05)*(1-seg_(t, 6.2, 1.05))
     goyang = S(2*pi*(t-2.05)/1.15)*seg_(t, 2.05, .3)*(1-seg_(t, 4.0, .35)) if 2.05 < t < 4.35 else 0
     km, kw = tegak(M), tegak(W); napas(km, t, 0, .8); napas(kw, t, 2, .8); hor = seg_(t, .2, 1.1)*(1-seg_(t, 7.9, 1.0))
-    km['condong'] = tuple(V(km['condong'])+V((2*hor+1.5*bahu, 0, -9*bahu))); kw['condong'] = tuple(V(kw['condong'])+V((2*hor, 0, 0))); km['kepala_rot'] = tuple(V(km['kepala_rot'])+V((-1*hor-2*bahu, 0, 12+4*bahu))); kw['kepala_rot'] = tuple(V(kw['kepala_rot'])+V((-1*hor+2*S(pi*seg_(t, 4.6, 1.2)), 0, -12))); km['lirik'], kw['lirik'] = (3.4, 0), (-3.4, 0)
+    km['condong'] = tuple(V(km['condong'])+V((2*hor+1.5*bahu, 0, -9*bahu))); kw['condong'] = tuple(V(kw['condong'])+V((2*hor, 0, 0))); km['kepala_rot'] = tuple(V(km['kepala_rot'])+V((-1*hor-2*bahu, 0, -6+7*bahu))); kw['kepala_rot'] = tuple(V(kw['kepala_rot'])+V((-1*hor+2*S(pi*seg_(t, 4.6, 1.2)), 0, 6))); km['lirik'], kw['lirik'] = (5.0, 0), (-5.0, 0)
+    lebar = seg_(t, 1.25, .95)-.50*seg_(t, 5.5, 1.1); haru = seg_(t, 5.6, 1.1)                                     # senyum tertutup -> melebar saat menggenggam -> haru
+    for k in (km, kw): k.update(senyum=lebar, haru=haru, alis=(.05 if k is kw else 0)-.36*haru, naik=.5*lebar+1.3*haru)
     Bm, Bw = matriks(M, km), matriks(W, kw); Am, Aw = Bm @ V((-.205, 0, 1.095)), Bw @ V((-.205, 0, 1.095)); C = (M.G.location+W.G.location)/2; C = C.lerp((Am+Aw)/2, .25); C += (M.G.location-W.G.location).normalized().cross(V((0, 0, 1)))*(-.05*sk); C.z = M.G.location.z+sk*(1.085+.040*goyang); a = Aw-Am; a.z = 0; a.normalize(); z = V((0, 0, 1)); N = z.cross(a)      # N = arah telapak Pak Muhajir
     for B, k, sg, i in ((Bm, km, 1, 0), (Bw, kw, -1, 1)):
         R = B.inverted().to_3x3(); d, n = a*sg, N*sg; jauh = 1-rapat; tk = d*Co(.10*goyang)+z*S(.10*goyang)*sg; w = C-tk*sk*(JARAK_X/2+.075*jauh)-n*sk*(JARAK_P/2+.050*jauh); w = B.inverted() @ w; r = V(k['ki']); u = ulur; p = r.lerp(w, u)+V((-.05, -.10, .03))*S(pi*u)*.8
@@ -128,7 +147,7 @@ def salaman(M, W, t):
         R = Bm.inverted().to_3x3(); A = Bm @ V((.205, 0, 1.095)); h = Aw-A; h.z = 0; h.normalize(); lu = Bw.to_3x3() @ V((-1, 0, 0)); lu.normalize(); n = (z*.86+lu*.42-h*.12).normalized(); d = (h-n*h.dot(n)).normalized(); tepuk = sum(S(pi*cl01((t-x)/.52)) for x in (4.05, 4.70, 5.35)) if t < 6 else 0
         c = Aw+lu*sk*.030+n*sk*(.0912+.0475+.040*tepuk+.045*(1-bahu))+lu*sk*.10*S(pi*bahu); w = Bm.inverted() @ (c-d*sk*.055); r = V(km['ka']); m = V((.46, -.13, 1.21)); u = bahu; p = r*(1-u)**2+(m*2-(r+w)/2)*2*u*(1-u)+w*u*u; e = hal(u*1.1); jp = R @ (-(d.cross(n))); jp = jp if (R @ d).cross(jp).dot(R @ -n) > 0 else -jp
         km.update(ka=tuple(p), siku_ka=tuple(V(km['siku_ka']).lerp(V((.8, .1, -.8)), u)), jempol_ka=tuple(V(km['jempol_ka']).lerp(jp, e))); km['bentuk_ka'] = dict(jari=campur_(SANTAI_, BAHU_, e), d=tuple(V((0, -.2, -1)).lerp(R @ d, e).normalized()), jempol=km['jempol_ka'])
-    pasang(M, km, KEDIP(t, .5, 3.1, 6.05)); pasang(W, kw, KEDIP(t, .7, 4.4, 7.4))
+    pasang(M, km, KEDIP(t, .5, 3.1, 6.05)); pasang(W, kw, KEDIP(t, .7, 4.4, 8.1))
 
 # ------------------------------------------------------------ langkah: telapak yang menapak diam di dunia
 def kedip_(t, p=0): n = math.floor((t+p)/3.3); return KEDIP(t, *[3.3*i-p+1.2+1.1*S(i*12.9+p*7) for i in (n-1, n, n+1)])
