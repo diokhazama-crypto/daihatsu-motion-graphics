@@ -6,6 +6,7 @@
 
 muka(suasana='siang', mobil=True, kabel=True, kota=True, heli=False, panah=True)      # panah=False: tanpa lingkaran merah di lantai
     mobil=False  halaman tanpa mobil dan motor (mobil pajangan di dalam showroom tetap ada)
+    nama=False   tanpa tiang papan nama dan tamannya, untuk gambar dekat di sekitar x 2..11, y -10..-4
     kabel=False  tanpa kabel listrik, tiang listrik tetap ada; WAJIB untuk adegan helikopter
     kota=False   tanpa rumah-rumah di kejauhan (lebih ringan, cukup untuk kamera setinggi orang)
     heli=True    mobil di sekitar titik mendarat tidak dipasang dan kabel dimatikan
@@ -387,7 +388,7 @@ def panah_lantai(loc, rot, teks):
     """lingkaran merah berpanah putih di paving"""
     G = empty(loc, rot); m = B_('cat_lantai', RED, .6); m.warna(m.mix(RED, m.ramp(m.noise(5, 6, .75), (.34, .55), (.46, 1.0)))); w = mat('#F1F1EE', .65); r = 2.3; mesh([(r*Co(2*pi*i/72), r*S(2*pi*i/72), .006) for i in range(72)], [tuple(range(72))], m.m, G)
     v, f = ring(r-.20, r-.08, 0, 72); mesh([(x, z, .009) for x, y, z in v], f, w, G); mesh([(-.26, -1.35, .010), (.26, -1.35, .010), (.26, .35, .010), (.85, .35, .010), (0, 1.55, .010), (-.85, .35, .010), (-.26, .35, .010)], [tuple(range(7))], w, G); return G
-def halaman(panah=True):
+def halaman(panah=True, nama=True):
     T = Tumpuk(); b = bahan('beton'); w = mat('#E9E9E5', .7); bidang(-26.3, 34.2, -25.1, 17.45, 0, bahan('paving')); [bidang(a, c, d, e, -.01, b) for a, c in ((-60, -6.3), (6.3, 70)) for d, e in ((-28.75, -27.2), (-25.85, -25.0))]; panah and (panah_lantai((-2.8, -15.2, 0), 0, 'IN'), panah_lantai((2.8, -15.2, 0), 180, 'OUT'))
     # garis parkir: depan gedung kiri dan kanan, sisi kanan halaman
     for i in range(5): T.kotak(-17.2+2.95*i-.05, -17.2+2.95*i+.05, 4.6, 10.6, .004, .009, w, 0)
@@ -396,7 +397,7 @@ def halaman(panah=True):
     for i in range(4): T.c((1.9, .22, .16), (-15.7+2.95*i, 10.9, 0), bahan('beton'), .04)
     # taman
     taman(-17.6, -5.6, 11.6, 13.0, [(-16.8+1.62*i, 12.3, 1.75-.25*(i % 2)) for i in range(7)]); taman(5.7, 14.4, 11.6, 13.0, [(6.5+1.75*i, 12.3, 1.5+.25*(i % 2)) for i in range(5)])
-    taman(2.3, 11.4, -10.0, -4.2, [(3.0, -9.4, 1.5), (10.7, -9.2, 2.1), (10.6, -5.0, 1.7), (3.0, -4.9, 1.6), (9.0, -9.3, 1.6), (9.2, -6.6, 1.4)])
+    nama and taman(2.3, 11.4, -10.0, -4.2, [(3.0, -9.4, 1.5), (10.7, -9.2, 2.1), (10.6, -5.0, 1.7), (3.0, -4.9, 1.6), (9.0, -9.3, 1.6), (9.2, -6.6, 1.4)])
     taman(-25.6, -20.2, -23.6, 12.6, [(-23+.9*S(3*i), -22+3.3*i, 2.3+.5*S(5*i)) for i in range(11)]); taman(11.5, 23.6, -23.8, -20.4, [(12.6+1.9*i, -22.1, 1.9+.45*(i % 2)) for i in range(6)]); taman(-18.6, -8.8, -23.8, -20.6, [(-17.7+1.75*i, -22.2, 1.8+.4*((i+1) % 2)) for i in range(5)])
     for x, y, s, k in ((-22.6, -16, 1.15, 0), (-23.4, -4, 1.3, 1), (-22.8, 8, 1.1, 0), (21.6, -22.1, 1.0, 1)): salin('pohon%d' % k, (x, y, .15), 73*x, s)
     for i in range(16): salin('semak', (-24.9+.0*i, -23+2.2*i, .2), 50*i, 1.0); 
@@ -544,11 +545,11 @@ LAMPU = ((-19.0, -12), (-19.0, 2.5), (15.8, -12), (23.6, 4.0))
 
 # ------------------------------------------------------------------ rakitan
 PARKIR = [('sigra_abu', -15.7, 7.4, 90), ('ayla_merah', -12.75, 7.5, 90), ('sigra_putih', -6.85, 7.4, -90), ('van_putih', 28.7, -17.4, 180), ('sigra_putih', 28.7, -11.0, 180), ('sigra_abu', 28.7, -7.8, 0), ('ayla_merah', 10.8, 7.5, 90)]
-def muka(suasana='siang', mobil=True, kabel=True, kota=True, heli=False, panah=True):
+def muka(suasana='siang', mobil=True, kabel=True, kota=True, heli=False, panah=True, nama=True):
     reset(); _BH.clear(); MALAM[0] = dict(siang=0, emas=.55, sore=.8, malam=1)[suasana]; kabel = kabel and not heli
     for n in WARNA_MOBIL: siapkan_mobil(n)
     for n, f in (('cemara', _cemara), ('pohon0', _pohon(2)), ('pohon1', _pohon(5)), ('semak', _semak), ('rumput', _rumput), ('ac_luar', _ac_luar), ('motor', _motor), ('bajaj', _bajaj)): contoh(n, f); padat(n) if n in ('ac_luar', 'motor', 'bajaj') else None
-    gedung(); isi_showroom(); sayap(); O = halaman(panah); papan_promo((17.0, 6.6, 0), 0); tiang_nama(); papan_petunjuk(); [lampu_tiang((x, y, 0), 90 if x < 0 else 90) for x, y in LAMPU]; lingkungan(kota); listrik(kabel); M = []
+    gedung(); isi_showroom(); sayap(); O = halaman(panah, nama); papan_promo((17.0, 6.6, 0), 0); nama and tiang_nama(); papan_petunjuk(); [lampu_tiang((x, y, 0), 90 if x < 0 else 90) for x, y in LAMPU]; lingkungan(kota); listrik(kabel); M = []
     if mobil:
         for n, x, y, r in PARKIR:
             if heli and math.dist((x, y), TITIK['heli'][:2]) < 10.5: continue

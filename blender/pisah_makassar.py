@@ -1,15 +1,15 @@
 """Video perpisahan, adegan Makassar (30 fps, nomor frame video 0..1799).
   python pisah_makassar.py <folder> <awal> <akhir> [skala] [sampel]      # f0001.png dst; file yang sudah ada dilewati
-f 1380-1499  tiba      senja keemasan, helikopter turun, Pak Wisnu tiba, empat staf menyambut. 1080x1920.
+f 1380-1499  tiba      senja keemasan, helikopter turun, Pak Wisnu tiba, tiga staf menyambut. 1080x1920.
 f 1500-1709  berdiri   setengah layar bawah: Pak Wisnu berwibawa di depan dealer. 1080x960.
 bingkai(f) menyiapkan satu frame (adegan dibangun sekali lalu dipakai ulang); ukuran(f) = lebar, tinggi asli.
-Ruang tulisan: adegan tiba = langit di sepertiga atas; adegan berdiri = sisi kiri atas."""
+Ruang tulisan: adegan tiba = langit di sepertiga atas; adegan berdiri = kiri dan kanan atas."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dealer_makassar as DM; from dealer_makassar import *
-from figuran import Kacab, OB; from ilham import Ilham; from iqbal import Iqbal; from wisnu import Wisnu
+from figuran import OB; from ilham import Ilham; from iqbal import Iqbal; from wisnu import Wisnu
 A0, A1, B0, B1 = 1380, 1499, 1500, 1709; FPS = 30
 halus = lambda u: (lambda u: u*u*u*(u*(6*u-15)+10))(max(0, min(1, u))); seg = lambda t, a, d: halus((t-a)/d); campur = lambda a, b, u: a+(b-a)*u
-HELI = (-6.4, -1.4); TURUN = 1.7; ADEGAN = {}
+HELI = (-6.4, -5.2); TURUN = 1.4; ADEGAN = {}
 def ukuran(f): return (1080, 1920) if f <= A1 else (1080, 960)
 def kedip(t, fase=0): return (t+fase) % 2.9 < .11
 
@@ -28,21 +28,21 @@ def lampu_wajah(ke, dari, e=420, col='#FFC58C', uk=3): o = lampu_area(dari, uk, 
 
 def bangun_tiba():
     muka('emas', heli=True, kabel=False, panah=False); H, gh = kotak_heli()
-    W = Wisnu((-4.6, -9.0, 0), 12, 1.5)
-    ST = [(Ilham((-9.0, -11.7, 0), 50, 1.5, songkok=True), 50, -1, 'tawa', .0), (Kacab((-7.85, -9.9, 0), 40, 1.5), 40, 1, 'senyum', .7), (Iqbal((-3.75, -9.9, 0), -40, 1.5, tas=False, songkok=True), -40, -1, 'senyum', 1.5), (OB((-2.6, -11.7, 0), -50, 1.5), -50, 1, 'tawa', 2.2)]
-    K = kamera((-5.4, -23.6, 3.1), (-6.0, 0, 3.1), 24, .13); lampu_wajah((-5.8, -10, 2.6), (-11, -20, 7), 750)
+    W = Wisnu((-6.6, -7.4, 0), 5, 1.5)
+    ST = [(Ilham((-7.95, -10.2, 0), 38, 1.5), 38, -1, 'tawa', .0), (Iqbal((-5.15, -8.9, 0), -22, 1.5, tas=False), -22, 1, 'senyum', 1.5), (OB((-4.1, -10.2, 0), -38, 1.5), -38, 1, 'tawa', 2.2)]
+    K = kamera((-6, -18.9, 3.2), (-6, 0, 3.2), 30, .037); lampu_wajah((-6.2, -11, 2.6), (-10, -19, 6), 480)
     def g(t):
         u = seg(t, 0, TURUN); gh(t, 7.0*(1-u)**1.25); W.G.hide_render = False
-        n = S(2*pi*t/3.4); j = seg(t, TURUN+.1, 1.5); W.G.location = (campur(-6.2, -5.8, j), campur(-5.0, -9.6, j), 0); W.pose(mulut='tawa' if t > TURUN+.9 else 'senyum', mata='sipit' if kedip(t, .4) else 'buka', naik=.8, kepala_rot=(-2+1.0*n, 0, 6*S(.9*t)), **(LAMBAI(t, 1, 1.30, 6.5) if t > TURUN+1.0 else {}))
+        n = S(2*pi*t/3.4); j = seg(t, TURUN+.1, 2.1); W.G.location = (-6.6, campur(-7.4, -12.0, j), 0); W.pose(mulut='tawa' if t > TURUN+.9 else 'senyum', mata='sipit' if kedip(t, .4) else 'buka', naik=.8, kepala_rot=(-2+1.0*n, 0, 6*S(.9*t)), **(LAMBAI(t, 1, 1.30, 6.5) if t > TURUN+1.0 else {}))
         for o in [W.G, *W.G.children_recursive]: o.hide_render = t < TURUN+.05
         for T, r, sg, m, q in ST:
             b = S(2*pi*(t+q)/3.0); k = dict(SANTAI, **LAMBAI(t+q, sg, 1.42, 9+q*.4)); T.pose(mulut=m, mata='sipit' if kedip(t, q) else 'buka', angkat=.035*max(0, S(5.2*(t+q))), condong=(-1.5, 2*b*sg, 0), kepala_rot=(1.2*b-9*(1-u), 0, -r*.25), **k)
-        e = seg(t, 0, 4); K.location = (campur(-5.6, -5.3, e), campur(-23.2, -22.3, e), 3.0)
+        e = seg(t, 0, 4); K.location = (-6.0, campur(-19.4, -18.8, e), 3.2)
     return g
 def bangun_berdiri():
-    muka('emas', heli=True, kabel=False); W = Wisnu((0, -4.0, 0), -10, 1.5); K = kamera((-1.3, -9.4, 2.1), (-1.3, 0, 2.1), 30, .045); lampu_wajah((0, -4, 2.6), (-5.0, -10, 5.0), 260)
+    muka('emas', heli=True, kabel=False, panah=False, nama=False); W = Wisnu((0, -4.0, 0), -4, 1.5); K = kamera((0, -9.2, 2.6), (0, 0, 2.6), 30, -.005); lampu_wajah((0, -4, 2.6), (-4.6, -9.6, 4.4), 420, '#FFB673')
     def g(t):
-        n = S(2*pi*t/3.6); W.pose(**dict(POSE_JAM, mulut='senyum' if t > .6 else 'tenang', mata='sipit' if kedip(t, .9) else 'buka', naik=.5+.2*n, gepeng=1+.004*n, kepala_rot=(-3+.8*n, 0, 7*S(.55*t)))); e = seg(t, 0, 7); K.location = (campur(-1.40, -1.20, e), campur(-9.65, -9.2, e), 2.1)
+        n = S(2*pi*t/3.6); W.pose(**dict(POSE_JAM, mulut='senyum' if t > .6 else 'tenang', mata='sipit' if kedip(t, .9) else 'buka', naik=.5+.2*n, gepeng=1+.004*n, kepala_rot=(-3+.8*n, 0, 7*S(.55*t)))); e = seg(t, 0, 7); K.location = (campur(-.08, .08, e), campur(-9.25, -8.85, e), 2.6)
     return g
 from wisnu import POSE; POSE_JAM = POSE['jam']
 def bingkai(f):
