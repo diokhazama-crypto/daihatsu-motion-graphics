@@ -256,7 +256,8 @@ def kota(s0, s1, kosong=(), terbuka=(), median=True):
             if lapang(s): i % 2 and J.bangku(K, M_(s, L+1.8, pi, .22))
             elif i % 2 == 0: pohon(K, M, R.uniform(.72, .9), i)
             else: J.bangku(K, M_(s, L+1.8, pi, .22)); K.tiang(M_(s+2.2, L+1.6), .4, 1.3, (0, 0, .22), '#2E7D5A', 10, .46)
-            if i % 4 == 1 and not lapang(s+5): orang(K, M_(s+5, L+3.6, R.choice((0, pi)), .22), R.choice(('#E2673F', '#3C78C2', '#F0D28A', '#4E9B6B', '#E9E4D6')), pose=1)
+            # i 29: dari kamera promo p4/p5 kepalanya menempel di atap mobil, jadi ditiadakan
+            if i % 4 == 1 and i != 29 and not lapang(s+5): orang(K, M_(s+5, L+3.6, R.choice((0, pi)), .22), R.choice(('#E2673F', '#3C78C2', '#F0D28A', '#4E9B6B', '#E9E4D6')), pose=1)
             if i % 5 == 2 and not lapang(s+4): [motor(K, M_(s+3+1.5*k, L+4.6, pi/2+.25, .22), ('#C9382F', '#2C6FB0', '#2F3D4D')[k]) for k in range(3)]
         if not kosong_(s, -1):
             if i % 2 and not lapang(s): pohon(K, M_(s+6, -L-1.4, 0, .22), .78, i+50)
