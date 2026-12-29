@@ -7,7 +7,7 @@ bentuk tangan: 'santai' (bawaan), 'kepal', 'buka', 'jempol', 'tunjuk'.
 python wisnu.py <folder> <badan,tegak,samping,belakang,wajah,wajah34,tenang,senyum,tawa,kaget,serius,sedekap,arahan,banding,jempol,poster> [skala] [sampel]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import contextlib, dio, spv, tokoh; from dio import *
-KULIT, HITAM, PUTIH = '#D9A277', '#14100F', '#F8F9FB'
+KULIT, HITAM, PUTIH = '#F2C8A8', '#14100F', '#F8F9FB'
 WISNU = dict(kulit=KULIT, baju=PUTIH, celana='#23262F', sol='#0C0E13', sepatu='#15171C', rambut=HITAM, lengan='pendek', nama='WISNU', uj=.84, lis=PUTIH, jahit='#2B2F39')
 BADAN_ = [(.60, .244, .184), (.635, .266, .196), (.72, .286, .204), (.84, .286, .203), (.98, .288, .201), (1.09, .275, .182), (1.16, .206, .148), (1.215, .124, .116)]
 EKSPRESI = dict(tenang={}, senyum=dict(mulut='senyum', mata='buka', naik=.8), tawa=dict(mulut='tawa', mata='senang', naik=2), kaget=dict(mulut='o', mata='lebar', alis=-.3, naik=2.5), serius=dict(mulut='serius', mata='buka', alis=.12, naik=-1.4))
@@ -91,25 +91,25 @@ GARIS_ = [(0, 37.5), (14, 38), (27, 37.5), (37, 34), (45, 26), (51, 16), (56, 7)
 batas_ = lambda az: kurva(GARIS_, abs((az+180) % 360-180))
 
 def pudar_():
-    """potongan samping tipis: warna kulit menyatu ke hitam lewat warna titik"""
+    """warna rambut lewat warna titik"""
     m = bpy.data.materials.new('pudar_w'); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']; v = t.nodes.new('ShaderNodeVertexColor'); v.layer_name = 'pudar'; t.links.new(v.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .55; b.inputs['Coat Weight'].default_value = .05; return m
 
 def rambut_(s):
-    """pendek rapi: samping tipis memudar, atas lebih panjang disisir ke atas lalu ke samping (kanan layar)"""
+    """pendek rapi: samping tebal hitam penuh tersisir ke belakang, atas lebih panjang disisir ke atas lalu ke samping (kanan layar)"""
     H = s.kpl; hit = mat(HITAM, .42, 0, .10); hit2 = mat('#231B18', .48, 0, .08); R = random.Random(21); N, K = 480, 110; vs, W = [], []; rg = lambda x: 1-(1-abs(S(x)))**2
     def posisi(az, el): a, e = math.radians(az), math.radians(el); return S(a)*Co(e), -Co(a)*Co(e), S(e)
     def atas(az, el): A = abs((az+180) % 360-180); return ss(20, 50, el) if A > 60 else ss(20+(1-ss(38, 60, A))*-60, 50-(1-ss(38, 60, A))*60, el)
     def tebal(az, el, u):
         x, y, z = posisi(az, el); at = atas(az, el); c = x*1.0-y*.50; dp = ss(.45, -.75, y)
-        t = .012+at*(.068+.040*dp*(1-.30*ss(.30, .70, abs(x-.08)))+.010*g1_(x-.22, .30)*dp)
-        return t+ss(.02, .22, u)*(at*(.0090*(rg(c*15+.8*S(y*4+x*2))-1)+.0032*(rg(c*47+S(y*7))-1))+(1-at)*.0016*(rg(math.radians(az*19+30*S(math.radians(el*5))))-1))
+        t = .040+at*(.040+.040*dp*(1-.30*ss(.30, .70, abs(x-.08)))+.010*g1_(x-.22, .30)*dp)
+        return t+ss(.02, .22, u)*(at*(.0090*(rg(c*15+.8*S(y*4+x*2))-1)+.0032*(rg(c*47+S(y*7))-1))+(1-at)*.0060*(rg(math.radians(az*11+55*S(math.radians(el*2.2))))-1))
     tp = lambda az, el, u: tebal(az, el, u)*max(0, 1-u**12)**.55-.003*u**20
     for j in range(K+1):
         u = (j/K)**.85
         for i in range(N): az = -180+360*i/N; e0 = batas_(az); el = 90-(90-e0)*u; vs.append(kepala_(az, el, tp(az, el, u))); W.append((az, el, e0))
     o = mesh(vs, [(j*N+i, j*N+(i+1) % N, (j+1)*N+(i+1) % N, (j+1)*N+i) for j in range(K) for i in range(N)], pudar_(), H, 180, 1e-5); at = o.data.color_attributes.new('pudar', 'FLOAT_COLOR', 'POINT'); c0, c1 = lin(KULIT), lin(HITAM)
     for v in o.data.vertices:
-        c = v.co.normalized(); az, el = math.degrees(math.atan2(c.x, -c.y)), math.degrees(asin(c.z)); A = abs(az); e0 = batas_(az); f = .46+.54*ss(-2, 30, el-e0) if A > 48 else 1; f = f+(1-f)*ss(18, 40, el); f = cl(f+R.uniform(-.05, .05)*(f < .98)); at.data[v.index].color = (*[p+(q-p)*f**.6 for p, q in zip(c0, c1)], 1)
+        c = v.co.normalized(); az, el = math.degrees(math.atan2(c.x, -c.y)), math.degrees(asin(c.z)); A = abs(az); e0 = batas_(az); f = 1; at.data[v.index].color = (*[p+(q-p)*f**.6 for p, q in zip(c0, c1)], 1)
     def lok(Q, w, m, t=.55):
         n = len(Q); G = 8; vv = []
         for i, q in enumerate(Q):
@@ -131,21 +131,20 @@ def rambut_(s):
         if el > batas_(az)+8 and atas(az, el) > .8: alir(az, el, R.uniform(.28, .55), R.uniform(.006, .015), hit if R.random() > .15 else hit2, R.uniform(.004, .012), .55+R.uniform(-.2, .2), R.uniform(-.004, .012))
     for i in range(260):                                                                                      # helai halus
         az = R.uniform(-46, 46); e = batas_(az)+R.uniform(2, 30); alir(az, e, R.uniform(.4, .9), R.uniform(.0022, .0042), hit2 if i % 3 else hit, R.uniform(.010, .020), .55+R.uniform(-.15, .15), R.uniform(0, .010))
-    sp1, sp2 = mat('#5B3D2D', .7), mat('#33231C', .6)
-    for i in range(1500):                                                                                      # rambut samping dan belakang: pendek, rapat, memudar ke bawah
-        az = R.choice((-1, 1))*180*(1-R.random()*.68); e0 = batas_(az); e = e0+4+R.random()**.8*56; q = e-e0
-        if atas(az, e) < .75: alir(az, e, R.uniform(.07, .11)+.0016*q, R.uniform(.0020, .0036), sp1 if q < 9+R.uniform(-3, 3) else sp2 if q < 19+R.uniform(-4, 4) else hit, .0030+.00006*q, 0, .0015)
+    for i in range(800):                                                                                       # rambut samping dan belakang: tebal, tersisir ke belakang lalu turun
+        az = R.choice((-1, 1))*180*(1-R.random()*.70); e0 = batas_(az); e = min(62, e0+7+R.random()**.8*82)
+        if atas(az, e) < .85 or abs(az) > 110: alir(az, e, R.uniform(.20, .38), R.uniform(.0055, .0120), hit if i % 6 else hit2, R.uniform(.004, .010), 0, .001)
 
 # -------------------------------------------------------------------- kepala dan wajah
 def kepala_wisnu(s):
-    H, k = s.kpl, s.k; dl = mat('#B97C55', .7); k.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = 0
+    H, k = s.kpl, s.k; dl = mat('#D09A78', .7); k.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = 0
     for sg in (1, -1):                                                                                         # telinga: daun, lekuk, lingkar luar-dalam, tragus, cuping
         ball(.104, kepala_(sg*91, -5, .006), k, H, 4, (.42, .74, 1.06)); ball(.062, kepala_(sg*86, -3, .032), dl, H, 3, (.30, .58, 1.0)); ball(.040, kepala_(sg*90, -17.5, .020), k, H, 3, (.62, .85, 1.0)); ball(.020, kepala_(sg*82, -6, .036), k, H, 3, (.7, .8, 1.2))
         T = lambda L, r: (lambda P: selang(P, [r*(.55+.45*S(pi*i/(len(P)-1))) for i in range(len(P))], k, H))(catmull([kepala_(sg*b, e, .042+h) for b, e, h in L], 7))
         T(((83, 1, -.012), (87, 9.5, .006), (94, 9.5, .013), (99.5, 1, .011), (99, -8, .007), (95, -17, .003), (89, -21, -.006)), .0135); T(((88, 5, .001), (93, 4, .008), (95, -3, .008), (92, -10, .004), (87, -12.5, -.002)), .0085)
-        tempel(oval(1.7, .8, 16), sg*3.4, -14.9, mat('#8A5236', .8), H, .002, .0005, 2)
+        tempel(oval(1.7, .8, 16), sg*3.4, -14.9, mat('#A5674B', .8), H, .002, .0005, 2)
     # warna kulit: rona pipi, bayangan kumis dan jenggot sangat tipis
-    h = next(o for o in H.children if o.type == 'MESH' and len(o.data.vertices) > 60000); at = h.data.color_attributes.new('rona', 'FLOAT_COLOR', 'POINT'); a, b, c = lin(KULIT), lin('#D9694F'), lin('#5B4338')
+    h = next(o for o in H.children if o.type == 'MESH' and len(o.data.vertices) > 60000); at = h.data.color_attributes.new('rona', 'FLOAT_COLOR', 'POINT'); a, b, c = lin(KULIT), lin('#E8806A'), lin('#7A6156')
     R = random.Random(5)
     for v in h.data.vertices:
         p = v.co.normalized(); A, E = abs(math.degrees(math.atan2(p.x, -p.y))), math.degrees(asin(p.z)); u = .20*math.exp(-((A-38)/10)**2-((E+17)/7.5)**2)+.10*math.exp(-(A/7)**2-((E+11)/5)**2)
@@ -165,12 +164,12 @@ def mata_(s, sg, jenis, lirik, X=20.5, Y=.5):
     bulat(r, redup('#150C09'), .0095); bulat(r*.84, redup('#40240F'), .0108); bulat(r*.46, redup('#0B0605'), .0121)
     if q > .5: bulat(1.25, mat('#FFFFFF', .2, emit=.8), .0136, 1.6, 1.6 if jenis != 'sipit' else .4, 16); bulat(.6, mat('#FFFFFF', .2, emit=.5), .0136, -1.8, -1.3 if jenis != 'sipit' else -.6, 12)
     # kelopak atas berisi, garis lipatan, garis mata, bulu mata
-    kl = mat('#CE9468', .55); cp = lambda x: max(-rx, min(rx, x)); tb = lambda x: (3.0 if jenis != 'lebar' else 1.8)*max(0, 1-(x/(rx*1.10))**4); X_ = [-rx*1.07+2.14*rx*i/24 for i in range(25)]
+    kl = mat('#E9B995', .55); cp = lambda x: max(-rx, min(rx, x)); tb = lambda x: (3.0 if jenis != 'lebar' else 1.8)*max(0, 1-(x/(rx*1.10))**4); X_ = [-rx*1.07+2.14*rx*i/24 for i in range(25)]
     vs = [kepala_(sg*X+x, Y+hi(cp(x))-.3+(tb(x)+.5)*v/6, .001+.0135*S(pi*(.12+.88*v/6))**.6*max(0, 1-(x/(rx*1.09))**6)) for v in range(7) for x in X_]; a.append(mesh(vs, [(j*25+i, j*25+i+1, (j+1)*25+i+1, (j+1)*25+i) for j in range(6) for i in range(24)], kl, H, 180))
-    a.append(garis([(sg*X+x, Y+hi(cp(x))+tb(x)+.7) for x in (-rx*.86, -rx*.4, 0, rx*.4, rx*.86)], .0036, mat('#B57A53', .7), H, .001, .25))
+    a.append(garis([(sg*X+x, Y+hi(cp(x))+tb(x)+.7) for x in (-rx*.86, -rx*.4, 0, rx*.4, rx*.86)], .0036, mat('#CB936F', .7), H, .001, .25))
     a.append(garis([(sg*X+x, Y+hi(cp(x))+.1) for x in (-rx, -rx*.7, -rx*.3, rx*.15, rx*.6, rx*.9, rx)], .0088, hit, H, .010, .5)); a.append(garis([(sg*X+x, Y+lw(x)-.1) for x in (-rx*.85, -rx*.3, rx*.3, rx*.85)], .0034, mat('#7E4A33', .6), H, .006, .3))
     for i in range(5): x = rx*(.50+.115*i); a.append(garis([(sg*(X+x), Y+hi(sg*min(x, rx))+.2), (sg*(X+x+.7), Y+hi(sg*min(x, rx))+.5), (sg*(X+x+1.3), Y+hi(sg*min(x, rx))+.9)], .0024, hit, H, .011, .25))
-    if jenis != 'lebar': a.append(garis([(sg*X+x, Y+lw(x)-2.7+(.10*x*x/rx)) for x in (-rx*.7, -rx*.25, rx*.25, rx*.7)], .0036, mat('#BC8259', .7), H, -.0010, .2))
+    if jenis != 'lebar': a.append(garis([(sg*X+x, Y+lw(x)-2.7+(.10*x*x/rx)) for x in (-rx*.7, -rx*.25, rx*.25, rx*.7)], .0036, mat('#D9A483', .7), H, -.0010, .2))
 
 def alis_(s, sg, y, miring, X=21):
     """alis hitam lurus cukup tebal, berhelai"""
@@ -190,9 +189,9 @@ def redup(col):
     """bahan mata tanpa pantulan lampu, supaya iris tidak tampak keruh; kilau mata digambar sendiri"""
     m = mat(col, .6); m.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0; return m
 
-BIBIR = '#B86E57'
+BIBIR = '#CC8470'
 def lesung(s, Y, x=19.5):
-    for sg in (1, -1): s.sementara.append(garis([(sg*(x-.6), Y+7), (sg*(x+.9), Y+4.6), (sg*(x+.3), Y+2.0)], .0046, mat('#B97C55', .7), s.kpl, -.001, .15))
+    for sg in (1, -1): s.sementara.append(garis([(sg*(x-.6), Y+7), (sg*(x+.9), Y+4.6), (sg*(x+.3), Y+2.0)], .0046, mat('#D09A78', .7), s.kpl, -.001, .15))
 def tenang_(s, Y):
     """senyum tipis tenang, mulut tertutup"""
     a, H = s.sementara, s.kpl; m = mat(BIBIR, .5, 0, .05); a.append(tempel([(-10.5, 1.7), (-5.5, 1.5), (-2, 2.3), (0, 1.8), (2, 2.3), (5.5, 1.5), (10.5, 1.7), (5, -.6), (0, -1.0), (-5, -.6)][::-1], 0, Y, m, H, .001, .006, 5))
@@ -265,7 +264,7 @@ class Wisnu(Tokoh):
     def tangan(s, p, d, up, bentuk, sg):
         """jari beruas dengan kuku; telapak menghadap ke arah yang benar untuk tangan kiri dan kanan. Sumbu lokal: X lengan, Y jempol, Z*f telapak"""
         d = Vector(d).normalized(); up = Vector(up); up = (up-d*up.dot(d)).normalized(); n = d.cross(up); f = 1 if sg > 0 else -1
-        E = empty(parent=s.badan); E.matrix_local = Matrix.Translation(p) @ Matrix((d, up, n)).transposed().to_4x4(); a = s.sementara; a.append(E); k = s.k; add = a.append; kk = mat('#EDC3A3', .3, 0, .4)
+        E = empty(parent=s.badan); E.matrix_local = Matrix.Translation(p) @ Matrix((d, up, n)).transposed().to_4x4(); a = s.sementara; a.append(E); k = s.k; add = a.append; kk = mat('#F8DCC8', .3, 0, .4)
         def ruas(P, r0, r1, kuku=True):
             """jari dari titik-titik sendi (x, y, ke telapak)"""
             P = [Vector((x, y, z*f)) for x, y, z in P]; C = catmull(P, 6); u = (C[-1]-C[-2]).normalized(); m = len(C); Q = C+[C[-1]+u*r1*S(pi/2*i/6) for i in range(1, 7)]; add(selang(Q, [r0+(r1-r0)*i/(m-1) for i in range(m)]+[max(.0008, r1*Co(pi/2*i/6)) for i in range(1, 7)], k, E, 6)); return u, C[-1]
