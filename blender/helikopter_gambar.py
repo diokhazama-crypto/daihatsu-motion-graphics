@@ -11,7 +11,7 @@ def set_(suas='siang'):
     bpy.ops.wm.open_mainfile(filepath=f); lib._m.clear(); return Helikopter()
 def draf(): H = set_(); H.letak((0, 0, 0), -52); H.lampu(0, 1, 0); kamera((2.5, -21.5, 6.2), (-.25, 0, 4.0), 38)
 def terbang():
-    H = set_(); H.letak((0, -2, 13.5), -57, -7, 5); H.baling(.13, 1); H.lampu(0, 1, .0); from muhajir import Muhajir; M = Muhajir(); H.duduk(M, 'bos_ka', kepala_rot=(4, 0, -30)); print(H.periksa(M, True)); kamera((2.5, -27.5, 4.4), (.25, -2, 12.9), 42)
+    H = set_(); H.letak((0, -2, 13.5), -57, -7, 5); H.baling(.13, 1); H.lampu(0, 1, .0); from muhajir import Muhajir; M = Muhajir(); H.duduk(M, 'bos_ka', kepala_rot=(4, 0, -30)); print(H.periksa(M, True)); kamera((2.4, -29.5, 4.2), (-.1, -2, 12.7), 42)
 def samping(): H = set_(); H.letak((-.2, 0, 0), 0); H.pintu(1, 'kanan'); H.lampu(0); kamera((-.95, -27.5, 2.7), (-.95, 0, 4.5), 34)
 def jendela():
     from wisnu import Wisnu, EKSPRESI
