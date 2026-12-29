@@ -1,10 +1,10 @@
 """Dealer Astra Daihatsu Makassar (Jl. Sultan Alauddin) versi Seri Sales: gedung, showroom berisi, halaman, tiang papan nama, jalan.
 
     from dealer_makassar import *
-    D = muka(suasana='siang')                       # 'siang' | 'sore' (senja, lampu mulai menyala) | 'malam'
+    D = muka(suasana='siang')                       # 'siang' | 'emas' (senja keemasan) | 'sore' (senja, lampu menyala) | 'malam'
     kamera(*KAM['muka']); gambar('hasil.png', 1080, 1920, 48)
 
-muka(suasana='siang', mobil=True, kabel=True, kota=True, heli=False)
+muka(suasana='siang', mobil=True, kabel=True, kota=True, heli=False, panah=True)      # panah=False: tanpa lingkaran merah di lantai
     mobil=False  halaman tanpa mobil dan motor (mobil pajangan di dalam showroom tetap ada)
     kabel=False  tanpa kabel listrik, tiang listrik tetap ada; WAJIB untuk adegan helikopter
     kota=False   tanpa rumah-rumah di kejauhan (lebih ringan, cukup untuk kamera setinggi orang)
@@ -387,8 +387,8 @@ def panah_lantai(loc, rot, teks):
     """lingkaran merah berpanah putih di paving"""
     G = empty(loc, rot); m = B_('cat_lantai', RED, .6); m.warna(m.mix(RED, m.ramp(m.noise(5, 6, .75), (.34, .55), (.46, 1.0)))); w = mat('#F1F1EE', .65); r = 2.3; mesh([(r*Co(2*pi*i/72), r*S(2*pi*i/72), .006) for i in range(72)], [tuple(range(72))], m.m, G)
     v, f = ring(r-.20, r-.08, 0, 72); mesh([(x, z, .009) for x, y, z in v], f, w, G); mesh([(-.26, -1.35, .010), (.26, -1.35, .010), (.26, .35, .010), (.85, .35, .010), (0, 1.55, .010), (-.85, .35, .010), (-.26, .35, .010)], [tuple(range(7))], w, G); return G
-def halaman():
-    T = Tumpuk(); b = bahan('beton'); w = mat('#E9E9E5', .7); bidang(-26.3, 34.2, -25.1, 17.45, 0, bahan('paving')); [bidang(a, c, d, e, -.01, b) for a, c in ((-60, -6.3), (6.3, 70)) for d, e in ((-28.75, -27.2), (-25.85, -25.0))]; panah_lantai((-2.8, -15.2, 0), 0, 'IN'); panah_lantai((2.8, -15.2, 0), 180, 'OUT')
+def halaman(panah=True):
+    T = Tumpuk(); b = bahan('beton'); w = mat('#E9E9E5', .7); bidang(-26.3, 34.2, -25.1, 17.45, 0, bahan('paving')); [bidang(a, c, d, e, -.01, b) for a, c in ((-60, -6.3), (6.3, 70)) for d, e in ((-28.75, -27.2), (-25.85, -25.0))]; panah and (panah_lantai((-2.8, -15.2, 0), 0, 'IN'), panah_lantai((2.8, -15.2, 0), 180, 'OUT'))
     # garis parkir: depan gedung kiri dan kanan, sisi kanan halaman
     for i in range(5): T.kotak(-17.2+2.95*i-.05, -17.2+2.95*i+.05, 4.6, 10.6, .004, .009, w, 0)
     for i in range(3): T.kotak(6.4+2.95*i-.05, 6.4+2.95*i+.05, 4.6, 10.6, .004, .009, w, 0)
@@ -511,18 +511,19 @@ def listrik(kabel=True):
 def langit(suasana):
     s = bpy.context.scene; w = bpy.data.worlds.new('langit'); s.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); N = lambda x, **k: (lambda o: ([setattr(o, a, v) for a, v in k.items()], o)[1])(t.nodes.new('ShaderNode'+x)); L = t.links.new
     tc = N('TexCoord'); sx = N('SeparateXYZ'); L(tc.outputs['Generated'], sx.inputs[0]); r = N('ValToRGB'); L(sx.outputs[2], r.inputs[0]); e = r.color_ramp
-    E = dict(siang=((0, '#B9DCF5'), (.10, '#8CC6F1'), (.35, '#58A6E6'), (.9, '#2E7ACC')), sore=((0, '#FFB574'), (.06, '#F39A7C'), (.17, '#9C86B4'), (.36, '#4A6DB2'), (.9, '#1C3A80')), malam=((0, '#33456E'), (.10, '#1E2F5A'), (.35, '#101C40'), (.9, '#070D22')))[suasana]
+    E = dict(siang=((0, '#B9DCF5'), (.10, '#8CC6F1'), (.35, '#58A6E6'), (.9, '#2E7ACC')), sore=((0, '#FFB574'), (.06, '#F39A7C'), (.17, '#9C86B4'), (.36, '#4A6DB2'), (.9, '#1C3A80')), emas=((0, '#FFD08A'), (.05, '#FFB46C'), (.15, '#E8A08C'), (.30, '#8E93BE'), (.55, '#4A74B8'), (.9, '#2A509A')), malam=((0, '#33456E'), (.10, '#1E2F5A'), (.35, '#101C40'), (.9, '#070D22')))[suasana]
     for i, (p, c) in enumerate(E): x = e.elements[i] if i < 2 else e.elements.new(p); x.position = p; x.color = (*lin(c), 1)
     # awan tipis bersih, tidak menutupi langit
     d = N('VectorMath', operation='DIVIDE'); cb = N('CombineXYZ'); ad = N('Math', operation='ADD'); ad.inputs[1].default_value = .16; L(sx.outputs[2], ad.inputs[0]); [L(ad.outputs[0], cb.inputs[i]) for i in range(3)]; L(tc.outputs['Generated'], d.inputs[0]); L(cb.outputs[0], d.inputs[1]); mp = N('Mapping'); mp.inputs['Location'].default_value = (3.1, .6, 0); mp.inputs['Scale'].default_value = (.62, 1.0, 1.5); L(d.outputs[0], mp.inputs[0]); n = N('TexNoise'); n.inputs['Scale'].default_value = 1.15; n.inputs['Detail'].default_value = 9; n.inputs['Roughness'].default_value = .52; n.inputs['Distortion'].default_value = .12; L(mp.outputs[0], n.inputs['Vector'])
-    f = N('ValToRGB'); L(n.outputs[0], f.inputs[0]); f.color_ramp.elements[0].position = .555; f.color_ramp.elements[0].color = (0, 0, 0, 1); f.color_ramp.elements[1].position = .70; q = dict(siang=.92, sore=.55, malam=.25)[suasana]; f.color_ramp.elements[1].color = (q, q, q, 1); m = N('MixRGB'); L(f.outputs[0], m.inputs[0]); L(r.outputs[0], m.inputs[1]); m.inputs[2].default_value = (*lin(dict(siang='#FFFFFF', sore='#FFB294', malam='#3A4A74')[suasana]), 1)
-    lp, b1, b2, mx, ou = N('LightPath'), N('Background'), N('Background'), N('MixShader'), N('OutputWorld'); k = dict(siang=(.98, .95), sore=(.95, 1.05), malam=(1.0, 1.0))[suasana]; L(m.outputs[0], b1.inputs[0]); b1.inputs[1].default_value = k[0]
-    hs = N('HueSaturation'); hs.inputs['Saturation'].default_value = .30; L(m.outputs[0], hs.inputs['Color']); L(hs.outputs[0], b2.inputs[0]); b2.inputs[1].default_value = k[1]                     # cahaya isi dibuat lebih netral supaya putih tetap putih
+    f = N('ValToRGB'); L(n.outputs[0], f.inputs[0]); f.color_ramp.elements[0].position = .555; f.color_ramp.elements[0].color = (0, 0, 0, 1); f.color_ramp.elements[1].position = .70; q = dict(siang=.92, sore=.55, emas=.75, malam=.25)[suasana]; f.color_ramp.elements[1].color = (q, q, q, 1); m = N('MixRGB'); L(f.outputs[0], m.inputs[0]); L(r.outputs[0], m.inputs[1]); m.inputs[2].default_value = (*lin(dict(siang='#FFFFFF', sore='#FFB294', emas='#FFC792', malam='#3A4A74')[suasana]), 1)
+    lp, b1, b2, mx, ou = N('LightPath'), N('Background'), N('Background'), N('MixShader'), N('OutputWorld'); k = dict(siang=(.98, .95), emas=(1.0, .62), sore=(.95, 1.05), malam=(1.0, 1.0))[suasana]; L(m.outputs[0], b1.inputs[0]); b1.inputs[1].default_value = k[0]
+    hs = N('HueSaturation'); hs.inputs['Saturation'].default_value = .30; L(m.outputs[0], hs.inputs['Color']); L(hs.outputs[0], b2.inputs[0]); b2.inputs[1].default_value = k[1]; suasana == 'emas' and (t.links.remove(b2.inputs[0].links[0]), setattr(b2.inputs[0], 'default_value', (*lin('#8FB0F0'), 1)))                     # cahaya isi dibuat lebih netral supaya putih tetap putih
     mxr = N('Math', operation='MAXIMUM'); L(lp.outputs['Is Camera Ray'], mxr.inputs[0]); L(lp.outputs['Is Glossy Ray'], mxr.inputs[1]); L(mxr.outputs[0], mx.inputs[0]); L(b2.outputs[0], mx.inputs[1]); L(b1.outputs[0], mx.inputs[2]); L(mx.outputs[0], ou.inputs[0])
 def cahaya_dealer(suasana):
     langit(suasana); M = MALAM[0]
     def mentari(e, col, arah, sudut=.6): l = bpy.data.lights.new('mentari', 'SUN'); l.energy = e; l.color = lin(col); l.angle = rad(sudut); o = bpy.data.objects.new('mentari', l); bpy.context.scene.collection.objects.link(o); o.rotation_euler = Vector(arah).to_track_quat('-Z', 'Y').to_euler()
     if suasana == 'siang': mentari(4.1, '#FFF3E2', (.62, .80, -.95))
+    elif suasana == 'emas': mentari(5.0, '#FFBC7C', (.64, .68, -.42), .9)          # senja keemasan: matahari rendah dari kiri depan, bayangan dingin
     elif suasana == 'sore': mentari(.55, '#FFA06A', (.9, .35, -.28), 3)
     else: mentari(.10, '#9DB6F0', (.5, .8, -1), 2)
     def persegi(loc, sx, sy, e, col='#FFF3E0', ke=None):
@@ -533,21 +534,21 @@ def cahaya_dealer(suasana):
     if K:
         persegi((0, Y0-1.9, 4.42), 9.6, 3, 420, '#FFEBCB'); persegi((24, 13.3, 4.55), 13, 6, 420, '#FFEBCB')
         for x, y in LAMPU:
-            for sg in (-1, 1): persegi((x+sg*1.75, y, 10.1), .7, .3, 1500 if suasana == 'malam' else 1200, '#FFE3B4')
+            for sg in (-1, 1): persegi((x+sg*1.75, y, 10.1), .7, .3, 1500 if suasana == 'malam' else 350 if suasana == 'emas' else 1200, '#FFE3B4')
         for x in (-12.5, -6.5, 5, 11): persegi((x, Y0-3.4, 8.6), 1.2, .4, 90, '#FFF4E4', (x*1.0, Y0-.4, 10.6))            # sorot ke panel atas
         persegi((5.3, -11.5, .6), 1.5, 1.0, 700, '#FFF4E4', (5.3, -7.4, 14)); [persegi((x, -37, 12), 1.4, .6, 1800, '#FFD9A0') for x in (-22, 14)]
-    v = bpy.context.scene.view_settings; bpy.context.scene.display_settings.display_device = 'sRGB'; v.view_transform = 'Khronos PBR Neutral'; v.look = 'None'; v.exposure = dict(siang=0.0, sore=.35, malam=.5)[suasana]; v.use_curve_mapping = True; c = v.curve_mapping.curves[3]          # lengkung film: hitam pekat, detail bayangan tetap ada
+    v = bpy.context.scene.view_settings; bpy.context.scene.display_settings.display_device = 'sRGB'; v.view_transform = 'Khronos PBR Neutral'; v.look = 'None'; v.exposure = dict(siang=0.0, emas=-.05, sore=.35, malam=.5)[suasana]; v.use_curve_mapping = True; c = v.curve_mapping.curves[3]          # lengkung film: hitam pekat, detail bayangan tetap ada
     for x, y in ((.10, .075), (.30, .285), (.72, .775)): c.points.new(x, y)
     v.curve_mapping.update()
 LAMPU = ((-19.0, -12), (-19.0, 2.5), (15.8, -12), (23.6, 4.0))
 
 # ------------------------------------------------------------------ rakitan
 PARKIR = [('sigra_abu', -15.7, 7.4, 90), ('ayla_merah', -12.75, 7.5, 90), ('sigra_putih', -6.85, 7.4, -90), ('van_putih', 28.7, -17.4, 180), ('sigra_putih', 28.7, -11.0, 180), ('sigra_abu', 28.7, -7.8, 0), ('ayla_merah', 10.8, 7.5, 90)]
-def muka(suasana='siang', mobil=True, kabel=True, kota=True, heli=False):
-    reset(); _BH.clear(); MALAM[0] = dict(siang=0, sore=.8, malam=1)[suasana]; kabel = kabel and not heli
+def muka(suasana='siang', mobil=True, kabel=True, kota=True, heli=False, panah=True):
+    reset(); _BH.clear(); MALAM[0] = dict(siang=0, emas=.55, sore=.8, malam=1)[suasana]; kabel = kabel and not heli
     for n in WARNA_MOBIL: siapkan_mobil(n)
     for n, f in (('cemara', _cemara), ('pohon0', _pohon(2)), ('pohon1', _pohon(5)), ('semak', _semak), ('rumput', _rumput), ('ac_luar', _ac_luar), ('motor', _motor), ('bajaj', _bajaj)): contoh(n, f); padat(n) if n in ('ac_luar', 'motor', 'bajaj') else None
-    gedung(); isi_showroom(); sayap(); O = halaman(); papan_promo((17.0, 6.6, 0), 0); tiang_nama(); papan_petunjuk(); [lampu_tiang((x, y, 0), 90 if x < 0 else 90) for x, y in LAMPU]; lingkungan(kota); listrik(kabel); M = []
+    gedung(); isi_showroom(); sayap(); O = halaman(panah); papan_promo((17.0, 6.6, 0), 0); tiang_nama(); papan_petunjuk(); [lampu_tiang((x, y, 0), 90 if x < 0 else 90) for x, y in LAMPU]; lingkungan(kota); listrik(kabel); M = []
     if mobil:
         for n, x, y, r in PARKIR:
             if heli and math.dist((x, y), TITIK['heli'][:2]) < 10.5: continue
