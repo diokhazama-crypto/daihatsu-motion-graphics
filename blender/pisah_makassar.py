@@ -17,6 +17,10 @@ def kedip(t, fase=0): return (t+fase) % 2.9 < .11
 
 def lampu_wajah(ke, dari, e=420, col='#FFC58C', uk=3): o = lampu_area(dari, uk, e, col, ke); o.visible_glossy = False; o.visible_camera = False; return o
 
+def turun_(T, u, A, dz, maju, arah, tunduk, **wj):
+    """PG.turun, tetapi mendarat persis pada tapak awal PG.jalan supaya telapak tidak bergeser saat berganti gerak"""
+    A = Vector(A); sk = T.G.scale[0]; f, x = PG.hadap(arah); B = A+f*maju-Vector((0, 0, dz)); M = A+f*maju*.5-Vector((0, 0, dz*.7)); tp = lambda P, g, lb, s: (P+x*sk*lb*(1 if g else -1), arah+(s if g else -s)); lb = .15*PG.lebar_(T)
+    k = PG.tegak(T); g = S(pi*u); q = tunduk*(1-PG.hal(u)); k['condong'] = tuple(Vector(k['condong'])+Vector((3*g+q, 0, 0))); PG.kaki_(k, PG.melangkah(T, [tp(A, 0, .125, 9), tp(A, 1, .125, 9), tp(B, 0, lb, 14), tp(B, 1, lb, 14)], [(A, arah), (M, arah), (B, arah)], 2*PG.laju(u, .3), .045), .30); return PG.akhir_(T, k, u*1.6, wj)
 def bangun_tiba():
     """0-0,8 kaki turun ke tanah; 0,8-2,8 dua langkah serong ke kamera; 1,3-2,7 memandang dealer; lalu menoleh ke kamera dan tersenyum"""
     muka('emas', heli=True, kabel=False, panah=False, nama=False); H = Helikopter(); H.letak((*HELI, 0), ARAH); H.pintu(1, 'kanan'); W = Wisnu((0, 0, 0), ARAH, 1.5)
@@ -25,7 +29,7 @@ def bangun_tiba():
     def g(t):
         H.baling(0, .5, sudut=66-22*(1-t/4.2)**2); H.lampu(t); lihat = seg(t, 1.2, .7)*(1-seg(t, 2.35, .75)); kam = seg(t, 2.35, .75)
         k = dict(mulut='senyum', naik=.8+.5*kam, kepala_rot=(-3-6*lihat, 0, -22*lihat+24*kam+1.5*S(1.3*t)*kam))
-        if t < .8: PG.turun(W, (t+.8)/1.6, tuple(P0), .52, .62, ARAH, (12, 0), **k)
+        if t < .8: turun_(W, (t+.8)/1.6, P0, .52, .62, ARAH, 12, **k)
         elif t < .8+L: PG.jalan(W, tuple(P1), tuple(P2), (t-.8)/L, **k)
         else: W.G.location = P2; W.G.rotation_euler = (0, 0, a); PG.idle(W, t-.8-L, **k)
         K.location = (-6.0, campur(-18.2, -17.65, seg(t, 0, 4)), 3.2)
