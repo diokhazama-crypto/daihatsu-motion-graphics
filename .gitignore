@@ -11,3 +11,5 @@ assets/
 frames*/raw*.png
 __pycache__/
 .venv/
+
+blender/tex_imbon/raw_*.png
