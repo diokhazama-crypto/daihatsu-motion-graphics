@@ -128,7 +128,7 @@ def salaman(M, W, t):
         R = Bm.inverted().to_3x3(); A = Bm @ V((.205, 0, 1.095)); h = Aw-A; h.z = 0; h.normalize(); lu = Bw.to_3x3() @ V((-1, 0, 0)); lu.normalize(); n = (z*.86+lu*.42-h*.12).normalized(); d = (h-n*h.dot(n)).normalized(); tepuk = sum(S(pi*cl01((t-x)/.52)) for x in (4.05, 4.70, 5.35)) if t < 6 else 0
         c = Aw+lu*sk*.030+n*sk*(.0912+.0475+.040*tepuk+.045*(1-bahu))+lu*sk*.10*S(pi*bahu); w = Bm.inverted() @ (c-d*sk*.055); r = V(km['ka']); m = V((.46, -.13, 1.21)); u = bahu; p = r*(1-u)**2+(m*2-(r+w)/2)*2*u*(1-u)+w*u*u; e = hal(u*1.1); jp = R @ (-(d.cross(n))); jp = jp if (R @ d).cross(jp).dot(R @ -n) > 0 else -jp
         km.update(ka=tuple(p), siku_ka=tuple(V(km['siku_ka']).lerp(V((.8, .1, -.8)), u)), jempol_ka=tuple(V(km['jempol_ka']).lerp(jp, e))); km['bentuk_ka'] = dict(jari=campur_(SANTAI_, BAHU_, e), d=tuple(V((0, -.2, -1)).lerp(R @ d, e).normalized()), jempol=km['jempol_ka'])
-    pasang(M, km, KEDIP(t, .5, 3.1, 6.05)); pasang(W, kw, KEDIP(t, .9, 4.4, 7.4))
+    pasang(M, km, KEDIP(t, .5, 3.1, 6.05)); pasang(W, kw, KEDIP(t, .7, 4.4, 7.4))
 
 # ------------------------------------------------------------ langkah: telapak yang menapak diam di dunia
 def kedip_(t, p=0): n = math.floor((t+p)/3.3); return KEDIP(t, *[3.3*i-p+1.2+1.1*S(i*12.9+p*7) for i in (n-1, n, n+1)])
