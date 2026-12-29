@@ -9,7 +9,7 @@ F = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'blender', 'f
 # folder, awalan nama, awal, akhir, gaya warna (None = sudah diwarnai di adegannya)
 ADEGAN = [('bpp', '', 0, 269, None), ('peta', '1_', 270, 509, 'siang'), ('heli', '', 510, 629, None), ('salaman', '', 630, 899, None), ('heli', '', 900, 1079, None), ('peta', '2a_', 1080, 1229, 'senja'), ('peta', '2b_', 1230, 1379, 'senja'), ('mks', '', 1380, 1499, None), ('tutup', '', 1500, 1709, None), ('hitam', '', 1710, 1799, None)]
 LARUT = {270: 14, 510: 14, 630: 12, 900: 14, 1080: 14, 1230: 18, 1380: 14, 1500: 18, 1710: 30}      # panjang larut, berpusat di batas adegan
-POTONG = {120: 12, 212: 12}      # potongan di dalam satu adegan, dihaluskan dengan menahan gambar terakhir dan pertama
+POTONG = {120: 12, 222: 12}      # potongan di dalam satu adegan, dihaluskan dengan menahan gambar terakhir dan pertama
 TEKS = [(.7, 3.9, 'Hari ini, dua pemimpin\nberpamitan.', 66, 330), (10.6, 16.4, 'Balikpapan  >  Pontianak', 58, 1500), (17.6, 20.6, 'PONTIANAK', 58, 330),
         (32.7, 35.9, 'Bukan akhir.\nHanya tugas baru.', 70, 330), (37.0, 45.4, 'Pontianak  >  Makassar', 58, 1500), (46.4, 49.6, 'MAKASSAR', 58, 330), (50.8, 56.3, 'Selamat bertugas, Pak Muhajir.', 56, 112), (51.6, 56.3, 'Selamat bertugas, Pak Wisnu.', 56, 1040), (57.4, 59.7, 'Terima kasih, Pak.', 78, 960)]
 hal = lambda u: (lambda v: v*v*(3-2*v))(max(0, min(1, u)))
@@ -26,6 +26,7 @@ def ambil(K, i, f):
     d, aw, a, z, g = ADEGAN[i]
     if d == 'hitam': return np.zeros((H, W, 3), 'f4')
     if d == 'tutup':
+        f = max(1500, min(1709, f))
         A = [cari(K, q, '', f) for q in ('atas', 'mks')]; o = np.zeros((H, W, 3), 'f4')
         for j, p in enumerate(A):
             if p: o[j*960:(j+1)*960] = np.asarray(besar(p, W, 960))
