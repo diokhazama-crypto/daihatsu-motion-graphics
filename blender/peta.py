@@ -175,7 +175,7 @@ class Peta:
         for r, o in [*s.garis.items(), *s.pendar.items()]: o.data.bevel_factor_end = max(.0001, u if r == rute else (1 if r < rute else .0001)); o.hide_render = r > rute or (r == rute and u <= 0)
         p, q = s.titik(rute, u), s.titik(rute, min(1, u+.01) if u < .99 else 1); d = q-p if u < .99 else p-s.titik(rute, .985); s.heli.location = p+Vector((0, 0, .30)); s.heli.scale = [skala]*3; s.heli.rotation_euler = (0, .13, math.atan2(d.y, d.x)); s.H.baling(0, .5, sudut=t*30*29); s.H.lampu(t, kabin=0)
         depan = [s.titik(rute, i/60).xy for i in range(61)]
-        for o, k, a in s.mun: i = min(range(61), key=lambda i: (depan[i]-a).length); v = max(0, min(1, (u-(i/60-.20))/.075)) if (depan[i]-a).length < 6 and u > 0 else 1; w = v-1; o.scale = [max(.001, k*(1+2.7*w**3+1.7*w*w))]*3; [setattr(c, 'hide_render', v <= 0) for c in o.children]
+        for o, k, a in s.mun: i = min(range(61), key=lambda i: (depan[i]-a).length); v = max(0, min(1, (u-(i/60-.20))/.075)) if (depan[i]-a).length < 6 else 1; w = v-1; o.scale = [max(.001, k*(1+2.7*w**3+1.7*w*w))]*3; [setattr(c, 'hide_render', v <= 0) for c in o.children]
         h = s.heli.rotation_euler[2]; M = Matrix.Rotation(h, 3, 'Z')
         for e, W2, a, b, c, i in s.eng: e.location = s.heli.location+M@Vector((a+.12*math.sin(t*.9+i), b*(1 if rute == 1 else -1), c-.25+.07*math.sin(t*1.7+i*2))); e.rotation_euler = (0, 0, h); e.scale = [1.15]*3; [setattr(q, 'rotation_euler', (g2*(.10+.62*math.sin(t*8.5+i*1.7)), 0, 0)) for q, g2 in W2]; [setattr(o, 'hide_render', not .05 < u < .93) for o in e.children_recursive]
         s.omb.inputs['W'].default_value = t*.22
