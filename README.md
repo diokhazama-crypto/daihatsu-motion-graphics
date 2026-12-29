@@ -9,6 +9,15 @@ Potongan, zoom, flash dan teks semuanya dikunci ke ketukan lagu.
 |----|-----|--------|
 | `GranMaxPromo` | v1-v2: jedag jedug TikTok, sinkron lagu MP3 | 60 detik |
 | `GranMaxIklan` | v3: iklan profesional, pakai lagu MP3 yang sama, potongan tiap bar | 60 detik |
+| `RockyPromo` | Rocky 1.0 R Turbo: sapuan cahaya, judul di belakang mobil, siluet putih, kartu info (60 fps) | 20 detik |
+
+Render Rocky (urutan shot di `src/rocky.json`, teks di `src/RockyPromo.tsx`):
+
+```bash
+# model: https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx
+python3 scripts/prep_rocky.py <video-mentah.mp4> <isnet-general-use.onnx>
+npx remotion render RockyPromo out/rocky_20s.mp4 --crf=18
+```
 
 Render versi 3:
 
