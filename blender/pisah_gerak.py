@@ -2,6 +2,12 @@
   from pisah_gerak import *
   (pm, rm), (pw, rw) = posisi_salaman((0, 0, 0), arah=0);  M = Muhajir(pm, rm, 1.5);  W = Wisnu(pw, rw, 1.5)
   salaman(M, W, t)                         # 9 detik: ulur, genggam, goyang 2x, tepuk bahu 3x, tahan, lepas
+  jalan(T, (0, 0, 0), (3, 0, 0), u)        # lama yang wajar: lama_jalan(dari, ke) detik; tokoh otomatis menghadap arah jalan
+  putar(T, (3, 0, 0), 90, 0, u)            # berbalik di tempat sambil melangkah kecil (rot awal -> rot akhir, derajat)
+  naik(T, u, dari=(0, 0, 0), tinggi=.52, maju=.62, arah=0, tunduk=0);  turun(T, u, dari=(0, 0, .52), tinggi=.52, maju=.62, arah=0)      # satu pijakan, satuan dunia, sekitar 1,6 detik; tunduk = derajat membungkuk di pintu, angka tetap atau (awal, akhir)
+  lambai(T, t, tangan='ki', lama=None)     # juga untuk staf (Iqbal, Ilham, Haris, Aron, ...); lama = detik saat tangan sudah turun lagi
+  duduk(T, t, u=1);  idle(T, t, p=0)       # u 0 berdiri di depan kursi .. 1 duduk; T.G = titik lantai di bawah pinggul saat duduk. p = fase, beda tiap tokoh
+Semua menerima kata kunci pose tambahan (mulut=, lirik=, kepala_rot=, ...). Arah: rot 0 = menghadap -Y, 90 = +X.
 Tiap fungsi mengatur pose satu frame. render.use_persistent_data harus False."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dio, tokoh, wisnu, muhajir; from dio import *
@@ -77,6 +83,7 @@ def pasang(T, k, kelopak=1):
     """T.pose dengan lengan yang memanjang halus bila sasaran jauh, tangan bentuk sendiri, dan kedip"""
     if 'tangan' not in T.__dict__: T.tangan = lambda *a: tangan_(T, *a)
     L = T.sementara; D = {o.data for o in L if o.data}; bpy.data.batch_remove(L); bpy.data.batch_remove([d for d in D if d.users == 0]); T.sementara = []
+    if type(T).__name__ == 'Haris': k.setdefault('brosur', False)                  # tangan bebas
     asli = tokoh.sendi
     def sendi_(a, b, l1, l2, n): r = max(1, (V(b)-V(a)).length/.525) if l1 == .27 else 1; return asli(a, b, l1*r, l2*r, n)
     tokoh.sendi = muhajir.sendi = sendi_; dio.KELOPAK[0] = kelopak
@@ -110,6 +117,68 @@ def salaman(M, W, t):
         c = Aw+lu*sk*.030+n*sk*(.0912+.0475+.040*tepuk+.045*(1-bahu))+lu*sk*.10*S(pi*bahu); w = Bm.inverted() @ (c-d*sk*.055); r = V(km['ka']); m = V((.46, -.13, 1.21)); u = bahu; p = r*(1-u)**2+(m*2-(r+w)/2)*2*u*(1-u)+w*u*u; e = hal(u*1.1); jp = R @ (-(d.cross(n))); jp = jp if (R @ d).cross(jp).dot(R @ -n) > 0 else -jp
         km.update(ka=tuple(p), siku_ka=tuple(V(km['siku_ka']).lerp(V((.8, .1, -.8)), u)), jempol_ka=tuple(V(km['jempol_ka']).lerp(jp, e))); km['bentuk_ka'] = dict(jari=campur_(SANTAI_, BAHU_, e), d=tuple(V((0, -.2, -1)).lerp(R @ d, e).normalized()), jempol=km['jempol_ka'])
     pasang(M, km, KEDIP(t, .5, 3.1, 6.05)); pasang(W, kw, KEDIP(t, .9, 4.4, 7.4))
+
+# ------------------------------------------------------------ langkah: telapak yang menapak diam di dunia
+def kedip_(t, p=0): n = math.floor((t+p)/3.3); return KEDIP(t, *[3.3*i-p+1.2+1.1*S(i*12.9+p*7) for i in (n-1, n, n+1)])
+def hadap(yaw): a = math.radians(yaw); return V((S(a), -Co(a), 0)), V((Co(a), S(a), 0))                     # depan, kanan layar (+X tokoh)
+def melangkah(T, tapak, badan, f, angkat=.055, mode='datar'):
+    """tapak[i] = (titik dunia, yaw): 0 dan 1 = posisi awal kaki ki dan ka, berikutnya bergantian ki, ka, ...; badan[i] = (titik, yaw) saat langkah ke-i mulai. f = kemajuan 0..banyak langkah"""
+    n = len(tapak)-2; f = max(0, min(n-1e-6, f)); i = int(f); w = f-i; sk = T.G.scale[0]; B = [badan[max(0, min(n, j))] for j in range(i-1, i+3)]
+    cr = lambda a, b, c, d: b+((c-a)*w+(2*a-5*b+4*c-d)*w*w+(3*b-a-3*c+d)*w**3)*.5; C = cr(*[V(b[0]) for b in B]); yaw = cr(*[b[1] for b in B]); q = cl01((w-.07)/.86); K = {}
+    for g in (0, 1):                                                              # g 0 = ki
+        j = i if i%2 == g else i+1; kini = tapak[i] if i%2 == g else tapak[i+1]; P, y = V(kini[0]), kini[1]; pt = 0
+        if i%2 == g and 0 < q < 1:
+            Q, y2 = V(tapak[i+2][0]), tapak[i+2][1]; h = Q.z-P.z; e = q*q*(3-2*q)
+            if abs(h) < .02: xy, z = e, angkat*sk*S(pi*q)**1.3; pt = (20*S(2*pi*q) if q < .5 else 11*S(2*pi*q))*min(1, (Q-P).length/(.4*sk))
+            elif h > 0: xy, z = hal((q-.40)/.60), h*hal(q/.50)+angkat*sk*S(pi*q)**1.3
+            else: xy, z = hal(q/.60), h*hal((q-.50)/.50)+angkat*sk*S(pi*q)**1.3
+            P = V((P.x+(Q.x-P.x)*xy, P.y+(Q.y-P.y)*xy, P.z+z)); y += (y2-y)*e
+        elif i%2 == g and q >= 1: P, y = V(tapak[i+2][0]), tapak[i+2][1]
+        P.z += sk*(.262*S(math.radians(pt)) if pt > 0 else .098*S(math.radians(-pt))); K[g] = (P, y, pt)
+    T.G.location = C; T.G.rotation_euler = (0, 0, math.radians(yaw)); d, x = hadap(yaw); L = []
+    for g in (0, 1): P, y, pt = K[g]; v = (P-C)/sk; L.append(((v.dot(x), -v.dot(d), v.z), (pt, 0, y-yaw), v.dot(d)))
+    return L
+def kaki_(k, L, ayun=.42):
+    """pasang kaki ke pose, turunkan pinggul secukupnya supaya kaki sampai, lengan berayun berlawanan"""
+    (a, ra, da), (b, rb, db) = L; k.update(kaki_ki=a, kaki_ka=b, arah_ki=ra, arah_ka=rb); q = V(k['pinggul']); j = [v.z+.11+math.sqrt(max(.04, .686**2-(v.y-q.y)**2-(abs(v.x)-.112)**2))-.80 for v in (V(a), V(b))]; m = min(0, *j); q.z += m; k['pinggul'] = tuple(q)
+    beda = max(-.42, min(.42, da-db)); k['ki'] = tuple(V(k['ki'])+V((0, ayun*beda*.62, .05*abs(beda)))); k['ka'] = tuple(V(k['ka'])+V((0, -ayun*beda*.62, .05*abs(beda)))); k['condong'] = tuple(V(k['condong'])+V((0, 0, -9*beda))); k['kepala_rot'] = tuple(V(k['kepala_rot'])+V((0, 0, 8*beda))); return k
+def laju(u, r=.22):
+    """kecepatan naik lembut di awal, tetap di tengah, turun lembut di akhir"""
+    u = cl01(u); g = lambda x: x**3/r**2-x**4/(2*r**3) if x < r else x-r/2; return g(u)/(1-r) if u < 1-r else 1-g(1-u)/(1-r)
+def akhir_(T, k, t, wj): k.update(wj); return pasang(T, k, kedip_(t, T.G.scale[0]*.7+len(T.__class__.__name__)*.37))
+def banyak_langkah(dari, ke, skala=1.5, pj=.40): return max(1, round((V(ke)-V(dari)).length/skala/pj))
+def lama_jalan(dari, ke, skala=1.5): return .56*(banyak_langkah(dari, ke, skala)+1)+.35
+def jalan(T, dari, ke, u, langkah=.40, **wj):
+    """berjalan lurus, badan tegak; panjang langkah menyesuaikan jarak sehingga berakhir tepat di 'ke' dengan kedua kaki sejajar"""
+    A, B = V(dari), V(ke); sk = T.G.scale[0]; d = (B-A); L = d.length; n = max(1, round(L/sk/langkah)); h = L/n; yaw = math.degrees(math.atan2(d.x, -d.y)); f, x = hadap(yaw)
+    tp = lambda s, g, lb: (A+f*s+x*sk*lb*(1 if g else -1), yaw+(14 if g else -14)*((lb-.10)/.05*.75+.25)); tapak = [tp(0, 0, .15), tp(0, 1, .15)]+[tp((i+1)*h, i%2, .15 if i == n-1 else .10) for i in range(n)]+[tp(L, n%2, .15)]; badan = [(A, yaw)]+[(A+f*(i+.5)*h, yaw) for i in range(n)]+[(B, yaw)]
+    k = tegak(T); fz = (n+1)*laju(u, min(.3, 1.1/(n+1))); g = S(pi*cl01(u))**.5; kaki_(k, melangkah(T, tapak, badan, fz)); k['condong'] = tuple(V(k['condong'])+V((3.0*g, 0, 0))); T.G.location.z = A.z; return akhir_(T, k, u*lama_jalan(dari, ke, sk), wj)
+def putar(T, di, arah0, arah1, u, **wj):
+    """berbalik di tempat dengan langkah kecil"""
+    A = V(di); sk = T.G.scale[0]; D = arah1-arah0; n = max(1, math.ceil(abs(D)/38)); mulai = 1 if D > 0 else 0
+    def tp(y, g): return (A+hadap(y)[1]*sk*.15*(1 if g else -1), y+(14 if g else -14))
+    tapak = [tp(arah0, 0), tp(arah0, 1)]+[tp(arah0+D*(i+1)/n, i%2) for i in range(n)]+[tp(arah1, n%2)]; badan = [(A, arah0)]+[(A, arah0+D*(i+.5)/n) for i in range(n)]+[(A, arah1)]
+    k = tegak(T); fz = (n+1)*laju(u, .3); kaki_(k, melangkah(T, tapak, badan, fz, .035)); k['kepala_rot'] = tuple(V(k['kepala_rot'])+V((0, 0, max(-22, min(22, D*.35))*S(pi*cl01(u*1.15))))); return akhir_(T, k, u*(n+1)*.5, wj)
+def pijak_(T, u, dari, dz, maju, arah, tunduk, wj):
+    A = V(dari); sk = T.G.scale[0]; f, x = hadap(arah); B = A+f*maju+V((0, 0, dz)); tp = lambda P, g: (P+x*sk*.125*(1 if g else -1), arah+(9 if g else -9)); M = A+f*maju*(.44 if dz > 0 else .50)+V((0, 0, dz*(.16 if dz > 0 else .70)))
+    tapak = [tp(A, 0), tp(A, 1), tp(B, 0), tp(B, 1)]; badan = [(A, arah), (M, arah), (B, arah)]; k = tegak(T); u = cl01(u); g = S(pi*u); tunduk = tunduk if isinstance(tunduk, (int, float)) else mix(tunduk[:1], tunduk[1:], hal(u))[0]; fz = 2*laju(u, .3)
+    k['condong'] = tuple(V(k['condong'])+V(((9 if dz > 0 else 3)*g+tunduk, 0, 0))); k['kepala_rot'] = tuple(V(k['kepala_rot'])+V((6*g-tunduk*.55, 0, 0))); kaki_(k, melangkah(T, tapak, badan, fz, .045), .30); return akhir_(T, k, u*1.6, wj)
+def naik(T, u, dari=(0, 0, 0), tinggi=.52, maju=.62, arah=0, tunduk=0, **wj): return pijak_(T, u, dari, tinggi, maju, arah, tunduk, wj)
+def turun(T, u, dari=(0, 0, .52), tinggi=.52, maju=.62, arah=0, tunduk=0, **wj): return pijak_(T, u, dari, -tinggi, maju, arah, tunduk, wj)
+
+# ------------------------------------------------------------ lambai, duduk, idle
+def lambai(T, t, tangan='ki', lama=None, p=0, **wj):
+    """melambai pelan (sekali ayun 1,25 detik); kaki diam"""
+    k = napas(tegak(T), t, p, .8); a = seg_(t, .05, .75)*(1 if lama is None else 1-seg_(t, lama-.8, .8)); g = 1 if tangan == 'ka' else -1; y = S(2*pi*(t-.65)/1.25)*seg_(t, .5, .5)*a; w = V((g*(.525+.075*y), -.13, 1.285-.02*abs(y))); r = V(k[tangan]); m = V((g*.52, -.30, .90)); q = r*(1-a)**2+(m*2-(r+w)/2)*2*a*(1-a)+w*a*a
+    khusus = isinstance(T, (Wisnu, Muhajir)); jp = V(k.get('jempol_'+tangan, (0, -1, 0))).lerp(V((-g, -.1, 0)), hal(a*1.2)); k.update({tangan: tuple(q), 'siku_'+tangan: tuple(V((g, .25, .1)).lerp(V((g*.9, .15, -1)), a)), 'jempol_'+tangan: tuple(jp), 'bentuk_'+tangan: dict(jari=campur_(SANTAI_, BUKA_, hal(a*1.3))) if khusus else 'buka' if a > .3 else 'kepal'})
+    k['kepala_rot'] = tuple(V(k['kepala_rot'])+V((0, g*2.2*a, 0))); k.update(wj); return pasang(T, k, kedip_(t, p+len(T.__class__.__name__)*.37))
+def duduk(T, t=0, u=1, p=0, **wj):
+    """pose sama dengan DUDUK di helikopter.py (bantalan setinggi .338 satuan tokoh), tangan di paha, napas halus; u untuk gerak duduk"""
+    a = tegak(T); u = hal(u); khusus = isinstance(T, (Wisnu, Muhajir)); L = lambda x, y: tuple(V(x).lerp(V(y), u)); lk = S(pi*u)
+    k = dict(a, pinggul=(0, -.40*(1-hal(u*1.15)), -.335*u), kaki_ki=L((-.15, -.40, 0), (-.12, -.40, 0)), kaki_ka=L((.15, -.40, 0), (.12, -.40, 0)), arah_ki=L((0, 0, -14), (0, 0, -4)), arah_ka=L((0, 0, 14), (0, 0, 4)), lutut=L((0, -1, 0), (0, -.3, 1)), ki=L(a['ki'], (-.135, -.30, .765)), ka=L(a['ka'], (.135, -.30, .765)), siku_ki=L(a['siku_ki'], (-1, .55, -.5)), siku_ka=L(a['siku_ka'], (1, .55, -.5)), condong=(-2+18*lk-1*u, 0, 0), kepala_rot=(-2.5-9*lk, 0, 0))
+    if khusus: k.update(ki=L(a['ki'], (-.150, -.27, .732 if isinstance(T, Wisnu) else .718)), ka=L(a['ka'], (.150, -.27, .732 if isinstance(T, Wisnu) else .718)), jempol_ki=L(a['jempol_ki'], (1, 0, .1)), jempol_ka=L(a['jempol_ka'], (-1, 0, .1))); [k.update({'bentuk_'+n: dict(jari=campur_(SANTAI_, PAHA_, u), d=L((0, -.2, -1), (0, -1, -.10)))}) for n in ('ki', 'ka')]
+    n = S(2*pi*t/3.6+p); k['gepeng'] = 1+.003*n; k['kepala_rot'] = tuple(V(k['kepala_rot'])+V((.6*n, .7*S(2*pi*t/5.3+p), 1.2*S(2*pi*t/6.1+p)))); k.update(wj); return pasang(T, k, kedip_(t, p+len(T.__class__.__name__)*.37))
+def idle(T, t, p=0, **wj): k = napas(tegak(T), t, p); k.update(wj); return pasang(T, k, kedip_(t, p+len(T.__class__.__name__)*.37))
 
 # ------------------------------------------------------------ pemeriksaan
 def jala(T, saring=lambda o: True):
@@ -146,17 +215,32 @@ def tembus(A, B, skala=1.5):
 def jenis(o):
     p = o.parent; n = p.get('bag'); return n or ('badan' if o.type == 'MESH' else 'lengan')
 
-def uji(n, dari, t, skala=1.5):
-    reset(); bpy.context.scene.render.use_persistent_data = False; stage('#B9C0CB', power=1.55, fill=.42)
-    if n == 'salaman': (pm, rm), (pw, rw) = posisi_salaman((0, 0, 0)); M, W = Muhajir(pm, rm, 1.5), Wisnu(pw, rw, 1.5); return [M, W], lambda t: salaman(M, W, t)
+def kotak_(p, ukuran, induk): return box(ukuran, p, mat('#6B7280', .6), induk, .01)
+def wajah_(T, sisi='ki'):
+    """tembus tangan yang terangkat ke kepala/kerah tokoh itu sendiri"""
+    E = [o for o in T.sementara if o.type == 'EMPTY' and o.parent == T.badan and (o.matrix_world.translation-T.G.location).dot(hadap(math.degrees(T.G.rotation_euler[2]))[1])*(1 if sisi == 'ka' else -1) > 0]; return min(((p-x).length/T.G.scale[0] for e in E for o, P, *_ in jala(e) for q, _P, B, *_r in jala(T.kpl) for p in P[::3] for x in [B.find_nearest(p)[0]] if x), default=9)
+def lantai_(T): return min(p.z for o, P, *_ in jala(T, lambda o: o.parent.parent == T.akar or o.parent == T.akar) for p in P)
+def uji(n):
+    """adegan polos kecil: (tokoh/benda untuk hitungan tembus, fungsi(t), kamera)"""
+    reset(); bpy.context.scene.render.use_persistent_data = False; stage('#B9C0CB', power=1.55, fill=.42); nm, _, siapa = n.partition(':'); K = dict(w=Wisnu, m=Muhajir)
+    if siapa and siapa not in K: import importlib; K[siapa] = getattr(importlib.import_module(siapa), siapa.capitalize())
+    T = K[siapa or 'w']((0, 0, 0), 0, 1.5) if nm != 'salaman' else None
+    if nm == 'salaman': (pm, rm), (pw, rw) = posisi_salaman((0, 0, 0)); M, W = Muhajir(pm, rm, 1.5), Wisnu(pw, rw, 1.5); return [M, W], lambda t: salaman(M, W, t), ((0, 0, 1.62), 14, 0, 4, 128)
+    if nm == 'jalan': return [T], lambda u: jalan(T, (-1.6, 0, 0), (1.6, 0, 0), u), ((0, 0, 1.62), 14, -20, 5, 118)
+    if nm == 'putar': return [T], lambda u: putar(T, (0, 0, 0), 90, -30, u), ((0, 0, 1.62), 14, 0, 5, 128)
+    if nm in ('naik', 'turun'):
+        G = empty(); kotak_((0, -.62, 0), (1.6, .46, .52), G); kotak_((0, -1.98, 0), (1.6, 1.0, .95), G) if nm == 'naik' else None
+        return [T, G], (lambda u: naik(T, u*2, (0, .06, 0)) if u < .5 else naik(T, u*2-1, (0, -.56, .52), .43, 1.10, tunduk=(0, 18))) if nm == 'naik' else (lambda u: turun(T, u, (0, -.56, .52))), ((0, -.5, 1.9), 14, 62, 5, 108)
+    if nm == 'duduk': G = empty(); kotak_((0, .02, 0), (.9, .75, .505), G); return [T, G], lambda u: duduk(T, u*3, u), ((0, -.2, 1.5), 14, 40, 6, 122)
+    if nm == 'lambai': return [T], lambda t: lambai(T, t, mulut='senyum'), ((0, 0, 1.75), 14, 0, 3, 128)
+    return [T], lambda t: idle(T, t), ((0, 0, 1.62), 14, 0, 3, 128)
 
-if __name__ == '__main__':                                                       # python pisah_gerak.py <folder> <gerak> <t1,t2,...> [dekat] [lebar]
-    A = sys.argv[1:]; os.makedirs(A[0], exist_ok=True); n = A[1]; TT, f = uji(n, 0, 0); lebar = int(A[4]) if len(A) > 4 else 480; dk = A[3] if len(A) > 3 else '0'
-    if dk == '1': camera((-.05, 0, 1.62), 9, 0, 6, 300)
-    elif dk == '2': camera((-.05, 0, 1.62), 9, 180, 6, 300)
-    elif dk == '3': camera((.2, 0, 1.75), 9, 20, 60, 260)
-    else: camera((0, 0, 1.62), 14, 0, 4, 128)
+if __name__ == '__main__':                                                       # python pisah_gerak.py <folder> <gerak[:w|m|iqbal|ilham|...]> <t1,t2,...> [0 biasa | 1 depan dekat | 2 belakang | 3 atas | - tanpa gambar] [lebar]
+    A = sys.argv[1:]; os.makedirs(A[0], exist_ok=True); n = A[1]; TT, f, km = uji(n); lebar = int(A[4]) if len(A) > 4 else 480; dk = A[3] if len(A) > 3 else '0'
+    camera(*{'1': ((-.05, 0, 1.62), 9, 0, 6, 300), '2': ((-.05, 0, 1.62), 9, 180, 6, 300), '3': ((.2, 0, 1.75), 9, 20, 60, 260)}.get(dk, km))
     for q in A[2].split(','):
-        f(float(q)); bpy.context.view_layer.update()
-        if len(TT) > 1: print('TEMBUS', q, *tembus(*TT), flush=True)
-        if dk != '-': render(os.path.abspath(f'{A[0]}/{n}{dk}_{float(q):05.2f}.png'), lebar, lebar if dk != '0' else round(lebar*1.25), 10)
+        f(float(q)); bpy.context.view_layer.update(); print('KAKI', n, q, round(lantai_(TT[0]), 4), [tuple(round(v, 3) for v in o.matrix_world.translation) for o in TT[0].sementara if o.type == 'EMPTY' and o.parent == TT[0].akar], flush=True)
+        if n.startswith('lambai'): print('KEPALA', n, q, round(wajah_(TT[0]), 4), flush=True)
+        if n.startswith('duduk') and float(q) == 1: P_ = [o for o in TT[0].sementara if o.type == 'EMPTY' and o.parent == TT[0].badan]; K_ = jala(TT[0], lambda o: o.parent == TT[0].akar); print('PAHA', n, [round(min((p-x).length/1.5*(-1 if all(silang(B, p, a)%2 for a in ARAH) else 1) for o, P, *_ in jala(e) for _o, _P, B, *_r in K_ for p in P[::3] for x in [B.find_nearest(p)[0]]), 4) for e in P_])
+        if len(TT) > 1: print('TEMBUS', n, q, *tembus(*TT), flush=True)
+        if dk != '-': render(os.path.abspath(f'{A[0]}/{n.replace(":", "_")}{dk}_{float(q):05.2f}.png'), lebar, lebar if dk != '0' else round(lebar*1.25), 10)
