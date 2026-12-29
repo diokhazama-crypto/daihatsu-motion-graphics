@@ -1,19 +1,21 @@
 """Video perpisahan, bagian Balikpapan (dtk 0-9, frame 0..269, 30 fps): pagi keemasan, hening, hanya Pak Muhajir di depan dealer.
   python pisah_balikpapan.py <folder> <awal> <akhir> [skala] [sampel]     # awal..akhir ikut dirender; skala 1 = 1080x1920, 0.5 = 540x960; berkas yang sudah ada dilewati
   from pisah_balikpapan import bingkai, simpan;  bingkai(f)               # f = nomor frame video; set dibangun sekali
-f 0-119   helikopter menapak di halaman, umbul-umbul tertiup, Pak Muhajir menatap dealernya lalu mulai mengangkat tangan
-f 120-211 lebih dekat: ia berpamitan ke gedung, berbalik, melangkah ke pijakan
-f 212-269 ia sudah duduk di dekat jendela, helikopter terangkat
+f 0-119   helikopter turun beberapa meter terakhir dan menapak, umbul-umbul tertiup, Pak Muhajir menunggu
+f 120-221 lebih dekat: ia berpamitan ke gedung, berbalik, melangkah ke pijakan
+f 222-269 ia sudah duduk di dekat jendela, helikopter terangkat
 Butuh: dealer_balikpapan, helikopter, muhajir, wisnu, pisah_gerak."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import subprocess, time, random, math
 import numpy as np, dealer_balikpapan as DB, pisah_gerak as PG
 from dealer_balikpapan import muka, bidik, ke, mutu, GRADE, SET, reset, mat, mesh, bpy, Vector, S, Co, pi
 from muhajir import Muhajir; from helikopter import Helikopter, DUDUK
-FPS, GANTI, POTONG, AKHIR = 30, 120, 212, 270
+FPS, GANTI, POTONG, AKHIR = 30, 120, 222, 270
 HX, HY, ARAH = -1.0, .15, -112                         # tempat menapak (satuan adegan) dan arah moncong; bebas rintangan 8 satuan. Pintu kiri menghadap kanan layar
-TATAP = 168                                            # arah badan saat menatap gedung
+TATAP = 130                                            # arah badan saat menatap gedung
 D = {}
+# matahari lebih rendah dan langit bawah kuning lembut (khusus video ini)
+DB.LANGIT['pagi'] = ('#3F82D0', '#BFD6EA', '#FFD08C', '#FFF6E8', '#B9BFD8', .86, .56, (.80, -.50, .27), 6.2, '#FFCB94', .7)
 mul = lambda a, b, u: a+(b-a)*u
 hal = lambda t, a, d: PG.hal((t-a)/d)
 
@@ -40,27 +42,25 @@ def bangun():
 def heli(t, z=0, arah=0, angguk=0, miring=0, pintu=1, geser=0):
     H = D['H']; a = math.radians(ARAH); H.letak((HX+geser*Co(a), HY+geser*S(a), z), ARAH+arah, angguk, miring); H.baling(t, 1); H.pintu(pintu); H.lampu(t, kabin=1 if pintu else 2.6); return H
 def berdiri(): M, H = D['M'], D['H']; M.G.parent = None; M.G.scale = (1.5,)*3; return M
-def tanah(): return Vector(D['tanah'])
 def adegan1(t):
-    """0-4 dtk: badan helikopter turun pelan di atas kakinya, kamera mendekat sangat pelan"""
-    g = 1-hal(t, .2, 1.6); heli(t, .55*(1-hal(t, -.9, 2.1)), 0, .9*g*S(2.6*t), 1.0*g*Co(2.1*t)); M = berdiri(); M.G.location = tanah(); M.G.rotation_euler = (0, 0, math.radians(TATAP)); angin(t, 1.1); daun(t); pamit(t)
-    u = t/4; bidik((mul(4.0, 3.4, u), mul(-2.0, -.9, u), mul(2.7, 2.6, u)), (-7.6, 23, mul(7.6, 7.2, u)), 24.5)
-def pamit(t): PG.lambai(D['M'], t-2.5, 'ki', 2.3, mulut='senyum', kepala_rot=(-9, 0, -8)) if t > 2.5 else PG.idle(D['M'], t-2.5, mulut='senyum', kepala_rot=(-9, 0, -8))
+    """0-4 dtk: turun beberapa meter terakhir, menapak di dtk 2.9, pintu terbuka; Pak Muhajir menunggu di luar jangkauan baling"""
+    u = min(1, t/2.9); z = 6.0*(1-u)**2*(1+.6*u); g = 1-hal(t, 1.6, 1.3); heli(t, z, 0, 2.2*g+.8*g*S(2.4*t), 1.4*g*Co(1.9*t), hal(t, 3.0, .95)); M = berdiri(); M.G.location = D['tunggu']; M.G.rotation_euler = (0, 0, math.radians(214)); q = mul(-20, -4, hal(t, 0, 2.8)); PG.idle(M, t, mulut='senyum', kepala_rot=(q+S(1.3*t), 0, 6*S(.8*t)))
+    angin(t, mul(1.6, 1.0, hal(t, 2.4, 1.4))); daun(t, mul(1.25, .9, hal(t, 2.4, 1.4))); u = t/4; bidik((mul(4.0, 3.4, u), mul(-2.0, -.9, u), mul(2.7, 2.6, u)), (-7.2, 23, mul(7.6, 7.2, u)), 24.5)
 def adegan2(t):
-    """0-3 dtk: tangan turun (sampai .8), berbalik (.65-1.6), satu pijakan (1.5-3.05)"""
-    heli(t+4); M = berdiri(); A = tanah(); n = math.degrees(math.atan2(D['pijak'].x-A.x, -(D['pijak'].y-A.y))) % 360; angin(t+4, 1.1); daun(t+4); M.G.location = A; M.G.rotation_euler = (0, 0, math.radians(TATAP)); k = 1-hal(t, .55, .5); kp = dict(mulut='senyum')
-    if t < .65: pamit(t+4)
-    elif t < 1.5: PG.putar(M, A, TATAP, n, (t-.65)/.85, **kp)
-    else: d = D['pijak']-A; PG.naik(M, (t-1.5)/1.55, A, D['pijak'].z, math.hypot(d.x, d.y), n, 0, **kp)
-    u = PG.hal(t/5+.0); bidik((mul(.9, .6, u), mul(8.3, 8.1, u), 2.0), (-7.5, 23, mul(5.7, 5.9, u)), 20)
+    """0-3.4 dtk: tangan sudah terangkat ke gedung (turun di 1.0), berbalik (1.0-1.95), melangkah ke pijakan (1.95-3.4)"""
+    heli(t+4); M = berdiri(); A = D['tanah']; d = D['pijak']-A; n = math.degrees(math.atan2(d.x, -d.y)) % 360; angin(t+4); daun(t+4, .9); M.G.location = A; M.G.rotation_euler = (0, 0, math.radians(TATAP)); kp = dict(mulut='senyum')
+    if t < 1.0: PG.lambai(M, t+.85, 'ki', 1.85, **kp, kepala_rot=(-10*(1-hal(t, .55, .45)), 0, 0))
+    elif t < 1.95: PG.putar(M, A, TATAP, n, (t-1.0)/.95, **kp)
+    else: PG.naik(M, (t-1.95)/1.5, A, D['pijak'].z, math.hypot(d.x, d.y), n, 0, **kp)
+    u = PG.hal(t/3.6); bidik((mul(3.7, 3.45, u), mul(14.2, 14.3, u), 1.75), (-9.0, mul(17.9, 18.0, u), mul(3.45, 3.65, u)), 34.5)
 def adegan3(t):
-    """0-1.93 dtk: terangkat; Pak Muhajir duduk di jendela, menoleh ke dealernya"""
-    z = .25+1.05*t*t*.62+.55*t; H = heli(t+7.07, z, 0, -2.5*hal(t, .3, 1.6), 1.2*S(1.3*t), 0, .10*t*t); M = D['M']; angin(t+7.07, 1.35); daun(t+7.07, 1.15)
+    """0-1.6 dtk: terangkat; Pak Muhajir duduk di jendela, menoleh ke dealernya"""
+    z = .30+.72*t*t+.60*t; H = heli(t+7.4, z, 0, -2.5*hal(t, .3, 1.6), 1.2*S(1.3*t), 0, .10*t*t); M = D['M']; angin(t+7.4, 1.35); daun(t+7.4, 1.15)
     H.duduk(M, 'bos_ki', kepala_rot=(-2, 0, 34+4*hal(t, .2, 1.3)), mulut='senyum')
     bidik((mul(2.0, 2.3, t/2), 10.2, 2.2), (-4.7, 15.7, mul(3.3, 5.0, hal(t, 0, 2.6))), 27)
 def bingkai(f):
     if not 0 <= f < AKHIR: raise ValueError('frame Balikpapan: 0..269')
-    if 'M' not in D: bangun(); heli(0); D['tanah'], D['pijak'] = D['H'].titik('tanah').copy(), D['H'].titik('pijakan').copy(); D['tanah'].z = 0
+    if 'M' not in D: bangun(); heli(0); D['tanah'], D['pijak'] = D['H'].titik('tanah').copy(), D['H'].titik('pijakan').copy(); D['tanah'].z = 0; q = D['tanah']-D['pijak']; q.z = 0; D['tunggu'] = D['tanah']+q.normalized()*4.3
     if f < GANTI: adegan1(f/FPS)
     elif f < POTONG: adegan2((f-GANTI)/FPS)
     else: adegan3((f-POTONG)/FPS)
