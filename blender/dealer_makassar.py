@@ -23,6 +23,7 @@ TITIK PASANG (x, y, z, arah derajat; tokoh arah 0 = menghadap jalan/kamera, mobi
 KAMERA: KAM['muka'|'malam'|'atas'|'dio'] = (titik kamera, titik lihat, lensa, geser tegak). Tanpa blur. Semua lampu dan warna diatur muka().
 Pakai render.use_persistent_data = False bila ada tokoh. Mobil pajangan dan parkir digabung jadi satu benda per model (roda tidak berputar)
 dan disimpan sementara di folder temp komputer; mobil yang harus jalan dibuat dengan unit() dari ruang.py.
+Render 540x960, 18 sampel, CPU 4 inti: sekitar 14 detik per frame (20 detik dengan Dio dekat), membangun set 4 detik.
 Uji: python dealer_makassar.py <folder> muka,malam,atas,dio [lebar] [sampel]"""
 import sys, os, re, tempfile, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ruang import *
@@ -387,7 +388,7 @@ def panah_lantai(loc, rot, teks):
     G = empty(loc, rot); m = B_('cat_lantai', RED, .6); m.warna(m.mix(RED, m.ramp(m.noise(5, 6, .75), (.34, .55), (.46, 1.0)))); w = mat('#F1F1EE', .65); r = 2.3; mesh([(r*Co(2*pi*i/72), r*S(2*pi*i/72), .006) for i in range(72)], [tuple(range(72))], m.m, G)
     v, f = ring(r-.20, r-.08, 0, 72); mesh([(x, z, .009) for x, y, z in v], f, w, G); mesh([(-.26, -1.35, .010), (.26, -1.35, .010), (.26, .35, .010), (.85, .35, .010), (0, 1.55, .010), (-.85, .35, .010), (-.26, .35, .010)], [tuple(range(7))], w, G); return G
 def halaman():
-    T = Tumpuk(); b = bahan('beton'); w = mat('#E9E9E5', .7); bidang(-26, 34, -25, 17.4, 0, bahan('paving')); panah_lantai((-2.8, -15.2, 0), 0, 'IN'); panah_lantai((2.8, -15.2, 0), 180, 'OUT')
+    T = Tumpuk(); b = bahan('beton'); w = mat('#E9E9E5', .7); bidang(-26.3, 34.2, -25.1, 17.45, 0, bahan('paving')); [bidang(a, c, d, e, -.01, b) for a, c in ((-60, -6.3), (6.3, 70)) for d, e in ((-28.75, -27.2), (-25.85, -25.0))]; panah_lantai((-2.8, -15.2, 0), 0, 'IN'); panah_lantai((2.8, -15.2, 0), 180, 'OUT')
     # garis parkir: depan gedung kiri dan kanan, sisi kanan halaman
     for i in range(5): T.kotak(-17.2+2.95*i-.05, -17.2+2.95*i+.05, 4.6, 10.6, .004, .009, w, 0)
     for i in range(3): T.kotak(6.4+2.95*i-.05, 6.4+2.95*i+.05, 4.6, 10.6, .004, .009, w, 0)
