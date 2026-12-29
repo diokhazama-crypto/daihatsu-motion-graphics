@@ -9,6 +9,9 @@
     H.duduk(W, 'bos_ki', **EKS)                          # tokoh (Dio/Wisnu/Muhajir/...) duduk; kata kunci lain diteruskan ke pose()
     H.turunkan(W, 'tanah', arah=0)                       # lepaskan dari kursi, berdiri di titik pijak (koordinat dunia)
 
+INDUK    H.G adalah satu Empty induk (menghadap +X): boleh dipindah, diputar, diskalakan (skala=... saat dibuat atau H.G.scale), dan dijadikan anak benda lain.
+         Helikopter() tidak menghapus isi adegan, jadi aman dipanggil di set yang sudah jadi. Jangan panggil reset() sesudahnya.
+         Untuk helikopter kecil di peta: Helikopter(skala=.3, pilot=True), lalu H.lampu(t, kabin=0) supaya lebih ringan.
 UKURAN   satuan dunia Seri Sales, tokoh skala 1.5. Panjang badan 12,4; baling 13,2 (ujung ke ujung 14,5); tinggi 6,1; lebar badan 3,5.
          Titik asal = tanah, tepat di bawah poros baling. Moncong +X, kiri helikopter +Y (sama seperti mobil). Bebaskan jari-jari 8 satuan.
 ANGGUK   negatif = moncong turun (maju), positif = moncong naik (mengerem sebelum mendarat). miring positif = rebah ke kanan (-Y).
@@ -292,7 +295,7 @@ class Helikopter:
             mesh(bm_v, bm_f, B['putih'], G, 60)
         # tulisan di rumah mesin: terbaca benar dari kedua sisi
         for sg in (1, -1):
-            for t, uk, xc, z, m in (('DAIHATSU', .150, -.36, 2.33, B['merah']),): s.tulis(t, uk, xc, z, sg, m)
+            for t, uk, xc, z, m in (('DAIHATSU', .150, -.36, 2.33, ms.bahan('heli_tulisan', '#D0061A', .62, spec=.15)),): s.tulis(t, uk, xc, z, sg, m)
         s.logo_moncong()
 
     def tulis(s, t, uk, xc, z, sg, m, off=.0025):
@@ -326,6 +329,7 @@ class Helikopter:
                 if mewah:
                     for sg in (1, -1): box((.34, .055, .045), (.03, sg*(w/2+.018), top+.155), k2, J, .02); box((.05, .024, .21), (-.08, sg*(w/2+.004), top-.05), B['satin'], J, .006)
                     selang([Vector((-.010, q, .04+.62*i/9)) for i in range(10) for q in (0,)], [.0022]*10, B['jahit'], S_, 1); box((.004, .070, .034), (-.0135, 0, H_-.085), B['merah'], S_, .004)
+                    for sg in (1, -1): box((.004, .034, H_-.06), (-.0145, sg*.125, .05), B['hitam'], S_, .001); box((.012, .046, .030), (-.016, sg*.125, H_-.16), B['krom'], S_, .003)       # sabuk pengaman
                 else:
                     for sg in (1, -1): selang([Vector((-.005, sg*.115, H_-.02)), Vector((.012, sg*.10, .45)), Vector((.03, sg*.06, .10))], [.012]*3, B['hitam'], S_, 2)
             for k, (x, y) in KURSI.items(): kursi(x, y, k.startswith('bos'))
@@ -478,14 +482,14 @@ class Helikopter:
         """keluar 9 cm dulu, lalu meluncur ke belakang sejauh bukaan"""
         sg = 1 if sisi == 'kiri' else -1; D = s.pintu_kiri if sg > 0 else s.pintu_kanan; h = lambda q: (lambda v: v*v*(3-2*v))(max(0, min(1, q))); D.location = (-(XB-XC-.01)*h((u-.10)/.90), sg*.085*h(u/.22), 0); s._buka[sisi] = u; return s
     def lampu(s, t=0, nyala=1, sorot=0, kabin=1):
-        f = t % 1.0; kd = 1 if f < .10 or .20 < f < .30 else .04; s.LM['merah'].default_value = s.LM['hijau'].default_value = 5*nyala; s.LM['putih'].default_value = 4*nyala; s.LM['suar'].default_value = 12*nyala*kd+.15; s.LM['sorot'].default_value = .35+22*sorot; s.sorot.data.energy = 5200*sorot; s.sorot.hide_render = sorot <= 0; [setattr(l, 'energy', 95*l['bobot']*kabin) for l in s.LK]; return s
+        f = t % 1.0; kd = 1 if f < .10 or .20 < f < .30 else .04; s.LM['merah'].default_value = s.LM['hijau'].default_value = 5*nyala; s.LM['putih'].default_value = 4*nyala; s.LM['suar'].default_value = 12*nyala*kd+.15; s.LM['sorot'].default_value = .35+22*sorot; s.sorot.data.energy = 5200*sorot; s.sorot.hide_render = sorot <= 0; [setattr(l, 'energy', 95*l['bobot']*kabin) for l in s.LK]; [setattr(o, 'hide_render', kabin <= 0) for o in s.G.children if o.name.startswith('heli_kabin_lampu')]; return s
     def dunia(s, p): bpy.context.view_layer.update(); return s.G.matrix_world@Vector(p)
     def titik(s, nama, sisi='kiri'):
         sg = 1 if sisi == 'kiri' else -1; x = (XB+XC)/2; return s.dunia(dict(ambang=(x, sg*.52, LANTAI), pijakan=(x, sg*1.02, .262), tanah=(x, sg*1.55, 0), jauh=(x+.25, sg*2.6, 0))[nama])
     def arah_keluar(s, sisi='kiri'): return math.degrees(s.G.rotation_euler[2])+(180 if sisi == 'kiri' else 0)
     def duduk(s, W, kursi, skala=TOKOH, **k):
         """tokoh menjadi penumpang: ikut bergerak bersama helikopter"""
-        x, y, z = s.kursi[kursi]; q = skala/(SK*s.G.scale[0]/SK); W.G.parent = s.G; W.G.matrix_parent_inverse = Matrix(); W.G.scale = (q,)*3; W.G.location = (x+(.035 if kursi.startswith('bos') else -.02), y, z+.002); W.G.rotation_euler = (0, 0, pi/2); W.pose(**{**DUDUK, **k}); bpy.context.view_layer.update(); return W
+        x, y, z = s.kursi[kursi]; q = skala/SK; W.G.parent = s.G; W.G.matrix_parent_inverse = Matrix(); W.G.scale = (q,)*3; W.G.location = (x+(.035 if kursi.startswith('bos') else -.02), y, z+.002); W.G.rotation_euler = (0, 0, pi/2); W.pose(**{**DUDUK, **k}); bpy.context.view_layer.update(); return W
     def turunkan(s, W, tempat='tanah', sisi='kiri', arah=None, skala=TOKOH, **k):
         p = s.titik(tempat, sisi) if isinstance(tempat, str) else Vector(tempat); W.G.parent = None; W.G.scale = (skala,)*3; W.G.location = p; W.G.rotation_euler = (0, 0, math.radians(s.arah_keluar(sisi) if arah is None else arah)); k and W.pose(**k); bpy.context.view_layer.update(); return W
     def periksa(s, W, rinci=False):
