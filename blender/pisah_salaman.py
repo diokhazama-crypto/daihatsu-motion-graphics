@@ -10,13 +10,13 @@ def set_():
     if not os.path.exists(f):
         DI.LANGIT['siang'] = ([(0, '#FFE2BC'), (.10, '#D5DDE4'), (.34, '#6FAEE4'), (.72, '#2F78CA'), (1, '#1F5CAC')], '#FFF1DF', .85, .95); DI.muka('siang'); q = f'{f}.{os.getpid()}.blend'; bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=q); os.replace(q, f)
     bpy.ops.wm.open_mainfile(filepath=f); lib._m.clear()
-    o = bpy.data.objects['matahari']; o.data.energy = 3.9; o.data.color = lin('#FFE4C4'); o.data.angle = math.radians(3); o.rotation_euler = V((-.24, -.84, .47)).to_track_quat('Z', 'Y').to_euler()      # matahari sore dari kiri depan, cukup ke depan supaya wajah Bu Mukti tidak tertutup bayangan
+    o = bpy.data.objects['matahari']; o.data.energy = 3.9; o.data.color = lin('#FFE4C4'); o.data.angle = math.radians(5); o.rotation_euler = V((-.05, -.86, .50)).to_track_quat('Z', 'Y').to_euler()      # matahari sore dari depan, cukup ke depan supaya wajah Bu Mukti tidak tertutup bayangan
 def adegan():
     set_(); H = HK.Helikopter(); H.letak((1.9, 2.4, 0), -20); H.lampu(0); (pm, rm), (pw, rw) = posisi_salaman(PUSAT, jarak=1.12); pb, rb = posisi_mukti(PUSAT); M, W, B = Muhajir(pm, rm, 1.5), Wisnu(pw, rw, 1.5), Mukti(pb, rb, 1.5)
     c = bpy.data.cameras.new('c'); c.sensor_fit = 'HORIZONTAL'; c.sensor_width = 36; c.clip_end = 900; K = bpy.data.objects.new('c', c); bpy.context.scene.collection.objects.link(K); bpy.context.scene.camera = K; K.rotation_euler = (pi/2, 0, 0)
     def f(n):
         t = (n-AWAL)/30; salaman(M, W, t); ajak(B, t, pb, rb); H.baling(0, 0, 20+30*t-1.45*t*t)
-        u = seg_(t, 0, 8.4); d = 17-3*u; lebar = 4.4-1.32*u; tengah = 3.05+.45*u                       # mendekat sangat pelan; kamera selalu datar, bingkai diatur dengan geseran lensa
+        u = seg_(t, 0, 8.4); d = 17-3*u; lebar = 3.75-.70*u; tengah = 1.90+.12*u                       # mendekat sangat pelan; kamera selalu datar, bingkai diatur dengan geseran lensa
         K.location = (PUSAT[0], PUSAT[1]-d, 2.1); c.lens = 36*d/lebar; c.shift_y = (tengah-2.1)/lebar; bpy.context.view_layer.update()
     return f, (H, M, W, B)
 if __name__ == '__main__':
