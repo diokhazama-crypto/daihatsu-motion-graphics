@@ -1,14 +1,15 @@
-"""Pak Muhajir: tokoh Seri Sales, ramah dan tenang. Rambut hitam klimis tersisir ke belakang-samping, kumis tipis, jenggot kecil, kemeja putih lengan digulung, jam perak.
-  from muhajir import Muhajir, EKS;  M = Muhajir(loc, rot, skala);  M.pose(**EKS['tawa'])      # skala dan tinggi sama dengan Dio
+"""Pak Muhajir: bos (bukan sales) di Seri Sales; tegak, hangat, berwibawa. Rambut hitam klimis tersisir ke belakang-samping, kumis tipis, jenggot kecil, kemeja putih lengan digulung, jam perak.
+  from muhajir import Muhajir, EKS;  M = Muhajir(loc, rot, skala);  M.pose(**EKS['tawa'], **POSE['sedekap'])      # skala dan tinggi sama dengan Dio
 Memakai kerangka Tokoh/Dio; selama dibangun, bagian modul dio diganti sementara, jadi Dio tidak berubah.
-mulut: 'senyum' (bawaan, tertutup), 'gigi', 'tawa', 'kaget', 'serius' + milik Tokoh ('o', 'teriak', 'gelombang', ...). mata: 'buka', 'lebar', 'sipit', 'senang'. dio.KELOPAK untuk kedip.
+mulut: 'senyum' (bawaan, tertutup), 'gigi', 'tawa', 'kaget', 'serius' + milik Tokoh ('o', 'teriak', 'gelombang', ...). POSE: 'punggung' (bawaan, tangan di belakang), 'sedekap', 'arah' (menunjuk). bentuk_ki/ka tambahan: 'rebah' (jari merangkul lengan), 'selip' (tersembunyi di balik lengan).
+mata: 'buka', 'lebar', 'sipit', 'senang'. dio.KELOPAK untuk kedip.
 Animasi: pakai render.use_persistent_data = False (anggota badan dibuat ulang tiap pose).
-python muhajir.py <folder> <badan,samping,belakang,tangan,wajah,wajah34,ramah,gigi,tawa,kaget,serius,banding> [skala] [sampel]"""
+python muhajir.py <folder> <badan,samping,belakang,sedekap,arah,punggung,wajah,wajah34,ramah,gigi,tawa,kaget,serius,banding,poster> [skala] [sampel]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import contextlib, dio, tokoh, spv; from dio import *
 KULIT, PUTIH, HITAM = '#F7CBA2', '#F7F7F4', '#0C0A0A'
 MUH = dict(tokoh.GAYA['dio'], kulit=KULIT, baju=PUTIH, celana='#1B1C21', sepatu='#15171C', rambut=HITAM, lengan='pendek', nama='MUHAJIR', uj=.60, lis=PUTIH, jahit='#34363E')
-BADAN_ = [(.60, .222, .160), (.655, .243, .176), (.76, .247, .182), (.88, .250, .184), (1.0, .264, .190), (1.09, .259, .173), (1.16, .198, .143), (1.215, .114, .110)]      # sedang tegap, bahu lebar
+BADAN_ = [(.60, .222, .160), (.655, .240, .174), (.76, .242, .180), (.88, .252, .189), (1.0, .270, .199), (1.09, .264, .178), (1.16, .198, .143), (1.215, .114, .110)]      # sedang tegap, bahu lebar
 g1_ = lambda x, w: math.exp(-(x/w)**2)
 azel = lambda n: (math.degrees(math.atan2(n.x, -n.y)), math.degrees(asin(n.z)))
 
@@ -121,7 +122,7 @@ def mata_(s, sg, jenis, lirik, X=20, Y=.5):
     def bulat(q, m, o, x0=0, y0=0, n=36):
         P = [(cx+x0+q*Co(t), cy+y0+q*1.1*S(t)) for t in (2*pi*i/n for i in range(n))]; P = [(max(-rx+.3, min(rx-.3, x)), y) for x, y in P]; P = [(x, max(lw(x)+.1, min(hi(x)-.1, y))) for x, y in P]; mx, my = sum(p[0] for p in P)/n, sum(p[1] for p in P)/n
         a.append(tempel([(x-mx, y-my) for x, y in P], sg*X+mx, Y+my, m, H, o, .0008, 4))
-    bulat(5.6, mat('#120A07', .25), .0105); bulat(4.75, mat('#46270F', .3, 0, .15), .0118); bulat(2.6, hit, .0131); bulat(1.35, mat('#FFFFFF', .2, emit=.8), .0146, 1.6, 1.7 if jenis != 'sipit' else .4, 16)
+    bulat(5.6, mat('#120A07', .6), .0105); bulat(4.75, mat('#46270F', .6), .0118); bulat(2.6, mat('#120C0A', .6), .0131); bulat(1.35, mat('#FFFFFF', .2, emit=.8), .0146, 1.6, 1.7 if jenis != 'sipit' else .4, 16)
     if jenis != 'sipit': bulat(.65, mat('#FFFFFF', .2, emit=.5), .0146, -1.9, -1.4, 12)
     kj = lambda x: max(-rx, min(rx, x)); kl = mat('#E2A578', .55); t_ = lambda x: 2.7*max(0, 1-(x/(rx*1.10))**4); X_ = [-rx*1.06+2.12*rx*i/20 for i in range(21)]; mm = up*.6+1.2       # kelopak atas
     if jenis != 'lebar': a.append(tempel([(x, hi(kj(x))+t_(x)+.2-mm) for x in X_]+[(x, hi(kj(x))-.1-mm) for x in X_[::-1]], sg*X, Y+mm, kl, H, .001, .012, 5))
@@ -186,14 +187,21 @@ def serius_(s, Y):
 def lipatan_(a, z):
     """lipatan halus: dari ketiak, kancing, dan kain yang masuk ke sabuk"""
     A = abs((a+pi) % (2*pi)-pi); w = 0
-    for a0, z0, k, t in ((1.05, .98, .30, .0052), (1.18, .91, .34, .0044), (1.25, .83, .30, .0030), (2.05, .97, -.28, .0052), (1.95, .89, -.30, .0042), (2.2, .80, -.22, .0030)): w += t*g1_(z-z0-k*(A-a0)*.45, .013)*g1_(A-a0, .34)
+    for a0, z0, k, t in ((1.05, .98, .30, .0052), (1.18, .91, .34, .0044), (1.25, .83, .30, .0030), (2.05, .97, -.28, .0052), (1.95, .89, -.30, .0042), (2.2, .80, -.22, .0030)): w += .75*t*g1_(z-z0-k*(A-a0)*.45, .014)*g1_(A-a0, .34)
     for z0, k, t in ((.80, .06, .0022), (.93, -.08, .0022)): w += t*g1_(z-z0-k*(A-.15), .011)*ss(.10, .22, A)*ss(.75, .3, A)
     q = ss(.76, .64, z)*ss(.595, .63, z); w += q*(.0036*S(a*13+z*20)+.0022*S(a*21-z*28+1))
     return w
 
+def licin_():
+    """kain katun premium: licin, sedikit berkilau"""
+    for q in (.66, .62, .60):
+        m = kain(PUTIH, q, 460, .02); b = m.node_tree.nodes['Principled BSDF'].inputs; b['Roughness'].default_value = .42; b['Sheen Weight'].default_value = .15
+        for n in m.node_tree.nodes:
+            if n.type == 'BUMP': n.inputs['Strength'].default_value = .035
+
 def baju_(s):
     """kemeja putih dimasukkan, kerah terbuka tanpa dasi, saku, sabuk; tanpa nama atau jabatan"""
-    B = s.badan; put = kain(PUTIH, .62, 460, .10); ab = mat('#BFC4CC', .7); jh = mat('#CDD1D8', .7); kn = mat('#EDEBE4', .2, 0, .7)
+    licin_(); B = s.badan; put = kain(PUTIH, .62, 460, .10); ab = mat('#BFC4CC', .7); jh = mat('#CDD1D8', .7); kn = mat('#EDEBE4', .2, 0, .7)
     gr = lambda P, r=.0017, m=ab: selang(P, [r]*len(P), m, B, 2); jt = lambda P, r=.0011: jahit(P, ab, B, r, .0075, .0055)
     # leher terbuka
     cyl(.086, .20, (0, .004, 1.17), s.k, B, 0, n=48); bk = lambda z: .40*cl((z-1.112)/.10)**.85; s.patch(lambda z: (-bk(z), bk(z)), 1.113, 1.214, s.k, .0065, 12, 14)
@@ -215,9 +223,8 @@ def baju_(s):
     # saku dada (dada kiri tokoh)
     K = [(.36, .990), (.36, .892), (.62, .862), (.88, .892), (.88, .990)]; tp = lambda k, o: [s.torso(.62+(x-.62)*k, .930+(z-.930)*k, o) for i in range(5) for j in range(8) for x, z in ((K[i][0]+(K[(i+1) % 5][0]-K[i][0])*j/8, K[i][1]+(K[(i+1) % 5][1]-K[i][1])*j/8),)]
     lembar(s, [(x-pi/2, z) for x, z in K], put, .0050, 1, pi/2, 5); L = tp(1, .0045); gr(L+L[:1], .0024); jt(tp(.91, .0062)[:32]); gr([s.torso(.36+.52*i/12, .968, .0055) for i in range(13)], .0014); jt([s.torso(.37+.50*i/12, .964, .0060) for i in range(13)])
-    q = s.torso(.475, .985, .0105); kapsul(q+Vector((0, 0, -.03)), q+Vector((0, 0, .022)), .0058, mat('#15171C', .25, 0, .6), B); kapsul(q+Vector((0, -.0075, -.018)), q+Vector((0, -.0075, .016)), .0019, mat('#D5DAE2', .2, .9), B)
     # jahitan pundak belakang, lipit punggung, jahitan samping
-    P = [s.torso(1.40+(2*pi-2.8)*i/50, 1.112, .0035) for i in range(51)]; gr(P, .0018); jt([p+Vector((0, 0, -.007)) for p in P])
+    P = [s.torso(1.80+(2*pi-3.6)*i/50, 1.112, .0035) for i in range(51)]; gr(P, .0018); jt([p+Vector((0, 0, -.007)) for p in P])
     for sg in (1, -1): gr([s.torso(pi+sg*(.085+.02*u), 1.110-.44*u, .0030) for u in (i/24 for i in range(25))], .0016); gr([s.torso(sg*(pi/2+.12), .625+.30*u, .0025) for u in (i/14 for i in range(15))], .0014)
     s.patch(lambda z: (pi-.075, pi+.075), .625, 1.108, put, .0040, 6); gr([s.torso(pi-.05+.10*i/8, 1.112+.012*(1-(i/4-1)**2)*-1, .0070) for i in range(9)], .0030, put)
     # celana, sabuk, gesper
@@ -247,7 +254,7 @@ def lengan_(s, sg, h, sk):
         """kerut: terkumpul di sisi dalam siku, menyebar miring ke luar"""
         c = .5+.5*Co(t); w = 0
         for l0, k, a in ((.30, .010, .0042), (.255, -.014, .0048), (.215, .016, .0040), (.165, -.018, .0032), (.115, .022, .0028)): w += a*g1_(l-l0*uj/.30-k*Co(2*t+l0*9), .0075)*(.30+.70*c)
-        return (w+.0016*S(3*t+l*30)*ss(.02, .10, l))*ss(uj-.045, uj-.105, l)
+        return (.6*w+.0016*S(3*t+l*30)*ss(.02, .10, l))*ss(uj-.045, uj-.105, l)
     n = 120; s.sementara.append(pipa([(lambda t, l=.012+(uj-.03)*j/n: (l, r0(l)+ker(l, t))) for j in range(n+1)], 110, put))
     R = r0(uj)+.0015; mi = lambda t: .0045*S(t+1.0)+.0025*S(2*t)
     for l0, l1, o in ((-.086, -.050, .0055), (-.056, -.020, .0095), (-.026, .014, .0150)):                 # lapisan gulungan
@@ -285,7 +292,12 @@ def jadi_muhajir():
     try: yield
     finally: [setattr(dio, k, v) for k, v in lama.items()]; tokoh.GAYA['dio'] = g
 
-SANTAI = dict(ki=(-.365, -.07, .665), siku_ki=(-1, .30, .1), ka=(.365, -.07, .665), siku_ka=(1, .30, .1), kaki_ki=(-.135, 0, 0), kaki_ka=(.135, 0, 0), arah_ki=(0, 0, -13), arah_ka=(0, 0, 13))
+KAKI = dict(kaki_ki=(-.145, 0, 0), kaki_ka=(.145, -.01, 0), arah_ki=(0, 0, -14), arah_ka=(0, 0, 14), condong=(-1.5, 0, 0), kepala_rot=(-2.5, 0, 0))
+BLK = dict(ki=(-.085, .262, .730), siku_ki=(-1, .25, -.1), jempol_ki=(0, 0, 1), ka=(.080, .320, .705), siku_ka=(1, .25, -.1), jempol_ka=(0, 0, 1))
+POSE = dict(punggung=BLK,
+            sedekap=dict(ka=(-.055, -.352, .905), siku_ka=(1, -.55, -.8), bentuk_ka='rebah', jempol_ka=(0, -.15, 1), ki=(.075, -.262, .893), siku_ki=(-1, -.35, -1), bentuk_ki='selip'),
+            arah={**BLK, **dict(ka=(.590, -.310, 1.030), siku_ka=(.2, .3, -1), bentuk_ka='tunjuk', jempol_ka=(-.2, 0, 1), lirik=(3, 0), kepala_rot=(-2, 0, 14))})
+SANTAI = {**KAKI, **POSE['punggung']}
 EKS = dict(ramah={}, gigi=dict(mulut='gigi'), tawa=dict(mulut='tawa', mata='senang', naik=1.5, kepala_rot=(-4, 3, 0)), kaget=dict(mulut='kaget', mata='lebar', naik=2, alis=-.15), serius=dict(mulut='serius', alis=.28, naik=-1.6))
 
 class Muhajir(Tokoh):
@@ -308,18 +320,22 @@ class Muhajir(Tokoh):
         elif mulut == 'tawa': terbuka(s, 15, 5.0, 14.5, Y+.4, 1, .36)
         kumis_(s, dict(tawa=.8, gigi=.5, kaget=.6, teriak=.8).get(mulut, 0), dict(tawa=8.6, gigi=2.2, kaget=6.6, teriak=11, o=6).get(mulut, 0), dict(kaget=.86, tawa=1.05, gigi=1.04, o=.86).get(mulut, 1))
     def tangan(s, p, d, up, bentuk, sg):
-        """tangan dengan ruas jari dan kuku; +Z lokal = telapak"""
-        d = Vector(d).normalized(); up = Vector(up); up = (up-d*up.dot(d)).normalized(); E = empty(parent=s.badan); E.matrix_local = Matrix.Translation(p) @ Matrix((d, up, d.cross(up))).transposed().to_4x4(); a, k = s.sementara, s.k; a.append(E); ku = mat('#F8D5BC', .28, 0, .45)
+        """tangan dengan ruas jari dan kuku; +Z lokal = telapak (tangan ki dicerminkan)"""
+        d = Vector(d).normalized(); up = Vector(up); up = (up-d*up.dot(d)).normalized(); E = empty(parent=s.badan); E.matrix_local = Matrix.Translation(p) @ Matrix((d, up, d.cross(up)*sg)).transposed().to_4x4(); a, k = s.sementara, s.k; a.append(E); ku = mat('#F8D5BC', .28, 0, .45)
         def jari(P, r, kuku=1):
             Q = catmull(P, 6); n = len(Q)-1; R = [r*(1-.14*i/n)*(1+.035*S(i/n*pi*3)) for i in range(n+1)]; T = (Q[-1]-Q[-2]).normalized(); e = R[-1]
             for i in range(1, 6): t = pi/2*i/5; Q.append(Q[n]+T*e*S(t)); R.append(max(.0008, e*Co(t)))
             a.append(selang(Q, R, k, E)); return Q[n], T, e
         def kuku(ujung, luar): q, T, e = ujung; o = Vector(luar); o = (o-T*o.dot(T)).normalized(); b = ball(1, q+T*e*.12+o*e*.74, ku, E, 3); b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = Matrix((T, o.cross(T), o)).transposed().to_quaternion(); b.scale = (e*.66, e*.60, e*.36); a.append(b)
+        if bentuk == 'selip': a.append(ball(.0500, (0, 0, 0), k, E, 4)); return E                            # tangan terselip di balik lengan (bersedekap)
         a.append(selang(catmull([(-.030, 0, 0), (-.005, 0, 0), (.020, 0, 0), (.050, 0, 0)], 5), [.0504-.012*ss(.55, 1, i/15) for i in range(16)], k, E)); a.append(ball(.074, (.052, 0, 0), k, E, 4, (1.05, .98, .66))); a.append(ball(.040, (.030, .034, .022), k, E, 3, (1.15, .9, .8)))
-        if bentuk != 'buka': a.append(ball(.042, (.090, .020, .026), k, E, 4, (.86, 1.0, .92)))
+        if bentuk not in ('buka', 'rebah'): a.append(ball(.042, (.090, .020, .026), k, E, 4, (.86, 1.0, .92)))
         kep = lambda y, i: jari([(.080, y, -.016), (.118-.004*i, y*1.04, -.004), (.134-.005*i, y*1.05, .026), (.112-.004*i, y*1.02, .054), (.084, y, .056)], .0222-.0008*i)
         Yj = (.044, .015, -.015, -.043)
-        if bentuk == 'buka':
+        if bentuk == 'rebah':                                               # jari merangkul lengan
+            for i, (y, l) in enumerate(((.050, .098), (.017, .110), (-.017, .104), (-.049, .086))): q = Vector((.082, y, -.004)); kuku(jari([q, q+Vector((l*.45, 0, .000)), q+Vector((l*.80, 0, .014)), q+Vector((l*.98, 0, .040))], .0220 if i < 3 else .0200), (.6, 0, -1))
+            kuku(jari([(.030, .045, .008), (.066, .082, .006), (.104, .098, .010)], .0240), (0, .5, -1))
+        elif bentuk == 'buka':
             for i, (y, an, l) in enumerate(((.050, 17, .098), (.018, 5, .112), (-.017, -7, .104), (-.049, -21, .084))): t = math.radians(an); v = Vector((Co(t), S(t), 0)); q = Vector((.082, y, -.004)); kuku(jari([q, q+v*l*.40+Vector((0, 0, -.004)), q+v*l*.75, q+v*l+Vector((0, 0, .008))], .0225 if i < 3 else .0200), (0, 0, -1))
             kuku(jari([(.030, .045, .008), (.062, .092, .010), (.092, .130, .012)], .0245), (-.3, .3, -1))
         else:
@@ -330,15 +346,52 @@ class Muhajir(Tokoh):
         if sg > 0: dio.jam(s, E)
         return E
 
+def ruang_bos():
+    """ruang kerja pimpinan saat senja: panel kayu, jendela kota, meja besar, kursi kulit, rak piala; tanpa tulisan jabatan"""
+    from ruang import kayu_, bidang, tegak, lampu_area, piala, pot
+    R = random.Random(4); wn, wt, em = mat('#4A2C1C', .38, 0, .25), mat('#2A1810', .45), mat('gold', .22, .9); Y = 3.4; H = 4.2
+    bidang(-6, 6, -9, Y, -.03, mat('#2A1A12', .6)); kayu_(-4.5, 4.5, -3, Y, -.021, 5, .26, ('#5A3824', '#64402A', '#523220', '#6B452D'))
+    box((3.3, 2.6, .012), (0, .3, 0), mat('#3E151C', .95), None, .004); box((3.05, 2.35, .014), (0, .3, 0), mat('#561D27', .95), None, .004)
+    box((6.2, .10, H), (-2.35, Y+.10, 0), wt, None, 0); [box((.155, .05, H-.30), (-5.2+.19*i, Y+.03, .16), wn, None, .010) for i in range(30)]; box((9.6, .10, .16), (0, Y, 0), wt, None, .01); box((9.6, .16, .22), (0, Y, H-.18), wt, None, .01); box((9.6, .02, .018), (0, Y-.085, H-.185), em, None, 0)
+    # jendela dan kota senja
+    W = bpy.data.materials.new('senja'); W.use_nodes = True; n = W.node_tree; b = n.nodes['Principled BSDF']; g = n.nodes.new('ShaderNodeTexCoord'); x = n.nodes.new('ShaderNodeSeparateXYZ'); c = n.nodes.new('ShaderNodeValToRGB'); n.links.new(g.outputs['Generated'], x.inputs[0]); n.links.new(x.outputs[2], c.inputs[0]); n.links.new(c.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .95; b.inputs['Base Color'].default_value = (0, 0, 0, 1)
+    e = c.color_ramp.elements; e[0].color = (*lin('#FFB45E'), 1); e[1].position = .75; e[1].color = (*lin('#2E4478'), 1); q = e.new(.24); q.color = (*lin('#F08A5A'), 1); q = e.new(.40); q.color = (*lin('#8A6A96'), 1); tegak(-1, 9, -.5, 8, 9, W)
+    for i in range(26):
+        x0 = .8+.27*i+R.uniform(-.1, .1); w, h = R.uniform(.26, .46), R.uniform(1.2, 2.9); y = 7.2+R.random()*1.2; box((w, .3, h+.5), (x0, y, -.5), mat(R.choice(('#2B3350', '#343B5C', '#232A44')), .7), None, 0)
+        for a in range(3):
+            for k in range(int(h/.17)):
+                if R.random() < .45: box((w*.17, .01, .07), (x0+(a-1)*w*.29, y-.16, .05+.17*k), mat('#FFD58A', .5, emit=1.6), None, 0)
+    for z in (.42, H-.25): box((4.2, .12, .09), (2.85, Y, z), wt, None, .008)
+    for i in range(4): box((.07, .12, H-.6), (.80+1.32*i, Y, .42), wt, None, .008)
+    box((4.2, .10, .42), (2.85, Y+.05, 0), wn, None, .008); [box((.085, .10, H-.35), (.56+.075*i, Y-.14, .10), mat('#7A2A33', .85), None, .03) for i in range(4)]
+    # rak berlampu
+    for x0 in (-2.35, -1.25):
+        box((1.02, .06, 2.45), (x0, Y-.02, .30), mat('#1E130D', .5), None, 0)
+        for z in (.30, .90, 1.50, 2.10, 2.72): box((1.06, .34, .045), (x0, Y-.17, z), wn, None, .006); z < 2.7 and box((.90, .015, .012), (x0, Y-.10, z+.575), mat('#FFD9A0', .5, emit=5), None, 0)
+        for sg in (1, -1): box((.045, .34, 2.46), (x0+sg*.51, Y-.17, .30), wn, None, .006)
+        for j, z in enumerate((.345, .945, 1.545, 2.145)):
+            if (j+(x0 > -2)) % 2: piala((x0-.22, Y-.20, z), .95); piala((x0+.20, Y-.20, z), .75)
+            else:
+                u = x0-.42
+                while u < x0+.30: w = R.uniform(.035, .065); box((w, .20, R.uniform(.28, .42)), (u+w/2, Y-.18, z), mat(R.choice(('#7E1F2A', '#1F3B5C', '#C9A24A', '#2F5E4E', '#D8CDB8', '#3A3F4A')), .55), None, .004); u += w+.004
+    # meja, kursi kulit, lampu
+    box((2.5, .95, .075), (0, 1.75, .74), wn, None, .014); box((2.3, .06, .60), (0, 1.36, .10), wn, None, .008); box((2.1, .02, .46), (0, 1.325, .17), wt, None, .006); [box((.42, .80, .72), (sg*.98, 1.78, .02), wn, None, .010) for sg in (1, -1)]; box((2.5, .012, .014), (0, 1.274, .765), em, None, 0)
+    kl = mat('#3A2018', .34, 0, .35); hull([(x, y, z) for x in (-.36, .36) for y, z in ((2.60, .55), (2.72, .55), (2.86, 1.62), (2.74, 1.62))], kl, None, .07); [box((.62, .05, .012), (0, 2.655+.028*i, .92+.20*i), mat('#0B0807', .5), None, 0) for i in range(3)]
+    G = (.74, 1.72, .815); cyl(.10, .025, G, em, None, .006); cyl(.012, .34, G, em, None, 0, n=14); cyl(.17, .17, (G[0], G[1], G[2]+.30), mat('#FFE2AE', .6, emit=1.6), None, 0, n=40, r2=.11); box((.30, .22, .05), (-.75, 1.62, .815), mat('#7E1F2A', .5), None, .006, (0, 0, 14)); box((.28, .20, .04), (-.74, 1.62, .865), mat('#1F3B5C', .5), None, .006, (0, 0, 6)); pot((2.35, 2.35, 0), .95, '#C9A24A')
+
+def cahaya_bos():
+    from ruang import dunia_, lampu_area
+    dunia_('#B9C6E6', .16); lampu_area((-2.0, -4.4, 3.0), 1.7, 215, '#FFE6C6', (0, 0, 1.4)); lampu_area((2.4, 1.0, 2.7), .7, 85, '#FFA04E', (0, 0, 1.5)); lampu_area((-2.2, 1.0, 2.7), .7, 50, '#FFB870', (0, 0, 1.5)); lampu_area((2.6, -4.6, 1.6), 2.2, 26, '#BFD2FF', (0, 0, 1.2)); lampu_area((0, 1.8, 3.2), 2.0, 45, '#FFD9A6', (0, 2.6, .8)); lampu_area((5.0, 5.5, 3.2), 2, 60, '#FF9A55', (0, 1.5, .5))
+
 if __name__ == '__main__':
     from ruang import *; A = sys.argv[1:]; k = float(A[2]) if len(A) > 2 else 1; spp = int(A[3]) if len(A) > 3 else 40; os.makedirs(A[0], exist_ok=True)
     for n in A[1].split(','):
-        reset(); vw = bpy.context.scene.view_settings; stage('#B9C4D0', power=1.45, fill=.50); bpy.context.scene.render.use_persistent_data = False
-        M = Muhajir((0, 0, 0), {'samping': 90, 'belakang': 180, 'wajah34': 34}.get(n, 0)); M.pose(**EKS.get(n, {})); w, h = 1080, 1920; t = (0, 0, 1.6)
+        reset(); bpy.context.scene.render.use_persistent_data = False; w, h = 1080, 1920; t = (0, 0, 1.6)
+        if n == 'poster':
+            ruang_bos(); cahaya_bos(); M = Muhajir((0, 0, .012), 4); M.pose(**POSE['sedekap'], kepala_rot=(-1, 0, -3)); camera((0, 0, 1.17), 4.7, 4, -7, 65); render(os.path.abspath(f'{A[0]}/{n}.png'), round(w*k), round(h*k), spp); continue
+        stage('#B9C4D0', power=1.45, fill=.50); M = Muhajir((0, 0, 0), {'samping': 90, 'belakang': 180, 'wajah34': 34, 'punggung': 150}.get(n, 0)); M.pose(**{**EKS.get(n, {}), **POSE.get('punggung' if n == 'belakang' else n, {})})
         for p, e, sz, c in (((-2.6, -4.5, 3.6), 42, 2.2, '#FFF0DC'), ((2.8, 2.6, 3.8), 95, 1.4, '#DCE9FF'), ((-2.4, 2.4, 3.6), 45, 1.2, '#FFE2C2')): lampu_area(p, sz, e, c, t)
-        if n in ('badan', 'samping', 'belakang'): camera((0, 0, 1.07), 9, 0, 4, 128)
-        elif n == 'banding':
-            M.G.location = (.475, 0, 0); D = Tokoh('dio', (-.475, 0, 0), 0); D.pose(**{**SANTAI, 'ki': (-.34, -.09, .67), 'ka': (.34, -.09, .67)}); camera((0, 0, 1.07), 9, 0, 4, 93)
-        elif n == 'tangan': camera((.40, -.05, .74), 8, 12, 4, 560); h = 1080
-        else: camera((0, 0, 1.655), 8, 0, 2, 218 if n.startswith('wajah') else 262); w, h = (1080, 1350) if n.startswith('wajah') else (1080, 1080)
+        if n in ('badan', 'samping', 'belakang', 'punggung', 'sedekap', 'arah'): camera((.17 if n == 'arah' else 0, 0, 1.07), 9, 0, 1, 128 if n != 'arah' else 110)
+        elif n == 'banding': M.G.location = (.475, 0, 0); D = Tokoh('dio', (-.475, 0, 0), 0); D.pose(ki=(-.34, -.09, .67), siku_ki=(-1, .25, .1), ka=(.34, -.09, .67), siku_ka=(1, .25, .1), kaki_ki=(-.135, 0, 0), kaki_ka=(.135, 0, 0)); camera((0, 0, 1.07), 9, 0, 1, 93)
+        else: camera((0, 0, 1.655), 8, 0, 0, 218 if n.startswith('wajah') else 262); w, h = (1080, 1350) if n.startswith('wajah') else (1080, 1080)
         render(os.path.abspath(f'{A[0]}/{n}.png'), round(w*k), round(h*k), spp)
