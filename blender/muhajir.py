@@ -1,4 +1,4 @@
-"""Pak Muhajir: bos (bukan sales) di Seri Sales; tegak, hangat, berwibawa. Rambut hitam klimis tersisir ke belakang-samping, kumis tipis, jenggot kecil, kemeja putih lengan digulung, jam perak.
+"""Pak Muhajir: bos (bukan sales) di Seri Sales; tegak, hangat, berwibawa. Rambut hitam klimis tersisir ke belakang-samping, wajah bersih tanpa kumis dan jenggot (permintaan pemilik), kemeja putih lengan digulung, jam perak.
   from muhajir import Muhajir, EKS;  M = Muhajir(loc, rot, skala);  M.pose(**EKS['tawa'], **POSE['sedekap'])      # skala dan tinggi sama dengan Dio
 Memakai kerangka Tokoh/Dio; selama dibangun, bagian modul dio diganti sementara, jadi Dio tidak berubah.
 mulut: 'senyum' (bawaan, tertutup), 'gigi', 'tawa', 'kaget', 'serius' + milik Tokoh ('o', 'teriak', 'gelombang', ...). POSE: 'punggung' (bawaan, tangan di belakang), 'sedekap', 'arah' (menunjuk). bentuk_ki/ka tambahan: 'rebah' (jari merangkul lengan), 'selip' (tersembunyi di balik lengan).
@@ -140,19 +140,6 @@ def alis_(s, sg, y, miring, X=20.5):
     for i in range(150):
         x = -12.6+24.5*(i+R.random())/150; v = R.uniform(-1, .75); k = ss(-13, -3, x); q = (1.4+1.9*k, 1.7-1.5*k-.5*(v > 0)); L.append(([kepala_(sg*X+p, y+q_, .006+.009*S(pi*(.12+.75*u))) for u in (0, .33, .66, 1) for p, q_ in (rot(x+q[0]*u, ts(x)+lb(x)*v+(ts(x+q[0]*u)-ts(x))*k+q[1]*u*(1-.4*u)),)], [.0024, .0028, .0022, .0006]))
     s.sementara.append(banyak(L, m, s.kpl))
-
-def kumis_(s, naik=0, turun=0, lebar=1):
-    """kumis tipis pendek, titik jenggot di bawah bibir, dan jenggot kecil di dagu"""
-    a, H = s.sementara, s.kpl; m = mat('#1C1412', .7); R = random.Random(7); L = []; Yk = -21.3+naik; tg = lambda x: Yk-.0125*x*x; tb = lambda x: 1.25*max(0, 1-(x/15.5)**2)**.55*(1-.35*g1_(x, 1.2))
-    for sg in (1, -1):
-        X_ = [.6+13.4*i/14 for i in range(15)]; Q = [(x*lebar-7, tg(x)+tb(x)*.7-Yk+.7) for x in X_]+[(x*lebar-7, tg(x)-tb(x)*.9-Yk+.7) for x in X_[::-1]]; a.append(tempel([(sg*x, y) for x, y in Q], sg*7, Yk-.7, m, H, .001, .003, 4))
-        for i in range(170):
-            x = .4+14.2*(i+R.random())/170; z = tg(x)+tb(x)*R.uniform(-.2, 1.1); d = (.5+1.6*x/15, -1.9+.2*x/15); q = R.uniform(.7, 1.1); L.append(([kepala_(sg*(x+d[0]*u*q)*lebar, z+d[1]*u*q, .002+.010*S(pi*(.1+.8*u))) for u in (0, .35, .7, 1)], [.0022, .0025, .0019, .0006]))
-    Yb = -38.2-turun
-    for i in range(44): x = R.uniform(-2.6, 2.6); z = Yb+.4-R.random()*2.3; L.append(([kepala_(x*(1-.25*u), z-1.7*u, .001+.008*S(pi*(.1+.8*u))) for u in (0, .35, .7, 1)], [.0016, .0020, .0016, .0005]))
-    for i in range(170):
-        x = 7.2*R.uniform(-1, 1)*(.55+.45*R.random()); z = -47.6-turun*.45-R.random()*4.2*(1-.045*abs(x)); q = R.uniform(.7, 1.2)*(1-.05*abs(x)); L.append(([kepala_(x*(1-.12*u)+R.uniform(-.1, .1), z-2.4*u*q, .001+.011*S(pi*(.1+.75*u))) for u in (0, .35, .7, 1)], [.0016, .0021, .0017, .0005]))
-    a.append(banyak(L, m, H))
 
 def lensa(s, w, naik, bw, u, t0, t1, Y, m, o, tebal=0, n=40, k=8, W=None):
     """lembar di antara lengkung bibir atas dan bawah; t0, t1 = letak tepi (0 atas .. 1 bawah)"""
@@ -318,7 +305,6 @@ class Muhajir(Tokoh):
         if m: m(s, Y)
         elif mulut == 'gigi': terbuka(s, 14.5, 5.4, 7.6, Y-.6, 0, .80)
         elif mulut == 'tawa': terbuka(s, 15, 5.0, 14.5, Y+.4, 1, .36)
-        kumis_(s, dict(tawa=.8, gigi=.5, kaget=.6, teriak=.8).get(mulut, 0), dict(tawa=8.6, gigi=2.2, kaget=6.6, teriak=11, o=6).get(mulut, 0), dict(kaget=.86, tawa=1.05, gigi=1.04, o=.86).get(mulut, 1))
     def tangan(s, p, d, up, bentuk, sg):
         """tangan dengan ruas jari dan kuku; +Z lokal = telapak (tangan ki dicerminkan)"""
         d = Vector(d).normalized(); up = Vector(up); up = (up-d*up.dot(d)).normalized(); E = empty(parent=s.badan); E.matrix_local = Matrix.Translation(p) @ Matrix((d, up, d.cross(up)*sg)).transposed().to_4x4(); a, k = s.sementara, s.k; a.append(E); ku = mat('#F8D5BC', .28, 0, .45)
@@ -393,5 +379,5 @@ if __name__ == '__main__':
         for p, e, sz, c in (((-2.6, -4.5, 3.6), 42, 2.2, '#FFF0DC'), ((2.8, 2.6, 3.8), 95, 1.4, '#DCE9FF'), ((-2.4, 2.4, 3.6), 45, 1.2, '#FFE2C2')): lampu_area(p, sz, e, c, t)
         if n in ('badan', 'samping', 'belakang', 'punggung', 'sedekap', 'arah'): camera((.17 if n == 'arah' else 0, 0, 1.07), 9, 0, 1, 128 if n != 'arah' else 110)
         elif n == 'banding': M.G.location = (.475, 0, 0); D = Tokoh('dio', (-.475, 0, 0), 0); D.pose(ki=(-.34, -.09, .67), siku_ki=(-1, .25, .1), ka=(.34, -.09, .67), siku_ka=(1, .25, .1), kaki_ki=(-.135, 0, 0), kaki_ka=(.135, 0, 0)); camera((0, 0, 1.07), 9, 0, 1, 93)
-        else: camera((0, 0, 1.655), 8, 0, 0, 218 if n.startswith('wajah') else 262); w, h = (1080, 1350) if n.startswith('wajah') else (1080, 1080)
+        else: camera((0, 0, 1.655), 8, 0, 0, 218 if n.startswith('wajah') else 228); w, h = (1080, 1350) if n.startswith('wajah') else (1080, 1080)
         render(os.path.abspath(f'{A[0]}/{n}.png'), round(w*k), round(h*k), spp)
