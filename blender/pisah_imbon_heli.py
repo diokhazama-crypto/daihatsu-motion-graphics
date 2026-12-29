@@ -3,10 +3,10 @@
 f 510-629   mendarat   siang hangat: helikopter turun, Pak Wisnu dan Bu Mukti menunggu, Pak Muhajir terlihat di jendela
 f 900-959   jendela    menjelang senja: Pak Wisnu di dalam, tersenyum haru menatap keluar (larut 12 frame ke adegan berikut)
 f 960-1079  berangkat  helikopter terangkat pelan, Pak Muhajir dan Bu Mukti melambai
-Perlu di folder yang sama: helikopter.py, dealer_imbon*.py + tex_imbon/ + daihatsu-logo.svg (claude/dealer-imbon), wisnu.py, muhajir.py, mukti.py, pisah_gerak.py (claude/karakter-wisnu).
+Perlu di folder yang sama: helikopter.py, dealer_imbon*.py + tex_imbon/ + daihatsu-logo.svg (claude/dealer-imbon), wisnu.py, muhajir.py, mukti.py, pisah_gerak.py (claude/karakter-wisnu), tokoh.py + dio.py (pilot).
 Langit sepertiga atas kosong untuk tulisan. Tanpa blur; bilah baling terlihat, bukan cakram. Set disimpan sementara sebagai .blend supaya pemakaian berikutnya cepat."""
 import sys, os, tempfile; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import dealer_imbon as DI, pisah_gerak as PG, helikopter as HK, lib
+import tokoh, dealer_imbon as DI, pisah_gerak as PG, helikopter as HK, lib
 from helikopter import *
 FPS = 30; hal = PG.hal; seg = PG.seg_; ADEGAN = {}
 HELI, ARAH = (2.3, 2.0), -38                                                 # titik mendarat, arah moncong (serong ke kamera)
@@ -31,32 +31,43 @@ class Umbul:
             u = np.clip((c[:, 0]-c[:, 0].min())/np.ptp(c[:, 0]), 0, 1); v = c[:, 2]; w = 7.5+2.5*kuat; q = c.copy(); q[:, 1] = (.05+.17*kuat)*u*np.sin(5.5*u+1.6*v-w*t+i*1.7)+.04*kuat*u*np.sin(11*u-13*t+3*v+i); q[:, 0] -= .05*kuat*u*u*(1+np.sin(3.1*t+i))
             o.data.vertices.foreach_set('co', q.ravel()); o.data.update(); o.rotation_euler[2] = .35*kuat*math.sin(1.3*t+i)*.5
 
+def siap_pilot(H):
+    """Dio di kursi pilot: tangan di kemudi, headset hitam. Badannya dibuat sekali; sesudah itu hanya kepalanya yang digerakkan (sama dengan pisah_balikpapan.py)"""
+    P = ADEGAN['P'] = tokoh.Tokoh('dio', (0, 0, 0), 0, 1.5); H.duduk(P, 'pilot', kaki_ki=(-.075, -.366, 0), kaki_ka=(.075, -.366, 0), arah_ki=(0, 0, 0), arah_ka=(0, 0, 0), mulut='senyum', mata='buka', ki=(-.12, -.40, .86), ka=(.14, -.40, .84), bentuk_ki='kepal', bentuk_ka='kepal'); bpy.context.view_layer.update(); inv = P.kpl.matrix_world.inverted(); V = []
+    for o in P.kpl.children_recursive:
+        if o.type == 'MESH' and len(o.data.vertices): V.append(np.array([(inv @ o.matrix_world @ v.co)[:] for v in o.data.vertices]))
+    V = np.concatenate(V); tgh = V[np.abs(V[:, 1]) < .10]; w = float(tgh[np.abs(tgh[:, 2]) < .12][:, 0].max()); h = float(tgh[np.abs(tgh[:, 0]) < .08][:, 2].max()); hit, abu = mat('#17191E', .4), mat('#8A9099', .3, .7)
+    tokoh.selang([Vector(((w+.02)*Co(a), .02, max(0, S(a))*(h+.02))) for a in np.linspace(0, pi, 33)], [.024]*33, hit, P.kpl)
+    for sg in (-1, 1): lib.ball(.105, (sg*(w+.015), .02, -.01), hit, P.kpl, 4, (.50, 1, 1.15)); lib.ball(.06, (sg*(w+.055), .02, -.01), abu, P.kpl, 3, (.35, 1, 1.1))
+    y0 = float(V[(np.abs(V[:, 0]) < .1) & (np.abs(V[:, 2]+.18) < .06)][:, 1].min()); tokoh.selang([Vector((-(w+.03), -.03, -.06)), Vector((-w*.92, y0*.62, -.20)), Vector((-w*.52, y0*1.02, -.25))], [.010]*3, hit, P.kpl); lib.ball(.026, (-w*.50, y0*1.03, -.25), hit, P.kpl, 3)
+def pilot(t):
+    ADEGAN['P'].kpl.rotation_euler = [math.radians(v) for v in (-2+1.2*S(1.3*t), 1.0*S(.9*t), 3*S(.8*t))]
 def kamera_lebar(t, dur, dari=(-.55, -23.9, 2.9), maju=.55):
     """kamera tenang, hanya mendekat sangat pelan; geser lensa supaya garis gedung tetap tegak dan langit luas"""
     c = ADEGAN['kam']; c.location = (dari[0], dari[1]+maju*hal(t/dur), dari[2]); c.rotation_euler = (pi/2, 0, 0); c.data.shift_y = .150; c.data.lens = 33; bpy.context.scene.camera = c
 
 def bangun_mendarat():
-    buka_set('siang'); H = Helikopter(); U = Umbul(); kam = kamera((0, -20, 3), (0, 0, 3), 33); ADEGAN['kam'] = kam
+    buka_set('siang'); H = Helikopter(pilot=False); siap_pilot(H); U = Umbul(); kam = kamera((0, -20, 3), (0, 0, 3), 33); ADEGAN['kam'] = kam
     M = PG.Muhajir(); W = PG.Wisnu(ORANG[0], 78, 1.5); B = PG.Mukti(ORANG[1], 58, 1.5); H.duduk(M, 'bos_ka'); cahaya_lunak((-2, -12.8, 2.4), (2.5, -19, 4.5), 420, '#FFE9CC')
     def g(t, f):
         u = hal((t+.9)/3.9); z = 7.6*(1-u); g_ = min(1, z/2.0)                                # menyentuh tanah pada detik 3
         H.letak((HELI[0]+.10*S(1.9*t)*g_, HELI[1]+.08*S(1.4*t+1)*g_, z), ARAH+3*(1-u), 3.2*S(pi*u)*g_, 1.0*S(1.6*t)*g_); H.baling(0, .5, sudut=f*29); H.pintu(0, 'kanan'); H.lampu(t, 1, 0, 2.4)
-        PG.duduk(M, t, 1, kepala_rot=(3, 0, -48+4*S(.8*t)), senyum=.35+.4*seg(t, .8, 1.6)); U.gerak(t, .35+.65*u*(1-.5*seg(t, 3.1, .9)))
+        pilot(t); PG.duduk(M, t, 1, kepala_rot=(3, 0, -48+4*S(.8*t)), senyum=.35+.4*seg(t, .8, 1.6)); U.gerak(t, .35+.65*u*(1-.5*seg(t, 3.1, .9)))
         q = 1-u; PG.idle(W, t, .3, kepala_rot=(-4-9*q, 0, -12+7*q), senyum=.25+.55*seg(t, 1.2, 1.8)); PG.idle(B, t, 1.9, kepala_rot=(-3-9*q, 0, -4+8*q), **PG.mukti.EKSPRESI['senyum'], **{k: v for k, v in PG.mukti.POSE['lipat'].items()}); kamera_lebar(t, 4)
     return g
 def bangun_senja():
     buka_set('sore')
     for o in bpy.context.scene.objects:                                            # matahari senja sedikit lebih netral: badan putih tetap putih, langit tetap hangat
         if o.type == 'LIGHT' and o.data.type == 'SUN': o.data.color = [c+(1-c)*.45 for c in o.data.color]
-    H = Helikopter(); U = Umbul(); kam = kamera((0, -20, 3), (0, 0, 3), 33); ADEGAN['kam'] = kam; dekat = kamera((0, -9, 3), (0, 0, 3), 50)
+    H = Helikopter(pilot=False); siap_pilot(H); U = Umbul(); kam = kamera((0, -20, 3), (0, 0, 3), 33); ADEGAN['kam'] = kam; dekat = kamera((0, -9, 3), (0, 0, 3), 50)
     W = PG.Wisnu(); M = PG.Muhajir(ORANG[0], 72, 1.5); B = PG.Mukti(ORANG[1], 50, 1.5); H.duduk(W, 'bos_ka'); cahaya_lunak((-2, -12.8, 2.4), (3.0, -19, 4.2), 560, '#FFE2C8')
     H.letak((*HELI, 0), ARAH); p0 = H.dunia((-.42, -.8, 1.50)); arah = (H.dunia((-.42, -1.8, 1.50))-p0).normalized(); sisi = Vector((-arah.y, arah.x, 0)); kc = p0+arah*6.0+sisi*1.0+Vector((0, 0, -.05)); cahaya_lunak(p0, p0+arah*5+sisi*3.2+Vector((0, 0, 1.2)), 330, '#FFE4CE', 2.2)
     def jendela(t, f):
-        H.letak((*HELI, 0), ARAH); H.baling(0, .5, sudut=f*29); H.lampu(t, 1, 0, 1.7); e = hal(seg(t, .3, 1.3)); PG.duduk(W, t, 1, kepala_rot=(-1-2*e, 0, -52-9*e), senyum=.12+.58*e, haru=seg(t, .3, .9), alis=-.12*e); U.gerak(t, .5)
+        H.letak((*HELI, 0), ARAH); H.baling(0, .5, sudut=f*29); H.lampu(t, 1, 0, 1.7); e = hal(seg(t, .3, 1.3)); pilot(t); PG.duduk(W, t, 1, kepala_rot=(-1-2*e, 0, -52-9*e), senyum=.12+.58*e, haru=seg(t, .3, .9), alis=-.12*e); U.gerak(t, .5)
         dekat.location = kc-arah*.35*hal(t/2.4); dekat.rotation_euler = (p0+Vector((0, 0, .15))-dekat.location).to_track_quat('-Z', 'Y').to_euler(); dekat.data.lens = 50; bpy.context.scene.camera = dekat
     def pergi(t, f):
         s = max(0, t-2.0); u = hal(s/6.4)*2; z = 7.4*u; g_ = min(1, z/1.2); H.letak((HELI[0]+.08*S(1.9*t)*g_, HELI[1]+.6*u, z), ARAH-5*u, -2.5*u, 1.0*S(1.5*t)*g_); H.baling(0, .5, sudut=f*29); H.lampu(t, 1, 0, 2.4)
-        PG.duduk(W, t, 1, kepala_rot=(5*u, 0, -56), senyum=.7, haru=1); U.gerak(t, .6+.4*hal(s)*(1-.5*u))
+        pilot(t); PG.duduk(W, t, 1, kepala_rot=(5*u, 0, -56), senyum=.7, haru=1); U.gerak(t, .6+.4*hal(s)*(1-.5*u))
         PG.lambai(M, s-.35, 'ki', None, .4, kepala_rot=(-4-9*u, 0, -8), senyum=.65, haru=.6); PG.lambai(B, s-.75, 'ka', None, 1.8, kepala_rot=(-3-9*u, 0, -2), **PG.mukti.EKSPRESI['haru']); kamera_lebar(s, 4)
     return dict(jendela=jendela, pergi=pergi)
 def siap(n):
