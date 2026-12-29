@@ -1,13 +1,13 @@
 {
   "shots": [
-    {"id": "hero",    "at": 0,    "dur": 4,   "tail": 0.5, "src": [55.45, 57.85], "matte": true, "in": "none"},
-    {"id": "lamp",    "at": 4,    "dur": 2,   "tail": 0.5, "src": [5.95, 7.88],   "in": "silhouette"},
-    {"id": "grille",  "at": 6,    "dur": 1,   "tail": 0.5, "src": [8.0, 9.8],     "in": "whip"},
-    {"id": "fog",     "at": 7,    "dur": 1,   "tail": 0.5, "src": [10.42, 12.2],  "in": "whip"},
-    {"id": "wheel",   "at": 8,    "dur": 2,   "tail": 0.5, "src": [53.5, 55.35],  "in": "zoom"},
-    {"id": "tail",    "at": 10,   "dur": 2.5, "tail": 0.5, "src": [40.55, 43.35], "in": "sweep"},
-    {"id": "cabin",   "at": 12.5, "dur": 1.5, "tail": 0.5, "src": [14.5, 17.4],   "in": "zoom"},
-    {"id": "cluster", "at": 14,   "dur": 2,   "tail": 0.5, "src": [22.6, 24.6],   "in": "whip"},
-    {"id": "end",     "at": 16,   "dur": 4,   "tail": 0.5, "same": "hero", "matte": true, "in": "sweep"}
+    {"id": "hero", "at": 0, "dur": 4, "tail": 0.5, "src": [55.45, 57.85], "matte": true, "in": "none", "wb": [0.985, 1.026]},
+    {"id": "lamp", "at": 4, "dur": 2, "tail": 0.5, "src": [5.95, 7.88], "in": "silhouette", "wb": [0.98, 1.01]},
+    {"id": "grille", "at": 6, "dur": 1, "tail": 0.5, "src": [8.0, 9.8], "in": "whip", "wb": [0.97, 1.038]},
+    {"id": "fog", "at": 7, "dur": 1, "tail": 0.5, "src": [10.42, 12.2], "in": "whip", "wb": [0.99, 0.98]},
+    {"id": "wheel", "at": 8, "dur": 2, "tail": 0.5, "src": [53.5, 55.35], "in": "zoom", "wb": [0.976, 0.97]},
+    {"id": "tail", "at": 10, "dur": 2.5, "tail": 0.5, "src": [40.55, 43.35], "in": "sweep", "wb": [0.973, 0.99]},
+    {"id": "cabin", "at": 12.5, "dur": 1.5, "tail": 0.5, "src": [14.5, 17.4], "in": "zoom", "wb": [1.0, 1.04]},
+    {"id": "cluster", "at": 14, "dur": 2, "tail": 0.5, "src": [22.6, 24.6], "in": "whip", "wb": [0.97, 1.01]},
+    {"id": "end", "at": 16, "dur": 4, "tail": 0.5, "same": "hero", "matte": true, "in": "sweep", "wb": [0.985, 1.026]}
   ]
 }

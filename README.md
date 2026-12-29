@@ -16,6 +16,7 @@ Render Rocky (urutan shot di `src/rocky.json`, teks di `src/RockyPromo.tsx`):
 ```bash
 # model: https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx
 python3 scripts/prep_rocky.py <video-mentah.mp4> <isnet-general-use.onnx>
+python3 scripts/make_rocky_sfx.py     # efek suara + lagu -> public/rocky/mix.wav
 npx remotion render RockyPromo out/rocky_20s.mp4 --crf=18
 ```
 

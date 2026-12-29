@@ -84,3 +84,7 @@ if __name__ == "__main__":
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(MUSIC_START), "-t", str(DUR), "-i", src, "-vn",
                     "-af", f"afade=t=in:d=0.15,afade=t=out:st={DUR-1.2}:d=1.2,loudnorm=I=-14:TP=-1.5", "-ar", "48000",
                     f"{OUT}/music.wav"], check=True)
+    # layar speedometer dari dekat (stiker nomor unit terpotong keluar)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "25.55", "-t", "3", "-i", src, "-an", "-vf",
+                    "crop=656:370:225:786,setpts=(PTS-STARTPTS)*0.57,fps=60,scale=1312:740:flags=lanczos,unsharp=5:5:0.5,format=yuv420p",
+                    "-c:v", "libx264", "-crf", "15", "-g", "10", f"{OUT}/screen.mp4"], check=True)

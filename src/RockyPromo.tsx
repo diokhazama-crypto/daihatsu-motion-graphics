@@ -16,7 +16,7 @@ export const FPS = 60;
 export const ROCKY_FRAMES = 20 * FPS;
 const s2f = (s: number) => Math.round(s * FPS);
 
-type Shot = { id: string; at: number; dur: number; tail: number; matte?: boolean; same?: string; in: string };
+type Shot = { id: string; at: number; dur: number; tail: number; matte?: boolean; same?: string; in: string; wb: number[] };
 const shots = data.shots as Shot[];
 const TR: Record<string, number> = { none: 0, sweep: 28, silhouette: 18, whip: 20, zoom: 24 };
 
@@ -39,12 +39,24 @@ const useFonts = () => {
   }, [h]);
 };
 
+// samakan warna putih mobil antar klip (gain merah & biru), lalu grading halus yang sama untuk semua
+const WhiteBalance: React.FC = () => (
+  <svg width={0} height={0} style={{ position: "absolute" }}>
+    {shots.filter((s) => !s.same).map((s) => (
+      <filter key={s.id} id={`wb-${s.id}`} colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
+        <feColorMatrix values={`${s.wb[0]} 0 0 0 0  0 1 0 0 0  0 0 ${s.wb[1]} 0 0  0 0 0 1 0`} />
+      </filter>
+    ))}
+  </svg>
+);
+const grade = (id: string, extra?: React.CSSProperties["filter"]) => `url(#wb-${id}) contrast(1.07) saturate(1.05) ${extra ?? ""}`;
+
 const Vid: React.FC<{ id: string; style?: React.CSSProperties }> = ({ id, style }) => (
-  <OffthreadVideo src={staticFile(`rocky/${id}.mp4`)} muted style={{ ...fill, ...style }} />
+  <OffthreadVideo src={staticFile(`rocky/${id}.mp4`)} muted style={{ ...fill, ...style, filter: grade(id, style?.filter) }} />
 );
 const Fg: React.FC<{ s: Shot; style?: React.CSSProperties }> = ({ s, style }) => {
   const f = Math.min(useCurrentFrame(), s2f(s.dur + s.tail) - 1);
-  return <Img src={staticFile(`rocky/fg_${s.same ?? s.id}/${String(Math.max(0, f)).padStart(4, "0")}.webp`)} style={{ ...fill, position: "absolute", ...style }} />;
+  return <Img src={staticFile(`rocky/fg_${s.same ?? s.id}/${String(Math.max(0, f)).padStart(4, "0")}.webp`)} style={{ ...fill, position: "absolute", ...style, filter: grade(s.same ?? s.id, style?.filter) }} />;
 };
 
 // ---------------------------------------------------------------- teks
@@ -96,35 +108,74 @@ const Gold: React.FC<{ d: number; a: string; b: string; top?: number; size?: num
   </Out>
 );
 
-// gaya 2: kartu info, mobil keluar dari kartu
+// gaya 2: kartu info berlapis (tebal), turbin berputar, kilap lewat, mobil keluar dari kartu
+const Turbine: React.FC<{ rot: number }> = ({ rot }) => (
+  <svg viewBox="-100 -100 200 200" width={190} height={190} style={{ filter: "drop-shadow(0 10px 10px rgba(0,0,0,.4))" }}>
+    <defs>
+      <linearGradient id="met" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" /><stop offset=".5" stopColor="#9fb3c8" /><stop offset="1" stopColor="#eef4fa" /></linearGradient>
+      <radialGradient id="well"><stop offset="0" stopColor="#0b2036" /><stop offset="1" stopColor="#173f63" /></radialGradient>
+    </defs>
+    <circle r={96} fill="url(#met)" /><circle r={84} fill="url(#well)" />
+    <g transform={`rotate(${rot})`}>
+      {Array.from({ length: 11 }, (_, k) => <path key={k} transform={`rotate(${(k * 360) / 11})`} d="M0,-18 C10,-38 10,-60 34,-74 C22,-84 6,-82 -4,-76 C-6,-56 -4,-38 -8,-16 Z" fill="url(#met)" stroke="#47627c" strokeWidth={1.5} />)}
+      <circle r={24} fill="url(#met)" stroke="#47627c" strokeWidth={2} /><circle r={9} fill="#47627c" />
+    </g>
+  </svg>
+);
 const Card: React.FC<{ d: number }> = ({ d }) => {
   const f = useCurrentFrame();
-  const p = ip(f, 14, 50, 0, 1, Easing.out(Easing.back(1.3)));
-  const car = ip(f, 24, 66, 0, 1, outQ);
-  const n = ip(f, 26, 84, 0, 97.9, outQ);
+  const p = ip(f, 8, 46, 0, 1, Easing.out(Easing.back(1.25)));
+  const car = ip(f, 20, 62, 0, 1, outQ);
+  const n = ip(f, 20, 78, 0, 97.9, outQ);
+  const g = ip(f, 60, 112, -30, 130);
+  const ry = (1 - p) * -40 - 13 + 24 * (f / d);
   return (
-    <Out d={d} style={{ perspective: 1600 }}>
-      <div style={{ position: "absolute", top: 1330, left: 70, width: 940, height: 330, opacity: Math.min(1, Math.max(0, p * 1.5)), transform: `rotateX(${(1 - p) * 55}deg) rotateY(${(1 - p) * -18 - 3 + 6 * (f / d)}deg) scale(${0.75 + 0.25 * p})`, transformStyle: "preserve-3d" }}>
-        <div style={{ position: "absolute", inset: 0, borderRadius: 54, border: "5px solid rgba(255,255,255,.92)", background: "linear-gradient(120deg, #0d3a63, #1c6aa3 60%, #2f8fd0)", boxShadow: "0 40px 70px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.4)" }} />
-        <div style={{ position: "absolute", left: -30, top: -175, width: 470, height: 460, overflow: "hidden", opacity: car, transform: `translateX(${(1 - car) * -160}px)`, filter: "drop-shadow(0 22px 18px rgba(0,0,0,.45))" }}>
-          <Img src={staticFile("rocky/fg_hero/0100.webp")} style={{ position: "absolute", width: 470, left: 0, top: -340 }} />
+    <Out d={d} style={{ perspective: 1500 }}>
+      <div style={{ position: "absolute", top: 1300, left: 90, width: 900, height: 340, opacity: ip(f, 8, 22), transform: `rotateX(${(1 - p) * 60 + 7}deg) rotateY(${ry}deg) scale(${0.7 + 0.3 * p})`, transformStyle: "preserve-3d" }}>
+        <div style={{ position: "absolute", inset: "30px 10px -50px", borderRadius: 60, background: "rgba(0,0,0,.55)", filter: "blur(36px)", transform: "translateZ(-70px)" }} />
+        {Array.from({ length: 14 }, (_, k) => <div key={k} style={{ position: "absolute", inset: 0, borderRadius: 54, background: k > 11 ? "#eaf3fb" : "#8fa9c0", transform: `translateZ(${-42 + k * 3}px)` }} />)}
+        <div style={{ position: "absolute", inset: 0, borderRadius: 54, border: "6px solid #fff", background: "linear-gradient(120deg, #0a2d4f, #165f97 58%, #2f93d6)", overflow: "hidden" }}>
+          <div style={{ position: "absolute", inset: "0 0 52%", background: "linear-gradient(rgba(255,255,255,.26), rgba(255,255,255,.03))" }} />
+          <div style={{ position: "absolute", inset: 0, background: `linear-gradient(110deg, transparent ${g - 12}%, rgba(255,255,255,.6) ${g}%, transparent ${g + 12}%)` }} />
         </div>
-        <div style={{ position: "absolute", left: 445, top: 40, color: "#fff", fontFamily: SANS }}>
-          <div style={{ fontWeight: 700, fontSize: 38 }}>Mesin 1.0L Turbo</div>
-          <div style={{ fontWeight: 900, fontSize: 122, letterSpacing: "-0.04em", lineHeight: 1.15, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
-            {n.toFixed(1).replace(".", ",")}<span style={{ fontSize: 58, marginLeft: 12, letterSpacing: 0 }}>PS</span>
+        <div style={{ position: "absolute", left: 372, top: 42, color: "#fff", fontFamily: SANS, transform: "translateZ(34px)", textShadow: "0 8px 14px rgba(0,0,0,.35)" }}>
+          <div style={{ fontWeight: 700, fontSize: 36, whiteSpace: "nowrap" }}>Mesin 1.0L Turbo</div>
+          <div style={{ fontWeight: 900, fontSize: 116, letterSpacing: "-0.04em", lineHeight: 1.15, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+            {n.toFixed(1).replace(".", ",")}<span style={{ fontSize: 54, marginLeft: 10, letterSpacing: 0 }}>PS</span>
           </div>
-          <div style={{ fontWeight: 500, fontSize: 32, opacity: 0.9 }}>Transmisi CVT</div>
+          <div style={{ fontWeight: 500, fontSize: 32 }}>Transmisi CVT</div>
+        </div>
+        <div style={{ position: "absolute", right: -34, top: -84, transform: `translateZ(60px) scale(${ip(f, 26, 56, 0, 1, Easing.out(Easing.back(1.6)))})` }}><Turbine rot={f * 5 + f * f * 0.045} /></div>
+        <div style={{ position: "absolute", left: -58, top: -128, width: 450, height: 440, overflow: "hidden", opacity: car, transform: `translateZ(75px) translateX(${(1 - car) * -160}px)`, filter: "drop-shadow(0 22px 16px rgba(0,0,0,.5))" }}>
+          <Img src={staticFile("rocky/fg_hero/0100.webp")} style={{ position: "absolute", width: 450, left: 0, top: -326 }} />
         </div>
       </div>
     </Out>
   );
 };
 
+// layar speedometer terangkat dari dasbor: tampilan 1-4 berganti
+const Screen: React.FC<{ d: number }> = ({ d }) => {
+  const f = useCurrentFrame();
+  const p = ip(f, 0, 34, 0, 1, Easing.out(Easing.back(1.15)));
+  const o = ip(f, 0, 12) * ip(f, d - 16, d - 2, 1, 0);
+  return (
+    <AbsoluteFill style={{ perspective: 1500, opacity: o }}>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 40% at 50% 50%, rgba(0,0,0,.7), transparent)" }} />
+      <div style={{ position: "absolute", left: 80, top: 690, width: 920, transform: `translateY(${(1 - p) * 190}px) rotateX(${(1 - p) * -50 + 4}deg) rotateY(${7 - 14 * (f / d)}deg) scale(${0.45 + 0.55 * p})` }}>
+        <div style={{ borderRadius: 44, overflow: "hidden", border: "5px solid rgba(190,220,255,.95)", boxShadow: "0 0 70px rgba(90,160,255,.55), 0 50px 80px rgba(0,0,0,.6)", height: 519 }}>
+          <OffthreadVideo src={staticFile("rocky/screen.mp4")} muted style={fill} />
+        </div>
+        <div style={{ marginTop: 30, textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 50, color: "#fff", textShadow: "0 4px 22px #000" }}>4 pilihan tampilan</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 // ---------------------------------------------------------------- isi tiap adegan
 const Flare: React.FC<{ x: number; y: number; at: number; size?: number }> = ({ x, y, at, size = 620 }) => {
   const f = useCurrentFrame() - at;
-  const o = ip(f, 0, 14, 0, 1, outQ) * ip(f, 14, 95, 1, 0.12);
+  const o = ip(f, 0, 12, 0.35, 1, outQ) * ip(f, 40, 110, 1, 0.12);
   return (
     <div style={{ position: "absolute", left: x, top: y, opacity: f < 0 ? 0 : o, mixBlendMode: "screen" }}>
       <div style={{ position: "absolute", left: -size / 2, top: -size / 2, width: size, height: size, background: "radial-gradient(closest-side, rgba(255,255,255,.95), rgba(190,220,255,.4) 18%, rgba(120,170,255,.12) 45%, transparent)" }} />
@@ -141,30 +192,34 @@ const Hero: React.FC<{ s: Shot }> = ({ s }) => {
   const f = useCurrentFrame();
   const d = s2f(s.dur);
   // ruangan gelap -> lampu depan menyala -> sapuan cahaya membuka warna asli
-  const p = ip(f, 44, 118, -30, 130);
+  const p = ip(f, 60, 122, -30, 130);
   const mask = `linear-gradient(105deg, #000 ${p - 22}%, transparent ${p + 4}%)`;
   const z = 1 + 0.05 * (f / d);
   const title = (
     <div style={{ position: "absolute", top: 648, width: "100%", display: "flex", justifyContent: "center" }}>
-      <SweepText text="ROCKY" start={62} len={46} style={{ fontFamily: SANS, fontWeight: 900, fontSize: 272, lineHeight: 1, letterSpacing: "-0.06em" }} />
+      <SweepText text="ROCKY" start={76} len={40} style={{ fontFamily: SANS, fontWeight: 900, fontSize: 272, lineHeight: 1, letterSpacing: "-0.06em" }} />
     </div>
   );
   return (
     <AbsoluteFill style={{ transform: `scale(${z})` }}>
-      <Vid id={s.same ?? s.id} style={{ filter: "brightness(.24) saturate(.45) contrast(1.15)" }} />
+      <Vid id={s.same ?? s.id} style={{ filter: "brightness(.44) saturate(.55) contrast(1.15)" }} />
       <AbsoluteFill style={{ maskImage: mask, WebkitMaskImage: mask }}><Vid id={s.same ?? s.id} /></AbsoluteFill>
       <TopShade o={ip(f, 60, 110, 0, 0.85)} />
       <div style={{ opacity: ip(f, d - 16, d, 1, 0) }}>
         <div style={{ position: "absolute", top: 560, width: "100%", textAlign: "center" }}>
-          <Rise at={84} style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 66, color: "#fff", textShadow: "0 4px 20px rgba(0,0,0,.5)" }}>Daihatsu New</Rise>
+          <Rise at={98} style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 66, color: "#fff", textShadow: "0 4px 20px rgba(0,0,0,.5)" }}>Daihatsu New</Rise>
         </div>
         {title}
       </div>
-      <Fg s={s} style={{ filter: "brightness(.24) saturate(.45) contrast(1.15)", opacity: 1 }} />
+      <Fg s={s} style={{ filter: "brightness(.44) saturate(.55) contrast(1.15)", opacity: 1 }} />
       <AbsoluteFill style={{ maskImage: mask, WebkitMaskImage: mask }}><Fg s={s} /></AbsoluteFill>
-      <AbsoluteFill style={{ mixBlendMode: "screen", opacity: ip(f, 44, 60) * ip(f, 100, 120, 1, 0), background: `linear-gradient(105deg, transparent ${p - 24}%, rgba(255,225,160,.55) ${p - 6}%, rgba(255,255,255,.85) ${p}%, transparent ${p + 9}%)` }} />
-      <Flare x={590} y={1205} at={14} />
-      <Flare x={150} y={1200} at={20} size={360} />
+      <AbsoluteFill style={{ mixBlendMode: "screen", opacity: ip(f, 60, 72) * ip(f, 106, 124, 1, 0), background: `linear-gradient(105deg, transparent ${p - 24}%, rgba(255,225,160,.55) ${p - 6}%, rgba(255,255,255,.85) ${p}%, transparent ${p + 9}%)` }} />
+      <div style={{ position: "absolute", top: 400, width: "100%", textAlign: "center", color: "#fff", opacity: ip(f, 58, 78, 1, 0), filter: f > 58 ? `blur(${ip(f, 58, 78) * 16}px)` : undefined, transform: `scale(${1 + 0.0006 * f})`, textShadow: "0 6px 30px rgba(0,0,0,.6)" }}>
+        <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 82 }}>Kecil-kecil</div>
+        <div style={{ fontFamily: SANS, fontWeight: 900, fontStyle: "italic", fontSize: 196, letterSpacing: "-0.05em", lineHeight: 1.05, transform: `scale(${1 + 0.12 * ip(f, 0, 16, 1, 0, outQ)})` }}>TURBO!</div>
+      </div>
+      <Flare x={590} y={1205} at={0} />
+      <Flare x={150} y={1200} at={5} size={360} />
     </AbsoluteFill>
   );
 };
@@ -185,7 +240,7 @@ const End: React.FC<{ s: Shot }> = ({ s }) => {
         </div>
       </AbsoluteFill>
       <Fg s={s} style={{ transform: `translateY(${-130 * dark}px)` }} />
-      <AbsoluteFill style={{ background: "linear-gradient(to top, #000 8%, rgba(0,0,0,.75) 16%, transparent 36%)", opacity: dark }} />
+      <AbsoluteFill style={{ background: "linear-gradient(to top, #000 8%, rgba(0,0,0,.75) 16%, transparent 36%)", opacity: Math.min(1, dark * 5) }} />
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-end", paddingBottom: 250 }}>
         <Rise at={56} style={{ ...cta, fontWeight: 500, fontSize: 38, marginBottom: 20 }}>Info harga & test drive</Rise>
         <Rise at={66}>
@@ -245,7 +300,7 @@ const ShotLayer: React.FC<{ s: Shot; i: number }> = ({ s, i }) => {
       <AbsoluteFill style={{ opacity, overflow: "hidden", maskImage: mask, WebkitMaskImage: mask, transform: x ? `translateX(${x}%)` : undefined, filter }}>
         <AbsoluteFill style={{ transform: `scale(${scale * (s.id === "hero" ? 1 : drift)})` }}>
           <Body s={s} />
-          {w > 0 && s.matte && <div style={{ position: "absolute", inset: 0, opacity: w }}><Fg s={s} style={{ filter: "brightness(0) invert(1) drop-shadow(0 0 40px #fff)" }} /></div>}
+          {w > 0 && s.matte && <div style={{ position: "absolute", inset: 0, opacity: w, transform: s.id === "hero" ? `scale(${1 + 0.05 * (f / d)})` : undefined }}><Fg s={s} style={{ filter: "brightness(0) invert(1) drop-shadow(0 0 40px #fff)" }} /></div>}
         </AbsoluteFill>
         {all > 0 && <AbsoluteFill style={{ background: "#fff", opacity: all }} />}
         {over}
@@ -265,12 +320,14 @@ const TEXTS: [number, number, (d: number) => React.ReactNode][] = [
   [10.1, 12.5, (d) => <Card d={d} />],
   [12.5, 14, (d) => <Bold d={d} a="KABIN" b="SPORTY" size={200} />],
   [14, 16, (d) => <Gold d={d} a="Layar speedometer" b="Full Digital" size={156} />],
+  [14.4, 16, (d) => <Screen d={d} />],
 ];
 
 export const RockyPromo: React.FC = () => {
   useFonts();
   return (
     <AbsoluteFill style={{ background: "#000" }}>
+      <WhiteBalance />
       {shots.map((s, i) => {
         const next = shots[i + 1];
         const len = s2f(s.dur) + (next ? TR[next.in] : 0);
@@ -279,7 +336,7 @@ export const RockyPromo: React.FC = () => {
       {TEXTS.map(([a, b, el], k) => (
         <Sequence key={k} from={s2f(a)} durationInFrames={s2f(b - a) + 4}>{el(s2f(b - a) + 4)}</Sequence>
       ))}
-      <Audio src={staticFile("rocky/music.wav")} />
+      <Audio src={staticFile("rocky/mix.wav")} />
     </AbsoluteFill>
   );
 };
