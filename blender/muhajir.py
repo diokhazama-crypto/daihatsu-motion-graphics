@@ -379,7 +379,7 @@ def cahaya_bos():
     dunia_('#B9C6E6', .16); lampu_area((-2.0, -4.4, 3.0), 1.7, 215, '#FFE6C6', (0, 0, 1.4)); lampu_area((2.4, 1.0, 2.7), .7, 85, '#FFA04E', (0, 0, 1.5)); lampu_area((-2.2, 1.0, 2.7), .7, 50, '#FFB870', (0, 0, 1.5)); lampu_area((2.6, -4.6, 1.6), 2.2, 26, '#BFD2FF', (0, 0, 1.2)); lampu_area((0, 1.8, 3.2), 2.0, 45, '#FFD9A6', (0, 2.6, .8)); lampu_area((5.0, 5.5, 3.2), 2, 60, '#FF9A55', (0, 1.5, .5))
 
 if __name__ == '__main__':
-    from ruang import *; A = sys.argv[1:]; k = float(A[2]) if len(A) > 2 else 1; spp = int(A[3]) if len(A) > 3 else 40; os.makedirs(A[0], exist_ok=True)
+    from ruang import lampu_area; A = sys.argv[1:]; k = float(A[2]) if len(A) > 2 else 1; spp = int(A[3]) if len(A) > 3 else 40; os.makedirs(A[0], exist_ok=True)
     for n in A[1].split(','):
         reset(); bpy.context.scene.render.use_persistent_data = False; w, h = 1080, 1920; t = (0, 0, 1.6)
         if n == 'poster':
