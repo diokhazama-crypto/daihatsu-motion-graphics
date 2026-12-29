@@ -1,15 +1,19 @@
-"""Pak Wisnu: agak gemuk sedikit, bahu lebar, kemeja putih rapi tanpa dasi, jam tangan di tangan kanannya (kiri layar). Setinggi Dio. Tokoh kartun, bukan potret.
+"""Pak Wisnu, sang bos: berwibawa dan tenang, agak gemuk sedikit, bahu lebar, kemeja putih rapi tanpa dasi, manset berkancing logam, jam mewah di tangan kanannya (kiri layar). Setinggi Dio. Tokoh kartun, bukan potret.
   from wisnu import Wisnu, EKSPRESI;  W = Wisnu(loc, rot, skala);  W.pose(**EKSPRESI['senyum'], ki=..., ...)      # skala sama dengan Dio
 Memakai kerangka Tokoh/Dio seperti iqbal.py: selama dibangun, bagian di modul dio diganti sementara, jadi Dio tidak berubah.
 mulut: 'tenang' (bawaan, senyum tipis tertutup), 'senyum' (gigi), 'tawa', 'o' (kaget), 'serius', dan mulut lain milik Tokoh. mata: 'buka', 'lebar', 'sipit', 'senang'.
+pose khas: W.pose(**POSE['tegak' | 'jam' | 'sedekap' | 'arahan']); bawaan = tegak.
 bentuk tangan: 'santai' (bawaan), 'kepal', 'buka', 'jempol', 'tunjuk'.
-python wisnu.py <folder> <badan,samping,belakang,wajah,wajah34,tenang,senyum,tawa,kaget,serius,banding,jempol> [skala] [sampel]"""
+python wisnu.py <folder> <badan,tegak,samping,belakang,wajah,wajah34,tenang,senyum,tawa,kaget,serius,sedekap,arahan,banding,jempol,poster> [skala] [sampel]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import contextlib, dio, spv, tokoh; from dio import *
 KULIT, HITAM, PUTIH = '#D9A277', '#14100F', '#F8F9FB'
 WISNU = dict(kulit=KULIT, baju=PUTIH, celana='#23262F', sol='#0C0E13', sepatu='#15171C', rambut=HITAM, lengan='pendek', nama='WISNU', uj=.84, lis=PUTIH, jahit='#2B2F39')
-BADAN_ = [(.60, .244, .184), (.635, .266, .196), (.72, .286, .204), (.84, .286, .203), (.98, .282, .198), (1.09, .264, .178), (1.16, .200, .146), (1.215, .124, .116)]
+BADAN_ = [(.60, .244, .184), (.635, .266, .196), (.72, .286, .204), (.84, .286, .203), (.98, .288, .201), (1.09, .275, .182), (1.16, .206, .148), (1.215, .124, .116)]
 EKSPRESI = dict(tenang={}, senyum=dict(mulut='senyum', mata='buka', naik=.8), tawa=dict(mulut='tawa', mata='senang', naik=2), kaget=dict(mulut='o', mata='lebar', alis=-.3, naik=2.5), serius=dict(mulut='serius', mata='buka', alis=.12, naik=-1.4))
+POSE = dict(tegak={}, jam=dict(ki=(-.075, -.435, .955), siku_ki=(-1, .05, -.75), jempol_ki=(0, .15, 1), bentuk_ki='santai', ka=(.085, -.335, .885), siku_ka=(1, .05, -.75), jempol_ka=(0, .15, 1), bentuk_ka='santai'),
+            sedekap=dict(ki=(.070, -.375, .975), siku_ki=(-1, -.9, -.5), jempol_ki=(0, .2, 1), bentuk_ki='santai', ka=(-.080, -.290, .850), siku_ka=(1, -.7, -.5), jempol_ka=(0, .2, 1), bentuk_ka='santai', rentang=1.3),
+            arahan=dict(ki=(-.60, -.30, 1.17), siku_ki=(-.3, .3, -1), jempol_ki=(0, 0, 1), bentuk_ki='tunjuk', condong=(-1, 0, 0), lirik=(-2.5, 0), kepala_rot=(-3, 0, -12)))
 g1_ = lambda x, w: math.exp(-(x/w)**2)
 
 def kepala_(az, el, o=0):
@@ -47,7 +51,7 @@ def kancing_(p, B, r=.0112):
 
 def baju_(s):
     """kemeja putih polos: kerah bertumpuk, belahan kancing, saku, jahitan; dimasukkan ke celana bahan bersabuk"""
-    B = s.badan; put = kain(PUTIH); put.node_tree.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value = 0; ab = mat('#C3C9D3', .7); jh = mat('#C9CED8', .7); gr = lambda P, r=.0016, m=ab: selang(P, [r]*len(P), m, B, 2)
+    B = s.badan; put = kain(PUTIH); put.node_tree.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value = 0; put.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .46; put.node_tree.nodes['Bump'].inputs['Strength'].default_value = .09; ab = mat('#C3C9D3', .7); jh = mat('#C9CED8', .7); gr = lambda P, r=.0016, m=ab: selang(P, [r]*len(P), m, B, 2)
     cyl(.100, .20, (0, .004, 1.14), s.k, B, 0, n=48); s.patch(lambda z: (-.42*(z-1.150)/.060, .42*(z-1.150)/.060), 1.151, 1.214, s.k, .007)              # leher tebal, bukaan kerah
     n = 64; tegak_ = [.24+(2*pi-.48)*i/n for i in range(n+1)]; A = [.17+(2*pi-.34)*i/n for i in range(n+1)]
     atas = lambda a, r, h=0: Vector((r*1.03*S(a), -r*Co(a)+.004, 1.252+h+.014*(1-Co(a))/2))
@@ -211,10 +215,10 @@ def jam_(s, E, f):
     a.append(mesh(vs, [(6*i+q, 6*i+(q+1) % 6, 6*((i+1) % n)+(q+1) % 6, 6*((i+1) % n)+q) for i in range(n) for q in range(6)], k, E, 40))
     for d in (-1, 1): a.append(dio.jahit([Vector((x+d*w*.72, (r1+.0004)*Co(t), (r1+.0004)*S(t))) for t in (2*pi*i/60 for i in range(61))], mat('#8C7766', .7), E, .0008, .005, .004))
     J = empty((x, 0, -f*.0605), parent=E); J.rotation_euler = (0 if f < 0 else pi, 0, 0); a.append(J); add = a.append                             # +Z J = menjauhi punggung tangan
-    add(cyl(.0335, .011, (0, 0, 0), pk, J, .003, n=56)); add(cyl(.0320, .004, (0, 0, .0095), mat('#AEB4BD', .25, .95), J, .0012, n=56)); add(cyl(.0278, .0012, (0, 0, .0130), mat('#E9ECF0', .28, .55), J, 0, n=56)); add(cyl(.0045, .009, (0, .0330, .0055), pk, J, .0012, rot=(-90, 0, 0), n=18))
+    add(cyl(.0335, .011, (0, 0, 0), pk, J, .003, n=56)); add(cyl(.0320, .004, (0, 0, .0095), mat('#D9A93A', .18, .95), J, .0012, n=56)); add(cyl(.0278, .0012, (0, 0, .0130), mat('#E9ECF0', .28, .55), J, 0, n=56)); add(cyl(.0045, .009, (0, .0330, .0055), pk, J, .0012, rot=(-90, 0, 0), n=18))
     for y in (.029, -.029): add(box((.022, .012, .009), (0, y, .000), pk, J, .003))
-    for t in range(12): c, q = Co(t*pi/6), S(t*pi/6); add(selang([Vector((.0205*c, .0205*q, .0146)), Vector((.0248*c, .0248*q, .0146))], [.0011 if t % 3 else .0017]*2, mat('#23262E', .35, .4), J, 2))
-    for t, l, r in ((2.35, .0135, .0016), (.75, .0195, .0012)): add(selang([Vector((0, 0, .0150)), Vector((l*Co(t), l*S(t), .0150))], [r]*2, mat('#23262E', .35, .4), J, 2))
+    for t in range(12): c, q = Co(t*pi/6), S(t*pi/6); add(selang([Vector((.0205*c, .0205*q, .0146)), Vector((.0248*c, .0248*q, .0146))], [.0011 if t % 3 else .0017]*2, mat('#8A6418', .22, .9), J, 2))
+    for t, l, r in ((2.35, .0135, .0016), (.75, .0195, .0012)): add(selang([Vector((0, 0, .0150)), Vector((l*Co(t), l*S(t), .0150))], [r]*2, mat('#8A6418', .22, .9), J, 2))
     add(ball(.0024, (0, 0, .0150), pk, J, 2))
 
 @contextlib.contextmanager
@@ -231,9 +235,14 @@ class Wisnu(Tokoh):
         bpy.data.objects.remove(s.pinggul); s.pinggul = None                                           # pinggang celana sendiri di baju_
     def torso(s, a, z, o=0):
         with jadi_wisnu(): p = super().torso(a, z, o)
-        p.y -= .058*math.exp(-abs((z-.775)/.185)**2.4)*ss(.590, .70, z)*max(0, Co(a))**.9+.012*g1_(z-1.0, .07)*g1_(abs(a)-.55, .38)*(Co(a) > 0); return p    # perut sedikit berisi, dada
-    def pose(s, **k):
-        with jadi_wisnu(): super().pose(**{**dict(ki=(-.405, -.07, .665), siku_ki=(-1, .25, .1), ka=(.405, -.07, .665), siku_ka=(1, .25, .1), jempol_ki=(.62, -.80, 0), jempol_ka=(-.62, -.80, 0), bentuk_ki='santai', bentuk_ka='santai', kaki_ki=(-.135, 0, 0), kaki_ka=(.135, 0, 0), arah_ki=(0, 0, -13), arah_ka=(0, 0, 13)), **k})
+        p.y -= .050*math.exp(-abs((z-.775)/.185)**2.4)*ss(.590, .70, z)*max(0, Co(a))**.9+.020*g1_(z-1.0, .08)*g1_(abs(a)-.55, .38)*(Co(a) > 0); return p    # perut sedikit berisi, dada
+    def pose(s, rentang=1, **k):
+        asli = tokoh.sendi; tokoh.sendi = lambda a, b, l1, l2, n: asli(a, b, l1*rentang, l2*rentang, n) if l1 == .27 else asli(a, b, l1, l2, n)          # rentang > 1: lengan sedikit memanjang untuk bersedekap
+        try: s.pose_(**k)
+        finally: tokoh.sendi = asli
+        return s
+    def pose_(s, **k):
+        with jadi_wisnu(): super().pose(**{**dict(ki=(-.415, -.07, .665), siku_ki=(-1, .25, .1), jempol_ki=(.62, -.80, 0), bentuk_ki='santai', kaki_ki=(-.155, 0, 0), kaki_ka=(.155, 0, 0), arah_ki=(0, 0, -16), arah_ka=(0, 0, 16), condong=(-2.5, 0, 0), kepala_rot=(-3, 0, 0), ka=(.415, -.07, .665), siku_ka=(1, .25, .1), jempol_ka=(-.62, -.80, 0), bentuk_ka='santai'), **k})
         for o in s.sementara:                                                                          # lengan lebih tebal
             if o.type == 'CURVE' and o.parent == s.badan and o.data.bevel_depth == 1: o.data.bevel_depth = 1.08
         L = [o for o in s.sementara if o.type == 'CURVE' and o.parent == s.akar and o.data.bevel_depth == 1]
@@ -246,8 +255,8 @@ class Wisnu(Tokoh):
                 for i, q in enumerate(P): q.co.y = paha[6+i].co.y-paha[6+i].radius-.0004
         for o in [o for o in s.sementara if o.type == 'CURVE' and o.parent == s.akar and o.data.bevel_depth < .01]: s.sementara.remove(o); bpy.data.objects.remove(o)     # jahitan samping kasar tidak dipakai di celana bahan
         return s
-    def wajah(s, mulut='tenang', mata='buka', **k):
-        m = dict(tenang=tenang_, senyum=senyum_, tawa=tawa_, o=kaget_, serius=serius_, datar=serius_).get(mulut); super().wajah(mulut='' if m else mulut, mata=mata, **k)
+    def wajah(s, mulut='tenang', mata='buka', alis=.05, **k):
+        m = dict(tenang=tenang_, senyum=senyum_, tawa=tawa_, o=kaget_, serius=serius_, datar=serius_).get(mulut); super().wajah(mulut='' if m else mulut, mata=mata, alis=alis, **k)
         if m: m(s, -30)
     def tangan(s, p, d, up, bentuk, sg):
         """jari beruas dengan kuku; telapak menghadap ke arah yang benar untuk tangan kiri dan kanan. Sumbu lokal: X lengan, Y jempol, Z*f telapak"""
@@ -274,26 +283,66 @@ class Wisnu(Tokoh):
                 else: fist(y, l, r)
             if bentuk == 'jempol': u, e = ruas([(.036, .038, .010), (.044, .088, .008), (.042, .134, .004)], .0285, .0245); kuku_(u, e, .0245, Vector((0, 0, -f)))
             else: u, e = ruas([(.034, .044, .020), (.074, .052, .052), (.104, .022, .070)], .0265, .0222); kuku_(u, e, .0222, Vector((.35, .3, f)))
+        s.manset_(E, f, sg); return E
+    def manset_(s, E, f, sg):
+        add = s.sementara.append
         # manset kemeja: dua lapis, jahitan, kancing
         pt = dio.kain(PUTIH); G = 44; x0, x1 = -.128, -.056; r0, r1 = .0915, .0868; vs = []
         Pf = [(x0-.004, r0-.010), (x0, r0), (x0+.006, r0+.0015), ((x0+x1)/2, (r0+r1)/2+.0015), (x1-.004, r1+.0012), (x1, r1-.001), (x1, r1-.007), (x1-.030, r1-.009)]
         for x, r in Pf: vs += [Vector((x, r*Co(2*pi*i/G), r*S(2*pi*i/G))) for i in range(G)]
         add(mesh(vs, [(j*G+i, j*G+(i+1) % G, (j+1)*G+(i+1) % G, (j+1)*G+i) for j in range(len(Pf)-1) for i in range(G)], pt, E, 40)); jt = mat('#C9CED8', .7)
         for x, r in ((x0+.009, r0+.0018), (x1-.008, r1+.0016)): add(dio.jahit([Vector((x, r*Co(2*pi*i/60), r*S(2*pi*i/60))) for i in range(61)], jt, E, .0011, .008, .005))
-        t = math.radians(-128); r = (r0+r1)/2+.003; add(ball(.0100, ((x0+x1)/2, r*Co(t), f*r*S(t)), mat('#F1ECE2', .22, 0, .7), E, 3, (1, .7, .7)))
+        t = math.radians(-128); r = (r0+r1)/2+.003; kc = Vector(((x0+x1)/2, r*Co(t), f*r*S(t))); u = Vector((0, Co(t), f*S(t))); lg = mat('#D8DCE2', .16, .95)
+        for h, q, m in ((.000, .0135, lg), (.0045, .0095, mat('#1B2A4A', .12, .2, .8))): o = ball(q, (0, 0, 0), m, E, 3); o.matrix_local = Matrix.Translation(kc+u*h) @ u.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((1, 1, .42, 1)); add(o)
         if sg < 0: jam_(s, E, f)
-        return E
+
+def kantor():
+    """latar kantor pimpinan saat senja: dinding kayu, jendela kota, meja besar, kursi kulit; lampu tepi hangat. Tanpa tulisan jabatan"""
+    import ruang as RG; R = random.Random(4); X, Y = 5.2, 5.6; RG.dunia_('#5C6E94', .20); emas = mat('#D9A441', .25, .85); kulit_ = mat('#2A1B15', .38, 0, .3); ky, kt = mat('#4A2C1B', .42, 0, .3), mat('#2E1A10', .5, 0, .2)
+    RG.kayu_(-X, X, -7, Y, -.03, 3, .34, ('#4B3022', '#553728', '#432A1D', '#5E3E2D')); box((4.6, 3.6, .02), (0, .2, 0), mat('#27324A', .95), None, .005); box((4.3, 3.3, .022), (0, .2, 0), mat('#31405E', .95), None, .005)
+    box((2*X, .2, 6.4), (0, Y+.1, 0), kt, None, 0)
+    for i in range(26): x = -.95+.235*i; box((.13, .10, 6.2), (x, Y-.04, 0), ky, None, .012)                       # bilah kayu
+    # jendela kota senja di kiri layar
+    RG.tegak(-X, -1.25, .35, 6.0, Y-.03, mat('#E8935A', .9, emit=.55)); RG.tegak(-X, -1.25, 2.6, 6.0, Y-.035, mat('#7C6C9C', .9, emit=.42)); RG.tegak(-X, -1.25, 4.0, 6.0, Y-.04, mat('#3D4B7E', .9, emit=.40))
+    x = -X
+    while x < -1.4:
+        w, h = R.uniform(.35, .7), R.uniform(1.0, 3.3); w = min(w, -1.25-x); box((w-.03, .02, h), (x+w/2, Y-.07, .35), mat(R.choice(('#1E2542', '#262E52', '#19203A')), .8), None, 0)
+        for a in range(int(w/.13)):
+            for b in range(int(h/.2)):
+                if R.random() < .45: box((.055, .01, .085), (x+.08+.13*a, Y-.086, .42+.2*b), mat('#FFD48A', .5, emit=R.choice((1.2, 2.0))), None, 0)
+        x += w
+    for q in (-X, -3.9, -2.6, -1.27): box((.08, .14, 5.8), (q, Y-.12, .3), mat('#15171C', .35, .5), None, .01)
+    for z in (.3, 3.3, 5.95): box((X-1.22, .14, .08), ((-X-1.25)/2, Y-.12, z), mat('#15171C', .35, .5), None, .01)
+    # rak di kanan layar dengan cahaya hangat
+    for i, z in enumerate((1.45, 2.45, 3.45, 4.45)):
+        box((2.5, .46, .07), (2.95, Y-.32, z), kt, None, .01); box((2.4, .03, .02), (2.95, Y-.12, z-.03), mat('#FFC57A', .5, emit=5), None, 0); x = 1.85
+        if i == 3: continue
+        while x < 3.95:
+            if R.random() < .72: w, h = R.uniform(.06, .11), R.uniform(.46, .68); box((w-.008, .26, h), (x+w/2, Y-.30, z+.07), mat(R.choice(('#7A2E2A', '#2B3F63', '#C8B48A', '#3F5A48', '#1F2430', '#8C6A3A')), .6), None, .006); x += w
+            else: x += .16
+    RG.piala((4.02, Y-.34, 2.52), 1.25); RG.piala((3.72, Y-.34, 4.52), 1.35); ball(.20, (2.25, Y-.34, 4.78), emas, None, 4); cyl(.10, .08, (2.25, Y-.34, 4.52), kt, None, .01)
+    # meja besar, kursi kulit, lampu meja, tanaman
+    box((4.0, 1.15, .10), (0, 3.0, 1.16), ky, None, .02); box((3.7, .10, 1.10), (0, 2.55, .04), kt, None, .02); [box((.12, .95, 1.12), (q, 3.0, .02), kt, None, .02) for q in (-1.85, 1.85)]; box((3.72, .02, .03), (0, 2.49, .98), emas, None, .004)
+    hull([(x, 4.15+d, z) for x, z in ((-.62, 1.0), (.62, 1.0), (.58, 2.75), (-.58, 2.75)) for d in (0, .24)], kulit_, None, .10); [ball(.022, (-.36+.24*i, 4.13, 1.5+.32*j), kulit_, None, 2) for i in range(4) for j in range(4)]
+    cyl(.14, .03, (1.45, 2.95, 1.26), emas, None, .006); cyl(.016, .52, (1.45, 2.95, 1.28), emas, None, 0, n=12); cyl(.24, .26, (1.45, 2.95, 1.74), mat('#FFDFA8', .7, emit=2.2), None, .005, r2=.14); [box((.62, .44, .05), (-1.25+.02*i, 2.95, 1.26+.05*i), mat(c, .6), None, .006) for i, c in enumerate(('#7A2E2A', '#F1ECE2', '#2B3F63'))]
+    RG.pot((-3.3, 3.9, 0), 1.35, '#23262E')
+    # cahaya: utama lembut, tepi hangat dua sisi
+    T = (0, -1, 2.0); RG.lampu_area((-3.4, -6.2, 5.2), 2.2, 300, '#FFE6C8', T); RG.lampu_area((3.2, 1.4, 4.4), 1.0, 420, '#FFB066', (0, -1, 2.4)); RG.lampu_area((-3.3, 1.3, 4.2), 1.0, 330, '#FF9A5A', (0, -1, 2.3)); RG.lampu_area((2.5, -7, 1.6), 3, 55, '#BBD0FF', T); RG.lampu_area((2.9, 3.4, 5.6), 2, 130, '#FFC98A', (2.9, Y, 2.6)); RG.lampu_area((-1.0, 2.6, 5.8), 2, 110, '#FFC98A', (0, 3.4, 1.2))
 
 if __name__ == '__main__':
     A = sys.argv[1:]; k = float(A[2]) if len(A) > 2 else 1; spp = int(A[3]) if len(A) > 3 else 40; os.makedirs(A[0], exist_ok=True)
     DIO_ = dict(ki=(-.36, -.08, .67), siku_ki=(-1, .25, .1), ka=(.36, -.08, .67), siku_ka=(1, .25, .1), kaki_ki=(-.135, 0, 0), kaki_ka=(.135, 0, 0), arah_ki=(0, 0, -12), arah_ka=(0, 0, 12))
     for n in A[1].split(','):
-        reset(); bpy.context.scene.render.use_persistent_data = False; stage('#B9C0CB', power=1.55, fill=.42); w, h = 1080, 1920
+        reset(); bpy.context.scene.render.use_persistent_data = False
+        if n == 'poster':
+            kantor(); W = Wisnu((0, -1, 0), 7, 1.5); W.pose(**POSE['sedekap'], kepala_rot=(-3, 0, -4)); bpy.context.scene.view_settings.exposure = -.05
+            camera((0, -1, 1.92), 13, 0, -3.5, 102); render(os.path.abspath(f'{A[0]}/{n}.png'), round(1080*k), round(1920*k), spp); continue
+        stage('#B9C0CB', power=1.55, fill=.42); w, h = 1080, 1920
         if n == 'banding':
             Tokoh('dio', (-.52, 0, 0), 0).pose(**DIO_); Wisnu((.52, 0, 0), 0).pose(); w, h = 1620, 1920; camera((0, 0, 1.02), 9, 0, 3, 124)
         else:
-            W = Wisnu((0, 0, 0), {'samping': 90, 'belakang': 180, 'wajah34': 35}.get(n, 0)); W.pose(**(dict(ka=(.345, -.330, .985), siku_ka=(1, .15, -.8), bentuk_ka='jempol', jempol_ka=(0, 0, 1), mulut='senyum', naik=.8) if n == 'jempol' else EKSPRESI.get(n, {})))
-            if n in ('badan', 'samping', 'belakang', 'jempol'): camera((0, 0, 1.00), 9, 0, 3, 124)
+            W = Wisnu((0, 0, 0), {'samping': 90, 'belakang': 180, 'wajah34': 35}.get(n, 0)); W.pose(**(dict(ka=(.345, -.330, .985), siku_ka=(1, .15, -.8), bentuk_ka='jempol', jempol_ka=(0, 0, 1), mulut='senyum', naik=.8) if n == 'jempol' else POSE['jam' if n == 'badan' else n] if n in POSE or n == 'badan' else EKSPRESI.get(n, {})))
+            if n in ('badan', 'samping', 'belakang', 'jempol', 'tegak', 'sedekap', 'arahan'): camera((-.12 if n == 'arahan' else 0, 0, 1.00), 9, 0, 3, 108 if n == 'arahan' else 124)
             elif n in ('wajah', 'wajah34'): camera((0, 0, 1.70), 8, 0, 2, 185)
             else: camera((0, 0, 1.76), 8, 0, 2, 232); h = 1080
         dg = bpy.context.evaluated_depsgraph_get(); tinggi = {}
