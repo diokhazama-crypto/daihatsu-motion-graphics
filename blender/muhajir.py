@@ -1,4 +1,4 @@
-"""Pak Muhajir: bos (bukan sales) di Seri Sales; tegak, hangat, berwibawa. Rambut hitam klimis tersisir ke belakang-samping, wajah bersih tanpa kumis dan jenggot (permintaan pemilik), kemeja putih lengan digulung, jam perak.
+"""Pak Muhajir: bos (bukan sales) di Seri Sales; tegak, hangat, berwibawa. Rambut hitam klimis tersisir ke belakang-samping, kumis sangat tipis tanpa jenggot (permintaan pemilik), kemeja putih lengan digulung, jam perak.
   from muhajir import Muhajir, EKS;  M = Muhajir(loc, rot, skala);  M.pose(**EKS['tawa'], **POSE['sedekap'])      # skala dan tinggi sama dengan Dio
 Memakai kerangka Tokoh/Dio; selama dibangun, bagian modul dio diganti sementara, jadi Dio tidak berubah.
 mulut: 'senyum' (bawaan, tertutup), 'gigi', 'tawa', 'kaget', 'serius' + milik Tokoh ('o', 'teriak', 'gelombang', ...). POSE: 'punggung' (bawaan, tangan di belakang), 'sedekap', 'arah' (menunjuk). bentuk_ki/ka tambahan: 'rebah' (jari merangkul lengan), 'selip' (tersembunyi di balik lengan).
@@ -141,6 +141,14 @@ def alis_(s, sg, y, miring, X=20.5):
         x = -12.6+24.5*(i+R.random())/150; v = R.uniform(-1, .75); k = ss(-13, -3, x); q = (1.4+1.9*k, 1.7-1.5*k-.5*(v > 0)); L.append(([kepala_(sg*X+p, y+q_, .006+.009*S(pi*(.12+.75*u))) for u in (0, .33, .66, 1) for p, q_ in (rot(x+q[0]*u, ts(x)+lb(x)*v+(ts(x+q[0]*u)-ts(x))*k+q[1]*u*(1-.4*u)),)], [.0024, .0028, .0022, .0006]))
     s.sementara.append(banyak(L, m, s.kpl))
 
+def kumis_(s, naik=0, lebar=1):
+    """kumis sangat tipis dan pendek, berhelai halus; tanpa jenggot (permintaan pemilik)"""
+    a, H = s.sementara, s.kpl; m = mat('#2A1E19', .7); R = random.Random(7); L = []; Yk = -22.0+naik; tg = lambda x: Yk-.0125*x*x; tb = lambda x: .62*max(0, 1-(x/13.5)**2)**.55*(1-.45*g1_(x, 1.3))
+    for sg in (1, -1):
+        for i in range(120):
+            x = .7+12.0*(i+R.random())/120; z = tg(x)+tb(x)*R.uniform(-.6, 1); q = R.uniform(.7, 1.1); dx, dz = .5+1.3*x/13, -1.15+.25*x/13; L.append(([kepala_(sg*(x+dx*u*q)*lebar, z+dz*u*q-.0125*dx*x*u, .0008+.0045*S(pi*(.1+.8*u))) for u in (0, .35, .7, 1)], [.0013, .0016, .0012, .0004]))
+    a.append(banyak(L, m, H))
+
 def lensa(s, w, naik, bw, u, t0, t1, Y, m, o, tebal=0, n=40, k=8, W=None):
     """lembar di antara lengkung bibir atas dan bawah; t0, t1 = letak tepi (0 atas .. 1 bawah)"""
     f = lambda x: naik*(abs(x)/w)**1.9; h = lambda x: max(0, 1-abs(x/w)**2.5)**.7; vs = []; W = W or (-1, 1)
@@ -236,7 +244,7 @@ def lengan_(s, sg, h, sk):
         for fr in prof:
             for i in range(N): t = 2*pi*i/N; l, r = fr(t); p, I, J = rangka(l); vs.append(p+I*r*Co(t)+J*r*S(t))
         k = len(prof); o = mesh(vs, [(j*N+i, j*N+(i+1) % N, (j+1)*N+(i+1) % N, (j+1)*N+i) for j in range(k-1) for i in range(N)], m, s.badan, 180); o.shadow_terminator_geometry_offset = .2; o.shadow_terminator_normal_offset = .004; return o
-    r0 = lambda l: .0880-.0150*l/uj
+    r0 = lambda l: .0880-.0150*l/uj-.0085*ss(.050, .010, l)
     def ker(l, t):
         """kerut: terkumpul di sisi dalam siku, menyebar miring ke luar"""
         c = .5+.5*Co(t); w = 0
@@ -305,6 +313,7 @@ class Muhajir(Tokoh):
         if m: m(s, Y)
         elif mulut == 'gigi': terbuka(s, 14.5, 5.4, 7.6, Y-.6, 0, .80)
         elif mulut == 'tawa': terbuka(s, 15, 5.0, 14.5, Y+.4, 1, .36)
+        kumis_(s, dict(tawa=.8, gigi=.5, kaget=.6, teriak=.8).get(mulut, 0), dict(kaget=.86, tawa=1.05, gigi=1.04, o=.86).get(mulut, 1))
     def tangan(s, p, d, up, bentuk, sg):
         """tangan dengan ruas jari dan kuku; +Z lokal = telapak (tangan ki dicerminkan)"""
         d = Vector(d).normalized(); up = Vector(up); up = (up-d*up.dot(d)).normalized(); E = empty(parent=s.badan); E.matrix_local = Matrix.Translation(p) @ Matrix((d, up, d.cross(up)*sg)).transposed().to_4x4(); a, k = s.sementara, s.k; a.append(E); ku = mat('#F8D5BC', .28, 0, .45)
