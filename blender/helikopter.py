@@ -157,15 +157,15 @@ LIS = ([(-4.2, 1.84), (-3.0, 1.795), (-2.2, 1.69), (-1.5, 1.38), (-.8, 1.04), (0
 PERUT = [(-4.2, 1.40), (-3.0, 1.55), (-2.2, 1.46), (-1.5, 1.12), (-.8, .74), (0, .60), (1.0, .57), (1.9, .66), (2.4, .76)]
 
 def cakram_bahan(nama, bilah, warna_ujung, r0):
-    """cakram baling: tembus pandang, 4 bayang bilah lembut memudar ke belakang, cincin ujung merah tipis"""
+    """cakram baling: tembus pandang, 4 bayang bilah lembut memudar ke belakang, tanpa tepi berwarna"""
     m = bpy.data.materials.new(nama); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); L = t.links.new; N = lambda q, **a: (lambda o: ([setattr(o, p, v) for p, v in a.items()], o)[1])(t.nodes.new('ShaderNode'+q))
     M = lambda op, a, b=0.0: (lambda q: ([L(v, q.inputs[i]) if hasattr(v, 'links') else setattr(q.inputs[i], 'default_value', v) for i, v in enumerate((a, b))], q.outputs[0])[1])(N('Math', operation=op))
     p = N('SeparateXYZ'); L(N('UVMap', uv_map='polar').outputs[0], p.inputs[0]); r, a = p.outputs[0], p.outputs[1]                        # r 0..1, a = putaran 0..1
     f = M('FRACT', M('MULTIPLY', a, float(bilah))); bayang = M('POWER', M('SUBTRACT', 1.0, M('MULTIPLY', M('ABSOLUTE', M('SUBTRACT', f, .5)), 2.0)), 3.0)
     tepi = M('SMOOTH_MIN', M('MULTIPLY', M('SUBTRACT', 1.0, r), 60.0), 1.0); dalam = M('MINIMUM', M('MAXIMUM', M('MULTIPLY', M('SUBTRACT', r, r0), 8.0), 0.0), 1.0)
-    al = M('MULTIPLY', M('MULTIPLY', M('ADD', .085, M('MULTIPLY', bayang, .17)), dalam), M('MAXIMUM', tepi, 0.0)); uj = M('GREATER_THAN', r, .945); al = M('ADD', al, M('MULTIPLY', M('MULTIPLY', uj, .10), M('MAXIMUM', tepi, 0.0)))
+    al = M('MULTIPLY', M('MULTIPLY', M('ADD', .085, M('MULTIPLY', bayang, .17)), dalam), M('MAXIMUM', tepi, 0.0)); uj = M('GREATER_THAN', r, .945); al = M('ADD', al, M('MULTIPLY', M('MULTIPLY', uj, .02), M('MAXIMUM', tepi, 0.0)))
     k = N('Math', operation='MULTIPLY'); k.name = 'kuat'; L(al, k.inputs[0]); k.inputs[1].default_value = 1
-    c = N('Mix', data_type='RGBA'); L(uj, c.inputs[0]); c.inputs[6].default_value = (*lin('#3A3F47'), 1); c.inputs[7].default_value = (*lin(warna_ujung), 1)
+    c = N('Mix', data_type='RGBA'); L(uj, c.inputs[0]); c.inputs[6].default_value = (*lin('#3A3F47'), 1); c.inputs[7].default_value = (*lin('#3A3F47'), 1)
     d = N('BsdfDiffuse'); L(c.outputs[2], d.inputs[0]); x = N('MixShader'); L(k.outputs[0], x.inputs[0]); L(N('BsdfTransparent').outputs[0], x.inputs[1]); L(d.outputs[0], x.inputs[2]); L(x.outputs[0], N('OutputMaterial').inputs[0]); return m
 
 def bahan_():
