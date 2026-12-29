@@ -1,4 +1,4 @@
-"""Video perpisahan, bagian Balikpapan (dtk 0-9, frame 0..269, 30 fps): pagi keemasan, hening, hanya Pak Muhajir di depan dealer.
+"""Video perpisahan, bagian Balikpapan (dtk 0-9, frame 0..269, 30 fps): pagi keemasan, hening, hanya Pak Muhajir di depan dealer; pilotnya Dio (permintaan pemilik).
   python pisah_balikpapan.py <folder> <awal> <akhir> [skala] [sampel]     # awal..akhir ikut dirender; skala 1 = 1080x1920, 0.5 = 540x960; berkas yang sudah ada dilewati
   from pisah_balikpapan import bingkai, simpan;  bingkai(f)               # f = nomor frame video; set dibangun sekali
 f 0-119   helikopter turun beberapa meter terakhir dan menapak, umbul-umbul tertiup, Pak Muhajir menunggu
@@ -6,10 +6,10 @@ f 120-221 lebih dekat: ia berpamitan ke gedung, berbalik, melangkah ke pijakan
 f 222-269 ia sudah duduk di dekat jendela, helikopter terangkat
 Butuh: dealer_balikpapan, helikopter, muhajir, wisnu, pisah_gerak."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import subprocess, time, random, math
+import subprocess, time, random, math, lib
 import numpy as np, dealer_balikpapan as DB, pisah_gerak as PG
 from dealer_balikpapan import muka, bidik, ke, mutu, GRADE, SET, reset, mat, mesh, bpy, Vector, S, Co, pi
-from muhajir import Muhajir; from helikopter import Helikopter, DUDUK
+import tokoh; from muhajir import Muhajir; from helikopter import Helikopter, DUDUK
 FPS, GANTI, POTONG, AKHIR = 30, 120, 222, 270
 HX, HY, ARAH = -1.0, .15, -112                         # tempat menapak (satuan adegan) dan arah moncong; bebas rintangan 8 satuan. Pintu kiri menghadap kanan layar
 TATAP = 130                                            # arah badan saat menatap gedung
@@ -38,25 +38,38 @@ def daun(t, kuat=1):
 
 # ================================================================ adegan
 def bangun():
-    reset(); D.clear(); muka('pagi', heli='halaman'); siap_angin(); siap_daun(); D['H'] = Helikopter((HX, HY, 0), ARAH); D['M'] = Muhajir((0, 0, 0), TATAP, 1.5); mutu()
+    reset(); D.clear(); muka('pagi', heli='halaman'); siap_angin(); siap_daun(); D['H'] = Helikopter((HX, HY, 0), ARAH, pilot=False); siap_pilot(); D['M'] = Muhajir((0, 0, 0), TATAP, 1.5); mutu()
+def siap_pilot():
+    """Dio di kursi pilot: tangan di kemudi, headset hitam. Badannya dibuat sekali; sesudah itu hanya kepalanya yang digerakkan"""
+    P = D['P'] = tokoh.Tokoh('dio', (0, 0, 0), 0, 1.5); D['H'].duduk(P, 'pilot', mulut='senyum', mata='buka', ki=(-.12, -.40, .86), ka=(.14, -.40, .84), bentuk_ki='kepal', bentuk_ka='kepal'); bpy.context.view_layer.update(); inv = P.kpl.matrix_world.inverted(); V = []
+    for o in P.kpl.children_recursive:
+        if o.type == 'MESH' and len(o.data.vertices): V.append(np.array([(inv @ o.matrix_world @ v.co)[:] for v in o.data.vertices]))
+    V = np.concatenate(V); tgh = V[np.abs(V[:, 1]) < .10]; w = float(tgh[np.abs(tgh[:, 2]) < .12][:, 0].max()); h = float(tgh[np.abs(tgh[:, 0]) < .08][:, 2].max()); hit, abu = mat('#17191E', .4), mat('#8A9099', .3, .7)
+    tokoh.selang([Vector(((w+.02)*Co(a), .02, max(0, S(a))*(h+.02))) for a in np.linspace(0, pi, 33)], [.024]*33, hit, P.kpl)
+    for sg in (-1, 1): lib.ball(.105, (sg*(w+.015), .02, -.01), hit, P.kpl, 4, (.50, 1, 1.15)); lib.ball(.06, (sg*(w+.055), .02, -.01), abu, P.kpl, 3, (.35, 1, 1.1))
+    y0 = float(V[(np.abs(V[:, 0]) < .1) & (np.abs(V[:, 2]+.18) < .06)][:, 1].min()); tokoh.selang([Vector((-(w+.03), -.03, -.06)), Vector((-w*.92, y0*.62, -.20)), Vector((-w*.52, y0*1.02, -.25))], [.010]*3, hit, P.kpl); lib.ball(.026, (-w*.50, y0*1.03, -.25), hit, P.kpl, 3)
+def pilot(t, noleh=0):
+    """noleh 1 = melirik ke Pak Muhajir di pintu, 0 = melihat ke depan"""
+    D['P'].kpl.rotation_euler = [math.radians(v) for v in (-2+1.2*S(1.3*t), 1.0*S(.9*t), 3*S(.8*t)+44*noleh)]
 def heli(t, z=0, arah=0, angguk=0, miring=0, pintu=1, geser=0):
     H = D['H']; a = math.radians(ARAH); H.letak((HX+geser*Co(a), HY+geser*S(a), z), ARAH+arah, angguk, miring); H.baling(t, 1); H.pintu(pintu); H.lampu(t, kabin=1 if pintu else 2.6); return H
 def berdiri(): M, H = D['M'], D['H']; M.G.parent = None; M.G.scale = (1.5,)*3; return M
 def adegan1(t):
     """0-4 dtk: turun beberapa meter terakhir, menapak di dtk 2.9, pintu terbuka; Pak Muhajir menunggu di luar jangkauan baling"""
     u = min(1, t/2.9); z = 6.0*(1-u)**2*(1+.6*u); g = 1-hal(t, 1.6, 1.3); heli(t, z, 0, 2.2*g+.8*g*S(2.4*t), 1.4*g*Co(1.9*t), hal(t, 3.0, .95)); M = berdiri(); M.G.location = D['tunggu']; M.G.rotation_euler = (0, 0, math.radians(214)); q = mul(-20, -4, hal(t, 0, 2.8)); PG.idle(M, t, mulut='senyum', kepala_rot=(q+S(1.3*t), 0, 6*S(.8*t)))
-    angin(t, mul(1.6, 1.0, hal(t, 2.4, 1.4))); daun(t, mul(1.25, .9, hal(t, 2.4, 1.4))); u = t/4; bidik((mul(4.0, 3.4, u), mul(-2.0, -.9, u), mul(2.7, 2.6, u)), (-7.2, 23, mul(7.6, 7.2, u)), 24.5)
+    angin(t, mul(1.6, 1.0, hal(t, 2.4, 1.4))); daun(t, mul(1.25, .9, hal(t, 2.4, 1.4))); pilot(t); u = t/4; bidik((mul(4.0, 3.4, u), mul(-2.0, -.9, u), mul(2.7, 2.6, u)), (-7.2, 23, mul(7.6, 7.2, u)), 24.5)
 def adegan2(t):
     """0-3.4 dtk: tangan sudah terangkat ke gedung (turun di 1.0), berbalik (1.0-1.95), melangkah ke pijakan (1.95-3.4)"""
     heli(t+4); M = berdiri(); A = D['tanah']; d = D['pijak']-A; n = math.degrees(math.atan2(d.x, -d.y)) % 360; angin(t+4); daun(t+4, .9); M.G.location = A; M.G.rotation_euler = (0, 0, math.radians(TATAP)); kp = dict(mulut='senyum')
     if t < 1.0: PG.lambai(M, t+.85, 'ki', 1.85, **kp, kepala_rot=(-10*(1-hal(t, .55, .45)), 0, 0))
     elif t < 1.95: PG.putar(M, A, TATAP, n, (t-1.0)/.95, **kp)
     else: PG.naik(M, (t-1.95)/1.5, A, D['pijak'].z, math.hypot(d.x, d.y), n, 0, **kp)
-    u = PG.hal(t/3.6); bidik((mul(3.7, 3.45, u), mul(14.2, 14.3, u), 1.75), (-9.0, mul(17.9, 18.0, u), mul(3.45, 3.65, u)), 34.5)
+    pilot(t+4, hal(t, 1.3, .8)); u = PG.hal(t/3.6); bidik((mul(3.7, 3.45, u), mul(14.2, 14.3, u), 1.75), (-9.0, mul(17.9, 18.0, u), mul(3.45, 3.65, u)), 34.5)
 def adegan3(t):
     """0-1.6 dtk: terangkat; Pak Muhajir duduk di jendela, menoleh ke dealernya"""
     z = .30+.72*t*t+.60*t; H = heli(t+7.4, z, 0, -2.5*hal(t, .3, 1.6), 1.2*S(1.3*t), 0, .10*t*t); M = D['M']; angin(t+7.4, 1.35); daun(t+7.4, 1.15)
     H.duduk(M, 'bos_ki', kepala_rot=(-2, 0, 34+4*hal(t, .2, 1.3)), mulut='senyum')
+    pilot(t+7.4, 1.15-.25*hal(t, .2, 1.2))
     bidik((mul(2.0, 2.3, t/2), 10.2, 2.2), (-4.7, 15.7, mul(3.3, 5.0, hal(t, 0, 2.6))), 27)
 def bingkai(f):
     if not 0 <= f < AKHIR: raise ValueError('frame Balikpapan: 0..269')
