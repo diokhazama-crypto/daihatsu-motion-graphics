@@ -6,3 +6,4 @@ public/iklan_music.wav
 assets/
 .DS_Store
 public/rocky/
+__pycache__/
