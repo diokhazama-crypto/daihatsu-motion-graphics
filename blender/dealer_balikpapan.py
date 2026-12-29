@@ -3,7 +3,7 @@ Bentuk gedung mengikuti model drone (dibangun dari foto dan peta asli): sayap ut
 kotak glass block bersudut bulat dengan jendela berbingkai merah, blok ukiran Dayak putih, atap parkir stok unit. Semua dari kode.
 
     import dealer_balikpapan as DB
-    DB.muka('siang')            # atau 'sore', 'malam' : bagian luar, isi showroom terlihat lewat kaca
+    DB.muka('siang')            # atau 'pagi', 'sore', 'malam' : bagian luar, isi showroom terlihat lewat kaca
     DB.showroom('siang')        # gedung yang sama, titik nol pindah ke tengah showroom, kaca depan tidak menghalangi kamera
     D = Tokoh('dio', DB.titik('dio'), 0, 1.5)              # tokoh Seri Sales memakai skala 1.5
     G = sigra(DB.titik('utama'), -38, 1.38)                # mobil Seri Sales memakai skala 1.38
@@ -19,7 +19,10 @@ TITIK PASANG (kolom kanan: arah hadap mobil yang pas, derajat, 0 = moncong ke +X
           jalan_kanan (180, lajur ke barat), gerbang (90)
   dalam : dio_dalam, podium1 .. podium5 (mobil pajangan; kosongkan dengan isi=(...)), resepsionis (berdiri di belakang meja), tamu (di depan meja resepsionis),
           meja1, meja2 (kursi sales), kursi1, kursi2 (kursi tamu), sofa
+  helikopter : heli (tengah helipad halaman; bebas rintangan: jari-jari baling-baling sampai 6 m denah = 8.2 satuan), heli_atap (jari-jari sampai 7.5 m = 10 satuan),
+          barisan1 .. barisan5 (anak buah melambai di depan kanopi, menghadap kiri)
 PILIHAN
+  heli='halaman' | 'atap' : gambar lingkaran H tempat mendarat; 'atap' mengosongkan dua baris stok unit terdepan
   mobil=False      : tanpa mobil parkir di halaman (podium dan atap tetap terisi)
   isi=(1, 2, ...)  : podium yang diisi mobil pajangan
   atap=False       : tanpa stok unit di atap (hemat memori bila atap tidak terlihat)
@@ -29,7 +32,7 @@ Tokoh atau mobil tambahan memakai modul masing-masing; set ini diam, jadi cukup 
 Grading: warna dasar diatur di mutu(); sentuhan akhir memakai saringan ffmpeg GRADE[suas] (python dealer_balikpapan.py memakainya otomatis).
 
 Waktu render per frame (4 inti CPU, 540x960, 18 sampel, termasuk Dio): luar siang 10-12 dtk, luar malam 12-13 dtk, dalam showroom 19-23 dtk; membangun set 5 dtk sekali per adegan.
-Gambar contoh: python dealer_balikpapan.py <folder> <siang,malam,drone,dalam,dio> [lebar] [sampel]
+Gambar contoh: python dealer_balikpapan.py <folder> <pagi,siang,malam,drone,dalam,dio,heliatap> [lebar] [sampel]
 """
 import sys, os, re, json, math, random; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -40,14 +43,15 @@ K = 1.38; S, Co, pi = math.sin, math.cos, math.pi
 MERAH = '#D3122E'
 NOL = dict(muka=(-4.0, 15.6, .19), showroom=(.3, 29.2, .92))          # titik nol tiap set, dalam meter denah
 SET = dict(nol=NOL['muka'], suas='siang', akar=None, grup={})
-N_ = dict(siang=0., sore=.55, malam=1.)                                # seberapa menyala lampu
+N_ = dict(pagi=.12, siang=0., sore=.55, malam=1.)                                # seberapa menyala lampu
 X0, X1, Y0, Y1 = -20, 15, 23, 63; YB = Y0+13.95                        # sayap utama; YB = dinding belakang showroom
 BX0, BX1, BY0, BY1 = 15, 32, 13, 33                                    # kotak glass block
 DX0, DX1, DY0, DY1 = -33, -20.6, 11.5, 24                              # blok Dayak
 Z1, Z2 = .92, 8.56                                                     # lantai 1 dan 2
 PODIUM = {1: (-7.0, Y0+3.3, 2.75, 'rocky', '#EDB81C'), 2: (5.6, Y0+9.0, -2.45, 'ayla', '#D01020'), 3: (-9.6, Y0+9.3, -.60, 'sigra', '#EEF1F4'), 4: (11.5, Y0+4.0, -2.2, 'granmax', '#1B1D21'), 5: (-16.4, Y0+4.6, -.9, 'sigra', '#9AA0A8')}
+HELI = dict(halaman=(-4.6, 15.6, 4.4, .194), atap=(-2.4, 32.0, 6.2, 18.225))                # x, y, jari-jari lingkaran, tinggi
 TITIK = dict(dio=(-4, 15.6, .19), utama=(-2.2, 18.3, .19), parkir1=(-17.6, 18.6, .19), parkir2=(-13.9, 18.6, .19), kanopi=(7.2, 16.4, .19), pintu=(7.4, 24.2, .92), trotoar=(-4, 9.0, .18),
-             jalan_kiri=(0, 2.0, 0), jalan_kanan=(0, -3.6, 0), gerbang=(2.5, 11.5, .19), dio_dalam=(.3, 29.2, .92), resepsionis=(-1.2, YB-1.35, .92), tamu=(-1.2, YB-3.6, .92),
+             jalan_kiri=(0, 2.0, 0), jalan_kanan=(0, -3.6, 0), heli=(*HELI['halaman'][:2], .20), heli_atap=(*HELI['atap'][:2], 18.24), **{f'barisan{i+1}': (3.2+i*1.75, 12.3+(i % 2)*1.0, .19) for i in range(5)}, gerbang=(2.5, 11.5, .19), dio_dalam=(.3, 29.2, .92), resepsionis=(-1.2, YB-1.35, .92), tamu=(-1.2, YB-3.6, .92),
              meja1=(-17.7, YB-2.4, .92), kursi1=(-15.8, YB-2.4, .92), meja2=(-13.4, YB-2.4, .92), kursi2=(-11.5, YB-2.4, .92), sofa=(12.6, YB-3.2, .92), **{f'podium{i}': (*v[:2], .97) for i, v in PODIUM.items()})
 def ke(x, y, z=.19): o = SET['nol']; return Vector(((x-o[0])*K, (y-o[1])*K, (z-o[2])*K))
 def titik(nama): return ke(*TITIK[nama])
@@ -190,7 +194,7 @@ class Tumpuk:
     def jadi(s, nama, induk=None, tampak=True):
         if not s.F: return
         me = bpy.data.meshes.new(nama); me.from_pydata(s.V, [], s.F); me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array(s.U, 'f').ravel()); me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER').data.foreach_set('color', np.array(s.C, 'f').ravel())
-        ms = list(dict.fromkeys(s.M)); [me.materials.append(bahan(m)) for m in ms]; ix = {m: i for i, m in enumerate(ms)}; me.polygons.foreach_set('material_index', [ix[m] for m in s.M]); me.update()
+        ms = list(dict.fromkeys(s.M)); [me.materials.append(bahan(m)) for m in ms]; ix = {m: i for i, m in enumerate(ms)}; me.polygons.foreach_set('material_index', [ix[m] for m in s.M]); me.polygons.foreach_set('use_smooth', [m == 'spanduk' and nama == 'halaman' for m in s.M]); me.update()
         if not tampak: return me
         o = bpy.data.objects.new(nama, me); bpy.context.scene.collection.objects.link(o); o.parent = induk or SET['akar']; SET['grup'].setdefault(nama.split('.')[0], []).append(o); return o
 def tempat(me, loc, rot=0, skala=1, grup='isi', warna=None):
@@ -511,6 +515,14 @@ def halaman(mobil):
     for a, b in ((-32.6, -7.9), (13.2, 32.6)): [tempat(sm[int(R.random()*4)], (x+R.uniform(-.1, .1), 10.92, .40), R.random()*6, R.uniform(.95, 1.2), 'halaman') for x in np.arange(a, b, .82)]
     for i, (x, y) in enumerate(((2.6, 21.0), (12.0, 21.2), (-12.6, 22.2), (-3.6, 22.2), (1.2, 22.1), (12.0, 14.4))): tempat(tn[i % 2], (x, y, .19), i*1.3, 1.25, 'halaman')
     if mobil: pajang('ayla', '#D01020', 7.2, 16.4, .19, math.radians(-150)); pajang('rocky', '#EDB81C', -17.8, 18.4, .19, math.radians(-72)); pajang('sigra', '#9AA0A8', -14.2, 18.4, .19, math.radians(-72))
+def helipad(di):
+    """lingkaran H tempat helikopter mendarat"""
+    x, y, r, z = HELI[di]; H = Tumpuk(); n = 72
+    for m, a, b, dz in (('merah', r, r-.22, .004), ('cat' if di == 'atap' else 'kuning', r-.40, r-.52, .004)):
+        P = [(x+q*Co(2*pi*k/n), y+q*S(2*pi*k/n), z+dz) for q in (b, a) for k in range(n)]; H.muka(m, P, [(k, n+k, n+(k+1) % n, (k+1) % n) for k in range(n)])
+    u = r*.36; [H.lantai('merah', x+q*u-.22, x+q*u+.22, y-u*1.35, y+u*1.35, z+.004) for q in (-1, 1)]; H.lantai('merah', x-u+.22, x+u-.22, y-.22, y+.22, z+.004)
+    for k in range(12): a = 2*pi*k/12; H.pipa('kusen', (x+(r+.25)*Co(a), y+(r+.25)*S(a), z), (x+(r+.25)*Co(a), y+(r+.25)*S(a), z+.03), .11, .10, 16); H.pipa('lampu', (x+(r+.25)*Co(a), y+(r+.25)*S(a), z+.03), (x+(r+.25)*Co(a), y+(r+.25)*S(a), z+.045), .07, .06, 12)
+    H.jadi('helipad')
 def jalan():
     J = Tumpuk(); xa, xb = -230, 230; J.lantai('aspal', xa, xb, -8.6, 7.0, 0)
     for x in range(xa, xb, 6): [J.lantai('cat', x, x+3, y-.07, y+.07, .008) for y in (3.6, -5.1)]
@@ -578,10 +590,13 @@ def kota(seberang):
             if R.random() < .30: tempat(R.choice(T), (x, y, bukit(x, y)-.2), R.random()*6, R.uniform(.9, 1.3), 'kota'); continue
             u, v = x+R.uniform(-2, 2), y+R.uniform(-2, 2); tempat(R.choice(H), (u, v, bukit(u, v)-.2), R.choice((0, 0, pi, pi/2))+R.uniform(-.2, .2), R.uniform(.9, 1.15), 'kota')
             if R.random() < .8: u += 6.5; tempat(R.choice(T), (u, v+R.uniform(-3, 3), bukit(u, v)-.2), R.random()*6, R.uniform(.7, 1.1), 'kota')
-def stok():
+def stok(kosong=()):
     W = [('sigra', '#EEF1F4'), ('ayla', '#D01020'), ('granmax', '#EEF1F4'), ('rocky', '#EDB81C'), ('sigra', '#9AA0A8'), ('ayla', '#EEF1F4'), ('rocky', '#B5122A'), ('sigra', '#1B1D21'), ('granmax', '#5A6068'), ('sigra', '#EEF1F4'), ('ayla', '#E08A1A')]; R = random.Random(2)
     for y in (28, 36, 44, 52):
-        for i in range(11): n, c = R.choice(W); pajang(n, c, X0+2.62+i*2.85, y, 18.225, -pi/2, 'atap')
+        for i in range(11):
+            n, c = R.choice(W)
+            if y in kosong: continue
+            pajang(n, c, X0+2.62+i*2.85, y, 18.225, -pi/2, 'atap')
 
 # ================================================================ cahaya, langit, mutu
 def _lampu(jenis, p, ke_, kuat, warna, uk=1., uk2=None, sudut=None, silau=False):
@@ -591,6 +606,7 @@ def _lampu(jenis, p, ke_, kuat, warna, uk=1., uk2=None, sudut=None, silau=False)
     o = bpy.data.objects.new('DB', l); bpy.context.scene.collection.objects.link(o); a, b = ke(*p), ke(*ke_); o.location = a; o.rotation_euler = (b-a).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False; o.visible_glossy = silau; return o
 LANGIT = dict(   # puncak, tengah, cakrawala, awan terang, awan teduh, kuat, tutupan awan, arah matahari, kuat, warna, sudut
     siang=('#3A7FD6', '#69B0EE', '#C6E4F8', '#FFFFFF', '#BCD0E6', 1.0, .56, (-.60, -.66, .62), 3.7, '#FFF3E2', 1.0),
+    pagi=('#3478CC', '#8FBFEA', '#FFDDB0', '#FFF9F0', '#B3C4E2', .84, .56, (.84, -.40, .36), 5.6, '#FFCB8E', .8),
     sore=('#2C5FB0', '#6FA3DC', '#FFC58A', '#FFE3C0', '#8E9CC4', .80, .55, (-.86, -.50, .30), 4.4, '#FFB468', 1.2),
     malam=('#12357A', '#2A66BC', '#F2B48C', '#90A2D2', '#2A4E98', .85, .57, (-.6, -.5, .6), .35, '#9DB8FF', 3))
 def langit(suas):
@@ -615,18 +631,18 @@ def mutu(spp=18, akhir=False):
     """pengaturan render + warna. akhir=True untuk gambar diam"""
     s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .015 if akhir else .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'; c.denoising_quality = 'HIGH' if akhir else 'BALANCED'
     c.max_bounces = 5; c.diffuse_bounces = 3 if akhir else 2; c.glossy_bounces = 3 if akhir else 2; c.transmission_bounces = 3; c.transparent_max_bounces = 14; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; c.sample_clamp_direct = 0; c.use_light_tree = True; s.render.use_persistent_data = False
-    v = s.view_settings; v.view_transform = 'Khronos PBR Neutral'; v.look = 'None'; v.exposure = dict(siang=-.05, sore=.0, malam=.45)[SET['suas']]; v.gamma = 1
+    v = s.view_settings; v.view_transform = 'Khronos PBR Neutral'; v.look = 'None'; v.exposure = dict(pagi=-.02, siang=-.05, sore=.0, malam=.45)[SET['suas']]; v.gamma = 1
 GRADE = {k: f"curves=master='{m}',eq=saturation={s},colorbalance={b},unsharp=3:3:0.35:3:3:0" for k, (m, s, b) in dict(
-    siang=('0/0 0.12/0.105 0.30/0.29 0.55/0.575 0.80/0.835 1/0.995', 1.05, 'rs=0:bs=0:rh=0.01:bh=-0.005'), sore=('0/0 0.12/0.085 0.30/0.27 0.55/0.575 0.80/0.84 1/0.99', 1.08, 'rs=-0.03:bs=0.05:rh=0.02:bh=-0.02'), malam=('0/0.004 0.10/0.085 0.30/0.285 0.55/0.58 0.80/0.84 1/0.985', 1.08, 'rs=-0.02:bs=0.01:rh=0.01:bh=-0.01')).items()}
+    siang=('0/0 0.12/0.105 0.30/0.29 0.55/0.575 0.80/0.835 1/0.995', 1.05, 'rs=0:bs=0:rh=0.01:bh=-0.005'), pagi=('0/0 0.12/0.085 0.30/0.265 0.55/0.57 0.80/0.845 1/0.995', 1.06, 'rs=-0.05:bs=0.06:rh=0:bh=0.01'), sore=('0/0 0.12/0.085 0.30/0.27 0.55/0.575 0.80/0.84 1/0.99', 1.08, 'rs=-0.03:bs=0.05:rh=0.02:bh=-0.02'), malam=('0/0.004 0.10/0.085 0.30/0.285 0.55/0.58 0.80/0.84 1/0.985', 1.08, 'rs=-0.02:bs=0.01:rh=0.01:bh=-0.01')).items()}
 
 # ================================================================ antarmuka
-def _bangun(jenis, suas, mobil, isi, atap, kota_, seberang):
+def _bangun(jenis, suas, mobil, isi, atap, kota_, seberang, heli=None):
     for k in [k for k in SET if k not in ('nol', 'suas', 'akar', 'grup')]: del SET[k]
     _b.clear(); SET.update(nol=NOL[jenis], suas=suas, grup={}); o = SET['nol']; A = bpy.data.objects.new('dealer', None); bpy.context.scene.collection.objects.link(A); A.scale = (K,)*3; A.location = [-q*K for q in o]; SET['akar'] = A
-    T, G, F = gedung(); T.jadi('muka.kaca'); G.jadi('muka'); F.jadi('badan'); halaman(mobil); jalan(); dalam(isi); kota_ and kota(seberang); atap and stok(); cahaya_set(suas); mutu(); bpy.context.view_layer.update(); return A
-def muka(suas='siang', mobil=True, isi=(1, 2, 3, 4, 5), atap=True, kota=True, seberang=False):
+    T, G, F = gedung(); T.jadi('muka.kaca'); G.jadi('muka'); F.jadi('badan'); halaman(mobil); jalan(); dalam(isi); kota_ and kota(seberang); atap and stok((28, 36) if heli == 'atap' else ()); heli and helipad(heli); cahaya_set(suas); mutu(); bpy.context.view_layer.update(); return A
+def muka(suas='siang', mobil=True, isi=(1, 2, 3, 4, 5), atap=True, kota=True, seberang=False, heli=None):
     """bagian luar; (0,0,0) = tokoh di halaman. Panggil reset() lebih dulu."""
-    return _bangun('muka', suas, mobil, isi, atap, kota, seberang)
+    return _bangun('muka', suas, mobil, isi, atap, kota, seberang, heli)
 def showroom(suas='siang', mobil=True, isi=(1, 2, 3, 4, 5), atap=False, kota=True, depan=False):
     """bagian dalam; (0,0,0) = tokoh di lantai showroom. depan=False: kaca, kusen, dan benda halaman tidak terlihat kamera (kamera boleh mundur ke luar gedung);
     depan=True bila kamera berada di dalam dan melihat ke jalan."""
@@ -645,6 +661,8 @@ def dio_(p, rot=0, **k):
 def lalu_lintas(): pajang('sigra', '#EEF1F4', 4.0, 2.0, 0, 0); pajang('rocky', '#EDB81C', 9.5, -3.6, 0, pi)
 def g_siang(): muka('siang'); dio_(titik('dio')); lalu_lintas(); bidik((23.5, -13, 5.4), (.6, 24, 9.0), 19.5)
 def g_malam(): muka('malam'); dio_(titik('dio')); lalu_lintas(); bidik((23.5, -13, 5.4), (.6, 24, 9.0), 19.5)
+def g_pagi(): muka('pagi', heli='halaman'); dio_(titik('barisan1'), -20); bidik((7.5, -8.5, 6.2), (-4.6, 22, 7.6), 23)
+def g_heliatap(): muka('pagi', heli='atap', seberang=True); bidik((-15, -12, 36), (-1.5, 33, 15), 24)
 def g_drone(): muka('siang', seberang=True); lalu_lintas(); bidik((-20, -34, 43), (-.5, 32, 5.5), 24)
 def g_dalam(): showroom('siang', depan=True); dio_(ke(3.9, Y0+5.3, .92), 52); bidik((9.2, Y0+2.3, 2.5), (-4.5, Y0+9.6, 2.9), 20.5)
 def g_dio():
