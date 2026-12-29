@@ -168,17 +168,12 @@ class Peta:
                 c = bpy.data.curves.new(n, 'FONT'); c.body = n; c.font = f; c.size = .62; c.align_x = 'CENTER'; c.extrude = .012; c.offset = of; o = benda('tx', c, m, T); o.rotation_euler[0] = math.pi/2; o.location.y = y
             s.nama[n] = (E, T)
     def helikopter(s):
-        """helikopter sementara; diganti model penuh dari helikopter.py"""
-        s.heli = benda('heli', None); a, b, c = bahan('hp', '#F6F6F4', .2), bahan('hm', '#D3122E', .25), bahan('hg', '#15202B', .08)
-        def bola(r, l, m): bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=24); o = bpy.context.object; o.scale = r; o.location = l; o.parent = s.heli; o.data.materials.append(m); o.data.polygons.foreach_set('use_smooth', [True]*len(o.data.polygons)); return o
-        bola((.40, .20, .21), (0, 0, 0), a); bola((.25, .185, .165), (.20, 0, .045), c); bola((.52, .045, .05), (-.62, 0, .06), a); bola((.36, .205, .05), (-.02, 0, -.05), b); bola((.05, .015, .16), (-1.08, 0, .16), b); bola((.16, .10, .07), (-.04, 0, .20), a)
-        s.bal = benda('baling', None, None, s.heli); s.bal.location.z = .30
-        for i in range(4): o = jala('b', [(x, y, 0) for x, y in ((0, -.03), (.98, -.03), (.98, .03), (0, .03))], [(0, 1, 2, 3)], c, s.bal); o.rotation_euler[2] = i*math.pi/2
-        [bola((.34, .018, .018), (.04, y, -.27), c) for y in (-.17, .17)]
+        """helikopter.py dikecilkan; s.heli = Empty pembawa"""
+        import helikopter as hk; s.H = hk.Helikopter(skala=.165, pilot=True); s.H.lampu(0, kabin=0); s.heli = benda('heli', None); s.H.G.parent = s.heli; s.H.G.location = (0, 0, -.42)
     def waktu(s, rute=1, u=.5, t=0, tampil=None, skala=1):
         """u = kemajuan jalur; t = detik (baling dan awan); tampil = nama kota yang ditulis"""
         for r, o in [*s.garis.items(), *s.pendar.items()]: o.data.bevel_factor_end = max(.0001, u if r == rute else (1 if r < rute else .0001)); o.hide_render = r > rute or (r == rute and u <= 0)
-        p, q = s.titik(rute, u), s.titik(rute, min(1, u+.01) if u < .99 else 1); d = q-p if u < .99 else p-s.titik(rute, .985); s.heli.location = p+Vector((0, 0, .30)); s.heli.scale = [skala]*3; s.heli.rotation_euler = (0, .13, math.atan2(d.y, d.x)); s.bal.rotation_euler[2] = t*31
+        p, q = s.titik(rute, u), s.titik(rute, min(1, u+.01) if u < .99 else 1); d = q-p if u < .99 else p-s.titik(rute, .985); s.heli.location = p+Vector((0, 0, .30)); s.heli.scale = [skala]*3; s.heli.rotation_euler = (0, .13, math.atan2(d.y, d.x)); s.H.baling(0, .5, sudut=t*30*29); s.H.lampu(t, kabin=0)
         depan = [s.titik(rute, i/60).xy for i in range(61)]
         for o, k, a in s.mun: i = min(range(61), key=lambda i: (depan[i]-a).length); v = max(0, min(1, (u-(i/60-.20))/.075)) if (depan[i]-a).length < 6 and u > 0 else 1; w = v-1; o.scale = [max(.001, k*(1+2.7*w**3+1.7*w*w))]*3; [setattr(c, 'hide_render', v <= 0) for c in o.children]
         h = s.heli.rotation_euler[2]; M = Matrix.Rotation(h, 3, 'Z')
