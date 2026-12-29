@@ -16,8 +16,8 @@ EKS = EKSPRESI
 POSE = dict(tegak={}, lipat=dict(ki=(-.105, -.375, .790), siku_ki=(-1, .25, -.35), jempol_ki=(.1, -.25, 1), bentuk_ki='santai', ka=(.115, -.300, .765), siku_ka=(1, .25, -.35), jempol_ka=(-.1, -.25, 1), bentuk_ka='santai'),
             ajak=dict(ki=(-.560, -.230, .960), siku_ki=(-.3, .3, -1), jempol_ki=(0, .75, .65), bentuk_ki='buka', ka=(.560, -.230, .960), siku_ka=(.3, .3, -1), jempol_ka=(0, .75, .65), bentuk_ka='buka'),
             lambai=dict(ka=(.500, -.170, 1.385), siku_ka=(1, .1, -.8), jempol_ka=(-1, 0, .1), bentuk_ka='buka'),
-            tepuk=dict(ki=(-.060, -.385, .955), siku_ki=(-1, .2, -.6), jempol_ki=(.1, .3, 1), bentuk_ki='buka', ka=(.060, -.385, .940), siku_ka=(1, .2, -.6), jempol_ka=(-.1, .3, 1), bentuk_ka='buka'))
-POSE['tepuk_buka'] = dict(POSE['tepuk'], ki=(-.150, -.375, .950), ka=(.150, -.375, .935))
+            tepuk=dict(ki=(-.087, -.350, .925), siku_ki=(-.25, .1, -1), jempol_ki=(.1, .3, 1), bentuk_ki='buka', ka=(.087, -.335, .915), siku_ka=(.25, .1, -1), jempol_ka=(-.1, .3, 1), bentuk_ka='buka'))
+POSE['tepuk_buka'] = dict(POSE['tepuk'], ki=(-.200, -.340, .915), ka=(.200, -.325, .895))
 
 def kepala_(az, el, o=0):
     """oval membulat: pipi berisi terangkat, dagu kecil lembut, hidung bulat pendek"""
@@ -151,7 +151,7 @@ def senyum_mata(s, sg, X, Y, kuat=1):
 
 def mata_(s, sg, jenis, lirik, X=20.5, Y=.8):
     """mata ceria: kelopak bawah terangkat, bulu mata lentik, ujung luar sedikit naik"""
-    a, H = s.sementara, s.kpl; hit = mat('#1A110E', .35, 0, .3); haru = jenis == 'haru'; rx, up, lo, r = {'buka': (10.6, 6.2, 3.7, 5.2), 'lebar': (11.0, 9.6, 7.2, 5.1), 'sipit': (11.0, 4.7, 1.7, 5.0), 'haru': (10.8, 6.0, 3.4, 5.5)}[jenis]; q = dio.KELOPAK[0]; up, lo = up*q, lo*q
+    a, H = s.sementara, s.kpl; hit = mat('#1A110E', .35, 0, .3); haru = s.haru; jenis = 'haru' if haru else jenis; rx, up, lo, r = {'buka': (10.6, 6.2, 3.7, 5.2), 'lebar': (11.0, 9.6, 7.2, 5.1), 'sipit': (11.0, 4.7, 1.7, 5.0), 'haru': (10.8, 6.0, 3.4, 5.5)}[jenis]; q = dio.KELOPAK[0]; up, lo = up*q, lo*q
     f = lambda x: max(0, 1-abs(x/rx)**2.2)**.72; U = lambda x: sg*x/rx; hi = lambda x: up*f(x)+.8*U(x); lw = lambda x: -lo*f(x)+.8*U(x); xs = [-rx+2*rx*i/28 for i in range(29)]
     a.append(tempel([(x, hi(x)) for x in xs]+[(x, lw(x)) for x in xs[-2:0:-1]], sg*X, Y, mat('#FBF7F3', .5), H, .002, .007))
     lx, ly = lirik; cx, cy = max(-4, min(4, lx*.9))-sg*.4, max(-3, min(3, ly*.7))+(1.4 if jenis == 'sipit' else .7)
@@ -162,7 +162,7 @@ def mata_(s, sg, jenis, lirik, X=20.5, Y=.8):
     if q > .5:
         bulat(1.6 if haru else 1.3, mat('#FFFFFF', .2, emit=.8), .0136, 1.6, 1.7 if jenis != 'sipit' else .9, 16); bulat(1.0 if haru else .6, mat('#FFFFFF', .2, emit=.5), .0136, -1.8, -1.4 if jenis != 'sipit' else -.4, 12)
         if haru:                                                                                   # genangan air mata dan setitik di sudut
-            air = mat('#D8F0FF', .05, 0, 1, .25); a.append(garis([(sg*X+x, Y+lw(x)+.9) for x in (-rx*.86, -rx*.45, 0, rx*.45, rx*.86)], .0070, air, H, .0125, .3)); p = kepala_(sg*(X+rx*.60), Y-lo-.6, .010); a.append(ball(.0125, p, air, H, 3, (.9, .7, 1.15)))
+            air = mat('#D3EEFF', .05, 0, 1, .22); a.append(garis([(sg*X+x, Y+lw(x)+.9) for x in (-rx*.86, -rx*.45, 0, rx*.45, rx*.86)], .0062, air, H, .0140, .35)); p = kepala_(sg*(X+rx*.62), Y-lo-1.6, .012); a.append(ball(.0135, p, air, H, 3, (.85, .6, 1.15))); a.append(ball(.0036, p+Vector((-.0035, -.0088, .0055)), mat('#FFFFFF', .2, emit=.8), H, 2))
     kl = mat('#F1C9AF', .55); cp = lambda x: max(-rx, min(rx, x)); tb = lambda x: (2.7 if jenis != 'lebar' else 1.7)*max(0, 1-(x/(rx*1.10))**4); X_ = [-rx*1.07+2.14*rx*i/24 for i in range(25)]
     vs = [kepala_(sg*X+x, Y+hi(cp(x))-.3+(tb(x)+.5)*v/6, .001+.0125*S(pi*(.12+.88*v/6))**.6*max(0, 1-(x/(rx*1.09))**6)) for v in range(7) for x in X_]; a.append(mesh(vs, petak(24, 6), kl, H, 180))
     a.append(garis([(sg*X+x, Y+hi(cp(x))+tb(x)+.6) for x in (-rx*.86, -rx*.4, 0, rx*.4, rx*.86)], .0034, mat('#CB9170', .7), H, .001, .25))
@@ -258,7 +258,7 @@ class Mukti(Tokoh):
         finally: tokoh.sendi = asli
         rok_(s, k['kaki_ki'], k['kaki_ka'], k['lutut']); return s
     def wajah(s, mulut='tenang', mata='buka', alis=0, **k):
-        m = dict(tenang=W.tenang_, o=W.kaget_, serius=W.serius_, datar=W.serius_).get(mulut); buka = mulut in ('senyum', 'gigi', 'haru', 'tawa'); haru = mata == 'haru'; super().wajah(mulut='' if m or buka else mulut, mata='buka' if haru else mata, alis=alis, **k)
+        m = dict(tenang=W.tenang_, o=W.kaget_, serius=W.serius_, datar=W.serius_).get(mulut); buka = mulut in ('senyum', 'gigi', 'haru', 'tawa'); haru = s.haru = mata == 'haru'; super().wajah(mulut='' if m or buka else mulut, mata='buka' if haru else mata, alis=alis, **k)
         if m: m(s, -30.5)
         elif mulut == 'tawa': gigi_atas(s, -29.6, 16.5, 5.0, 16, .36)
         elif buka: gigi_atas(s, -30.8 if mulut != 'haru' else -30.4, *((16.5, 4.7, 8.8, .80) if mulut != 'haru' else (14.0, 4.0, 6.0, .82)))
