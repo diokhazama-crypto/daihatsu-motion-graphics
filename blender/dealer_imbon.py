@@ -19,7 +19,7 @@ TITIK    (satuan dunia, ada di S['titik']):
   bengkel       (-20.3, 19, 0)  mulut bengkel                             pinggir (13.1, 12.4, 0) tempat aman menonton helikopter turun
   mobil_datang  (-3, -15.5, 0)  mobil masuk dari jalan (rot 90 = menghadap gedung)       jalan  (0, -30, 0)  lajur jalan raya
 BENDA RINGAN (objek terpisah, boleh dianimasikan): S['umbul'] = kain umbul-umbul (titik putar di tiang, kain ke arah +X lokal), S['spanduk'] = kain spanduk
-  besar (kisi rapat, bisa digelombangkan), S['daun'] = daun kering di lantai, S['semak'] = rumpun semak. Semua tiang dan rangka tetap diam."""
+  besar (kisi rapat, bisa digelombangkan), S['daun'] = daun kering di lantai (hanya bila muka(..., daun=70)), S['semak'] = rumpun semak. Semua tiang dan rangka tetap diam."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ruang import *
 from dealer_imbon_aset import logo_poligon
@@ -69,11 +69,11 @@ def siapkan_bahan(N):
     K['lampu'] = bh('lampu', '#FFF6E6', .4, emit=2.5+14*N, ecol='#FFEBCB'); K['led'] = bh('led', '#FFFFFF', .4, emit=.15+9*N, ecol='#FFF3E0'); K['lampuin'] = bh('lampuin', '#FFF6E6', .4, emit=7+3*N, ecol='#FFF1DA')
     K['lantaiin'] = bh('lantaiin', '#DCD2C2', .07, spec=.7); K['dindingin'] = bh('dindingin', '#F1EFEA', .7); K['bengkelin'] = bh('bengkelin', '#8C9298', .8, noda=.2); K['lantaibk'] = bh('lantaibk', '#5B6066', .45, noda=.3); K['trotoar'] = bh('trotoar', '#B7B1A6', .85, noda=.2, tint=True, bump=(14, .3))
     K['marka'] = bh('marka', '#E9E7DF', .7, noda=.25); K['kuning'] = bh('kuning', '#E9B21E', .6, noda=.2); K['tanah'] = bh('tanah', '#6F6A4A', .95, noda=.35); K['batang'] = bh('batang', '#5B4636', .9, bump=(9, .6)); K['ac'] = bh('ac', '#E3E3DC', .5, noda=.12); K['kisi'] = bh('kisi', '#4A4F55', .5, .4); K['pipa'] = bh('pipa', '#E8E9E6', .4, tetes=.15); K['atapdak'] = bh('atapdak', '#A9ABA8', .9, noda=.3, bump=(6, .3)); K['kabinet'] = bh('kabinet', '#C41C22', .35, .1, .4); K['dongkrak'] = bh('dongkrak', '#1D5FAE', .4, .1, .3); K['toren'] = bh('toren', '#E0702A', .45, noda=.1)
-    # beton halaman: krem tua, bercak, butiran, noda oli
-    q = B_('imb_beton'); c = q.kali('#D2C2A2', q.n('VertexColor', layer_name='Col').outputs[0]); c = q.kali(c, q.peta(q.noise(.20, 5, .62), .33, .67, .70, 1.10)); c = q.kali(c, q.peta(q.noise(1.7, 5, .65), .35, .72, 1.06, .78)); c = q.kali(c, q.peta(q.noise(34, 2, .7), .3, .7, .84, 1.12)); c = q.campur(q.peta(q.noise(.62, 3, .5, (1, 1.2, 1)), .655, .73, 0, .55), c, '#4A443A'); q._isi(c, q.I['Base Color']); q.l(q.peta(q.noise(1.1, 4), .3, .7, .62, .9), q.I['Roughness']); q.timbul(q.noise(26, 4, .7), .32, .02); K['beton'] = q.m
+    # beton halaman: krem tua, belang halus, butiran; bersih tanpa noda dan rumput (permintaan pemilik)
+    q = B_('imb_beton'); c = q.kali('#D2C2A2', q.n('VertexColor', layer_name='Col').outputs[0]); c = q.kali(c, q.peta(q.noise(.20, 5, .62), .33, .67, .70, 1.10)); c = q.kali(c, q.peta(q.noise(1.7, 5, .65), .35, .72, 1.04, .90)); c = q.kali(c, q.peta(q.noise(34, 2, .7), .3, .7, .84, 1.12)); q._isi(c, q.I['Base Color']); q.l(q.peta(q.noise(1.1, 4), .3, .7, .62, .9), q.I['Roughness']); q.timbul(q.noise(26, 4, .7), .32, .02); K['beton'] = q.m
     q = B_('imb_aspal'); c = q.kali('#4B4E52', q.peta(q.noise(.3, 5, .6), .35, .68, .72, 1.15)); c = q.kali(c, q.peta(q.noise(30, 2, .7), .3, .7, .7, 1.3)); q._isi(c, q.I['Base Color']); q.I['Roughness'].default_value = .85; q.timbul(q.noise(30, 2, .7), .5, .02); K['aspal'] = q.m
     # daun: tembus cahaya sedikit, warna beda per rumpun
-    for nm, a, b in (('daun', '#2C5A1C', '#6E9A34'), ('daun2', '#264E22', '#4F8436'), ('rumput', '#55702A', '#9AA046')):
+    for nm, a, b in (('daun', '#2C5A1C', '#6E9A34'), ('daun2', '#264E22', '#4F8436')):
         q = B_('imb_'+nm); o = q.n('ObjectInfo').outputs['Random']; c = q.campur(q.peta(q.noise(3, 2), .35, .65, 0, 1), a, b); c = q.kali(c, q.peta(o, 0, 1, .72, 1.2)); q._isi(c, q.I['Base Color']); q.I['Roughness'].default_value = .5; tr = q.n('BsdfTranslucent'); q.l(q.kali(c, '#FFF7A0'), tr.inputs[0]); mx = q.n('MixShader'); mx.inputs[0].default_value = .30; q.l(q.b.outputs[0], mx.inputs[1]); q.l(tr.outputs[0], mx.inputs[2]); q.l(mx.outputs[0], q.t.nodes['Material Output'].inputs[0]); K[nm] = q.m
     # atap seng gelombang rumah sekitar
     q = B_('imb_seng'); c = q.kali(q.n('VertexColor', layer_name='Col').outputs[0], q.peta(q.noise(.5, 5, .65), .35, .7, 1.1, .62)); q._isi(c, q.I['Base Color']); q.I['Roughness'].default_value = .55; w = q.n('TexWave', bands_direction='X'); q.l(q.n('UVMap').outputs[0], w.inputs['Vector']); w.inputs['Scale'].default_value = 1.6; q.timbul(w.outputs[1], .28, .02); K['seng'] = q.m
@@ -139,11 +139,6 @@ def rumpun(n, r, uk, m, seed, gepeng=.8, tegak_=0):
         z = R.uniform(-.55, 1); a = R.uniform(0, 2*pi); q = math.sqrt(max(0, 1-z*z)); d = Vector((q*Co(a), q*S(a), z)); p = Vector((d.x, d.y, d.z*gepeng))*r*R.uniform(.55, 1.05); u = (Vector((R.uniform(-1, 1), R.uniform(-1, 1), R.uniform(-.5, .6)))+d*.6+Vector((0, 0, tegak_))).normalized(); w = u.cross(d+Vector((R.uniform(-.6, .6), R.uniform(-.6, .6), R.uniform(-.3, .6)))).normalized(); s = uk*R.uniform(.65, 1.3); k = len(V); nn = u.cross(w)*s*.12
         V += [p-u*s, p-u*s*.1+w*s*.42+nn, p+u*s, p-u*s*.1-w*s*.42+nn]; F += [(k, k+1, k+2), (k, k+2, k+3)]
     me = bpy.data.meshes.new('rumpun'); me.from_pydata(V, [], F); me.materials.append(m); return me
-def helai(n, t, m, seed):
-    """rumput liar kecil"""
-    R = random.Random(seed); V, F = [], []
-    for i in range(n): a = R.uniform(0, 2*pi); h = t*R.uniform(.5, 1.1); r = .05*R.random(); x, y = r*Co(a), r*S(a); w = .010; l = h*R.uniform(.2, .7); k = len(V); V += [(x-S(a)*w, y+Co(a)*w, 0), (x+S(a)*w, y-Co(a)*w, 0), (x+Co(a)*l*.4-S(a)*w*.7, y+S(a)*l*.4+Co(a)*w*.7, h*.6), (x+Co(a)*l*.4+S(a)*w*.7, y+S(a)*l*.4-Co(a)*w*.7, h*.6), (x+Co(a)*l, y+S(a)*l, h)]; F += [(k, k+1, k+3, k+2), (k+2, k+3, k+4)]
-    me = bpy.data.meshes.new('helai'); me.from_pydata(V, [], F); me.materials.append(m); return me
 def tebar(me, loc, rot, s, G, nama): o = bpy.data.objects.new(nama, me); bpy.context.scene.collection.objects.link(o); o.location = loc; o.rotation_euler = rot if isinstance(rot, tuple) else (0, 0, rot); o.scale = (s,)*3; o.parent = G; return o
 def kain_(w, h, nx, nz, m, G, nama, gelombang, x0=0):
     """lembar kain berkisi rapat dengan UV, menghadap -Y; x mulai dari x0, z 0 = bawah"""
@@ -166,11 +161,11 @@ def warna_akhir(suas='siang'):
     """hitam pekat dengan detail bayangan, sorotan digulung halus, merah dan putih tetap murni"""
     s = bpy.context.scene; v = s.view_settings; v.view_transform = 'Khronos PBR Neutral'; v.look = 'None'; v.exposure = dict(siang=0, sore=.35, malam=.45)[suas]; v.gamma = 1; v.use_curve_mapping = True; c = v.curve_mapping.curves[3]; [c.points.new(*p) for p in ((.06, .045), (.25, .235), (.62, .645))]; v.curve_mapping.update()
 # ================================================================ set
-def muka(suas='siang', bersih=True, mobil=True, sekitar=True):
-    """bangun set; bersih = kosongkan adegan lebih dulu. Hasil: dict akar, titik, umbul, spanduk, daun, semak, matahari"""
+def muka(suas='siang', bersih=True, mobil=True, sekitar=True, daun=0):
+    """bangun set; bersih = kosongkan adegan lebih dulu; daun = jumlah daun kering di halaman (0 = lantai bersih). Hasil: dict akar, titik, umbul, spanduk, daun, semak, matahari"""
     if bersih: reset()
     N = dict(siang=0, sore=.75, malam=1)[suas]; K = siapkan_bahan(N); A = empty(); A.name = 'dealer_imbon'; A.scale = (SK,)*3; R = Rakit(A, K); rn = random.Random(5); H = dict(akar=A, titik=TITIK, umbul=[], daun=[], semak=[])
-    gedung(R, rn, N); sayap(R, rn, N); tetangga(R, rn, N, H); halaman(R, rn, N, H, sekitar); isi_showroom(R, N, mobil)
+    gedung(R, rn, N); sayap(R, rn, N); tetangga(R, rn, N, H); halaman(R, rn, N, H, sekitar, daun); isi_showroom(R, N, mobil)
     if mobil:
         s1 = koleksi(lambda: __import__('mobil_sigra').sigra((0, 0, 0), 0, 1, color='#4B5057', plate='SIGRA'), 'mpv_abu'); pasang(s1, (-13.6, 8.6, .02), -82, A)
         for m in bpy.data.materials:
@@ -274,23 +269,14 @@ def tetangga(R, rn, N, H):
     for u in (4.4, 6.9, 9.4): R.pipa([PT(u, .05, 11.1), PT(u, .8, 11.35), PT(u, 1.25, 11.2)], .03, 'kisi', 8); kt(u, (.52, .20, .34), 10.95, 'kisi', 1.32, .03); kt(u, (.44, .16, .02), 10.935, 'lampu', 1.32, 0)
     if N: [sorot(PT(u, 1.55, 10.9), PT(u, .1, 6.6), 330*N, A, '#FFF1DA', 85) for u in (4.4, 6.9, 9.4)]
     kt(2.2, (.7, .22, 1.0), 1.2, 'kisi', .12); R.pipa([PT(2.2, .1, 2.2), PT(2.2, .1, 9.5)], .03, 'pipa', 8); R.pipa([PT(12.9, .16, 12.2), PT(12.9, .16, .2), PT(12.9, .32, .06)], .07, 'pipa', 12)
-def halaman(R, rn, N, H, sekitar):
-    """pelat beton, rumput sela, semak, umbul-umbul, daun kering, jalan raya dan rumah sekitar"""
+def halaman(R, rn, N, H, sekitar, daun=0):
+    """pelat beton, semak, umbul-umbul, daun kering, jalan raya dan rumah sekitar"""
     A, K = R.G, R.K; X0, X1, Y_, Y1, p, g = -17.5, 17.5, -14.0, 16.8, 2.8, .011
     R.muka([(X0, Y_, -.06), (31, Y_, -.06), (31, 30, -.06), (X0, 30, -.06)], [(0, 1, 2, 3)], 'tanah'); nx, ny = round((X1-X0)/p), 11
     for i in range(nx+1):
         for j in range(ny):
             a, b = X0+p*i, Y_+p*j; q = min(a+p, X1+2.8); t = rn.uniform(.90, 1.06); wr = (t, t*rn.uniform(.985, 1.01), t*rn.uniform(.96, 1.01)); gl = tuple(c*.66 for c in wr); z = rn.uniform(-.006, .004); P = [(a+g, b+g), (q-g, b+g), (q-g, b+p-g), (a+g, b+p-g)]; r = .13; Q = [(a+r, b+r), (q-r, b+r), (q-r, b+p-r), (a+r, b+p-r)]
             R.muka([(x, y, z-.05) for x, y in P]+[(x, y, z-.006) for x, y in P]+[(x, y, z) for x, y in Q], [(8, 9, 10, 11)]+[(4+k, 4+(k+1) % 4, 8+(k+1) % 4, 8+k) for k in range(4)]+[(k, (k+1) % 4, 4+(k+1) % 4, 4+k) for k in range(4)], 'beton', [gl]*8+[wr]*4)
-    # rumput di sela: jarang di area pendaratan, lebih rapat di tepi
-    ru = [helai(16, .13, K['rumput'], s) for s in range(4)]; n = 0
-    while n < 230:
-        x, y = rn.uniform(X0+.3, 16), rn.uniform(Y_, 12)
-        if rn.random() < .5: x = X0+p*round((x-X0)/p)
-        else: y = Y_+p*round((y-Y_)/p)
-        if x > 16.2-(y-2.2)*.375 or (math.hypot(x, y) < 9 and rn.random() < .72): n += .2; continue
-        tebar(ru[int(n) % 4], (x+rn.uniform(-.02, .02), y+rn.uniform(-.02, .02), -.03), rn.uniform(0, 6), rn.uniform(.5, 1.25), A, 'rumput'); n += 1
-    for i in range(90): tebar(ru[i % 4], (X0+.03+rn.uniform(0, .10), rn.uniform(Y_, 15), -.02), rn.uniform(0, 6), rn.uniform(.9, 2.2), A, 'rumput')
     # bak semak rendah di kaki kaca
     se = [rumpun(420, .42, .075, K['daun' if s % 2 else 'daun2'], s, .82, .5) for s in range(4)]
     for s0, s1 in ((-10.3, -2.5), (2.5, 10.9)):
@@ -304,7 +290,7 @@ def halaman(R, rn, N, H, sekitar):
     # daun kering
     dk = []
     for c in ('#9C6B2E', '#B98A3A', '#6F7A34'): me = bpy.data.meshes.new('daun_kering'); me.from_pydata([(-.09, 0, .012), (0, .035, .0), (.09, 0, .018), (0, -.035, .004)], [], [(0, 3, 2), (0, 2, 1)]); me.materials.append(bh('dk'+c, c, .8)); dk.append(me)
-    while len(H['daun']) < 70:
+    while len(H['daun']) < daun:
         x, y = rn.uniform(-16.8, 15.5), rn.uniform(-13, 11)
         if x < 16-(y-2.2)*.375: H['daun'].append(tebar(dk[len(H['daun']) % 3], (x, y, .012), (rn.uniform(-.2, .2), rn.uniform(-.2, .2), rn.uniform(0, 6)), rn.uniform(.55, 1.05), A, f"daun_{len(H['daun'])}"))
     # selokan bertutup, trotoar, jalan
