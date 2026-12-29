@@ -138,7 +138,7 @@ def rambut_(s):
 
 # -------------------------------------------------------------------- kepala dan wajah
 def kepala_wisnu(s):
-    H, k = s.kpl, s.k; dl = mat('#B97C55', .7)
+    H, k = s.kpl, s.k; dl = mat('#B97C55', .7); k.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = 0
     for sg in (1, -1):                                                                                         # telinga: daun, lekuk, lingkar luar-dalam, tragus, cuping
         ball(.104, kepala_(sg*91, -5, .006), k, H, 4, (.42, .74, 1.06)); ball(.062, kepala_(sg*86, -3, .032), dl, H, 3, (.30, .58, 1.0)); ball(.040, kepala_(sg*90, -17.5, .020), k, H, 3, (.62, .85, 1.0)); ball(.020, kepala_(sg*82, -6, .036), k, H, 3, (.7, .8, 1.2))
         T = lambda L, r: (lambda P: selang(P, [r*(.55+.45*S(pi*i/(len(P)-1))) for i in range(len(P))], k, H))(catmull([kepala_(sg*b, e, .042+h) for b, e, h in L], 7))
@@ -157,12 +157,12 @@ def mata_(s, sg, jenis, lirik, X=20.5, Y=.5):
     """mata sipit memanjang: kelopak atas berisi, bulu mata, sudut luar sedikit naik"""
     a, H = s.sementara, s.kpl; hit = mat(GELAP, .3, 0, .4); rx, up, lo, r = {'buka': (11.4, 4.7, 3.2, 5.0), 'lebar': (11.8, 9.0, 7.4, 4.9), 'sipit': (11.2, 2.8, 2.0, 4.6)}[jenis]; q = dio.KELOPAK[0]; up, lo = up*q, lo*q
     f = lambda x: max(0, 1-abs(x/rx)**2.3)**.68; U = lambda x: sg*x/rx; hi = lambda x: up*f(x)+.7*U(x); lw = lambda x: -lo*f(x)+.7*U(x); xs = [-rx+2*rx*i/28 for i in range(29)]
-    a.append(tempel([(x, hi(x)) for x in xs]+[(x, lw(x)) for x in xs[-2:0:-1]], sg*X, Y, mat('#F8F4F0', .22, 0, .5), H, .002, .007))
+    a.append(tempel([(x, hi(x)) for x in xs]+[(x, lw(x)) for x in xs[-2:0:-1]], sg*X, Y, mat('#F8F4F0', .55), H, .002, .007))
     lx, ly = lirik; cx, cy = max(-4, min(4, lx*.9))-sg*.5, max(-3, min(3, ly*.7))+.5
     def bulat(q, m, o, x0=0, y0=0, n=36):
         P = [(cx+x0+q*Co(t), cy+y0+q*1.08*S(t)) for t in (2*pi*i/n for i in range(n))]; P = [(max(-rx+.3, min(rx-.3, x)), y) for x, y in P]; P = [(x, max(lw(x)+.08, min(hi(x)-.08, y))) for x, y in P]; mx, my = sum(p[0] for p in P)/n, sum(p[1] for p in P)/n
         a.append(tempel([(x-mx, y-my) for x, y in P], sg*X+mx, Y+my, m, H, o, .0008, 4))
-    bulat(r, mat('#150C09', .25), .0095); bulat(r*.84, mat('#40240F', .3, 0, .15), .0108); bulat(r*.46, hit, .0121)
+    bulat(r, redup('#150C09'), .0095); bulat(r*.84, redup('#40240F'), .0108); bulat(r*.46, redup('#0B0605'), .0121)
     if q > .5: bulat(1.25, mat('#FFFFFF', .2, emit=.8), .0136, 1.6, 1.6 if jenis != 'sipit' else .4, 16); bulat(.6, mat('#FFFFFF', .2, emit=.5), .0136, -1.8, -1.3 if jenis != 'sipit' else -.6, 12)
     # kelopak atas berisi, garis lipatan, garis mata, bulu mata
     kl = mat('#CE9468', .55); cp = lambda x: max(-rx, min(rx, x)); tb = lambda x: (3.0 if jenis != 'lebar' else 1.8)*max(0, 1-(x/(rx*1.10))**4); X_ = [-rx*1.07+2.14*rx*i/24 for i in range(25)]
@@ -185,6 +185,10 @@ def sabit(s, w, naik, tb, u, t0, t1, Y, m, o, tebal=0, n=40, k=8):
     for j in range(k+1):
         for i in range(n+1): x = w*S(pi/2*(-1+2*i/n)); a, b = f(x)+t0*h(x), f(x)-tb*t1*h(x); v = j/k; vs.append(kepala_(x*u, Y+a+(b-a)*v, o+tebal*(S(pi*v)*h(x))**.5))
     s.sementara.append(mesh(vs, [(j*(n+1)+i, j*(n+1)+i+1, (j+1)*(n+1)+i+1, (j+1)*(n+1)+i) for j in range(k) for i in range(n)], m, s.kpl, 180))
+
+def redup(col):
+    """bahan mata tanpa pantulan lampu, supaya iris tidak tampak keruh; kilau mata digambar sendiri"""
+    m = mat(col, .6); m.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0; return m
 
 BIBIR = '#B86E57'
 def lesung(s, Y, x=19.5):
@@ -303,7 +307,8 @@ def kantor():
     box((2*X, .2, 6.4), (0, Y+.1, 0), kt, None, 0)
     for i in range(26): x = -.95+.235*i; box((.13, .10, 6.2), (x, Y-.04, 0), ky, None, .012)                       # bilah kayu
     # jendela kota senja di kiri layar
-    RG.tegak(-X, -1.25, .35, 6.0, Y-.03, mat('#E8935A', .9, emit=.55)); RG.tegak(-X, -1.25, 2.6, 6.0, Y-.035, mat('#7C6C9C', .9, emit=.42)); RG.tegak(-X, -1.25, 4.0, 6.0, Y-.04, mat('#3D4B7E', .9, emit=.40))
+    a_, b_, c_ = (lin(q) for q in ('#F0985A', '#8A6C9A', '#2F3E72')); hx = lambda c: '#'+''.join('%02X' % round(255*(v*12.92 if v <= .0031308 else 1.055*v**(1/2.4)-.055)) for v in c)
+    for i in range(40): v = i/39; q = [x+(y-x)*v*2 for x, y in zip(a_, b_)] if v < .5 else [x+(y-x)*(v*2-1) for x, y in zip(b_, c_)]; RG.tegak(-X, -1.25, .35+5.65*i/40, .35+5.65*(i+1)/40, Y-.03, mat(hx(q), .9, emit=.45))
     x = -X
     while x < -1.4:
         w, h = R.uniform(.35, .7), R.uniform(1.0, 3.3); w = min(w, -1.25-x); box((w-.03, .02, h), (x+w/2, Y-.07, .35), mat(R.choice(('#1E2542', '#262E52', '#19203A')), .8), None, 0)
@@ -327,7 +332,7 @@ def kantor():
     cyl(.14, .03, (1.45, 2.95, 1.26), emas, None, .006); cyl(.016, .52, (1.45, 2.95, 1.28), emas, None, 0, n=12); cyl(.24, .26, (1.45, 2.95, 1.74), mat('#FFDFA8', .7, emit=2.2), None, .005, r2=.14); [box((.62, .44, .05), (-1.25+.02*i, 2.95, 1.26+.05*i), mat(c, .6), None, .006) for i, c in enumerate(('#7A2E2A', '#F1ECE2', '#2B3F63'))]
     RG.pot((-3.3, 3.9, 0), 1.35, '#23262E')
     # cahaya: utama lembut, tepi hangat dua sisi
-    T = (0, -1, 2.0); RG.lampu_area((-3.4, -6.2, 5.2), 2.2, 300, '#FFE6C8', T); RG.lampu_area((3.2, 1.4, 4.4), 1.0, 420, '#FFB066', (0, -1, 2.4)); RG.lampu_area((-3.3, 1.3, 4.2), 1.0, 330, '#FF9A5A', (0, -1, 2.3)); RG.lampu_area((2.5, -7, 1.6), 3, 55, '#BBD0FF', T); RG.lampu_area((2.9, 3.4, 5.6), 2, 130, '#FFC98A', (2.9, Y, 2.6)); RG.lampu_area((-1.0, 2.6, 5.8), 2, 110, '#FFC98A', (0, 3.4, 1.2))
+    T = (0, -1, 2.0); RG.lampu_area((-3.4, -6.2, 5.2), 2.2, 300, '#FFE6C8', T); RG.lampu_area((3.2, 1.4, 4.4), 1.0, 420, '#FFB066', (0, -1, 2.4)); RG.lampu_area((-3.3, 1.3, 4.2), 1.0, 330, '#FF9A5A', (0, -1, 2.3)); RG.lampu_area((2.5, -7, 1.6), 3, 55, '#BBD0FF', T); RG.lampu_area((2.9, 3.4, 5.6), 2, 130, '#FFC98A', (2.9, Y, 2.6)); RG.lampu_area((0, 3.6, 6.2), 3, 90, '#FFC98A', (0, Y, 1.5))
 
 if __name__ == '__main__':
     A = sys.argv[1:]; k = float(A[2]) if len(A) > 2 else 1; spp = int(A[3]) if len(A) > 3 else 40; os.makedirs(A[0], exist_ok=True)
