@@ -78,7 +78,7 @@ def rambut_(s):
             az = -60+120*(i+.5*lap)/(n_-1)+R.uniform(-.8, .8); lok(alur_(az, batas_(az)+e_+R.uniform(0, .8), R.uniform(.55, .85)*(1-.25*ss(40, 60, abs(az))), 22, R.uniform(.001, .008)*(1-ss(38, 55, abs(az))), .004), R.uniform(.016, .024), .38-.16*ss(38, 55, abs(az)))
     for az, el, L, r in ((13, 48, .30, .046), (29, 47, .26, .040), (-3, 50, .34, .040), (21, 62, .26, .040), (4, 66, .26, .036)):      # ujung ikal kecil di atas
         J = alur_(az, el, L, 14, .012); p, n = J[-1]; T = (J[-1][0]-J[-3][0]).normalized(); n = (n-T*n.dot(T)).normalized(); sb = T.cross(n)
-        for k in range(1, 19): t = 4.4*k/18; q = r*(1-.50*k/18); c = p+sb*r; J.append((c+T*q*S(t)-sb*q*Co(t)+n*(.004+.016*S(pi*k/20)), n.copy()))      # melingkar rebah di atas rambut
+        for k in range(1, 19): t = 4.4*k/18; q = r*(1-.50*k/18); c = p+sb*r; d = (c+T*q*S(t)-sb*q*Co(t)).normalized(); A, E = azel(d); J.append((kepala_(A, E, tebal_(A, E)+.009+.008*S(pi*k/20)), d))      # melingkar rebah, mengikuti permukaan rambut supaya ujungnya tidak mencuat
         lok(J, .0190, .60, 20, 3.0)
     mesh(V, F, m, H, 180); L = []
     for i in range(520):                                                     # helai halus
