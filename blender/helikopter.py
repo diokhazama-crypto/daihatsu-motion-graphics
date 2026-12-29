@@ -235,6 +235,7 @@ class Helikopter:
         for sg in (1, -1):
             c = (lambda P: P if sg > 0 else cermin(P)); s.panel(TB, c(E['kk']), B['kacas'], G, off=-.003, bibir=0, roll=.002, gap=-.001); ms.ikut(c(E['kk']), .0065, B['karet'], G, 1, True)
             # pintu depan (tetap) dan pintu geser belakang (benda sendiri)
+            for x0, x1 in ((XB-.055, XB+.060), (XA-.060, XA+.004)): s.panel(TB, c(tutup(g('s', tutup(A_(tumpul([(x0, ZP-.02), (x0, ZQ+.02), (x1, ZQ+.02), (x1, ZP-.02)], .01)))))), B['karet'], G, off=-.050, bibir=0, g=.04)      # karet penutup celah
             s.panel(TB, c(E['depan']), B['cat'], G, [c(E['kd'])], g=.026); s.panel(TB, c(E['kd']), B['kacas'], G, off=-.003, bibir=0, roll=.002, gap=-.001); ms.ikut(c(E['kd']), .0065, B['karet'], G, 1, True)
             D = empty(parent=G); D.name = 'pintu_kiri' if sg > 0 else 'pintu_kanan'; setattr(s, D.name, D)
             s.panel(TB, c(E['blk']), B['cat'], D, [c(E['kb'])], g=.026); s.panel(TB, c(E['kb']), B['kacas'], D, off=-.003, bibir=0, roll=.002, gap=-.001); ms.ikut(c(E['kb']), .0065, B['karet'], D, 1, True)
@@ -388,7 +389,7 @@ class Helikopter:
                     box((x1-x0, .20, .022), ((x0+x1)/2, sg*1.01, .238), B['satin'], G, .008); [box((.012, .17, .006), (x, sg*1.01, .259), B['kuning'] if i in (0, 99) else B['baja'], G, 0) for i, x in enumerate(np.linspace(x0+.03, x1-.03, int((x1-x0)/.045)))]
                     for x in (x0+.06, x1-.06): selang([Vector((x, y, .04)), Vector((x, y, .24))], [.014]*2, B['satin'], G, 3); yb = float(kena(x)[1]); selang([Vector((x, sg*.93, .242)), Vector((x, sg*(yb-.02), float(kena(x)[2])+.01))], [.012]*2, B['satin'], G, 3)
             for x in (.78, -.98):
-                zb = float(BW(x)) if x < .5 else .335; zb = max(.32, min(zb, .62)); zl = min(zb-.035, .345); P = catmull([(x, -.98, .05), (x, -.93, .16), (x, -.74, zl), (x, -.55, min(zb, .41)), (x, -.30, zb+.02), (x, .30, zb+.02), (x, .55, min(zb, .41)), (x, .74, zl), (x, .93, .16), (x, .98, .05)], 8); selang(P, [.034]*len(P), B['abu'], G, 6)
+                zb = float(BW(x)) if x < .5 else .335; zb = max(.32, min(zb, .62)); kk = [(.94, .15), (.83, .27), (.66, min(.36, zb-.02)), (.46, min(.42, zb+.01)), (.22, zb+.02)]; P = catmull([(x, -.98, .05), *[(x, -y, z) for y, z in kk], *[(x, y, z) for y, z in kk[::-1]], (x, .98, .05)], 8); selang(P, [.034]*len(P), B['abu'], G, 6)
 
     # ---------------------------------------------------------------- baling
     def rotor(s):

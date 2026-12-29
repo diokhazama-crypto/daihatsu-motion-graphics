@@ -15,7 +15,7 @@ HX, HY, ARAH = -1.0, .15, -112                         # tempat menapak (satuan 
 TATAP = 130                                            # arah badan saat menatap gedung
 D = {}
 # matahari lebih rendah dan langit bawah kuning lembut (khusus video ini)
-DB.LANGIT['pagi'] = ('#3F82D0', '#BFD6EA', '#FFD08C', '#FFF6E8', '#B9BFD8', .86, .56, (.80, -.50, .27), 6.2, '#FFCB94', .7)
+DB.LANGIT['pagi'] = ('#3F82D0', '#BFD6EA', '#FFD08C', '#FFF6E8', '#B9BFD8', .86, .56, (.80, -.50, .22), 6.4, '#FFC184', .7)
 mul = lambda a, b, u: a+(b-a)*u
 hal = lambda t, a, d: PG.hal((t-a)/d)
 
@@ -52,7 +52,7 @@ def pilot(t, noleh=0):
     """noleh 1 = melirik ke Pak Muhajir di pintu, 0 = melihat ke depan"""
     D['P'].kpl.rotation_euler = [math.radians(v) for v in (-2+1.2*S(1.3*t), 1.0*S(.9*t), 3*S(.8*t)+44*noleh)]
 def heli(t, z=0, arah=0, angguk=0, miring=0, pintu=1, geser=0):
-    H = D['H']; a = math.radians(ARAH); H.letak((HX+geser*Co(a), HY+geser*S(a), z), ARAH+arah, angguk, miring); H.baling(t, 1); H.pintu(pintu); H.lampu(t, kabin=1 if pintu else 2.6); return H
+    H = D['H']; a = math.radians(ARAH); H.letak((HX+geser*Co(a), HY+geser*S(a), z), ARAH+arah, angguk, miring); H.baling(0, .5, sudut=870*t); H.pintu(pintu); H.lampu(t, kabin=1 if pintu else 2.6); return H
 def berdiri(): M, H = D['M'], D['H']; M.G.parent = None; M.G.scale = (1.5,)*3; return M
 def adegan1(t):
     """0-4 dtk: turun beberapa meter terakhir, menapak di dtk 2.9, pintu terbuka; Pak Muhajir menunggu di luar jangkauan baling"""
@@ -68,7 +68,7 @@ def adegan2(t):
 def adegan3(t):
     """0-1.6 dtk: terangkat; Pak Muhajir duduk di jendela, menoleh ke dealernya"""
     z = .30+.72*t*t+.60*t; H = heli(t+7.4, z, 0, -2.5*hal(t, .3, 1.6), 1.2*S(1.3*t), 0, .10*t*t); M = D['M']; angin(t+7.4, 1.35); daun(t+7.4, 1.15)
-    H.duduk(M, 'bos_ki', kepala_rot=(-2, 0, 34+4*hal(t, .2, 1.3)), mulut='senyum')
+    H.duduk(M, 'bos_ki', kepala_rot=(5, 0, 44+4*hal(t, .2, 1.3)), mulut='senyum', alis=-.16, naik=1)
     pilot(t+7.4, 1.15-.25*hal(t, .2, 1.2))
     bidik((mul(2.0, 2.3, t/2), 10.2, 2.2), (-4.7, 15.7, mul(3.3, 5.0, hal(t, 0, 2.6))), 27)
 def bingkai(f):
