@@ -28,6 +28,7 @@ PILIHAN
 Tokoh atau mobil tambahan memakai modul masing-masing; set ini diam, jadi cukup dibangun sekali per adegan.
 Grading: warna dasar diatur di mutu(); sentuhan akhir memakai saringan ffmpeg GRADE[suas] (python dealer_balikpapan.py memakainya otomatis).
 
+Waktu render per frame (4 inti CPU, 540x960, 18 sampel, termasuk Dio): luar siang 10-12 dtk, luar malam 12-13 dtk, dalam showroom 19-23 dtk; membangun set 5 dtk sekali per adegan.
 Gambar contoh: python dealer_balikpapan.py <folder> <siang,malam,drone,dalam,dio> [lebar] [sampel]
 """
 import sys, os, re, json, math, random; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -129,7 +130,7 @@ def bahan(n):
     elif n == 'kayu':         # kisi kayu dinding belakang
         c = s.campur(s.bising(3, 5, .35, .65, (2.5, 2.5, .22)), L('#A8713F'), L('#7C4D28')); c = s.campur(.6, c, s.vc(), 'MULTIPLY'); sh = s.bsdf(c, .42, 0, .15)
     elif n == 'gblock':       # balok kaca: tiap balok berbeda terang (warna sudut), malam menyala hangat
-        v = s.n('VertexColor', layer_name='Col'); c = v.outputs[0]; w = s.campur(s.bising(3.5, 2), (.86, .95, .97), (.60, .76, .80)); w = s.campur(1., w, c, 'MULTIPLY'); al = s.f('MULTIPLY', v.outputs[1], s.f('ADD', .65, s.f('MULTIPLY', s.bising(.16, 2), .5)))
+        v = s.n('VertexColor', layer_name='Col'); c = v.outputs[0]; w = s.campur(s.bising(3.5, 2), (.92, .96, .95), (.70, .79, .78)); w = s.campur(1., w, c, 'MULTIPLY'); al = s.f('MULTIPLY', v.outputs[1], s.f('ADD', .65, s.f('MULTIPLY', s.bising(.16, 2), .5)))
         sh = s.bsdf(w, .10, 0, .6, .8, nyala=s.f('MULTIPLY', al, W(.03, 1.2)), wn=s.campur(s.f('MULTIPLY', v.outputs[1], .85), (1, .42, .10), (1, .72, .36)))
     elif n == 'gsiar': sh = s.bsdf(L('#C9CDCF'), .6, nyala=W(0, .10), wn=(1, .7, .4))
     elif n == 'dayak': sh = s.bsdf(L('#F6F5F1'), .38, 0, .2, nyala=W(0, .32), wn=(1, .85, .66))
@@ -301,7 +302,7 @@ def gedung():
     G.kotak('putih', X0-.35, X1+.15, Y0-.92, Y0+.2, 5.86, 6.20, .03); G.kotak('celah', X0-.2, X1+.1, Y0-.70, Y0+.18, 6.18, 8.37, 0); G.kotak('putih', X0-.4, X1+.15, Y0-1.06, Y0+.2, 8.35, 8.74, .03); n = 9; w = (X1-X0+.3)/n
     for i in range(n): G.kotak('merah', X0-.25+i*w+.008, X0-.25+(i+1)*w-.008, Y0-.78, Y0-.60, 6.215, 8.335, .022)
     G.kotak('led', X0-.3, 1.4, Y0-.95, Y0-.925, 5.98, 6.03, 0); G.kotak('led', X0-.3, X1, Y0-1.09, Y0-1.065, 8.52, 8.57, 0)
-    tanda(-19.2, Y0-.83, 7.28, 1.46)
+    tanda(-19.2, Y0-.83, 7.28, 1.72)
     # --- kaca lantai 1 dengan dua pintu, lantai 2
     PINTU = ((-11.2, -4.9), (3.9, 11.2)); xs = [X0+.5, *PINTU[0], *PINTU[1], X1]
     for a, b in ((xs[0], xs[1]), (xs[2], xs[3]), (xs[4], xs[5])): kaca_bingkai(T, G, a, b, Y0, Z1, 5.86, max(2, round((b-a)/1.45)), palang=(3.75,))
@@ -333,7 +334,7 @@ def gedung():
     for i in range(14): x = X0+1.2+i*2.5; F.pipa('lampu', (x, Y0-.75, 14.40), (x, Y0-.75, 14.435), .10, .10, 16)
     F.lantai('atap_putih', X0-.4, X1+.4, Y0-1.4, Y1+.3, 18.215)
     for a in ((X0-.44, X1-.02, Y0-.30, Y0-.03), (X0-.38, X1+.4, Y1+.05, Y1+.35), (X0-.38, X0-.08, Y0-1.35, Y1), (X1+.05, X1+.35, BY1, Y1)): F.kotak('putih', *a, 18.2, 19.2, .02)
-    for a in ((X0-.56, X1-.02, Y0-1.56, Y0-.02), (X0-.56, X1+.5, Y1, Y1+.45), (X0-.56, X0-.02, Y0-1.5, Y1), (X1, X1+.5, BY1-.2, Y1)): F.kotak('baja' if 0 else 'putih', *a, 19.22, 19.32, .02)
+    for a in ((X0-.56, X1-.02, Y0-1.56, Y0-.02), (X0-.56, X1+.5, Y1, Y1+.45), (X0-.56, X0-.02, Y0-.015, Y1-.005), (X1, X1+.5, BY1-.2, Y1-.005)): F.kotak('baja' if 0 else 'putih', *a, 19.22, 19.32, .02)
     # sisi belakang & samping: talang, jendela jalusi, unit AC
     for y in np.arange(29, Y1, 8.5): F.pipa('galvanis', (X0-.12, y, .3), (X0-.12, y, 14.3), .09); [F.kotak('galvanis', X0-.24, X0, y-.13, y+.13, z, z+.06, .005) for z in (3, 7, 11)]
     for y in np.arange(BY1+4, Y1, 8.5): F.pipa('galvanis', (X1+.27, y, .3), (X1+.27, y, 14.3), .09)
@@ -376,7 +377,7 @@ def _balok(G, F, T):
         for j in range(nz):
             z = z0+j*hz
             if abs(tengah.y-BY0) < .01 and W0-.62 < tengah.x < W1+.62 and z < WZ+.62: continue
-            k = len(V); g = R.uniform(.62, 1.0)
+            k = len(V); g = R.uniform(.74, 1.0) if R.random() > .16 else R.uniform(.40, .55)
             for (p, n), u in zip(kol, tr):
                 for v in tr: d = tg(min(u, 1-u, v, 1-v)); q = p+n*d; V.append((q.x, q.y, z+v*hz))
             m = len(tr)
@@ -396,16 +397,17 @@ def _balok(G, F, T):
     y = BY0; G.kotak('merah', W0-.60, W0, y-.62, y+.1, 3.42, WZ, .03); G.kotak('merah', W1, W1+.60, y-.62, y+.1, 3.42, WZ, .03); G.kotak('merah', W0-.60, W1+.60, y-.62, y+.1, WZ, WZ+.60, .03)
     F.kotak('gelap', W0, W1, y+.02, y+.08, 3.42, WZ, 0); T.bidang('kaca', (W0, y-.30, 3.42), (W1, y-.30, 3.42), (W1, y-.30, WZ), (W0, y-.30, WZ)); F.tegak('jendela_besar', W0, W1, y-.02, 3.42, WZ)
     for i in range(4): x = W0+(W1-W0)*i/3; G.kotak('putih', x-.07, x+.07, y-.40, y-.12, 3.42, WZ, .015)
-    for z in (3.42, 6.1, 8.8, WZ-.1): G.kotak('putih', W0, W1, y-.36, y-.16, z, z+.10, .012)
+    for z in (3.42, WZ-.1): G.kotak('putih', W0, W1, y-.36, y-.16, z, z+.10, .012)
     for x in (W0+1.13, (W0+W1)/2, W1-1.13): F.kotak('lampu', x-.35, x+.35, y-.10, y-.03, 10.3, 10.42, 0)
 def _dayak(G, F, T):
     """rangka putih + panel ukir Dayak (bentuk 3D berlubang)"""
     F.kotak('halaman', DX0, DX1, DY0+.5, DY1+38, .19, .22, 0); F.kotak('dayak_latar', DX0+.9, DX1-1.0, DY0+1.0, DY1+38, 3.7, 16.6, 0)
     for z0, z1 in ((3.0, 3.72), (16.6, 17.4)): F.kotak('fasia', DX0, DX1, DY0, DY1+38, z0, z1, .035)
     F.kotak('atap_putih', DX0+.3, DX1-.3, DY0+.3, DY1+37.7, 17.38, 17.42, 0); F.kotak('putih', DX0, DX1, DY0, DY0+.25, 17.4, 17.95, .02); F.kotak('putih', DX0, DX0+.25, DY0+.252, DY1+38, 17.4, 17.95, .02); F.kotak('putih', DX1-.25, DX1, DY0+.252, DY1+38, 17.4, 17.95, .02)
+    [_ac(F, -29.5+i*2.3, 33, 17.42) for i in range(3)]; F.kotak('fasia', -31.5, -27.5, 46, 51, 17.42, 19.9, .03); F.kotak('gelap', -30.2, -29.1, 45.97, 46.03, 17.45, 19.4, .01); F.pipa('galvanis', (-23.5, 26, 17.6), (-23.5, 56, 17.6), .08); [F.kotak('garis_atap', DX0+.4, DX1-.4, y, y+.08, 17.42, 17.44, 0) for y in (20, 28, 37, 44, 54)]
     for z in (7.9, 12.3): F.kotak('putih', DX0+.4, DX1-.4, DY0+.4, DY1+38, z, z+.25, .02)
     F.kotak('dinding', DX0+.1, DX1-.1, DY1+36.6, DY1+36.9, .19, 3.05, 0)
-    for x, y in ((DX0, DY0), (DX1-.6, DY0), (DX1-.6, DY1-1.4), (DX0, DY1+37), (DX0, DY1), (DX1-.6, DY1+18), (DX0, DY1+18)): F.kotak('fasia', x-.03, x+.63, y-.03, y+.63, .19, 17.42, .035)
+    for x, y in ((DX0, DY0), (DX1-.6, DY0), (DX1-.6, DY1-1.4), (DX0, DY1+37), (DX0, DY1), (DX1-.6, DY1+18), (DX0, DY1+18)): F.kotak('fasia', x-.03, x+.63, y-.03, y+.63, .19, 17.36, .035)
     for i in range(1, 9):                                                # rangka kawat hitam di belakang ukiran
         x = DX0+.6+i*1.37; G.kotak('hitam', x, x+.05, DY0+.30, DY0+.35, 3.7, 16.6, 0); y = DY0+.6+i*1.35; y < DY1-1.5 and G.kotak('hitam', DX1-.35, DX1-.30, y, y+.05, 3.7, 16.6, 0)
     for i in range(1, 16): z = 3.7+i*.83; G.kotak('hitam', DX0+.6, DX1-.6, DY0+.31, DY0+.34, z, z+.04, 0); G.kotak('hitam', DX1-.34, DX1-.31, DY0+.6, DY1-1.4, z, z+.04, 0)
@@ -461,7 +463,7 @@ def dalam(isi):
     for i, (p, k) in enumerate(((1, 0), (2, 1), (3, 2), (4, 3), (5, 2))):   # podium: piringan putih, bibir merah, cincin cahaya, lampu gantung cincin, papan nama tipe
         x, yy = PODIUM[p][:2]; I.pipa('fasia', (x, yy, Z1), (x, yy, Z1+.05), 2.55, 2.52, 72); I.pipa('merah', (x, yy, Z1), (x, yy, Z1+.03), 2.63, 2.63, 72); I.cincin('led', x, yy, Z1+.005, 2.71, .05, .025, 72); I.cincin('led', x, yy, 5.10, 1.9, .07, .08, 64); I.cincin('putih', x, yy, 5.18, 1.93, .13, .05, 64); I.cincin('led', x, yy, 5.38, 1.2, .06, .08, 56); I.cincin('putih', x, yy, 5.46, 1.23, .12, .05, 56)
         for q in (0, 2.1, 4.2): I.pipa('hitam', (x+1.86*Co(q), yy+1.86*S(q), 5.2), (x+.05*Co(q), yy+.05*S(q), 6.29), .010, .010, 5); I.pipa('hitam', (x+1.17*Co(q+1), yy+1.17*S(q+1), 5.5), (x+.05*Co(q), yy+.05*S(q), 6.29), .010, .010, 5)
-        a = -.9 if x > 0 else -2.2; sx, sy = x+2.95*Co(a), yy+2.95*S(a); sy = max(sy, Y0+.75); I.pipa('baja', (sx, sy, Z1+.02), (sx, sy, Z1+1.0), .02); I.pipa('baja', (sx, sy, Z1), (sx, sy, Z1+.025), .19, .17, 24)
+        a = {1: .45}.get(p, -.9 if x > 0 else -2.2); sx, sy = x+2.95*Co(a), yy+2.95*S(a); sy = max(sy, Y0+.75); I.pipa('baja', (sx, sy, Z1+.02), (sx, sy, Z1+1.0), .02); I.pipa('baja', (sx, sy, Z1), (sx, sy, Z1+.025), .19, .17, 24)
         P = [(sx-.36, sy-.10, Z1+.98), (sx+.36, sy-.10, Z1+.98), (sx+.36, sy+.10, Z1+1.40), (sx-.36, sy+.10, Z1+1.40)]; u = .5+.125*k; I.bidang('spanduk', *P, ((u, 0), (u+.125, 0), (u+.125, .12), (u, .12))); I.bidang('hitam', *[(a_, b_+.012, c_-.004) for a_, b_, c_ in (P[1], P[0], P[3], P[2])])
         if p in isi: pajang(PODIUM[p][3], PODIUM[p][4], x, yy, Z1+.05, PODIUM[p][2], 'dalam')
     # --- lantai 2: lounge
@@ -487,6 +489,7 @@ def halaman(mobil):
     H.lantai('kuning', -19.65, -5.35, 21.2, 21.3, .194)
     for i in range(3): x = -19.6+3.55*(i+.5); H.kotak('karet', x-.85, x+.85, 20.7, 20.9, .19, .32, .03); [H.kotak('kuning', x+q-.09, x+q+.09, 20.69, 20.91, .20, .325, .03) for q in (-.5, .5)]
     for y in (13.2, 14.0): H.muka('merah', [(8.6-q*.62, y+q*.10+.2, .194) if 0 else p for q, p in enumerate(((3.2, y, .194), (4.4, y+1.0, .194), (4.4, y+1.45, .194), (2.6, y+.0, .194)))], [(0, 1, 2, 3)]) if 0 else None
+    H.kotak('dinding', -39.95, -39.7, 26.5, 66, .15, 3.4, .02); H.kotak('plinth', -40, -39.65, 26.5, 66, 3.4, 3.5, .02); H.kotak('dinding', -39.7, X0, 65.7, 65.95, .15, 3.4, .02)
     # pagar rendah: tembok putih, lis, pagar besi, bak tanaman
     for a, b in ((-33, -7.4), (12.5, 33)):
         H.kotak('fasia', a, b, 10.28, 10.52, .18, .82, .02); H.kotak('plinth', a-.04, b+.04, 10.22, 10.58, .80, .88, .015); H.kotak('merah', a, b, 10.262, 10.285, .60, .68, 0); H.kotak('putih', a, b, 11.25, 11.38, .18, .52, .02); H.lantai('tanah', a, b, 10.5, 11.27, .42)
@@ -522,7 +525,7 @@ def jalan():
     J.kotak('paving', xa, BUKA[0], 7.3, 10.5, 0, .18, 0); J.kotak('paving', BUKA[1], xb, 7.3, 10.5, 0, .18, 0); J.kotak('paving', xa, xb, -14.2, -8.9, 0, .18, 0)
     for a, b in ((xa, BUKA[0]), (BUKA[1], xb)): J.lantai('kuning', a, b, 8.63, 8.97, .184); [J.lantai('kuning', a, b, 8.68+.075*k, 8.71+.075*k, .189) for k in range(4)]     # ubin pemandu
     J.lantai('kuning', xa, xb, -10.6, -10.26, .184); [J.lantai('cat', c, c+3.4, -8.1+k*1.5, -7.35+k*1.5, .010) for c in ZC for k in range(10)]
-    for x in np.arange(-186, 200, 31):                                    # lampu jalan dua lengan di median
+    for x in (-188, -157, -126, -95, -64, -35, 36, 65, 96, 127, 158, 189):                                    # lampu jalan dua lengan di median
         J.pipa('galvanis', (x, -.7, .25), (x, -.7, 9.0), .11, .07, 12); J.kotak('galvanis', x-.2, x+.2, -.9, -.5, .25, .6, .02)
         for q in (-1, 1): J.pipa('galvanis', (x, -.7, 8.9), (x, -.7+q*2.1, 9.5), .05, .04, 8); J.kotak('galvanis', x-.16, x+.16, *sorted((-.7+q*2.0, -.7+q*2.9)), 9.46, 9.56, .03); J.kotak('lampu_jalan', x-.11, x+.11, *sorted((-.7+q*2.1, -.7+q*2.8)), 9.44, 9.465, 0)
     for x in (-24, 22): J.kotak('gelap', x-.28, x+.28, 7.6, 8.1, .18, .95, .03); J.kotak('kusen', x-.30, x+.30, 7.58, 8.12, .93, 1.0, .02)
@@ -643,10 +646,10 @@ def lalu_lintas(): pajang('sigra', '#EEF1F4', 4.0, 2.0, 0, 0); pajang('rocky', '
 def g_siang(): muka('siang'); dio_(titik('dio')); lalu_lintas(); bidik((23.5, -13, 5.4), (.6, 24, 9.0), 19.5)
 def g_malam(): muka('malam'); dio_(titik('dio')); lalu_lintas(); bidik((23.5, -13, 5.4), (.6, 24, 9.0), 19.5)
 def g_drone(): muka('siang', seberang=True); lalu_lintas(); bidik((-20, -34, 43), (-.5, 32, 5.5), 24)
-def g_dalam(): showroom('siang', depan=True); dio_(ke(3.9, Y0+5.3, .92), 52); bidik((9.2, Y0+2.3, 2.5), (-5.6, Y0+9.6, 3.0), 21)
+def g_dalam(): showroom('siang', depan=True); dio_(ke(3.9, Y0+5.3, .92), 52); bidik((9.2, Y0+2.3, 2.5), (-4.5, Y0+9.6, 2.9), 20.5)
 def g_dio():
     from mobil_sigra import sigra
-    muka('siang'); dio_(titik('dio'), 34); sigra(ke(-7.4, 15.3), -92, K, steer=-14, lights=1.5, plate='SIGRA'); camera((-2.1, -.6, 4.5), 21, 40, 4, 40)
+    muka('siang'); dio_(titik('dio'), 34); sigra(ke(-7.4, 15.3), -92, K, steer=-14, lights=1.5, plate='SIGRA'); camera((-2.0, -.6, 5.15), 20.5, 40, 4, 41)
 if __name__ == '__main__':
     if sys.argv[1] == '_unit': _buat_unit(sys.argv[2], int(sys.argv[3])); sys.exit()
     import subprocess, time; d = os.path.abspath(sys.argv[1]); w = int(sys.argv[3]) if len(sys.argv) > 3 else 1080; spp = int(sys.argv[4]) if len(sys.argv) > 4 else 128; os.makedirs(d, exist_ok=True)
