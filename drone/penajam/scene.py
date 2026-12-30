@@ -202,7 +202,7 @@ for i in range(30):
 KP=[]
 for _ in range(210):      # kampung di belakang
     x,y=R.uniform(-260,260),R.choice((-1,1))*R.uniform(46,200)
-    if min([math.dist((x,y),q) for q in KP] or [99])<15 or (-32<x<38 and 30<y<74): continue
+    if min([math.dist((x,y),q) for q in KP] or [99])<15 or (-32<x<38 and 30<y<58): continue
     KP.append((x,y)); rumah(x,y,R.uniform(8,11),R.uniform(7,8.5),3.2,R.choice(((.88,.82,.60),(.72,.84,.78),(.86,.86,.84),(.84,.68,.48))),R.choice(((.58,.10,.05),(.55,.16,.08),(.32,.35,.38),(.20,.30,.42))),-1 if y>0 else 1); ISI_=None
 N.build('tetangga',True,('biru',))
 # tiang listrik + kabel sisi seberang
@@ -238,14 +238,14 @@ DEKAT=[juntai(41,8.4,2.3,4200,JH),juntai(42,7.4,3.0,3300,JH[:3]),tree(43,5.2,2.5
 for o_ in DEKAT:
     for k_,m_ in enumerate(o_.data.materials):
         if m_.name.startswith('leaf'): o_.data.materials[k_]=_lm
-for (x,y,s_,k) in ((-14.6,8.6,1.0,0),(-15.6,11.4,.9,0),(-13.6,11.8,.95,0),(-9.0,-11.6,1.0,1),(19.3,14.5,.85,2),(20.2,12.2,.8,2),(-9,60.5,1.1,1),(-3,61.5,1.2,1),(3,60.5,1.1,1),(9,61,1.25,1),(16,60.5,1.1,1),(25,52,1.1,1),(25.5,44,1.0,1),(-18,40,1.1,1),(-18.5,49,1.2,1),(24.5,9.6,.72,2),(-52,12,1.05,2),(-55.5,13.5,1.1,2),(-48.6,14.5,.9,2),(-46,27,1.3,1),(-32,33,1.4,1),(-23,34,1.3,1),(26,34,1.2,1),(-23,-27,1.1,1),(3.5,-31,1.1,1),(-8,-30,1.2,1),(31,33,1.2,1)): inst(DEKAT[k],(x,y,0),R.random()*6,s_)
+for (x,y,s_,k) in ((-14.6,8.6,1.0,0),(-15.6,11.4,.9,0),(-13.6,11.8,.95,0),(-9.0,-11.6,1.0,1),(19.3,14.5,.85,2),(20.2,12.2,.8,2),(-10,44.5,1.1,1),(-5,45.5,1.2,1),(0,44.3,1.05,1),(4.5,45.2,1.2,1),(9.5,44.4,1.1,1),(14.5,45.5,1.2,1),(21,41,1.1,1),(-16.5,40,1.1,1),(2,50,1.3,1),(-8,51,1.3,1),(12,51,1.3,1),(24.5,9.6,.72,2),(-52,12,1.05,2),(-55.5,13.5,1.1,2),(-48.6,14.5,.9,2),(-46,27,1.3,1),(-32,33,1.4,1),(-23,34,1.3,1),(26,34,1.2,1),(-23,-27,1.1,1),(3.5,-31,1.1,1),(-8,-30,1.2,1),(31,33,1.2,1)): inst(DEKAT[k],(x,y,0),R.random()*6,s_)
 def glodok(seed):   # cemara lilin tinggi ramping
     g=np.random.default_rng(seed); b=Batch(); b.cyl('bark',0,0,.12,.05,0,8,6)
     for i in range(9000):
         u=g.random(); z=.5+10.5*u; q=.75*(1-u)**.5*g.uniform(.75,1.05)+.04; a=g.random()*6.283; p=np.array([q*math.cos(a),q*math.sin(a),z]); o1=np.array([math.cos(a)*.05,math.sin(a)*.05,.26]); s_=np.array([-math.sin(a),math.cos(a),0])*.05; c=np.array(JH[g.integers(2)])*g.uniform(.6,1.05); b.add('leaf',[tuple(p-s_),tuple(p+s_),tuple(p+o1)],[(0,1,2)],None,tuple(c))
     return b.build(f'glodok{seed}',False)
 GD=glodok(5); [inst(GD,(x_,y_,0),k_,1) for k_,(x_,y_) in enumerate(((-68.5,12),(-70,13.5)))]
-def bebas(x,y): return min([math.dist((x,y),q) for q in KP])>7.5 and not (-74<x<50 and -50<y<36) and not (-22<x<29 and 30<y<63) and abs(y)>7.5
+def bebas(x,y): return min([math.dist((x,y),q) for q in KP])>7.5 and not (-74<x<50 and -50<y<36) and not (-19<x<24 and 30<y<49) and abs(y)>7.5
 n_=0
 while n_<2300:
     x=R.gauss(0,170); y=R.choice((-1,1))*(R.uniform(7,30) if R.random()<.12 else R.uniform(26,300))
@@ -278,16 +278,16 @@ PD=[perdu(1,HJ),perdu(2,HJ[:2]+[(.60,.03,.05)]),perdu(3,HJ+[(.75,.42,.02)])]
 for i,x in enumerate(np.arange(-12.0,2.6,.92)): inst(PD[(0,1,0,2)[i%4]],(x,5.98,-.05),R.random()*6,R.uniform(.62,.78))
 print('rumput',nr,'benda',len(bpy.data.objects))
 # parkiran belakang, dicapai lewat lorong tengah
-PB=Batch(); px0,px1,py0,py1=-13.5,21.5,31,57; PB.box('beton',px0,px1,py0,py1,-.3,H0-.02)
+PB=Batch(); px0,px1,py0,py1=-12.4,17.4,31,41.2; PB.box('beton',px0,px1,py0,py1,-.3,H0-.02)
 for x in np.arange(px0+4,px1,4.0): PB.box('abu',x-.008,x+.008,py0,py1,H0-.02,H0-.016)
 for y in np.arange(py0+4,py1,4.0): PB.box('abu',px0,px1,y-.008,y+.008,H0-.02,H0-.016)
 for a in ((px0,px1,py1-.18,py1),(px0,px0+.18,py0,py1),(px1-.18,px1,py0,py1)): PB.box('cat',*a,-.2,H0+1.9); PB.box('abu',a[0]-.04,a[1]+.04,a[2]-.04,a[3]+.04,H0+1.9,H0+1.97)
-BARIS=((54.2,-math.pi/2,[-11.6+k*2.72 for k in range(12)]),(45.4,math.pi/2,[-11.6+k*2.72 for k in range(5)]+[7.6+k*2.72 for k in range(5)]),(40.6,-math.pi/2,[-11.6+k*2.72 for k in range(5)]+[7.6+k*2.72 for k in range(5)]))
+BARIS=((38.5,-math.pi/2,[-10.6+k*2.72 for k in range(10)]),)
 JN=[('sigra',(.86,.87,.88)),('ayla',(.62,.02,.03)),('rocky',(.86,.50,.02)),('granmax',(.86,.87,.88)),('ayla',(.86,.42,.02)),('sigra',(.50,.51,.53)),('rocky',(.86,.87,.88)),('sigra',(.03,.03,.035)),('ayla',(.86,.87,.88)),('rocky',(.62,.02,.03)),('ayla',(.45,.46,.48))]; kk=0
 for y,a,X_ in BARIS:
     for x in X_:
         n_c,c_c=JN[kk%len(JN)]; kk+=1; put_car(x,y,a+R.uniform(-.015,.015),H0-.02,n_c,c_c)
-        for dx in (-1.36,1.36): PB.box('putihcat',x+dx-.045,x+dx+.045,y-2.35,y+2.35,H0-.02,H0-.012)
+        for dx in ((-1.36,1.36) if x==X_[0] else (1.36,)): PB.box('putihcat',x+dx-.045,x+dx+.045,y-2.35,y+2.35,H0-.02,H0-.012)
 PB.build('parkiran')
 # lalu lintas
 put_car(-20.0,12.4,2.6,.16,'granmax',(.03,.03,.035)); put_car(-22.4,-20,1.4,.09,'ayla',(.90,.55,.02)); put_car(33,6.0,math.pi,.1,'granmax',(.80,.82,.84)); [inst(PARKIR,(x_,-14.4,.1),1.57+R.uniform(-.1,.1),1,c_) for x_,c_ in ((-3.6,(.62,.02,.03)),(-2.8,(.03,.03,.035)),(-1.9,(.86,.87,.88)))]
@@ -301,6 +301,7 @@ _sx=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(tc.outputs[0],_sx.inputs[0
 sl.energy=float(os.environ.get('SE','6.6')); sl.color=(1,.90,.76); sl.angle=.012
 for x in (-9.3,-4.7):
     d=bpy.data.lights.new('sp','AREA'); d.size=3; d.energy=420; d.color=(1,.92,.80); q=bpy.data.objects.new('sp',d); q.location=(x,YG+2.6,F1-.15); q.visible_camera=False; COL.objects.link(q)
+d=bpy.data.lights.new('pb','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=28,9; d.energy=float(os.environ.get('PBE','1900')); d.color=(1,.90,.76); q=bpy.data.objects.new('pb',d); q.location=(2.5,36,13); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)      # pantulan cahaya untuk parkiran belakang
 KAM=dict(parkir=((3.4,20,14.5),(3.6,49,1.0),17), parkir2=((3.4,29,2.6),(4.6,52,1.3),17), foto=((9.4,-1.2,3.0),(8.6,16,5.2),13.5), lorong=((5.6,7.4,2.3),(4.0,24,3.0),18), kiri=((-11.2,-1.0,2.6),(-34,13,3.4),16), seberang=((-11.2,1.0,2.6),(-24,-21,3.6),16), seberang2=((-11.2,1.0,2.6),(3,-15,3.2),16), kanan=((-4,-1.6,3.2),(24,8,3.2),18), atas=((32,34,26),(-16,-8,0),20), halaman=((8.4,6.9,2.7),(-6.5,17.5,3.7),18), depan=((-1.0,-4.6,5.0),(-1.0,14,4.9),14.5), serong=((15.5,-7.5,6.4),(-3.5,13,3.6),20), udara=((-25,-27,19),(0,16,3.2),21), dekat=((8.6,3.0,2.6),(-3.0,11.5,2.7),20), datang=((-46,-1.5,9.5),(0,11,3.5),24))
 for a in os.environ.get('KAMERA','').split(';'):
     if a: nm,v=a.split('='); v=[float(q) for q in v.split(',')]; KAM[nm]=(tuple(v[:3]),tuple(v[3:6]),v[6])
