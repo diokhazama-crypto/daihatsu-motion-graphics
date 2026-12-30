@@ -4,7 +4,7 @@ def genteng_mat(name,c1,c2,seng=False):
     s=M(name); b=s.n("ShaderNodeBsdfPrincipled"); u=s.n("ShaderNodeTexCoord").outputs['UV']; w_=s.n("ShaderNodeTexWave"); w_.inputs['Scale'].default_value=1.55; w_.bands_direction='X'; s.l(u,w_.inputs['Vector']); v_=s.n("ShaderNodeTexWave"); v_.inputs['Scale'].default_value=.9; v_.bands_direction='Y'; v_.wave_profile='SAW'; s.l(u,v_.inputs['Vector'])
     h=w_.outputs[1] if seng else s.math('ADD',s.math('MULTIPLY',w_.outputs[1],.6),s.math('MULTIPLY',v_.outputs[1],.7)); s.l(s.mixc(s.math('MULTIPLY',h,.8),c1,c2),b.inputs['Base Color']); b.inputs['Roughness'].default_value=.38; b.inputs['Metallic'].default_value=.25 if seng else 0
     bp=s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value=.6; bp.inputs['Distance'].default_value=.05; s.l(h,bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal']); return s.finish(b.outputs[0])
-MT.update(gmerah=genteng_mat('gmerah',(.26,.035,.022),(.55,.10,.06)), gabu=genteng_mat('gabu',(.20,.20,.20),(.40,.40,.39)), gkarat=genteng_mat('gkarat',(.30,.09,.045),(.50,.17,.08),True), sengb=genteng_mat('sengb',(.27,.46,.50),(.50,.70,.74),True), gcokelat=genteng_mat('gcokelat',(.20,.10,.065),(.38,.20,.13)),
+MT.update(arsakha=mat('arsakha',(1,1,1),.3,tex='pnj_arsakha'), hitamk=mat('hitamk',(.035,.036,.04),.28,spec=.8), gmerah=genteng_mat('gmerah',(.26,.035,.022),(.55,.10,.06)), gabu=genteng_mat('gabu',(.20,.20,.20),(.40,.40,.39)), gkarat=genteng_mat('gkarat',(.30,.09,.045),(.50,.17,.08),True), sengb=genteng_mat('sengb',(.27,.46,.50),(.50,.70,.74),True), gcokelat=genteng_mat('gcokelat',(.20,.10,.065),(.38,.20,.13)),
  rolbiru=mat('rolbiru',(.36,.55,.66),.4), persik=halus_mat('persik',(.86,.52,.31),(.80,.47,.27),.5,.6), kremtua=halus_mat('kremtua',(.82,.76,.66),(.77,.71,.61),.5,.6), gading=halus_mat('gading',(.74,.72,.40),(.69,.67,.36),.5,.6), pinkpucat=halus_mat('pinkpucat',(.80,.70,.66),(.75,.65,.61),.4,.6), marun=mat('marun',(.26,.03,.035),.45), kayutua=mat('kayutua',(.075,.045,.03),.6), oranyetua=halus_mat('oranyetua',(.78,.20,.05),(.70,.17,.045),.5,.5), hijaut=mat('hijaut',(.05,.33,.24),.5), batu=halus_mat('batu',(.45,.42,.37),(.62,.58,.52),3,.7,.2,20), papant=mat('papant',(1,1,1),.35,tex='pnj_tetangga'), kerikil=halus_mat('kerikil',(.56,.52,.45),(.47,.43,.37),.5,.8,.35,28), beton2=halus_mat('beton2',(.50,.49,.47),(.45,.44,.42),.3,.6,.15,60))
 def pel(b,m,cx,cy,w_,d,z,h,poros='x',ov=.8,dinding=None):
     """atap pelana; poros = arah bubungan. dinding = material segitiga ujung"""
@@ -44,14 +44,17 @@ def rumahkrem(cx,cy):
 rumahkrem(-38.5,19)
 N.box('marun',-66,-61,9,14,0,2.6); pel(N,'gmerah',-63.5,11.5,5,5,2.6,1.6,'x',.9,'marun'); jdl(N,-65.3,-63.6,9,.9,2.1,-1); N.box('kayutua',-63,-62,8.93,9,.1,2.1); N.box('gmerah',-66.4,-60.6,7,9,2.35,2.45); [cap(N,'kayutua',(x,7.2,0),(x,7.2,2.4),.05,.05,6) for x in (-66,-63.5,-61)]
 cap(N,'besi',(-58.6,6.9,0),(-58.6,6.9,3.2),.05,.05,8)
-def bulat(b,x,y,z,r_,s_):   # papan kopi bundar menghadap arah jalan (sumbu x)
+def bulat(b,x,y,z,r_,s_,m_='papant'):   # papan kopi bundar menghadap arah jalan (sumbu x)
     for k_ in (-1,1):
-        V=[(x+k_*.07,y+r_*math.cos(i*math.pi/14),z+r_*math.sin(i*math.pi/14)) for i in range(28)]; U=[(.875+.052*math.cos(i*math.pi/14)*k_,.125+.105*math.sin(i*math.pi/14)) for i in range(28)]; b.add('papant',V,[tuple(range(28))] if k_>0 else [tuple(range(28))[::-1]],[U] if k_>0 else [U[::-1]])
+        V=[(x+k_*.07,y+r_*math.cos(i*math.pi/14),z+r_*math.sin(i*math.pi/14)) for i in range(28)]; U=[((.5+.5*math.cos(i*math.pi/14)*k_,.5+.5*math.sin(i*math.pi/14)) if m_!='papant' else (.875+.052*math.cos(i*math.pi/14)*k_,.125+.105*math.sin(i*math.pi/14))) for i in range(28)]; b.add(m_,V,[tuple(range(28))] if k_>0 else [tuple(range(28))[::-1]],[U] if k_>0 else [U[::-1]])
     for i in range(28): a_,c_=[(y+r_*math.cos(q*math.pi/14),z+r_*math.sin(q*math.pi/14)) for q in (i,i+1)]; b.quad('besi',(x-.07,*a_),(x+.07,*a_),(x+.07,*c_),(x-.07,*c_))
 bulat(N,-58.6,6.9,3.75,.6,1)
 # ---- KANAN DEALER: kios hitam, papan bundar, rumah atap merah karat, warung
-N.box('besi',18.6,21.6,8.2,10.8,.1,2.5); [N.box('abu',18.62+k*.25,18.70+k*.25,8.15,8.2,.2,2.4) for k in range(12)]; N.box('beton',18.4,21.8,8.0,11,2.5,2.6)
-cap(N,'besi',(22.6,6.7,0),(22.6,6.7,4.9),.055,.055,8); cap(N,'besi',(22.6,6.7,4.75),(23.6,6.7,4.75),.03,.03,6); bulat(N,23.6,6.7,4.1,.55,1)
+N.box('besi',14.9,18.3,7.3,9.9,.4,2.75); N.box('besi',14.7,18.5,7.1,10.1,2.75,2.86)
+for k in range(17): N.box('hitamk',14.93+k*.2,15.05+k*.2,7.24,7.30,.45,2.7)
+for k in range(13): N.box('hitamk',14.84,14.90,7.33+k*.2,7.45+k*.2,.45,2.7)
+N.box('besi',14.82,18.35,7.2,7.24,1.5,1.58); N.box('besi',14.80,14.84,7.25,9.9,1.5,1.58)
+cap(N,'besi',(14.4,6.6,0),(14.4,6.6,5.3),.06,.06,8); cap(N,'besi',(14.4,6.6,3.75),(15.9,6.6,3.75),.035,.035,6); cap(N,'besi',(14.4,6.6,4.9),(14.9,6.6,4.9),.03,.03,6); bulat(N,15.45,6.6,4.55,.68,1,'arsakha')
 N.box('kremtua',19.5,33.5,17,26,0,3.3); pel(N,'gkarat',26.5,21.5,14,9,3.3,2.0,'x',.9,'kremtua'); [jdl(N,x,x+1.5,17,.95,2.3,-1) for x in (21,24,30)]; N.box('kayutua',27.4,28.4,16.93,17,.05,2.15)
 N.box('kayutua',26.5,31.5,8.6,12,.1,2.5); N.box('sengb',26,32,7.4,12.4,2.6,2.68); [cap(N,'kayutua',(x,7.7,0),(x,7.7,2.6),.05,.05,6) for x in (26.3,31.7)]; N.box('kayutua',26.8,31.2,8.0,8.5,.8,.88)
 N.box('lis',38,47,10,16,0,3.6); pel(N,'gmerah',42.5,13,9,6,3.6,1.4,'x',.7,'cat'); jdl(N,39,42,10,.8,2.6,-1,'putihcat',3); jdl(N,43,46,10,.8,2.6,-1,'putihcat',3)
@@ -63,7 +66,7 @@ N.box('kayutua',hx-.5,hx+.5,hy+3.9,hy+4.06,.18,2.3)
 for x in (hx-3.6,hx+2.2): jdl(N,x,x+1.4,hy+4,1.0,2.6,1,'putihcat',2); N.box('batu',x-.3,x+1.7,hy+4,hy+4.09,.15,.85); N.box('marun',x-.22,x+1.62,hy+4,hy+4.05,.86,2.78)
 for s_ in (-1,1): jdx(N,hx+s_*4.6,hy-1,hy+.4,1,2.4,s_)
 # toko kecantikan: atap datar berlis merah, papan pink
-N.box('cat',-6.2,2.2,-25,-17.4,.1,3.7,top='beton'); N.box('lis',-6.9,2.9,-25.2,-15.9,3.62,3.95); N.box('besi',-6.95,2.95,-25.2,-15.85,3.55,3.64); pn(N,-5.9,1.9,-17.36,2.65,3.5,0,1); N.box('marun',-5.6,1.6,-17.4,-17.34,.15,2.55)
+N.box('cat',-6.2,2.2,-25,-17.4,.1,3.7,top='beton'); N.box('lis',-6.9,2.9,-25.2,-15.9,3.62,3.95,top='beton'); N.box('besi',-6.95,2.95,-25.2,-15.85,3.55,3.64); pn(N,-5.9,1.9,-17.36,2.65,3.5,0,1); N.box('marun',-5.6,1.6,-17.4,-17.34,.15,2.55)
 for k in range(4): jdl(N,-5.4+k*1.75,-3.9+k*1.75,-17.34,.3,2.4,1,'besi',2)
 for x in (-6.5,2.5): N.box('cat',x-.13,x+.13,-16.2,-15.95,0,3.6)
 toren(N,-4.4,-23,3.95,'rolbiru')
@@ -99,7 +102,7 @@ for dx in (-.35,.35): [cap(N,'abu',(-57+dx,-30+dy,10.8),(-57+dx*.5,-30+dy*.5,15.
 for z in (13.4,14.3): [N.box('putihcat',-57+.55*math.cos(a_)-.1,-57+.55*math.cos(a_)+.1,-30+.55*math.sin(a_)-.1,-30+.55*math.sin(a_)+.1,z,z+.75) for a_ in (0,1.57,3.14,4.71)]
 # halaman & bahu jalan rapi
 for a in ((-6.8,17.8,-16.6,-4.3),(-24.6,-19.8,-24,-4.2),(-47,-29.5,-14.6,-4.3)): N.box('beton2',*a[:2],*a[2:],-.2,.09)
-N.box('kerikil',-19.5,-10.4,-14,-4.2,-.2,.07); N.box('kerikil',18,50,-12,-4.2,-.2,.07); N.box('kerikil',17.8,48,3.9,8,-.2,.10); N.box('kerikil',-64,-47,-13,-4.2,-.2,.08); N.box('beton2',14.5,18.2,3.9,16,-.2,.12)
+N.box('kerikil',-19.5,-10.4,-14,-4.2,-.2,.07); N.box('kerikil',18,50,-12,-4.2,-.2,.07); N.box('kerikil',17.8,48,3.9,8,-.2,.10); N.box('kerikil',-64,-47,-13,-4.2,-.2,.08); N.box('beton2',14,18.4,3.9,7,-.2,.12)
 for i in range(4): N.box('kayutua',-70,-29,4.55+i*.14,4.66+i*.14,-.1,.14)
 def rumah(cx,cy,w,d,h,c,rc,hadap=-1,hr=2.0,m='wall'):
     N.box(m,cx-w/2,cx+w/2,cy-d/2,cy+d/2,-.1,h,c); N.hip(cx,cy,w,d,h,hr,0,rc,.8); s=hadap
