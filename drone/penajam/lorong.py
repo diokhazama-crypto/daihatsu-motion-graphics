@@ -32,6 +32,6 @@ for dx in (-.07,.07): cap(Q,'lampud',(2.8,YF+2.5+dx,F1-.12),(4.0,YF+2.5+dx,F1-.1
 Q.box('putihcat',2.74,4.06,YF+2.38,YF+2.62,F1-.10,F1-.02); Q.cyl('besi',3.4,YF+7.6,.09,.09,F1-.10,F1-.01,16); Q.cyl('lampud',3.4,YF+7.6,.05,.07,F1-.26,F1-.10,14); Q.cyl('lampud',3.4,YF+7.6,.0,.05,F1-.29,F1-.26,14); [cap(Q,'besi',(3.4+.09*math.cos(k*1.047),YF+7.6+.09*math.sin(k*1.047),F1-.10),(3.4+.05*math.cos(k*1.047),YF+7.6+.05*math.sin(k*1.047),F1-.33),.004,.004,5) for k in range(6)]
 Q.box('putihcat',3.36,3.44,YF+11.9,YF+13.1,F1-.09,F1-.02); cap(Q,'lampud',(3.4,YF+11.95,F1-.11),(3.4,YF+13.05,F1-.11),.018,.018,10)
 Q.build('lorong',True,('pvc','apar','lampud'))
-for i,(x,y,a,c) in enumerate(((1.98,YF+2.3,.38,(.03,.03,.035)),(2.02,YF+3.15,.22,(.62,.02,.03)),(1.96,YF+9.35,.30,(.05,.16,.42)))): inst(PARKIR,(x,y,H0),a,(1,.97,1.03)[i],c)
+motor('scoopy',1.98,YF+1.75,H0,1.52); motor('nmax',1.97,YF+3.95,H0,1.61); motor('vario',1.98,YF+8.35,H0,1.54,'b'); motor('stylo',1.98,YF+6.3,H0,1.56)   # sejajar dinding, tidak ada yang menembus
 for y_,en,sx in ((YF+2.5,66,1.2),(YF+7.6,72,.3),(YF+12.5,78,.4)):
     d=bpy.data.lights.new('lr','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=max(sx,.5),.5; d.energy=en; d.color=(1,.94,.85); q=bpy.data.objects.new('lr',d); q.location=(3.4,y_,F1-.42); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)

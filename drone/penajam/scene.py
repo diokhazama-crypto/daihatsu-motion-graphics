@@ -199,13 +199,26 @@ for sg in (-1,1): B_.box('tail',-2.10,-2.0,*sorted((sg*.66,sg*.78)),.75,1.10); c
 vb=B_.build('bodivan',True,('van','carputih')); vb.parent=van
 
 # ================= mobil & orang di halaman =================
-for k,(n,c) in enumerate((('sigra',(.86,.87,.88)),('rocky',(.62,.02,.03)),('ayla',(.86,.42,.02)))): put_car(-5.2+k*2.95,10.45,-math.pi/2,H0,n,c)
+SRV=[]
+for k,(n,c) in enumerate((('sigra',(.86,.87,.88)),('rocky',(.62,.02,.03)),('ayla',(.86,.42,.02)))): put_car(-5.2+k*2.95,10.45,-math.pi/2,H0+(.32 if k==0 else 0),n,c); k==0 and SRV.append(CARLIST[-1])
 put_car(14.2,13.2,-math.pi/2-.05,H0,'rocky',(.86,.87,.88)); 
-for x,y,a,c in ((6.5,15.2,-1.4,(.42,.55,.66)),(11.1,15.6,-1.75,(.10,.26,.36))): inst(PARKIR,(x,y,H0),a,1,c)
-UN=dict(baju=MERAH,cel=(.05,.05,.055))
-_orang=orang; orang=_orang if os.environ.get('ORANG')=='1' else (lambda *a,**k:None)      # orang masih kaku seperti boneka: disembunyikan
-orang(10.9,10.6,H0,2.8,pose='bicara',kepala=1,**UN); orang(10.0,10.9,H0,-.3,pose='diam',baju=(.10,.28,.52)); orang(9.9,10.0,H0,.5,pose='diam',baju=(.80,.80,.78),kepala=0)
-orang(-3.7,8.6,H0,1.9,pose='bicara',kepala=0,**UN); orang(-4.2,9.4,H0,-.9,pose='diam',baju=(.70,.45,.12)); orang(-6.9,8.9,H0,3.0,pose='diam',kepala=2,baju=(.10,.14,.30))
+exec(compile(open(D0+'/penajam/motor.py').read(),'motor','exec')); motor('nmax',6.5,14.75,H0,-1.42); motor('scoopy',11.1,14.75,H0,-1.72,'b')
+# 10 sales (5 pria, 5 wanita: 3 berjilbab, 2 tidak; 3 di antaranya di dalam showroom), 4 mekanik di tenda, 3 pengunjung
+for a_ in (('w1',10.95,10.75,-1.05),('tamu1',9.75,10.95,.75),('tamu2',9.95,9.95,2.3),('p1',12.75,10.35,-2.9),('tamu3',11.85,9.35,2.55),('p2',-1.55,14.55,-1.2),('p3',-.55,14.25,1.95),('p4',8.75,8.2,-.45),('w2',7.75,8.95,-.35),('w5',3.75,12.6,.15)): manusia(a_[0],a_[1],a_[2],H0,a_[3])
+# mobil diservis di tenda: diangkat dongkrak, satu roda dilepas
+Kv=Batch(); MT.setdefault('besi',mat('besi',(.55,.56,.58),.3,1)); MT.setdefault('hitamk2',mat('hitamk2',(.022,.022,.026),.6)); MT['alatm']=mat('alatm',(.60,.012,.02),.28,coat=.6)
+for sx_ in (-5.2-.62,-5.2+.62):
+    for y_ in (9.25,11.75):
+        zt=H0+.50; [cap(Kv,'alatm',(sx_+a*.13,y_+b*.13,H0+.01),(sx_,y_,zt-.10),.014,.014,6) for a in (-1,1) for b in (-1,1)]; Kv.cyl('besi',sx_,y_,.022,.022,H0+.25,zt,10); Kv.box('besi',sx_-.05,sx_+.05,y_-.035,y_+.035,zt-.02,zt+.012)
+Kv.box('alatm',-5.33,-5.07,7.95,8.55,H0+.06,H0+.16); Kv.cyl('besi',-5.2,8.5,.05,.045,H0+.14,H0+.44,12); cap(Kv,'hitamk2',(-5.2,8.0,H0+.14),(-5.2,7.45,H0+.78),.016,.016,8); [Kv.cyl('hitamk2',-5.2+a*.14,b,.05,.05,H0,H0+.07,10) for a in (-1,1) for b in (8.0,8.5)]
+# kotak perkakas merah terbuka, kunci-kunci, lampu kerja, kompresor
+Kv.box('alatm',-3.75,-3.35,7.75,8.0,H0,H0+.20); Kv.box('hitamk2',-3.73,-3.37,7.77,7.98,H0+.20,H0+.205); Kv.box('alatm',-3.75,-3.35,8.0,8.02,H0+.20,H0+.38); [cap(Kv,'besi',(-3.70+k*.055,7.80,H0+.215),(-3.69+k*.05,7.95,H0+.215+.006*(k%3)),.007+.002*(k%2),.007,6) for k in range(6)]
+[cap(Kv,'besi',(x_,y_,H0+.012),(x_+l_*math.cos(a_),y_+l_*math.sin(a_),H0+.012),.009,.009,6) for x_,y_,l_,a_ in ((-3.95,8.35,.22,.5),(-3.72,8.55,.17,1.9),(-6.5,8.2,.24,-.4))]
+cap(Kv,'alatm',(-6.55,12.1,H0+.36),(-6.55,12.75,H0+.36),.17,.17,20); Kv.cyl('hitamk2',-6.55,12.3,.09,.07,H0+.52,H0+.74,14); [cap(Kv,'hitamk2',(-6.55-.10,y_,H0+.09),(-6.55+.10,y_,H0+.09),.09,.09,14) for y_ in (12.15,12.7)]
+o_,ws_,c_=SRV[0]; kr=max(range(4),key=lambda k:c_['pos'][k][0]+c_['pos'][k][1]); w_=ws_[kr]; w_.parent=None; w_.location=(-4.35,7.62,H0+.115); w_.rotation_euler=(math.pi/2,0,.6); hb=c_['pos'][kr]; hy_=10.45-hb[0]; hx_=-5.2+hb[1]; Q_=c_['pos'][kr][2]+H0+.32
+cap(Kv,'besi',(hx_-.16,hy_,Q_),(hx_-.06,hy_,Q_),.135,.135,24); cap(Kv,'besi',(hx_-.06,hy_,Q_),(hx_-.01,hy_,Q_),.055,.05,14); [cap(Kv,'besi',(hx_-.06,hy_+.048*math.cos(k*1.571),Q_+.048*math.sin(k*1.571)),(hx_-.005,hy_+.048*math.cos(k*1.571),Q_+.048*math.sin(k*1.571)),.007,.007,6) for k in range(4)]
+Kv.build('bengkel',True,('besi','alatm','hitamk2'))
+for a_ in (('m1',-3.72,9.0,-1.62),('m2',-6.55,9.25,1.45),('m3',-5.78,7.72,2.95),('m4',-6.35,7.35,2.45)): manusia(a_[0],a_[1],a_[2],H0,a_[3])
 
 # ================= tetangga (menurut Street View) =================
 exec(compile(open(D0+'/penajam/tetangga.py').read(),'tetangga','exec'))
@@ -299,7 +312,7 @@ print('rumput',nr,'benda',len(bpy.data.objects))
 # parkiran belakang, dicapai lewat lorong tengah
 for f_ in ('dalam','lorong','belakang'): exec(compile(open(D0+f'/penajam/{f_}.py').read(),f_,'exec'))
 # lalu lintas
-put_car(-20.0,12.4,2.6,.16,'granmax',(.03,.03,.035)); put_car(-22.4,-20,1.4,.09,'ayla',(.90,.55,.02)); put_car(33,6.0,math.pi,.1,'granmax',(.80,.82,.84)); [inst(PARKIR,(x_,-14.4,.1),1.57+R.uniform(-.1,.1),1,c_) for x_,c_ in ((-3.6,(.62,.02,.03)),(-2.8,(.03,.03,.035)),(-1.9,(.86,.87,.88)))]
+put_car(-20.0,12.4,2.6,.16,'granmax',(.03,.03,.035)); put_car(-22.4,-20,1.4,.09,'ayla',(.90,.55,.02)); put_car(33,6.0,math.pi,.1,'granmax',(.80,.82,.84)); motor('vario',-3.6,-14.4,.1,1.50); motor('scoopy',-2.75,-14.4,.1,1.62); motor('nmax',-1.8,-14.35,.1,1.55,'b'); motor('stylo',-4.5,-14.4,.1,1.60)
 GERAK=sys.argv[1]=='anim'      # video: kendaraan melaju; gambar diam: posisi tetap
 def laju(o,x,y,a,v,z=.02):
     d=1 if abs(a)<1 else -1
@@ -313,9 +326,9 @@ for x,y,a,n,c in ((-24,1.75,0,'ayla',(.86,.42,.02)),(22,1.75,0,'sigra',(.50,.51,
         for w_ in next(q for k,q,_c in CARLIST if k is o):
             for c_ in fcurves(w_.animation_data.action):
                 for k_ in c_.keyframe_points: k_.interpolation='LINEAR'
-for x,y,a,c in ((-3.5,2.6,0,(.03,.03,.035)),(15.5,-2.7,math.pi,(.62,.02,.03)),(-17,-2.6,math.pi,(.05,.16,.42)),(-52,2.5,0,(.62,.02,.03)),(74,-2.6,math.pi,(.03,.03,.035))):
-    o=inst(MOTOR,(x,y,.02),a,1,c)
-    if GERAK: laju(o,x,y,a,9.5)
+for x,y,a,n,v,p_ in ((-3.5,2.6,0,'vario','','naik1'),(15.5,-2.7,math.pi,'scoopy','b','naik2'),(-17,-2.6,math.pi,'nmax','','naik1'),(-52,2.5,0,'scoopy','','naik2'),(74,-2.6,math.pi,'stylo','','naik1')):
+    for o in naik(n,v,p_,x,y,.02,a):
+        if GERAK: laju(o,o.location.x,o.location.y,a,9.5,o.location.z)
 
 # ================= cahaya, langit, kamera =================
 SUN=Vector((-.62,-.62,.60)).normalized(); i0=_src.index('w = bpy.data.worlds.new("w")'); exec(compile(_src[i0:_src.index('NL=[]   # lampu')],'langit','exec'))

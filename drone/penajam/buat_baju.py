@@ -1,0 +1,18 @@
+import cv2,numpy as np,glob,re,sys
+D,TX=sys.argv[1:3]; rd=lambda f:cv2.imread(f,cv2.IMREAD_UNCHANGED)
+def tint(im,hsvmask,warna,ref):   # warnai ulang kain, lipatan tetap
+    b=im[...,:3].astype(float); L=cv2.cvtColor(im[...,:3],cv2.COLOR_BGR2GRAY).astype(float)/ref; n=np.clip(L[...,None]*np.array(warna[::-1]),0,255); m=cv2.GaussianBlur(hsvmask.astype(np.float32),(0,0),1.2)[...,None]; im[...,:3]=(b*(1-m)+n*m).astype('uint8'); return im
+def jeans(im): h=cv2.cvtColor(im[...,:3],cv2.COLOR_BGR2HSV); return h
+# m2: kaus putih -> polo merah marun; hapus logo
+i=rd(glob.glob(D+'/clothes/male_casualsuit06/*_diffuse.png')[0]); H,W=i.shape[:2]; top=np.zeros((H,W),bool); top[:int(H*.42)]=1; b=i[...,:3]; g=cv2.cvtColor(b,cv2.COLOR_BGR2GRAY); lg=(cv2.dilate(((b.max(2).astype(int)-b.min(2)>22)|(g<170)).astype('uint8'),np.ones((9,9)))>0)&top; med=np.median(b[:int(H*.4)].reshape(-1,3),0); b[lg]=med; i[...,:3]=b
+sat=cv2.cvtColor(b,cv2.COLOR_BGR2HSV)[...,1]<28; ts=(sat&(g>150))|top; i=tint(i,ts,(92,104,72),float(np.median(g[:int(H*.4)]))); cv2.imwrite(TX+'/m2.png',i)
+# f2: kaus biru -> krem, tanpa logo & lis oranye
+i=rd(glob.glob(D+'/clothes/female_casualsuit01/*_diffuse.png')[0]); H,W=i.shape[:2]; b=i[...,:3]; h=cv2.cvtColor(b,cv2.COLOR_BGR2HSV); kaus=((np.arange(H)[:,None]<H*.43)|((np.arange(W)[None]>W*.75)&(np.arange(H)[:,None]>H*.55)&(np.arange(H)[:,None]<H*.86)))&(b.min(2)<205); L=cv2.cvtColor(b,cv2.COLOR_BGR2GRAY); aneh=kaus&~((h[...,0]>100)&(h[...,0]<118)&(h[...,1]>140)); aneh=cv2.dilate(aneh.astype('uint8'),np.ones((7,7)))>0; bi=np.median(b[kaus&~aneh],0); b[aneh&kaus]=bi; x0,x1,y0,y1=int(W*.70),int(W*.89),int(H*.15),int(H*.32); b[y0:y1,x0:x1]=np.where(aneh[y0:y1,x0:x1,None]|(b[y0:y1,x0:x1].max(2,keepdims=True)>195),bi,b[y0:y1,x0:x1]); i[...,:3]=b
+i=tint(i,kaus,(214,170,150),float(np.median(cv2.cvtColor(b,cv2.COLOR_BGR2GRAY)[kaus]))); cv2.imwrite(TX+'/f2.png',i)
+# f1: kemeja bergaris -> merah Daihatsu polos, rok hitam
+i=rd(glob.glob(D+'/clothes/female_elegantsuit01/*_diffuse.png')[0]); b=i[...,:3]; H,W=b.shape[:2]; rok=np.zeros((H,W),bool); rok[int(H*.14):int(H*.55),:int(W*.78)]=1; h=cv2.cvtColor(b,cv2.COLOR_BGR2HSV); s=cv2.GaussianBlur(cv2.cvtColor(b,cv2.COLOR_BGR2GRAY),(0,0),14).astype(float); f=np.clip(.75+.25*s/np.median(s),.6,1.15); hj=(abs(b.astype(int)-np.median(b[int(H*.3):int(H*.4),int(W*.2):int(W*.6)].reshape(-1,3),0)).max(2)<16); baju=~hj; b[baju]=(f[...,None]*np.array((30,18,176)))[baju].clip(0,255); b[rok&baju]=np.median(b[hj],0); hj|=rok; b[hj]=(b[hj]*.45).astype('uint8'); i[...,:3]=b; cv2.imwrite(TX+'/f1.png',i)
+# m1: kemeja navy dealer tetap; m3: kemeja garis -> kemeja biru muda
+i=rd(glob.glob(D+'/clothes/male_casualsuit03/*_diffuse.png')[0]); b=i[...,:3]; H,W=b.shape[:2]; h=cv2.cvtColor(b,cv2.COLOR_BGR2HSV); jn=((h[...,0]>95)&(h[...,0]<125)&(h[...,1]>40)); jn=cv2.morphologyEx(jn.astype('uint8'),cv2.MORPH_CLOSE,np.ones((41,41)))>0; jn&=(np.arange(H)[:,None]<H*.6); g=cv2.GaussianBlur(cv2.cvtColor(b,cv2.COLOR_BGR2GRAY),(0,0),1).astype(float); q=(~jn); b[q]=np.clip(np.stack([190+g*.35,158+g*.35,128+g*.35],2),0,255)[q]; i[...,:3]=b; cv2.imwrite(TX+'/m3.png',i)
+cv2.imwrite(TX+'/m1.png',rd(glob.glob(D+'/clothes/male_casualsuit01/*_diffuse.png')[0]))
+for n,k in (('young_asian_male',(.86,.70,.57)),('young_asian_female',(.93,.80,.68)),('middleage_asian_male',(.80,.63,.50)),('middleage_asian_female',(.90,.76,.63)),('old_asian_male',(1.05,1.12,1.15))):
+    s=open(f'{D}/skins/{n}/{n}.mhmat').read(); f=f'{D}/skins/{n}/'+re.search(r'diffuseTexture (\S+)',s)[1]; i=rd(f); i[...,:3]=np.clip(i[...,:3]*np.array(k[::-1]),0,255); cv2.imwrite(f'{TX}/k_{n}.png',i)
