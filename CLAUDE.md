@@ -22,4 +22,4 @@
 - Jalan raya Penajam: aspal baru hitam bersih tanpa debu, ada pantulan cahaya (material `aspal2`). Gran Max pakai model terbaru dari cabang `claude/mobil-granmax-hitam` (dibake `drone/bake_cars.py`), bukan versi lama.
 - Akhir video Penajam: gambar & suara meredup pelan (fade out sekitar 4 detik) setelah narasi selesai.
 - Baju sales pria Penajam di luar celana (tidak dimasukkan). Ujung atas tangga showroom diberi lampu, jangan gelap.
-- CS di showroom Penajam: sales wanita duduk di belakang meja kayu melayani tamu (`cs`, gerak `layani`). Kios hitam di kanan depan dealer = Arsakha Coffee + warung mie (`drone/penajam/kedai.py`): depannya terbuka, ada penjual berbaju biasa dan orang ngopi.
+- CS di showroom Penajam: sales wanita duduk di belakang meja kayu melayani tamu (`cs`, gerak `layani`). Kios hitam di kanan depan dealer = Arsakha Coffee + warung mie (`drone/penajam/kedai.py`): depannya terbuka, SEDERHANA tanpa tenda/payung/kanopi, ada penjual berbaju biasa dan orang ngopi.

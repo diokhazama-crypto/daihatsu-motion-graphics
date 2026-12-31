@@ -1,14 +1,14 @@
-# kedai kopi Arsakha + warung mie di kanan dealer: kios hitam berjeruji (sesuai Street View), depannya terbuka, teras kayu, meja, payung, penjual & pengunjung
+# kedai kopi Arsakha + warung mie di kanan dealer: kios hitam berjeruji (sesuai Street View), depannya terbuka, teras kayu, meja, penjual & pengunjung
 def _m(n,*a,**k): MT[n]=mat(n,*a,**k)
 _m('kbilah',(.36,.20,.095),.45,coat=.25); _m('kgelap',(.12,.062,.032),.5,coat=.2); _m('krangka',(.028,.028,.031),.45); _m('kapur',(.030,.036,.034),.85)
 _m('kemas1',(.72,.10,.03),.35,coat=.4); _m('kemas2',(.82,.52,.03),.35,coat=.4); _m('kemas3',(.05,.30,.10),.35,coat=.4); _m('kopi',(.045,.016,.007),.12,coat=1); _m('mie',(.85,.52,.12),.5); _m('kuah',(.42,.15,.03),.15,coat=1); _m('daunb',(.06,.28,.04),.5); _m('telur',(.90,.62,.10),.3); _m('keramikc',(.82,.80,.76),.12,coat=1); _m('gelasb',(.55,.66,.68),.03,spec=1,coat=1)
-for n_,c_,d_ in (('payungk',(.80,.74,.62),(.70,.64,.52)),('awm',(.62,.03,.02),(.52,.022,.016)),('awp',(.84,.82,.78),(.76,.74,.70))): MT[n_]=halus_mat(n_,c_,d_,50,.85)
+for n_,c_,d_ in (('awp',(.84,.82,.78),(.76,.74,.70)),): MT[n_]=halus_mat(n_,c_,d_,50,.85)
 KD=Batch(); kr=random.Random(17); zk=.56; kx0,km,kx1,ky0,ky1,kz=14.9,18.0,21.1,7.3,9.9,3.05
 # teras papan kayu: tiap papan beda sedikit, bertangga ke jalan
-tx0_,tx1_,ty0_=16.72,24.8,4.75
+tx0_,tx1_,ty0_=16.72,21.9,4.75
 KD.box('krangka',tx0_,tx1_,ty0_+.02,ky1,.12,zk-.032); KD.box('krangka',kx0,tx0_,ky0-.02,ky1,.40,zk-.004)
 n_=int((ky1-ty0_)/.145)
-for i in range(n_): y=ty0_+i*.145; g=kr.uniform(0,.8); [KD.box('kbilah' if kr.random()<.7 else 'kgelap',a_,b_,y+.004,y+.141,zk-.032,zk-kr.uniform(0,.0025)) for a_,b_ in ((tx0_,18.6+g),(18.606+g,21.4+g),(21.406+g,tx1_))]
+for i in range(n_): y=ty0_+i*.145; g=kr.uniform(0,.8); [KD.box('kbilah' if kr.random()<.7 else 'kgelap',a_,b_,y+.004,y+.141,zk-.032,zk-kr.uniform(0,.0025)) for a_,b_ in ((tx0_,18.6+g),(18.606+g,21.4+min(g,.45)),(21.406+min(g,.45),tx1_))]
 KD.box('kgelap',18.4,20.6,4.47,4.75,.12,.34); KD.box('kbilah',18.38,20.62,4.45,4.75,.34,.372)
 # kios: lantai, dinding, atap, jeruji hitam di sisi & belakang, sekat tengah
 KD.box('kbilah',kx0,kx1,ky0,ky1,zk-.003,zk+.004); KD.box('krangka',kx0,kx1,ky1-.06,ky1,zk,kz); KD.box('kgelap',kx0+.06,kx1-.06,ky1-.075,ky1-.06,zk,kz-.02)
@@ -22,18 +22,11 @@ for x in (kx0,km,kx1): KD.box('krangka',x-.06,x+.06,ky0-.06,ky0+.04,zk,kz)
 zc=zk+1.0; KD.box('krangka',kx0+.06,kx1-.06,ky0+.03,ky0+.50,zk,zc-.045); KD.box('kbilah',kx0+.02,km-.06,ky0-.14,ky0+.56,zc-.045,zc); KD.box('keramikc',km+.06,kx1-.02,ky0-.14,ky0+.56,zc-.045,zc)
 for k in range(28): x=kx0+.08+k*.105; KD.box('kbilah' if k%3 else 'kgelap',x,x+.075,ky0,ky0+.03,zk+.05,zc-.06)
 for i in range(19):
-    for j in range(6): x=km+.08+i*.156; KD.box('lis' if (i+j)%2 and j in(1,4) else 'keramikc',x,x+.150,ky0+.012,ky0+.03,zk+.05+j*.150,zk+.05+j*.150+.144)
+    for j in range(6): x=km+.08+i*.156; KD.box('keramikc',x,x+.150,ky0+.012,ky0+.03,zk+.05+j*.150,zk+.05+j*.150+.144)
 # papan nama + lampu sorot kecil
-KD.box('krangka',kx0-.02,kx1+.02,ky0-.12,ky0-.05,kz-.52,kz-.02); KD.box('lis',km+.06,kx1-.04,ky0-.128,ky0-.12,kz-.49,kz-.05)
-huruf('ARSAKHA COFFEE',(kx0+km)/2,ky0-.135,kz-.26,.27,'putihcat',0,TG_,.008); huruf('WARUNG MIE',(km+kx1)/2+.02,ky0-.140,kz-.26,.30,'kuningx',0,TG_,.008)
+KD.box('krangka',kx0-.02,kx1+.02,ky0-.12,ky0-.05,kz-.52,kz-.02); 
+huruf('ARSAKHA COFFEE',(kx0+km)/2,ky0-.135,kz-.26,.27,'putihcat',0,TG_,.008); huruf('WARUNG MIE',(km+kx1)/2+.02,ky0-.140,kz-.26,.27,'putihcat',0,TG_,.008)
 for x in (15.5,16.45,17.4,18.6,19.55,20.5): cap(KD,'krangka',(x,ky0-.10,kz-.02),(x,ky0-.42,kz+.06),.012,.012,8); cap(KD,'krangka',(x,ky0-.42,kz+.08),(x,ky0-.36,kz-.02),.05,.07,12)
-# tenda lipat bergaris di atas warung mie, kanopi kayu di atas kopi
-for i in range(12):
-    a_,b_=km+.08+i*.2475,km+.08+(i+1)*.2475; m_='awm' if i%2==0 else 'awp'; zt_,zb_=kz-.54,kz-.86; yb_=ky0-1.0
-    KD.quad(m_,(a_,ky0-.06,zt_),(b_,ky0-.06,zt_),(b_,yb_,zb_),(a_,yb_,zb_)); V=[(a_,yb_,zb_),(b_,yb_,zb_)]+[(b_-(b_-a_)*k/8,yb_-.004,zb_-.10-.05*math.sin(math.pi*k/8)) for k in range(9)]; KD.add(m_,V,[tuple(range(len(V)))])
-for x in (km+.10,kx1-.10): cap(KD,'krangka',(x,ky0-.05,kz-1.05),(x,yb_,zb_),.012,.012,6)
-for i in range(9): KD.box('kbilah',kx0+.02,km-.06,ky0-.98+i*.105,ky0-.98+i*.105+.055,kz-.60,kz-.565)
-for x in (kx0+.10,km-.18): KD.box('krangka',x,x+.05,ky0-1.0,ky0-.05,kz-.565,kz-.52)
 # lampu gantung bohlam hangat
 LK=[(15.45,7.2),(16.4,7.2),(17.35,7.2),(18.7,8.0),(20.3,8.0)]
 MT['bohlam']=mat('bohlam',(1,.75,.45),.5,ealways=5,ecol=(1,.70,.36))
@@ -68,25 +61,21 @@ KD.box('kapur',18.25,18.95,ky0-.165,ky0-.145,zk+.22,zk+.90); KD.box('kbilah',18.
 # ---- meja, bangku, payung
 def mejab2(x,y,r=.42): KD.cyl('kbilah',x,y,r,r,zk+.705,zk+.74,36); KD.cyl('krangka',x,y,r+.004,r+.004,zk+.700,zk+.712,36); KD.cyl('krangka',x,y,.035,.035,zk+.03,zk+.70,14); KD.cyl('krangka',x,y,.24,.22,zk,zk+.03,28)
 def bangku(x,y): KD.cyl('kbilah',x,y,.175,.175,zk+.42,zk+.46,24); [cap(KD,'krangka',(x+.12*math.cos(q),y+.12*math.sin(q),zk+.42),(x+.18*math.cos(q),y+.18*math.sin(q),zk+.01),.012,.012,8) for q in (.8,2.37,3.94,5.5)]; KD.cyl('krangka',x,y,.165,.165,zk+.17,zk+.185,20)
-def payung(x,y,m1,m2,z1=2.42,r=1.35):
-    KD.cyl('beton2',x,y,.26,.24,zk,zk+.07,24); cap(KD,'kbilah',(x,y,zk+.07),(x,y,zk+z1),.022,.022,12); n=8; P=[(x+r*math.cos(2*math.pi*k/n+.2),y+r*math.sin(2*math.pi*k/n+.2),zk+z1-.42) for k in range(n)]; M=[(x+r*.55*math.cos(2*math.pi*k/n+.2),y+r*.55*math.sin(2*math.pi*k/n+.2),zk+z1-.17) for k in range(n)]; T=(x,y,zk+z1)
-    for k in range(n):
-        a_,b_=P[k],P[(k+1)%n]; c_,d_=M[k],M[(k+1)%n]; m_=m1 if k%2 else m2; KD.add(m_,[T,c_,d_],[(0,1,2)]); KD.quad(m_,c_,a_,b_,d_); KD.quad(m_,a_,(a_[0],a_[1],a_[2]-.12),(b_[0],b_[1],b_[2]-.12),b_); cap(KD,'krangka',(a_[0],a_[1],a_[2]-.012),(T[0],T[1],T[2]-.03),.008,.008,5)
 def cangkir(b,x,y,z): b.cyl('keramikc',x,y,.028,.042,z,z+.062,18); b.cyl('kopi',x,y,.037,.0385,z+.050,z+.054,18); [cap(b,'keramikc',(x+.036+.020*math.sin(math.pi*k/5),y,z+.012+.036*k/5),(x+.036+.020*math.sin(math.pi*(k+1)/5),y,z+.012+.036*(k+1)/5),.005,.005,6) for k in range(5)]
 def mangkuk(x,y): z=zk+.74; KD.cyl('keramikc',x,y,.045,.088,z,z+.062,24); KD.cyl('kuah',x,y,.080,.082,z+.052,z+.056,24); [cap(KD,'mie',(x+.055*math.cos(q),y+.055*math.sin(q),z+.058),(x+.055*math.cos(q+2.2),y+.055*math.sin(q+2.2),z+.066),.007,.007,6) for q in [k*.7 for k in range(9)]]; cap(KD,'telur',(x+.02,y+.02,z+.066),(x+.045,y+.025,z+.066),.024,.02,10); cap(KD,'daunb',(x-.03,y-.03,z+.066),(x-.05,y+.01,z+.070),.012,.008,6)
-MJ=[(17.75,5.75),(20.05,5.85),(22.6,6.35)]
+MJ=[(17.75,5.75),(20.05,6.0)]
 for k,(x,y) in enumerate(MJ): mejab2(x,y,.44); [bangku(x+q*.68,y) for q in (-1,1)]
-bangku(22.6,7.05); payung(22.6+.0,5.55,'awp','awm'); payung(18.90,5.15,'payungk','kgelap',2.30,1.15)
-KD.box('kemas1',19.98,20.05,5.98,6.05,zk+.74,zk+.86); KD.cyl('krm',20.14,5.98,.03,.03,zk+.74,zk+.84,12); mangkuk(20.05-.22,5.80); mangkuk(22.45,6.42); cangkir(KD,20.24,5.72,zk+.74); KD.cyl('keramikc',17.70,5.95,.07,.075,zk+.74,zk+.752,20); [KD.cyl('kbilah',17.68+q*.035,5.95,.022,.02,zk+.752,zk+.775,10) for q in (0,1)]
+
+KD.cyl('krm',20.02,6.22,.03,.03,zk+.74,zk+.84,12); mangkuk(20.25,5.98); KD.cyl('keramikc',17.70,5.95,.07,.075,zk+.74,zk+.752,20); [KD.cyl('kbilah',17.68+q*.035,5.95,.022,.02,zk+.752,zk+.775,10) for q in (0,1)]
 # pot tanaman & papan berdiri
-for x,y,h_ in ((16.95,5.05,.55),(24.45,5.1,.7),(24.4,9.4,.8),(21.5,7.6,.6)):
+for x,y,h_ in ((16.95,5.05,.55),(21.6,7.6,.6)):
     KD.cyl('krangka',x,y,.15,.20,zk,zk+.34,20); KD.cyl('kopi',x,y,.185,.185,zk+.32,zk+.33,20)
     for k in range(26): q=kr.uniform(0,6.28); r_=kr.uniform(.05,.24); z0=zk+.33; z1=z0+h_*kr.uniform(.45,1); dx,dy=r_*math.cos(q),r_*math.sin(q); w_=.035; px,py=-math.sin(q)*w_,math.cos(q)*w_; KD.add('daunb',[(x,y,z0),(x+dx*.6+px,y+dy*.6+py,(z0+z1)/2),(x+dx,y+dy,z1),(x+dx*.6-px,y+dy*.6-py,(z0+z1)/2)],[(0,1,2,3)])
-KD.build('kedai',True,('keramikc','krm','payungk','bohlam','kbilah'))
+KD.build('kedai',True,('keramikc','krm','bohlam','kbilah'))
 for x,y,e_ in ((15.8,8.5,75),(17.2,8.5,75),(18.8,8.5,75),(20.3,8.5,75),(16.4,6.75,40),(19.5,6.9,40)):
     d=bpy.data.lights.new('kd','POINT'); d.energy=e_; d.shadow_soft_size=.18; d.color=(1,.84,.62); q=bpy.data.objects.new('kd',d); q.location=(x,y,zk+2.05); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)
 # penjual (baju biasa) & pengunjung
 hidup('jual1',16.55,8.28,zk,.10,'meracik'); hidup('jual2',19.15,8.28,zk,-.05,'masak')
-for n_,x,y,a_,j_ in (('ngopi1',17.75-.68,5.75,math.pi/2,'ngopi'),('ngopi2',17.75+.68,5.75,-math.pi/2,'ngopi'),('ngopi3',22.6,7.05,0,'makan')):
+for n_,x,y,a_,j_ in (('ngopi1',17.75-.68,5.75,math.pi/2,'ngopi'),('ngopi2',17.75+.68,5.75,-math.pi/2,'ngopi'),('ngopi3',20.05+.68,6.0,-math.pi/2,'makan')):
     r_=hidup(n_,x,y,zk,a_,j_)
     if r_ and j_=='ngopi': CB=Batch(); cangkir(CB,0,0,0); c_=CB.build('cangkir_'+n_,True,('keramikc',)); r_['cup']=c_.name
