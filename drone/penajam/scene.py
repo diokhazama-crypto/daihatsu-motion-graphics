@@ -50,11 +50,11 @@ def muka(b,m,x0,x1,y,z0,z1,uv=UVF): b.quad(m,(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y
 # ================= tanah & jalan =================
 T=Batch(); GL=0.0; H0=.55      # halaman dealer sedikit lebih tinggi dari jalan
 T.quad('soil',(-700,-700,-.06),(700,-700,-.06),(700,700,-.06),(-700,700,-.06))
-T.quad('aspal2',(-500,-3.6,.02),(500,-3.6,.02),(500,3.6,.02),(-500,3.6,.02))
-for sg in (-1,1):
-    T.box('beton',-500,500,*sorted((sg*3.6,sg*3.85)),-.05,.045)
-    for i in range(-130,130): x=i*3.0; T.quad('putihcat',(x,sg*3.30-.05,.026),(x+1.9,sg*3.30-.05,.026),(x+1.9,sg*3.30+.05,.026),(x,sg*3.30+.05,.026))
-for i in range(-60,60): x=i*6.5; T.quad('kuningcat',(x,-.065,.027),(x+3.2,-.065,.027),(x+3.2,.065,.027),(x,.065,.027))
+T.quad('aspal2',(-500,-5.4,.02),(500,-5.4,.02),(500,3.6,.02),(-500,3.6,.02))
+for ya,yb,yg in ((3.6,3.85,3.30),(-5.65,-5.4,-5.10)):
+    T.box('beton',-500,500,ya,yb,-.05,.045)
+    for i in range(-130,130): x=i*3.0; T.quad('putihcat',(x,yg-.05,.026),(x+1.9,yg-.05,.026),(x+1.9,yg+.05,.026),(x,yg+.05,.026))
+for i in range(-60,60): x=i*6.5; T.quad('kuningcat',(x,-.965,.027),(x+3.2,-.965,.027),(x+3.2,-.835,.027),(x,-.835,.027))
 # halaman dealer: beton terang bersih + nat, jalan masuk landai di kanan
 XL,XR,YP,YF=-12.4,16.6,6.3,16.0
 T.box('beton',XL,XR+1.2,YP,YF+17,-.3,H0)
@@ -139,7 +139,14 @@ G.build('dealer',True,('abu',))
 LATER_DALAM=True
 
 # ================= tenda, mobil servis, tiang logo, pagar =================
-K=Batch(); tx0,tx1,ty0,ty1=-6.7,2.9,8.0,13.1; ZE,ZR=H0+2.55,H0+3.95; nk=28; ns=3
+def spanduk(b,m,x0,x1,y,z0,z1,sd):     # kain vinil: keliman, lubang mata ayam, tali, tarikan & kerut
+    g=np.random.default_rng(sum(map(ord,sd))); nx,nz=64,14; n=max(3,round((x1-x0)/.75)); f1,f2=g.uniform(0,6.28,2)
+    def pt(i,j): u,v=i/nx,j/nz; q=abs(((u*n)%1)-.5)*2; k=(1-q)*(v**3+(1-v)**3); yy=y-.012*math.sin(u*9+f1+v*2)-.016*k*math.cos((u*n)*6.28)-.010*math.sin(u*23+f2-v*4)*(1-abs(2*v-1)); return (x0+(x1-x0)*u,yy,z0+(z1-z0)*v-.014*(1-q)*(2*v-1)-(.018*math.sin(math.pi*u) if v<.5 else .010*math.sin(math.pi*u)))
+    V=[pt(i,j) for j in range(nz+1) for i in range(nx+1)]; F=[(j*(nx+1)+i,j*(nx+1)+i+1,(j+1)*(nx+1)+i+1,(j+1)*(nx+1)+i) for j in range(nz) for i in range(nx)]; b.add(m,V,F,[[((k%(nx+1))/nx,(k//(nx+1))/nz) for k in f] for f in F])
+    for v_ in (0,1):
+        for k in range(n+1):
+            x=x0+.035+(x1-x0-.07)*k/n; z=(z0+.035) if v_==0 else (z1-.035); cakram(b,'alum',x,y-.022,z,.017,.006,12); cakram(b,'hitamk2',x,y-.026,z,.008,.004,8); zt=H0+.42 if v_==0 else H0+1.32; cap(b,'putihcat',(x,y-.02,z),(x+g.uniform(-.03,.03),YP-.025,zt),.0045,.0045,5); cap(b,'putihcat',(x-.012,YP-.03,zt-.03),(x+.012,YP-.03,zt+.03),.006,.006,5)
+MT.setdefault('hitamk2',mat('hitamk2',(.022,.022,.026),.6)); K=Batch(); tx0,tx1,ty0,ty1=-6.7,2.9,8.0,13.1; ZE,ZR=H0+2.55,H0+3.95; nk=28; ns=3
 def lengkungtenda(u,v):   # u 0..1 menyeberang (y), v sepanjang x; melengkung + sedikit kendur di antara rangka
     y=ty0+(ty1-ty0)*u; z=ZE+(ZR-ZE)*math.sin(math.pi*u)**.75; seg=(v*ns)%1; z-=.10*math.sin(math.pi*seg)*math.sin(math.pi*u); return (tx0+(tx1-tx0)*v,y,z)
 nv=39; V=[lengkungtenda(i/nk,j/nv) for j in range(nv+1) for i in range(nk+1)]
@@ -177,9 +184,7 @@ for z in (H0+.42,H0+1.32): K.box('besi',XL,2.7,YP-.02,YP+.02,z-.025,z+.025)
 K.box('besi',XL,2.7,YP-.035,YP+.035,H0+1.42,H0+1.49)
 for x in np.linspace(XL,2.7,6): K.box('besi',x-.05,x+.05,YP-.05,YP+.05,H0+.2,H0+1.62); K.box('besi',x-.065,x+.065,YP-.065,YP+.065,H0+1.62,H0+1.66)
 for m_,x0,x1 in (('sp2',-10.6,-6.7),('sp1',-6.2,-1.3),('sp3',-.8,1.5)):
-    z0,z1=H0+.12,H0+1.34; muka(K,m_,x0,x1,YP-.17,z0,z1)
-    for x in (x0,x1):
-        for z in (z0,z1): cap(K,'putihcat',(x,YP-.17,z),(x+(.09 if x==x1 else -.09),YP-.03,z+(.05 if z==z1 else -.02)),.008,.008,5)
+    spanduk(K,m_,x0,x1,YP-.17,H0+.12,H0+1.34,m_)
 K.box('cat',XL-.02,XL+.18,YP,YF+1,-.2,H0+1.9); K.box('abu',XL-.05,XL+.21,YP,YF+1,H0+1.9,H0+1.97)       # tembok samping kiri
 K.build('kelengkapan',True,('tendam','tendap','biru','abu','putihcat'))
 FL=Batch()
@@ -204,7 +209,8 @@ for k,(n,c) in enumerate((('sigra',(.86,.87,.88)),('rocky',(.62,.02,.03)),('ayla
 put_car(14.2,13.2,-math.pi/2-.05,H0,'rocky',(.86,.87,.88)); 
 exec(compile(open(D0+'/penajam/motor.py').read(),'motor','exec')); motor('nmax',6.5,14.75,H0,-1.42); motor('scoopy',11.1,14.75,H0,-1.72,'b')
 # 10 sales (5 pria, 5 wanita: 3 berjilbab, 2 tidak; 3 di antaranya di dalam showroom), 4 mekanik di tenda, 3 pengunjung
-for a_ in (('w1',10.95,10.75,-1.05),('tamu1',9.75,10.95,.75),('tamu2',9.95,9.95,2.3),('p1',12.75,10.35,-2.9),('tamu3',11.85,9.35,2.55),('p2',-1.55,14.55,-1.2),('p3',-.55,14.25,1.95),('p4',8.75,8.2,-.45),('w2',7.75,8.95,-.35),('w5',3.75,12.6,.15)): manusia(a_[0],a_[1],a_[2],H0,a_[3])
+for a_ in (('w1',11.45,11.65,-1.35,'bicara'),('tamu1',10.35,11.75,.85,'dengar'),('tamu2',10.45,10.75,2.2,'dengar'),('p1',12.75,10.35,-2.9,'bicara'),('tamu3',11.85,9.35,2.55,'dengar'),('p2',-1.55,14.55,-1.2,'bicara'),('p3',-.55,14.25,1.95,'dengar'),('p4',6.15,8.7,.55,'sambut'),('w5',2.1,14.1,.35,'diam')): hidup(a_[0],a_[1],a_[2],H0,a_[3],a_[4])
+hidup('w2',6.6,11.2,H0,1.75,'diam',[(0,8.9,15.6),(2.2,8.9,15.6),(4.4,6.9,13.6),(6.7,6.5,11.3),(99,6.5,11.3)])
 # mobil diservis di tenda: diangkat dongkrak, satu roda dilepas
 Kv=Batch(); MT.setdefault('besi',mat('besi',(.55,.56,.58),.3,1)); MT.setdefault('hitamk2',mat('hitamk2',(.022,.022,.026),.6)); MT['alatm']=mat('alatm',(.60,.012,.02),.28,coat=.6)
 for sx_ in (-5.2-.62,-5.2+.62):
@@ -218,7 +224,7 @@ cap(Kv,'alatm',(-6.55,12.1,H0+.36),(-6.55,12.75,H0+.36),.17,.17,20); Kv.cyl('hit
 o_,ws_,c_=SRV[0]; kr=max(range(4),key=lambda k:c_['pos'][k][0]+c_['pos'][k][1]); w_=ws_[kr]; w_.parent=None; w_.location=(-4.35,7.62,H0+.115); w_.rotation_euler=(math.pi/2,0,.6); hb=c_['pos'][kr]; hy_=10.45-hb[0]; hx_=-5.2+hb[1]; Q_=c_['pos'][kr][2]+H0+.32
 cap(Kv,'besi',(hx_-.16,hy_,Q_),(hx_-.06,hy_,Q_),.135,.135,24); cap(Kv,'besi',(hx_-.06,hy_,Q_),(hx_-.01,hy_,Q_),.055,.05,14); [cap(Kv,'besi',(hx_-.06,hy_+.048*math.cos(k*1.571),Q_+.048*math.sin(k*1.571)),(hx_-.005,hy_+.048*math.cos(k*1.571),Q_+.048*math.sin(k*1.571)),.007,.007,6) for k in range(4)]
 Kv.build('bengkel',True,('besi','alatm','hitamk2'))
-for a_ in (('m1',-3.72,9.0,-1.62),('m2',-6.55,9.25,1.45),('m3',-5.02,7.62,3.05),('m4',-6.35,7.35,2.45)): manusia(a_[0],a_[1],a_[2],H0,a_[3])
+for a_ in (('m1',-3.72,9.0,-1.62),('m2',-6.55,9.25,1.45),('m3',-5.02,7.62,3.05),('m4',-6.35,7.35,2.45)): hidup(a_[0],a_[1],a_[2],H0,a_[3],'kerja' if a_[0]!='m4' else 'diam')
 
 # ================= tetangga (menurut Street View) =================
 exec(compile(open(D0+'/penajam/tetangga.py').read(),'tetangga','exec'))
@@ -264,11 +270,11 @@ def juntai(seed,h,r,n,cols,ramping=.75):   # mangga/glodokan: ranting bercabang,
     return b.build(f'juntai{seed}',False)
 JH=[(.055,.20,.02),(.10,.28,.03),(.17,.36,.045),(.24,.40,.05)]
 exec(compile(open(D0+'/penajam/pohon.py').read(),'pohon','exec'))
-DEKAT=[juntai(41,8.4,2.3,4200,JH),MANGGA,NANGKA]
+DEKAT=[RINDANG[0],MANGGA,NANGKA,RINDANG[1],RINDANG[2]]
 for o_ in DEKAT:
     for k_,m_ in enumerate(o_.data.materials):
         if m_.name.startswith('leaf'): o_.data.materials[k_]=_lm
-for (x,y,s_,k) in ((-14.6,8.6,1.0,0),(-15.6,11.4,.9,0),(-13.6,11.8,.95,0),(-9.0,-11.6,1.0,1),(19.3,14.5,.85,2),(20.2,12.2,.8,2),(24.5,9.6,.72,2),(-52,12,1.05,2),(-55.5,13.5,1.1,2),(-48.6,14.5,.9,2),(-46,27,1.3,1),(-32,33,1.4,1),(-23,34,1.3,1),(26,34,1.2,1),(-23,-27,1.1,1),(3.5,-31,1.1,1),(-8,-30,1.2,1),(31,33,1.2,1)): inst(DEKAT[k],(x,y,0),R.random()*6,s_)
+for (x,y,s_,k) in ((-14.6,8.6,1.0,0),(-15.6,11.6,.95,3),(-13.2,12.0,.90,4),(-9.0,-11.6,1.0,1),(19.3,14.5,.85,2),(20.2,12.2,.8,2),(24.5,9.6,.72,2),(-52,12,1.05,2),(-55.5,13.5,1.1,2),(-48.6,14.5,.9,2),(-46,27,1.3,1),(-32,33,1.4,1),(-23,34,1.3,1),(26,34,1.2,1),(-23,-27,1.1,1),(3.5,-31,1.1,1),(-8,-30,1.2,1),(31,33,1.2,1)): inst(DEKAT[k],(x,y,0),R.random()*6,s_)
 for x,y,s_,k in ((-16.8,39,1.0,'m'),(-12.6,45.6,.92,'k'),(-9.0,43.6,.95,'p'),(-6.6,47.2,1.08,'j'),(-3.0,44.9,.86,'n'),(.4,48.6,1.12,'m'),(2.3,43.4,1.0,'q'),(4.6,46.4,.95,'k'),(7.6,44.4,.78,'n'),(10.2,48.4,1.05,'j'),(12.4,43.6,.9,'p'),(14.4,45.8,1.0,'m'),(19.4,43.0,.95,'k'),(-13,53,1.2,'j'),(-5,54,1.2,'m'),(6,54,1.25,'k'),(15,53.5,1.2,'n'),(22,50,1.2,'j'),(-20,46,1.1,'n')): o_=inst(JENIS[k],(x,y,0),R.random()*6.28,s_*R.uniform(.95,1.06))
 def glodok(seed):   # cemara lilin tinggi ramping
     g=np.random.default_rng(seed); b=Batch(); b.cyl('bark',0,0,.12,.05,0,8,6)
@@ -296,8 +302,8 @@ def rumpun(seed,n,h,r):   # rumpun rumput: helai melengkung
     return b.build(f'rumput{seed}',False)
 RP=[rumpun(60+k,150,.15,.30) for k in range(4)]; nr=0
 for _ in range(30000):
-    x,y=R.uniform(-62,50),R.choice((R.uniform(3.95,6.05),R.uniform(3.95,6.05),R.uniform(-7.5,-3.95)))
-    if (y>0 and (3.6<x<14.2 or (y>4.5 and (-28.2<x<-13.8)) or x>14.4)) or (y<-4.2 and True): continue
+    x,y=R.uniform(-62,50),R.choice((R.uniform(3.95,6.05),R.uniform(3.95,6.05),R.uniform(-9.2,-5.75)))
+    if (y>0 and (3.6<x<14.2 or (y>4.5 and (-28.2<x<-13.8)) or x>14.4)) or (y<-5.9 and True): continue
     inst(RP[nr%4],(x,y,-.06),R.random()*6,R.uniform(.75,1.2)); nr+=1
 b=Batch(); 
 def perdu(seed,cols):
@@ -310,7 +316,8 @@ PD=[perdu(1,HJ),perdu(2,HJ[:2]+[(.60,.03,.05)]),perdu(3,HJ+[(.75,.42,.02)])]
 for i,x in enumerate(np.arange(-12.0,2.6,.92)): inst(PD[(0,1,0,2)[i%4]],(x,5.98,-.05),R.random()*6,R.uniform(.62,.78))
 print('rumput',nr,'benda',len(bpy.data.objects))
 # parkiran belakang, dicapai lewat lorong tengah
-for f_ in ('dalam','lorong','belakang'): exec(compile(open(D0+f'/penajam/{f_}.py').read(),f_,'exec'))
+MT['beton2']=halus_mat('beton2',(.66,.66,.65),(.58,.58,.575),4,.6,.1,120)
+for f_ in ('dalam','lorong','belakang','depan'): exec(compile(open(D0+f'/penajam/{f_}.py').read(),f_,'exec'))
 # lalu lintas
 put_car(-20.0,12.4,2.6,.16,'granmax',(.03,.03,.035)); put_car(-22.4,-20,1.4,.09,'ayla',(.90,.55,.02)); put_car(33,6.0,math.pi,.1,'granmax',(.80,.82,.84)); motor('vario',-3.6,-14.4,.1,1.50); motor('scoopy',-2.75,-14.4,.1,1.62); motor('nmax',-1.8,-14.35,.1,1.55,'b'); motor('stylo',-4.5,-14.4,.1,1.60)
 GERAK=sys.argv[1]=='anim'      # video: kendaraan melaju; gambar diam: posisi tetap
@@ -319,16 +326,18 @@ def laju(o,x,y,a,v,z=.02):
     for f,t_ in ((1,0.),(301,10.)): o.location=(x+d*v*(t_-2.),y,z); o.keyframe_insert('location',frame=f)
     for c_ in fcurves(o.animation_data.action):
         for k_ in c_.keyframe_points: k_.interpolation='LINEAR'
-for x,y,a,n,c in ((-24,1.75,0,'ayla',(.86,.42,.02)),(22,1.75,0,'sigra',(.50,.51,.53)),(27,-1.75,math.pi,'granmax',(.86,.87,.88)),(-40,-1.75,math.pi,'rocky',(.62,.02,.03)),(58,-1.8,math.pi,'sigra',(.86,.87,.88)),(-72,1.75,0,'rocky',(.86,.87,.88)),(96,-1.8,math.pi,'ayla',(.62,.02,.03))):
+for x,y,a,n,c in ((-88,1.35,0,'ayla',(.86,.42,.02)),(24,1.35,0,'sigra',(.50,.51,.53)),(47,-3.15,math.pi,'granmax',(.86,.87,.88)),(-40,-3.15,math.pi,'rocky',(.62,.02,.03)),(58,-3.15,math.pi,'sigra',(.86,.87,.88)),(-106,1.35,0,'rocky',(.86,.87,.88)),(96,-3.15,math.pi,'ayla',(.62,.02,.03))):
     o=put_car(x,y,a,.02,n,c)
     if GERAK:
         laju(o,x,y,a,8.5); spin(o,[(1,0),(301,85.)])
         for w_ in next(q for k,q,_c in CARLIST if k is o):
             for c_ in fcurves(w_.animation_data.action):
                 for k_ in c_.keyframe_points: k_.interpolation='LINEAR'
-for x,y,a,n,v,p_ in ((-3.5,2.6,0,'vario','','naik1'),(15.5,-2.7,math.pi,'scoopy','b','naik2'),(-17,-2.6,math.pi,'nmax','','naik1'),(-52,2.5,0,'scoopy','','naik2'),(74,-2.6,math.pi,'stylo','','naik1')):
+for x,y,a,n,v,p_ in ((6.0,2.6,0,'vario','','naik1'),(15.5,-4.5,math.pi,'scoopy','b','naik2'),(-17,-4.4,math.pi,'nmax','','naik1'),(-52,2.5,0,'scoopy','','naik2'),(74,-4.4,math.pi,'stylo','','naik1')):
     for o in naik(n,v,p_,x,y,.02,a):
         if GERAK: laju(o,o.location.x,o.location.y,a,9.5,o.location.z)
+
+MSK=Masuk('sigra',(.50,.51,.53),float(os.environ.get('TMASUK','-1.5')))
 
 # ================= cahaya, langit, kamera =================
 SUN=Vector((-.62,-.62,.60)).normalized(); i0=_src.index('w = bpy.data.worlds.new("w")'); exec(compile(_src[i0:_src.index('NL=[]   # lampu')],'langit','exec'))
@@ -349,14 +358,14 @@ cy.use_fast_gi=os.environ.get('GI','0')=='1'; cy.fast_gi_method='REPLACE'; cy.ao
 for m in bpy.data.materials: m.cycles.emission_sampling='NONE'
 sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('THR','4')); sc.render.use_persistent_data=True
 sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=float(os.environ.get('EX','.34')); sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=96
-sc.frame_set(20)
+sc.frame_set(20); TD=float(os.environ.get('TD','6.2')); orang_bergerak(TD); MSK.di(TD)
 if GERAK:      # anim <-> <folder> <skala%> <spp> <langkah> <mulai> [fps]
     sys.path.insert(0,D0+'/penajam'); from kamera import cam10
     st,m0=int(ar[5]),int(ar[6]); fp=float(ar[7]) if len(ar)>7 else 30.; os.makedirs(ar[2],exist_ok=True)
     for k in range(m0,int(os.environ.get('SAMPAI',10*fp)),st):      # SAMPAI = frame terakhir
         o_=f"{os.path.abspath(ar[2])}/{k+1:05d}.jpg"
         if os.path.exists(o_) and os.path.getsize(o_)>0: continue
-        t_=k/fp; F_=1+t_*30; sc.frame_set(int(F_),subframe=F_-int(F_)); p,tg,ro,lens=cam10(t_); cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y')@Matrix.Rotation(ro,3,'Z').to_quaternion(); cd.lens=lens
+        t_=k/fp; F_=1+t_*30; sc.frame_set(int(F_),subframe=F_-int(F_)); orang_bergerak(t_); MSK.di(t_); p,tg,ro,lens=cam10(t_); cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y')@Matrix.Rotation(ro,3,'Z').to_quaternion(); cd.lens=lens
         t0=time.time(); sc.render.filepath=o_; bpy.ops.render.render(write_still=True); print('FRAME',k+1,round(time.time()-t0,1),flush=True)
     sys.exit()
 for nm in ar[1].split(','):

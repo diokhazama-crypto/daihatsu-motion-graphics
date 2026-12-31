@@ -33,5 +33,6 @@ def motor(n,x,y,z,a,v=''): return [inst(o,(x,y,z),a) for o in M3[n,v]]
 with bpy.data.libraries.load(D0+'/penajam/orang.blend') as (a_,b_): b_.objects=list(a_.objects)
 ORG={o.name:o for o in b_.objects if o.type=='MESH'}
 def manusia(n,x,y,z,a,s=1): return inst(ORG[n],(x,y,z),a,s) if os.environ.get('ORANG')!='0' else None
+exec(compile(open(D0+'/penajam/gerak.py').read(),'gerak','exec'))
 def naik(n,v,org,x,y,z,a):
     o=motor(n,x,y,z,a,v); dx,dz=MTR[n][2]; o.append(inst(ORG[org],(x+dx*math.cos(a),y+dx*math.sin(a),z+dz+.09),a+math.pi/2)); return o

@@ -11,3 +11,7 @@
 - Lorong tengah Penajam: dinding polos, TIDAK ada pintu dan jendela. Tenda depan sesuai foto pengguna: atap merah POLOS cerah (kain doff, tidak luntur), ujung merah berpita putih lebar, lis putih bertulisan ASTRA biru tua + logo + DAIHATSU merah.
 - Manusia Penajam (`drone/penajam/orang.blend`, dibuat `buat_orang.py`): harus semirip manusia asli, bukan low poly. 10 sales = 5 pria + 5 wanita kulit putih (3 berjilbab, 2 tidak). Seragam: kemeja navy DAIHATSU bermotif geometris; pria lengan pendek, wanita lengan panjang sepinggul; celana krem semua; sneakers kasual. 4 mekanik (wearpack abu, dada merah, lengan navy, DAIHATSU di punggung) memperbaiki mobil di tenda. Jilbab harus rapat ke pipi, tepinya tepat di bawah dagu (dagu kelihatan), ujungnya masuk ke kerah kemeja. Pengendara memakai helm half face, wajah kelihatan.
 - Motor Penajam (`drone/penajam/motor.py`): Honda Scoopy, Yamaha NMAX, Honda Vario, Honda Stylo dari foto asli; tidak boleh menembus dinding.
+- Kegiatan di Penajam (`drone/penajam/gerak.py`): harus hidup. Saat kamera di depan ada mobil masuk dari jalan ke parkiran showroom (kelas `Masuk`), sales berjalan menyambut, orang mengobrol, mekanik bekerja. Jangan ada orang diam seperti patung.
+- Jalan depan showroom Penajam lebarnya 9 m (muat 2,5 mobil berjejer), kendaraan jalan di kiri.
+- Bagian depan Penajam harus sedetail bagian dalam (`drone/penajam/depan.py`, spanduk `spanduk_depan.py`): parkiran, spanduk, tenda, pagar, fasad.
+- Kalau ada saran, tanyakan ke pengguna.

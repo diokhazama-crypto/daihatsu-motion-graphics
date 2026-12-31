@@ -1,0 +1,52 @@
+# gerak orang (rangka 16 tulang) & mobil masuk dari jalan ke halaman showroom
+ORANGG=[]; UT_=('root','spine03','neck01','head')+tuple(f'{a}.{b}' for b in 'LR' for a in ('upperarm01','lowerarm01','wrist','upperleg01','lowerleg01','foot'))
+IND={'spine03':'root','neck01':'spine03','head':'neck01',**{f'upperarm01.{b}':'spine03' for b in 'LR'},**{f'lowerarm01.{b}':f'upperarm01.{b}' for b in 'LR'},**{f'wrist.{b}':f'lowerarm01.{b}' for b in 'LR'},**{f'upperleg01.{b}':'root' for b in 'LR'},**{f'lowerleg01.{b}':f'upperleg01.{b}' for b in 'LR'},**{f'foot.{b}':f'lowerleg01.{b}' for b in 'LR'}}
+def hidup(n,x,y,z,a,jenis='diam',jalur=None):     # jalur: [(t,x,y)] untuk yang berjalan
+    if os.environ.get('ORANG')=='0': return
+    sd=json.loads(ORG[n]['sendi']); ar=bpy.data.armatures.new('r_'+n); rg=bpy.data.objects.new('r_'+n,ar); COL.objects.link(rg); bpy.context.view_layer.objects.active=rg; bpy.ops.object.mode_set(mode='EDIT')
+    for b in UT_: e=ar.edit_bones.new(b); e.head=sd[b]; e.tail=(sd[b][0],sd[b][1],sd[b][2]+.08)
+    for b,p in IND.items(): ar.edit_bones[b].parent=ar.edit_bones[p]
+    bpy.ops.object.mode_set(mode='OBJECT'); rg.location=(x,y,z); rg.rotation_euler=(0,0,a); rg.hide_render=False
+    o=bpy.data.objects.new('g_'+n,ORG[n].data); COL.objects.link(o); o.parent=rg; m=o.modifiers.new('r','ARMATURE'); m.object=rg
+    for pb in rg.pose.bones: pb.rotation_mode='QUATERNION'
+    ORANGG.append((rg,jenis,sum(map(ord,n))*.37,(x,y,z,a),jalur)); return rg
+def _rot(rg,b,x=0,y=0,z=0):      # putaran menurut sumbu badan: x+ condong/ayun, z+ menoleh ke kiri
+    pb=rg.pose.bones[b]; M=pb.bone.matrix_local.to_quaternion(); q=Matrix.Rotation(z,3,'Z')@Matrix.Rotation(y,3,'Y')@Matrix.Rotation(x,3,'X'); pb.rotation_quaternion=M.inverted()@q.to_quaternion()@M
+def orang_bergerak(t):
+    s=math.sin
+    for rg,j,f,(x,y,z,a),jl in ORANGG:
+        n1=s(t*.9+f)*.6+s(t*.53+f*2.1)*.4; n2=s(t*.71+f*1.7)*.5+s(t*1.23+f)*.5; na=s(t*1.65+f)     # menoleh, mengangguk, napas
+        jalan=0
+        if jl:
+            i=max([k for k,q in enumerate(jl) if q[0]<=t] or [0]); p,q=jl[i],jl[min(i+1,len(jl)-1)]; u=(t-p[0])/max(q[0]-p[0],1e-6); u=min(max(u,0),1); dx,dy=q[1]-p[1],q[2]-p[2]; L=math.hypot(dx,dy)
+            if L>.05: e=min(1,u*(q[0]-p[0])/.5,(1-u)*(q[0]-p[0])/.5); jalan=max(0,e); ah=math.atan2(dy,dx)+math.pi/2
+            else: ah=a
+            ak=rg.get('ah',ah); d=(ah-ak+math.pi)%(2*math.pi)-math.pi
+            if L<=.05: ls=math.atan2(p[2]-jl[i-1][2],p[1]-jl[i-1][1])+math.pi/2 if i else a; w=min(1,(t-p[0])/.7); d=(a-ls+math.pi)%(2*math.pi)-math.pi; ah=ls+d*(w*w*(3-2*w))
+            rg.location=(p[1]+dx*u,p[2]+dy*u,z+.018*abs(s(math.pi*2*t/1.06))*jalan); rg.rotation_euler[2]=ah
+        _rot(rg,'spine03',.012*na,.018*n1,.05*n1); _rot(rg,'neck01',.05*n2,0,.12*n1); _rot(rg,'head',.05*n2,.03*n1,.20*n1)
+        if j=='bicara':          # tangan ikut menjelaskan
+            g=max(0,s(t*.8+f))**.6; _rot(rg,'upperarm01.R',-.10*g+.04*na,0,.10*g*s(t*2.1+f)); _rot(rg,'lowerarm01.R',-.28*g*(.6+.4*s(t*2.7+f)),0,.22*g*s(t*2.3+f)); _rot(rg,'wrist.R',.25*g*s(t*3.1+f),0,0); _rot(rg,'lowerarm01.L',-.10*max(0,s(t*1.1+f)),0,0)
+        elif j=='dengar': _rot(rg,'head',.10*max(0,s(t*2.4+f))*(s(t*.6+f)>0)+.03*n2,.04*n1,.10*n1); _rot(rg,'upperarm01.L',.03*na,0,0)
+        elif j=='sambut': g=min(1,max(0,(t-2.0)/.6))*min(1,max(0,(9.5-t)/.6)); _rot(rg,'upperarm01.L',-.55*g,0,.1*g); _rot(rg,'lowerarm01.L',-.9*g+.25*g*s(t*4.2),0,.25*g*s(t*4.2)); _rot(rg,'spine03',.05*g+.012*na,0,.05*n1)
+        elif j=='kerja': k=s(t*3.3+f)*(s(t*.7+f)>-.45); _rot(rg,'upperarm01.R',.07*k,0,.05*k); _rot(rg,'lowerarm01.R',-.13*k,.12*k,.10*k); _rot(rg,'wrist.R',.30*k,0,0); _rot(rg,'upperarm01.L',.03*n1,0,0); _rot(rg,'spine03',.025*k,.02*n1,.04*n1); _rot(rg,'head',.06*n2,.03*n1,.10*n1)
+        if jalan:
+            for b_,ph in (('L',0),('R',math.pi)):
+                w=2*math.pi*t/1.06+ph; _rot(rg,'upperleg01.'+b_,-.42*s(w)*jalan,0,0); _rot(rg,'lowerleg01.'+b_,(.10+.80*max(0,s(w+1.15))**1.4)*jalan,0,0); _rot(rg,'foot.'+b_,(-.25*s(w-.4))*jalan,0,0); _rot(rg,'upperarm01.'+b_,.34*s(w)*jalan,0,0); _rot(rg,'lowerarm01.'+b_,-.22*jalan-.12*max(0,-s(w))*jalan,0,0)
+            _rot(rg,'root',.03*jalan,0,.06*s(2*math.pi*t/1.06)*jalan)
+        elif jl: [_rot(rg,f'{q}.{b_}') for b_ in 'LR' for q in ('upperleg01','lowerleg01','foot')]; _rot(rg,'root')
+# mobil masuk: melaju di lajur dekat dealer, melambat, belok kiri, naik landaian, berhenti di depan showroom
+class Masuk:
+    def __init__(s,n,c,t0,xp=8.4,yp=9.5,yl=1.35,x0=-34,R=4.2):
+        s.o=put_car(x0,yl,0,.02,n,c); s.o.rotation_mode='XYZ'; s.ws,s.c=next((w,c_) for q,w,c_ in CARLIST if q is s.o); s.a0=[w.rotation_euler[2] for w in s.ws]; s.t0,s.xp,s.yp,s.yl,s.x0,s.R=t0,xp,yp,yl,x0,R
+        s.L1=(xp-R)-x0; s.L2=R*math.pi/2; s.L=s.L1+s.L2+(yp-(yl+R)); d=0; s.T=[0.]; dt=1/60; v=8.5
+        while d<s.L-.004:
+            sisa=s.L-d; lm=8.5 if d<s.L1-11 else max(3.0,(3.0**2+2*2.9*max(0,s.L1-d))**.5); v=min(8.5,lm,max(.12,(2*1.5*sisa)**.5)); d+=v*dt; s.T.append(d)
+    def di(s,t):
+        k=(t-s.t0)*60; d=s.T[0]+8.5*(t-s.t0) if k<0 else s.T[min(int(k),len(s.T)-1)]+(0 if int(k)>=len(s.T)-1 else (k-int(k))*(s.T[int(k)+1]-s.T[int(k)])); st=0
+        if d<s.L1: p=(s.x0+d,s.yl,0.)
+        elif d<s.L1+s.L2: a=(d-s.L1)/s.R; p=(s.xp-s.R+s.R*math.sin(a),s.yl+s.R-s.R*math.cos(a),a)
+        else: p=(s.xp,s.yl+s.R+d-s.L1-s.L2,math.pi/2)
+        st=.52*min(1,max(0,(d-s.L1+1.2)/1.6))*min(1,max(0,(s.L1+s.L2+.9-d)/1.6)); h=lambda y:.02 if y<3.6 else .045+(H0-.045)*min(1,max(0,(y-3.85)/(YP-3.85)))
+        f,b=(p[1]+1.2*math.sin(p[2])),(p[1]-1.2*math.sin(p[2])); s.o.location=(p[0],p[1],(h(f)+h(b))/2); s.o.rotation_euler=(0,-math.atan2(h(f)-h(b),2.4),p[2])
+        for w,a0,q in zip(s.ws,s.a0,s.c['pos']): w.rotation_euler[1]=d/s.c['r']; w.rotation_euler[2]=a0+(st if q[0]>0 else 0)

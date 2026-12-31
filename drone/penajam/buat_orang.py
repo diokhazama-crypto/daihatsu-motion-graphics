@@ -93,17 +93,54 @@ def pasang(C,f):
         else: ii=[int(q) for q in v[:3]]; w=np.array(v[3:6]); P[i]=w@C[ii]+np.array(v[6:9])*s; ww=np.clip(w,0,None); W[i]=(ww/ww.sum())@WM[ii]
     n=np.load(f.replace('.mhclo','.npz')); return P,W/W.sum(1)[:,None],n['fvert'],n['fuvs'],n['texco'],dl
 MC={}
+def halusin(P,F,U,TC,H=None,amp=.18):  # kain dihaluskan (subdivisi) lalu lipatan benar-benar ditimbulkan
+    me=bpy.data.meshes.new('t'); FF=[];UU=[]
+    for f,u in zip(F,U):
+        q=[(int(a),int(c)) for a,c in zip(f,u)]; q=q[:3] if q[3]==q[0] else q; FF.append([a for a,_ in q]); UU+=[tuple(TC[c]) for _,c in q]
+    me.from_pydata([tuple(v) for v in P],[],FF); me.uv_layers.new(name='UVMap').data.foreach_set('uv',np.array(UU,'f').ravel()); ob=bpy.data.objects.new('t',me); bpy.context.scene.collection.objects.link(ob); m=ob.modifiers.new('s','SUBSURF'); m.levels=1; m.render_levels=1; m.boundary_smooth='PRESERVE_CORNERS'
+    e=ob.evaluated_get(bpy.context.evaluated_depsgraph_get()); m2=e.to_mesh(); nv,nl=len(m2.vertices),len(m2.loops); V=np.empty(nv*3,'f'); m2.vertices.foreach_get('co',V); V=V.reshape(-1,3).astype(float); N_=np.empty(nv*3,'f'); m2.vertices.foreach_get('normal',N_); N_=N_.reshape(-1,3); L=np.empty(nl,'i'); m2.loops.foreach_get('vertex_index',L); T=np.empty(nl*2,'f'); m2.uv_layers[0].data.foreach_get('uv',T); T=T.reshape(-1,2)
+    if H is not None:
+        n=H.shape[0]; h=H[np.clip(((1-T[:,1])*n).astype(int),0,n-1),np.clip((T[:,0]*n).astype(int),0,n-1)]; hv=np.bincount(L,h,nv)/np.maximum(np.bincount(L,minlength=nv),1); V+=N_*(hv*amp)[:,None]
+    e.to_mesh_clear(); bpy.data.objects.remove(ob); bpy.data.meshes.remove(me); return V,L.reshape(-1,4),np.arange(nl).reshape(-1,4),T
+def helai(P,F,U,TC,tex,gaya,sd,C):    # helai rambut satu per satu di atas rambut dasar: arah sisir, tepi dahi lembut, siluet tidak licin
+    r=np.random.default_rng(sd); im=bpy.data.images.load(tex,check_existing=True); w,h=im.size; al=np.empty(w*h*4,'f'); im.pixels.foreach_get(al); al=al.reshape(h,w,4)[...,3]
+    T=np.concatenate([F[:,[0,1,2]],F[:,[0,2,3]]]); TU=np.concatenate([U[:,[0,1,2]],U[:,[0,2,3]]]); a,b,c=P[T[:,0]],P[T[:,1]],P[T[:,2]]; n=np.cross(b-a,c-a); ar=np.linalg.norm(n,axis=1); ok=ar>1e-7; T,TU,n,ar=T[ok],TU[ok],n[ok],ar[ok]
+    n_=dict(cowok=6500,ikat=7000,urai=6000)[gaya]; k=r.choice(len(T),n_*2,p=ar/ar.sum()); q=r.random((n_*2,2)); s_=q.sum(1)>1; q[s_]=1-q[s_]; B=np.stack([1-q.sum(1),q[:,0],q[:,1]],1); p=(P[T[k]]*B[...,None]).sum(1); uv=(TC[TU[k]]*B[...,None]).sum(1); A_=al[np.clip((uv[:,1]*h).astype(int),0,h-1),np.clip((uv[:,0]*w).astype(int),0,w-1)]
+    lo,hi=C.min(0),C.max(0); ct=(lo+hi)/2; nn=n[k]/ar[k][:,None]; nn*=np.sign(((p-ct)*nn).sum(1))[:,None]+1e-9
+    j=A_>(.12 if gaya=='cowok' else .45)
+    if gaya=='urai': j&=p[:,1]>lo[1]-1.2
+    j=np.where(j)[0][:n_]; p,nn,A_=p[j],nn[j],A_[j]; m=len(p); hh=(p[:,1]-lo[1])/(hi[1]-lo[1])
+    if gaya=='cowok': pu=np.array([ct[0]+.12,hi[1],ct[2]-.42]); d=p-pu; d[:,1]-=.25; l=r.uniform(.16,.34,m)*(.55+.8*np.clip(hh*1.6-.6,0,1)); lf=r.uniform(.03,.20,m)
+    elif gaya=='ikat': d=np.array([ct[0],ct[1]+.15,lo[2]-.25])-p; l=r.uniform(.45,.95,m); lf=np.where(r.random(m)<.05,.12,.015)
+    else: d=np.stack([(p[:,0]-ct[0])*.7,-np.ones(m),np.where(p[:,2]>ct[2],-.45,-.1)],1); l=r.uniform(.6,1.2,m); lf=np.where(r.random(m)<.05,.08,.012)
+    d=d/np.linalg.norm(d,axis=1)[:,None]+r.normal(0,.16 if gaya=='cowok' else .05,(m,3)); d-=nn*(d*nn).sum(1)[:,None]; d/=np.linalg.norm(d,axis=1)[:,None]+1e-9; sd_=np.cross(d,nn); tepi=(A_<.8)[:,None]; p=p-d*l[:,None]*np.where(tepi,.30 if gaya=='cowok' else .07,.05 if gaya=='cowok' else .02)+nn*.012; wd=r.uniform(.006,.011,m)[:,None]; blk=r.normal(0,.10,m)[:,None]
+    V=[];ns=4
+    for i in range(ns):
+        t=i/(ns-1); c_=p+d*l[:,None]*t+nn*(l*lf*np.sin(t*2.3)/.75)[:,None]*1.+sd_*l[:,None]*blk*t*t; e=wd*(1-.85*t**1.5); V+=[c_-sd_*e,c_+sd_*e]
+    if gaya!='cowok':                 # ikuti lengkung kepala supaya helai tidak melayang
+        from mathutils.bvhtree import BVHTree
+        bv=BVHTree.FromPolygons([tuple(v) for v in P],[[int(x) for x in f] if f[3]!=f[0] else [int(x) for x in f[:3]] for f in F])
+        for i in range(1,ns):
+            for z_ in range(m):
+                mid=(V[2*i][z_]+V[2*i+1][z_])/2; h_=bv.find_nearest(tuple(mid),.6)
+                if h_[0] is not None: g_=np.array(h_[0])+nn[z_]*(.012+lf[z_]*l[z_]*i/ns)-mid; V[2*i][z_]+=g_; V[2*i+1][z_]+=g_
+    V=np.concatenate(V); I=np.arange(m); FF=np.concatenate([np.stack([I+2*i*m,I+(2*i+1)*m,I+(2*i+3)*m,I+(2*i+2)*m],1) for i in range(ns-1)]); cu=r.random(m); TT=np.concatenate([np.stack([cu,np.full(m,.06+.88*i/(ns-1))],1) for i in range(ns) for _ in (0,1)]); return V,FF,FF,TT
+def tex_helai():
+    f=TX+'/helai.png'; im=bpy.data.images.new('helai',64,64); r=np.random.default_rng(3); a=np.ones((64,64,4),'f'); k=np.exp(r.normal(0,.35,64))[None,:,None]; v=np.linspace(.75,1.35,64)[:,None,None]; a[...,:3]=np.clip(np.array((.105,.080,.066))*k*v,0,.5); im.pixels.foreach_set(a.ravel()); im.filepath_raw=f; im.file_format='PNG'; im.save(); return f
 def mat(name,tex,kind):
     k=(tex,kind)
     if k in MC: return MC[k]
     m=bpy.data.materials.new(name); m.use_nodes=True; t=m.node_tree; b=next(n for n in t.nodes if n.type=='BSDF_PRINCIPLED'); im=t.nodes.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(tex); 
-    if max(im.image.size)>1024: q=1024/max(im.image.size); im.image.scale(int(im.image.size[0]*q),int(im.image.size[1]*q))
-    im.image.pack(); t.links.new(im.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=dict(kulit=.46,kain=.88,rambut=.45,mata=.08,sepatu=.45,helm=.18,visor=.03)[kind]
+    LB=1536 if kind=='kain' else 1024
+    if max(im.image.size)>LB: q=LB/max(im.image.size); im.image.scale(int(im.image.size[0]*q),int(im.image.size[1]*q))
+    im.image.pack(); t.links.new(im.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=dict(kulit=.46,kain=.88,rambut=.45,helai=.36,mata=.08,sepatu=.45,helm=.18,visor=.03)[kind]
     if kind=='rambut': g_=t.nodes.new('ShaderNodeMixRGB'); g_.blend_type='MULTIPLY'; g_.inputs[0].default_value=1; g_.inputs[2].default_value=(.32,.27,.24,1); t.links.new(im.outputs[0],g_.inputs[1]); t.links.new(g_.outputs[0],b.inputs['Base Color'])
     if kind in('rambut','mata'): t.links.new(im.outputs[1],b.inputs['Alpha'])
     if kind=='kulit': b.inputs['Subsurface Weight'].default_value=.18; b.inputs['Subsurface Radius'].default_value=(.012,.005,.002); b.inputs['Subsurface Scale'].default_value=1; b.inputs['Specular IOR Level'].default_value=.4
     if kind=='kain': b.inputs['Specular IOR Level'].default_value=.2; b.inputs['Sheen Weight'].default_value=.15
     if kind=='visor': b.inputs['Alpha'].default_value=.22
+    tg={'s1':'01','s2':'01','mek':'01','s3':'03','s4':'03','s5':'03','s6':'03'}.get(os.path.basename(tex)[:-4])
+    if kind=='kain' and tg: hi=t.nodes.new('ShaderNodeTexImage'); hi.image=bpy.data.images.load(f'{TX}/tinggi{tg}.png',check_existing=True); hi.image.colorspace_settings.name='Non-Color'; hi.image.pack(); bp=t.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=1.0; bp.inputs['Distance'].default_value=.012; t.links.new(hi.outputs[0],bp.inputs['Height']); t.links.new(bp.outputs[0],b.inputs['Normal']); b.inputs['Roughness'].default_value=.80
     MC[k]=m; return m
 def bungkus_hijab(C,masuk=False):                 # hijab: selubung dari kepala turun ke bahu & dada, lubang wajah, lipatan halus
     from mathutils.kdtree import KDTree
@@ -185,21 +222,30 @@ def orang(nama,jk,usia,berat,bentuk,kulit_t,baju,sepatu,rambut,gaya,alis='eyebro
                 h0,h1=J2('upperleg01.'+sd),J2('lowerleg01.'+sd); t2=((h0[1]-P[ih,1])/(h0[1]-h1[1])); ok=(t2>.02)&(t2<1.05); k=ih[ok]; c=h0+t2[ok][:,None]*(h1-h0); d=P[k]-c; d[:,1]=0; l=np.linalg.norm(d,axis=1); rr=(1.12+.26*np.clip(d[:,2]/np.maximum(l,.05),0,1))*(1-.18*t2[ok])*np.clip(.72+t2[ok],0,1); g=np.where(l<rr,rr/np.maximum(l,.05),1); P[k]+=d*(g-1)[:,None]
         if tx is None:
             mm=open(f.replace('.mhclo','.mhmat')).read(); tx=os.path.join(os.path.dirname(f),re.search(r'diffuseTexture (\S+)',mm)[1])
-        PR.append((P,F,U,TC,mat(nama+kd,tx,kd)))
+        P0_,W0_=P,W
+        if kd=='kain': tg={'01':'01','03':'03'}.get(baju[0][-2:]) if re.match(r'(s\d|mek|m3)$',os.path.basename(tx)[:-4]) else None; P,F,U,TC=halusin(P,F,U,TC,np.load(f'{TX}/tinggi{tg}.npy') if tg else None)
+        if len(P)!=len(P0_):
+            from mathutils.kdtree import KDTree
+            kd_=KDTree(len(P0_)); [kd_.insert(v,i) for i,v in enumerate(P0_)]; kd_.balance(); W=np.array([sum(W0_[k]/(d+.02) for _,k,d in kd_.find_n(v,3)) for v in P])
+        PR.append((P,F,U,TC,mat(nama+kd,tx,kd),W))
+        if kd=='rambut' and '/hair/' in f and not hijab and not naik: RB=(P,F,U,TC,tx)
     if hijab:
-        PR.pop(2); Ph,Wh,Fh,na,ny=bungkus_hijab(C,hijab!='hijab2.png'); PR.append((pose(Ph,Wh,A),Fh,Fh,np.array([(i%na/na*6,1-i//na/ny*4) for i in range(na*ny)]),mat(nama+'hijab',TX+'/'+hijab,'kain')))
+        PR.pop(2); Ph,Wh,Fh,na,ny=bungkus_hijab(C,hijab!='hijab2.png'); PR.append((pose(Ph,Wh,A),Fh,Fh,np.array([(i%na/na*6,1-i//na/ny*4) for i in range(na*ny)]),mat(nama+'hijab',TX+'/'+hijab,'kain'),Wh))
+    if not hijab and not naik:
+        hC=pose(C,WM,A)[[i for i in range(13380) if WM[i,BI['head']]>.9 and C[i,1]>C[SK['joints']['head____head']].mean(0)[1]-.2]]; hl=helai(*RB,'cowok' if jk=='male' else 'ikat' if 'pony' in rambut else 'urai',sum(map(ord,nama)),hC); PR.append((*hl,mat('helai',HL,'helai'),'head'))
     if kartu:                         # tanda pengenal bertali menempel di baju
         Ps,Ws=ST; fr=Ps[:,2]>0
-        def titik(x,y,m=.05): d=(Ps[:,0]-x)**2+(Ps[:,1]-y)**2+(~fr)*99; k=np.argsort(d)[:6]; return np.array([x,y,Ps[k,2].max()+m]),Ws[k].mean(0)
+        def titik(x,y,m=.13): d=(Ps[:,0]-x)**2+(Ps[:,1]-y)**2+(~fr)*99; k=np.argsort(d)[:6]; return np.array([x,y,Ps[k,2].max()+m]),Ws[k].mean(0)
         L=[];WL=[];FL=[]
         def pita(Q_,lb):
             o=len(L)
             for x,y in Q_:
-                for d in (-lb,lb): a,b=titik(x+d,y,.05 if hijab!='hijab2.png' else .22); L.append(a); WL.append(b)
+                for d in (-lb,lb): a,b=titik(x+d,y,.13 if hijab!='hijab2.png' else .22); L.append(a); WL.append(b)
             FL.extend([(o+2*i,o+2*i+1,o+2*i+3,o+2*i+2) for i in range(len(Q_)-1)])
         for k in (-1,1): pita([(k*(.62-.60*t),5.35-2.75*t) for t in np.linspace(0 if not hijab else .12 if hijab!='hijab2.png' else .45,1,14)],.045)
-        n0=len(FL); L=np.array(L); L=list(L); a,b=titik(0,2.3,.10)
+        n0=len(FL); L=np.array(L); L=list(L); a,b=titik(0,2.3,.17)
         ok_=len(L); L+= [a+np.array(q) for q in ((-.27,-.36,0),(.27,-.36,0),(.27,.36,0),(-.27,.36,0))]; WL+=[b]*4; WL=np.array(WL); Lp=pose(np.array(L),WL/WL.sum(1)[:,None],A); PR.append((Lp,np.array(FL),np.zeros((len(FL),4),int),np.array([(.5,.5)]),mat(nama+'tali',TX+'/tali.png','kain'))); PR.append((Lp,np.array([(ok_,ok_+1,ok_+2,ok_+3)]),np.array([(0,1,2,3)]),np.array([(0,0),(1,0),(1,1),(0,1)]),mat(nama+'kartu',TX+'/kartu.png','sepatu')))
+    PR=[q if len(q)>5 else (*q,'spine03') for q in PR]
     if bekal:                         # papan jalan / brosur di antara kedua tangan
         w1,w2=[pose(C,WM,A)[SK['joints'][SK['bones']['finger3-1.'+q]['head']]].mean(0) for q in 'LR']; c=(w1+w2)/2 if bekal=='papan' else w2+np.array([.1,.1,.25]); u=np.array([1.,0,0]) if bekal!='papan' else (w1-w2)/np.linalg.norm(w1-w2); v=np.array([0,.72,.62]); v/=np.linalg.norm(v); h_,l_=(1.5,1.1) if bekal=='papan' else (1.45,1.02); nn=np.cross(u,v); B4=np.array([c+a*u*l_+b*v*h_+k*nn*.03 for k in(-1,1) for a,b in((-1,-1),(1,-1),(1,1),(-1,1))]); B4[:]=B4+v*.7
         PR.append((B4,np.array([(0,1,2,3),(4,5,6,7)]),np.array([(0,1,2,3),(0,1,2,3)]),np.array([(0,0),(1,0),(1,1),(0,1)]),mat(nama+'bekal',TX+'/'+bekal+'.png','sepatu')))
@@ -220,21 +266,42 @@ def orang(nama,jk,usia,berat,bentuk,kulit_t,baju,sepatu,rambut,gaya,alis='eyebro
         for k in (-1,1):
             q0=bx(k*1.50,1.40,1.02); kisi(lambda u,v:q0+np.array([k*(.07 if v<.8 else .10*(1-v)*5*.9),.25*min(1,v*1.3)*np.cos(u*6.2832),.25*min(1,v*1.3)*np.sin(u*6.2832)])*np.array([1-.9*(v>.95),1,1]),20,7,hi,True)
         Gh,th=A[0][BI['head']],A[1][BI['head']]; PR[n_h:]=[(q[0]@Gh.T+th,*q[1:]) for q in PR[n_h:]]     # helm ikut miring dengan kepala
+    PR=[q if len(q)>5 else (*q,'wrist.R' if bekal else 'head') for q in PR]
     Cb=C.copy()
     if 'elegant' in baju[0]:          # paha sedikit dirampingkan supaya tidak menembus rok
         for sd in 'LR':
             i=WM[:,BI['upperleg01.'+sd]]+WM[:,BI['upperleg02.'+sd]]*.5; g_=i>.05; J=lambda b:C[SK['joints'][SK['bones'][b]['head']]].mean(0); h0,h1=J('upperleg01.'+sd),J('lowerleg01.'+sd); t_=((C[g_]-h0)@(h1-h0)/((h1-h0)@(h1-h0)))[:,None]; Cb[g_]-=(C[g_]-(h0+t_*(h1-h0)))*.13*np.clip(i[g_],0,1)[:,None]
-    B=pose(Cb,WM,A); gi=GN.index('body'); ok=np.array([g==gi and sum(int(v) in sem for v in f)<3 for g,f in zip(BG,BF)]); PR.insert(0,(B,BF[ok],BU[ok],BT,mat(nama+'kulit',kulit_t,'kulit')))
-    for k,(P,F,U,TC,m) in enumerate(PR):
+    B=pose(Cb,WM,A); gi=GN.index('body'); ok=np.array([g==gi and sum(int(v) in sem for v in f)<3 for g,f in zip(BG,BF)]); PR.insert(0,(B,BF[ok],BU[ok],BT,mat(nama+'kulit',kulit_t,'kulit'),WM))
+    AW=[]
+    for k,(P,F,U,TC,m,W) in enumerate(PR):
         AV.append(P); MS.append(m)
+        if isinstance(W,str): W_=np.zeros((len(P),len(UT)),'f'); W_[:,UT.index(W)]=1
+        else: W_=(W/np.maximum(W.sum(1),1e-9)[:,None])@KU
+        AW.append(W_)
         for f,u in zip(F,U):
             q=[(int(a),int(c)) for a,c in zip(f,u)]; q=q[:3] if q[3]==q[0] or f[3]==f[0] else q; AF.append([a+o for a,_ in q]); AU+= [tuple(TC[c]) for _,c in q]; AM.append(k)
         o+=len(P)
-    V=np.concatenate(AV); V=np.stack([V[:,0],-V[:,2],V[:,1]],1)*.1; us=np.unique(np.concatenate([np.array(f) for f in AF])); V[:,2]-=V[us,2].min(); V[:,0]-=V[us,0].mean(); V[:,1]-=V[us,1].mean(); pv=pose(C,WM,A)[SK['joints'][SK['bones']['upperleg01.L']['head']]].mean(0) if naik else None
-    if naik: A0=np.concatenate(AV); V=np.stack([A0[:,0],-A0[:,2],A0[:,1]],1)*.1-np.array([0,-pv[2],pv[1]])*.1
+    Vp=np.concatenate(AV); V=np.stack([Vp[:,0],-Vp[:,2],Vp[:,1]],1)*.1; us=np.unique(np.concatenate([np.array(f) for f in AF])); V0_=V.copy(); V[:,2]-=V[us,2].min(); V[:,0]-=V[us,0].mean(); V[:,1]-=V[us,1].mean(); CP=pose(C,WM,A); pv=CP[SK['joints'][SK['bones']['upperleg01.L']['head']]].mean(0) if naik else None
+    if naik: V=V0_-np.array([0,-pv[2],pv[1]])*.1
+    gs=(V-V0_)[0]; SD={}
+    for b_ in UT: q=CP[SK['joints'][SK['bones'][b_]['head']]].mean(0); SD[b_]=[float(x) for x in np.array([q[0],-q[2],q[1]])*.1+gs]
     print(nama,'tinggi',round(V[us,2].max(),2),'muka',len(AF))
-    me=bpy.data.meshes.new(nama); me.from_pydata([tuple(v) for v in V],[],AF); me.uv_layers.new(name='UVMap').data.foreach_set('uv',np.array(AU,'f').ravel()); [me.materials.append(m) for m in MS]; me.polygons.foreach_set('material_index',AM); me.polygons.foreach_set('use_smooth',[True]*len(AF)); me.update(); ob=bpy.data.objects.new(nama,me); bpy.context.scene.collection.objects.link(ob); return ob
+    me=bpy.data.meshes.new(nama); me.from_pydata([tuple(v) for v in V],[],AF); me.uv_layers.new(name='UVMap').data.foreach_set('uv',np.array(AU,'f').ravel()); [me.materials.append(m) for m in MS]; me.polygons.foreach_set('material_index',AM); me.polygons.foreach_set('use_smooth',[True]*len(AF)); me.update(); ob=bpy.data.objects.new(nama,me); bpy.context.scene.collection.objects.link(ob); AW=np.concatenate(AW); ob['sendi']=json.dumps(SD)
+    for b_ in UT: ob.vertex_groups.new(name=b_)
+    for n_ in range(len(UT)):         # bobot tulang dibulatkan 1/20 supaya berkas ringan
+        w_=np.round(AW[:,n_]*20).astype(int)
+        for lv in range(1,21):
+            i_=np.where(w_==lv)[0]
+            if len(i_): ob.vertex_groups[n_].add(i_.tolist(),lv/20,'REPLACE')
+    return ob
+UT=['root','spine03','neck01','head']+[f'{a}.{b}' for b in 'LR' for a in ('upperarm01','lowerarm01','wrist','upperleg01','lowerleg01','foot')]
+def induk(b):
+    while b not in UT and SK['bones'][b]['parent']: b=SK['bones'][b]['parent']
+    return b if b in UT else 'root'
+KU=np.zeros((len(BN),len(UT)),'f')
+for i_,b_ in enumerate(BN): KU[i_,UT.index(induk(b_))]=1
 bpy.ops.wm.read_factory_settings(use_empty=True)
+HL=tex_helai()
 tk=lambda n:f'{D}/textures/{n}'
 ku=lambda n:f'{TX}/k_{n}.jpg'
 av={'averagemuscle-averageweight':1.}
@@ -263,6 +330,8 @@ if len(sys.argv)>4:
     from mathutils import Vector
     sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.samples=12; sc.cycles.use_denoising=True; sc.render.resolution_x,sc.render.resolution_y=1900,1150; sc.view_settings.view_transform='AgX'
     for i,o in enumerate(O): o.location=((i%10-4.5)*.82,-(i//10)*1.9,(.75 if o.name[:4]=='naik' else 0)); o.rotation_euler[2]=(.6 if i>9 else 0)-(i%10-4.5)*.08
+    if DK and sys.argv[5]=='sales':
+        for o in O[10:]: o.hide_render=True
     w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.75,.82,.9,1); w.node_tree.nodes['Background'].inputs[1].default_value=.7
     l=bpy.data.lights.new('s','SUN'); l.energy=3; l.angle=.03; q=bpy.data.objects.new('s',l); q.rotation_euler=(.8,.2,.5); sc.collection.objects.link(q); bpy.ops.mesh.primitive_plane_add(size=30)
-    c=bpy.data.cameras.new('c'); c.lens=(260 if sys.argv[5]=='helm' else 78) if DK else 40; q=bpy.data.objects.new('c',c); q.location=((2.3,-9.6,2.2) if DK else (0,-9.6,3.1)); q.rotation_euler=(Vector((3.55,0,1.32) if DK and sys.argv[5]=='helm' else (2.35,0,1.02) if DK else (0,-1.1,.72))-q.location).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(q); sc.camera=q; sc.render.filepath=sys.argv[4]; bpy.ops.render.render(write_still=True)
+    c=bpy.data.cameras.new('c'); c.lens=dict(helm=260,sales=105).get(sys.argv[5],78) if DK else 40; q=bpy.data.objects.new('c',c); q.location=((2.3,-9.6,2.2) if DK else (0,-9.6,3.1)); q.rotation_euler=(Vector((3.55,0,1.32) if DK and sys.argv[5]=='helm' else (.45,0,1.0) if DK and sys.argv[5]=='sales' else (2.35,0,1.02) if DK else (0,-1.1,.72))-q.location).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(q); sc.camera=q; sc.render.filepath=sys.argv[4]; bpy.ops.render.render(write_still=True)
