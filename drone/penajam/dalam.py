@@ -16,7 +16,7 @@ D.box('dputih',-7.05,-6.75,YG+.3,dyb,F1-.40,F1-.06); D.box('putihcat',-6.99,-6.8
 sx0,sx1=dx0+2.1,dx1-1.36
 D.box('dputih',sx0,sx1,dyb,dyb+.14,Z,F1-.06); D.box('dputih',-6.02,-5.68,dyb-.22,dyb+.02,Z,F1-.05)
 D.quad('latar',(sx0+.12,dyb-.03,Z+.02),(-6.06,dyb-.03,Z+.02),(-6.06,dyb-.03,Z+2.62),(sx0+.12,dyb-.03,Z+2.62),UVF); D.box('krm',sx0+.12,-6.06,dyb-.05,dyb,Z+2.62,Z+2.65)
-D.quad('daifest',(-5.56,dyb-.05,Z+.05),(sx1-.10,dyb-.05,Z+.05),(sx1-.10,dyb-.05,Z+2.62),(-5.56,dyb-.05,Z+2.62),UVF)
+D.quad('latar2',(-5.56,dyb-.05,Z+.05),(sx1-.10,dyb-.05,Z+.05),(sx1-.10,dyb-.05,Z+2.62),(-5.56,dyb-.05,Z+2.62),UVF); [D.box('krm',*a) for a in ((-5.59,sx1-.07,dyb-.07,dyb,Z+2.62,Z+2.65),(-5.59,-5.56,dyb-.07,dyb,Z+.05,Z+2.62),(sx1-.10,sx1-.07,dyb-.07,dyb,Z+.05,Z+2.62))]
 def tangga(a,c,rel):      # a..c lebar anak tangga, rel = sisi pegangan
     for k in range(14): D.box('putihcat',a,c,dyb-1.2+k*.27,dyb-1.2+(k+1)*.27+.02,Z,Z+(k+1)*.19); D.box('keramik',a-.01,c+.01,dyb-1.23+k*.27,dyb-.93+k*.27,Z+(k+1)*.19,Z+(k+1)*.19+.025); D.box('lismerah',a,c,dyb-1.204+k*.27,dyb-1.2+k*.27,Z+(k+1)*.19-.022,Z+(k+1)*.19)
     if rel is None: return
@@ -26,7 +26,7 @@ MT['lismerah']=mat('lismerah',(.30,.03,.04),.4)
 tangga(dx0+.06,dx0+1.35,dx0+1.32); tangga(sx1+.06,dx1-.06,None)
 D.box('dputih',dx0+1.45,sx0,dyb,dyb+.14,Z+2.15,F1-.06)
 # spanduk besar Xenia & Terios (dinding kiri), Ayla & Sigra (dinding kanan), kolom putih di antaranya, AC
-MT.update({n:mat(n,(1,1,1),.34,tex='pnj_'+n,etex='pnj_'+n,ealways=.03,spec=.35) for n in ('xenia','terios','sigra','ayla','daifest','xbanner')})
+MT.update({n:mat(n,(1,1,1),.34,tex='pnj_'+n,etex='pnj_'+n,ealways=.03,spec=.35) for n in ('xenia','terios','sigra','ayla','latar2','xbanner')})
 PW,PZ0,PZ1=2.88,.92,3.32; lx,rx=dx0+.07,dx1-.07
 def spanduk(n,x,sg,y0,sd):
     r_=random.Random(sd); f1,f2,p1,p2=r_.uniform(2.2,3.4),r_.uniform(5,8),r_.uniform(0,6),r_.uniform(0,6); N1,N2=48,20; V=[];UV=[];F=[]
@@ -116,10 +116,6 @@ xb,yb_=-7.72,YG+3.10; D.quad('xbanner',(xb-.36,yb_-.02,Z+.10),(xb+.36,yb_-.02,Z+
 for a_,b_ in (((-.36,.10,1.92),(.36,-.02,.10)),((.36,.10,1.92),(-.36,-.02,.10))): cap(D,'hitamk2',(xb+a_[0],yb_+a_[1]+.02,Z+a_[2]),(xb+b_[0],yb_+b_[1]+.02,Z+b_[2]),.008,.008,6)
 cap(D,'hitamk2',(xb,yb_+.05,Z+1.0),(xb,yb_+.42,Z),.008,.008,6); [cap(D,'hitamk2',(xb+q,yb_-.02,Z+.10),(xb+q*1.12,yb_-.10,Z),.008,.008,6) for q in (-.36,.36)]
 D.box('mputih',-6.62,-6.30,YG+3.16,YG+3.48,Z+.02,Z+.98); D.box('abu',-6.60,-6.32,YG+3.155,YG+3.16,Z+.60,Z+.86); D.box('krm',-6.55,-6.52,YG+3.12,YG+3.16,Z+.76,Z+.80); D.box('lis',-6.42,-6.39,YG+3.12,YG+3.16,Z+.76,Z+.80); D.cyl('galon',-6.46,YG+3.32,.05,.135,Z+.98,Z+1.06,24); [D.cyl('galon',-6.46,YG+3.32,.135-(.008 if i%2 else 0),.135-(0 if i%2 else .008),Z+1.06+i*.04,Z+1.10+i*.04,24) for i in range(8)]; D.cyl('galon',-6.46,YG+3.32,.135,.10,Z+1.38,Z+1.42,24)
-# lengkung balon biru-putih di latar Daifest
-MT.update(balonb=mat('balonb',(.012,.06,.42),.16,coat=.8), balonp=mat('balonp',(.82,.85,.90),.2,coat=.6)); rb=random.Random(4); bx0,bx1,bz=-5.56,sx1-.10,Z+2.66
-JL=[(bx0+rb.uniform(-.07,.07),Z+.55+i*.068) for i in range(31)]+[(bx1+rb.uniform(-.07,.07),Z+.55+i*.068) for i in range(31)]+[(bx0+(bx1-bx0)*i/40,bz+rb.uniform(-.10,.09)) for i in range(41) for _ in (0,1)]
-for i,(x,z) in enumerate(JL): r=rb.uniform(.055,.085) if i<62 else rb.uniform(.075,.125); bulat('balonp' if rb.random()<(.38 if i<62 else .16) else 'balonb',x,dyb-.12-rb.uniform(0,.12),z,r*(.8 if i<62 else 1),1.1,14)
 # perlengkapan kecil: stopkontak, saklar, pengumuman, brosur, berkas, tanaman (posisi & isi berbeda)
 def tempel(m,x,y,z,w,h): D.box(m,x-w/2,x+w/2,y-.008,y,z,z+h)
 yt=YG+3.12
@@ -132,8 +128,7 @@ for x,n_,m_ in ((-8.95,9,'putihcat'),(-7.72,5,'rolbirux')): [D.obox(m_ if k%3 el
 D.cyl('hitamk2',-6.30,dyb-1.62,.035,.04,Z+.75,Z+.85,16); [cap(D,('lis','rolbirux','hitamk2')[k%3],(-6.30+rb.uniform(-.015,.015),dyb-1.62,Z+.78),(-6.30+rb.uniform(-.04,.04),dyb-1.62+rb.uniform(-.03,.03),Z+.93),.004,.004,6) for k in range(5)]
 [D.obox('putihcat' if k%2 else 'kuningx',-7.22,dyb-1.65,.22,.30,Z+.7505+k*.006,Z+.756+k*.006,rb.uniform(-.2,.2)) for k in range(6)]
 D.quad('lis',(-8.2,YG+5.45,Z+.752),(-8.0,YG+5.40,Z+.752),(-7.94,YG+5.68,Z+.752),(-8.14,YG+5.73,Z+.752)); D.quad('rolbirux',(-8.05,YG+5.35,Z+.753),(-7.86,YG+5.42,Z+.753),(-7.95,YG+5.68,Z+.753),(-8.14,YG+5.61,Z+.753))
-D.build('dalam',True,('xenia','terios','ayla','sigra','alum','besi','sofa','balonb','balonp','krm','galon','lampud','mputih','acputih'))
-orang(-6.65,dyb-1.55+.73,Z,-math.pi/2,pose='duduk',kepala=1,baju=(.05,.09,.22),cel=(.05,.05,.055)); 
+D.build('dalam',True,('xenia','terios','ayla','sigra','alum','besi','sofa','krm','galon','lampud','mputih','acputih'))
 put_car(-9.55,YG+3.0,-math.pi/2+.06,Z+.008,'rocky',(.88,.89,.90)); put_car(-4.25,YG+2.9,-math.pi/2-.05,Z+.008,'ayla',(.50,.006,.016))
 for x in (-9.3,-4.2):
     d=bpy.data.lights.new('dl','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=3.6,2.4; d.energy=75; d.color=(1,.97,.93); q=bpy.data.objects.new('dl',d); q.location=(x,dyb-2.0,F1-.18); q.visible_camera=False; COL.objects.link(q)
