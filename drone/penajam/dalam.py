@@ -129,7 +129,7 @@ D.cyl('hitamk2',-6.30,dyb-1.62,.035,.04,Z+.75,Z+.85,16); [cap(D,('lis','rolbirux
 [D.obox('putihcat' if k%2 else 'kuningx',-7.22,dyb-1.65,.22,.30,Z+.7505+k*.006,Z+.756+k*.006,rb.uniform(-.2,.2)) for k in range(6)]
 D.quad('lis',(-8.2,YG+5.45,Z+.752),(-8.0,YG+5.40,Z+.752),(-7.94,YG+5.68,Z+.752),(-8.14,YG+5.73,Z+.752)); D.quad('rolbirux',(-8.05,YG+5.35,Z+.753),(-7.86,YG+5.42,Z+.753),(-7.95,YG+5.68,Z+.753),(-8.14,YG+5.61,Z+.753))
 D.build('dalam',True,('xenia','terios','ayla','sigra','alum','besi','sofa','krm','galon','lampud','mputih','acputih'))
-put_car(-9.55,YG+3.0,-math.pi/2+.06,Z+.008,'rocky',(.88,.89,.90)); put_car(-4.25,YG+2.9,-math.pi/2-.05,Z+.008,'ayla',(.50,.006,.016)); hidup('p6',-7.75,YG+1.35,Z,-.9,'diam'); hidup('w3',-5.95,YG+2.0,Z,-.35,'bicara'); hidup('w4',-2.55,YG+1.9,Z,-.9,'diam')
+put_car(-9.55,YG+3.0,-math.pi/2+.06,Z+.008,'rocky',(.88,.89,.90)); put_car(-4.25,YG+2.9,-math.pi/2-.05,Z+.008,'ayla',(.50,.006,.016)); hidup('p6',-7.95,YG+1.35,Z,1.4,'dengar'); hidup('w3',-6.75,YG+1.45,Z,-1.5,'bicara'); hidup('w4',-2.55,YG+1.9,Z,-.9,'diam')
 for x in (-9.3,-4.2):
     d=bpy.data.lights.new('dl','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=3.6,2.4; d.energy=75; d.color=(1,.97,.93); q=bpy.data.objects.new('dl',d); q.location=(x,dyb-2.0,F1-.18); q.visible_camera=False; COL.objects.link(q)
     q.data.energy=120

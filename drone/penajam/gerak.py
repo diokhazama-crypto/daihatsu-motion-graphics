@@ -1,5 +1,5 @@
 # gerak orang (rangka 16 tulang) & mobil masuk dari jalan ke halaman showroom
-ORANGG=[]; UT_=('root','spine03','neck01','head')+tuple(f'{a}.{b}' for b in 'LR' for a in ('upperarm01','lowerarm01','wrist','upperleg01','lowerleg01','foot'))
+PENUH=os.environ.get('JALUR')=='penuh'; SAMBUT=(4.0,15.0) if PENUH else (2.0,9.5); ORANGG=[]; UT_=('root','spine03','neck01','head')+tuple(f'{a}.{b}' for b in 'LR' for a in ('upperarm01','lowerarm01','wrist','upperleg01','lowerleg01','foot'))
 IND={'spine03':'root','neck01':'spine03','head':'neck01',**{f'upperarm01.{b}':'spine03' for b in 'LR'},**{f'lowerarm01.{b}':f'upperarm01.{b}' for b in 'LR'},**{f'wrist.{b}':f'lowerarm01.{b}' for b in 'LR'},**{f'upperleg01.{b}':'root' for b in 'LR'},**{f'lowerleg01.{b}':f'upperleg01.{b}' for b in 'LR'},**{f'foot.{b}':f'lowerleg01.{b}' for b in 'LR'}}
 def hidup(n,x,y,z,a,jenis='diam',jalur=None):     # jalur: [(t,x,y)] untuk yang berjalan
     if os.environ.get('ORANG')=='0': return
@@ -28,7 +28,7 @@ def orang_bergerak(t):
         if j=='bicara':          # tangan ikut menjelaskan
             g=max(0,s(t*.8+f))**.6; _rot(rg,'upperarm01.R',-.10*g+.04*na,0,.10*g*s(t*2.1+f)); _rot(rg,'lowerarm01.R',-.28*g*(.6+.4*s(t*2.7+f)),0,.22*g*s(t*2.3+f)); _rot(rg,'wrist.R',.25*g*s(t*3.1+f),0,0); _rot(rg,'lowerarm01.L',-.10*max(0,s(t*1.1+f)),0,0)
         elif j=='dengar': _rot(rg,'head',.10*max(0,s(t*2.4+f))*(s(t*.6+f)>0)+.03*n2,.04*n1,.10*n1); _rot(rg,'upperarm01.L',.03*na,0,0)
-        elif j=='sambut': g=min(1,max(0,(t-2.0)/.6))*min(1,max(0,(9.5-t)/.6)); _rot(rg,'upperarm01.L',-.55*g,0,.1*g); _rot(rg,'lowerarm01.L',-.9*g+.25*g*s(t*4.2),0,.25*g*s(t*4.2)); _rot(rg,'spine03',.05*g+.012*na,0,.05*n1)
+        elif j=='sambut': g=min(1,max(0,(t-SAMBUT[0])/.6))*min(1,max(0,(SAMBUT[1]-t)/.6)); _rot(rg,'upperarm01.L',-.55*g,0,.1*g); _rot(rg,'lowerarm01.L',-.9*g+.25*g*s(t*4.2),0,.25*g*s(t*4.2)); _rot(rg,'spine03',.05*g+.012*na,0,.05*n1)
         elif j=='kerja': k=s(t*3.3+f)*(s(t*.7+f)>-.45); _rot(rg,'upperarm01.R',.07*k,0,.05*k); _rot(rg,'lowerarm01.R',-.13*k,.12*k,.10*k); _rot(rg,'wrist.R',.30*k,0,0); _rot(rg,'upperarm01.L',.03*n1,0,0); _rot(rg,'spine03',.025*k,.02*n1,.04*n1); _rot(rg,'head',.06*n2,.03*n1,.10*n1)
         if jalan:
             for b_,ph in (('L',0),('R',math.pi)):
