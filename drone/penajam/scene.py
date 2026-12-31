@@ -26,16 +26,18 @@ def aspal2():
     def nz(sc_,det,a,z): mp=s.n("ShaderNodeMapping"); mp.inputs[3].default_value=sc_; s.l(g,mp.inputs[0]); n=s.n("ShaderNodeTexNoise"); n.inputs['Scale'].default_value=1; n.inputs['Detail'].default_value=det; s.l(mp.outputs[0],n.inputs[0]); r=s.n("ShaderNodeMapRange"); s.l(n.outputs[0],r.inputs[0]); r.inputs[1].default_value=a; r.inputs[2].default_value=z; return r.outputs[0]
     gr=nz((55,55,55),3,.3,.7); c=s.mixc(gr,(.040,.042,.048),(.092,.094,.100)); c=s.mixc(s.math('MULTIPLY',nz((.05,.6,1),2,.35,.65),.35),c,(.050,.052,.058)); s.l(c,b.inputs['Base Color']); b.inputs['Roughness'].default_value=.55
     bp=s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value=.35; bp.inputs['Distance'].default_value=.012; s.l(gr,bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal']); return s.finish(b.outputs[0])
-def kain(name,col,tex=None):   # kain tenda: sedikit tembus cahaya
+def kain(name,col,tex=None,doff=False,nyala=0.):   # kain tenda: sedikit tembus cahaya
     s=M(name); c=s.tex(tex).outputs[0] if tex else col; b=s.n("ShaderNodeBsdfPrincipled"); t=s.n("ShaderNodeBsdfTranslucent")
     if tex: s.l(c,b.inputs['Base Color']); s.l(c,t.inputs[0])
     else: b.inputs['Base Color'].default_value=(*col,1); t.inputs[0].default_value=(*[min(1,v*1.25) for v in col],1)
-    b.inputs['Roughness'].default_value=.45; m=s.n("ShaderNodeMixShader"); m.inputs[0].default_value=.30; s.l(b.outputs[0],m.inputs[1]); s.l(t.outputs[0],m.inputs[2]); return s.finish(m.outputs[0])
+    b.inputs['Roughness'].default_value=.9 if doff else .45; b.inputs['Specular IOR Level'].default_value=.06 if doff else .5
+    if nyala: b.inputs['Emission Strength'].default_value=nyala; (s.l(c,b.inputs['Emission Color']) if tex else setattr(b.inputs['Emission Color'],'default_value',(*col,1)))
+    m=s.n("ShaderNodeMixShader"); m.inputs[0].default_value=.12 if doff else .30; s.l(b.outputs[0],m.inputs[1]); s.l(t.outputs[0],m.inputs[2]); return s.finish(m.outputs[0])
 def daun_mat():
     s=M('leaf'); a=s.n("ShaderNodeVertexColor",layer_name="Col").outputs[0]; oi=s.n("ShaderNodeObjectInfo"); hs=s.n("ShaderNodeHueSaturation"); s.l(a,hs.inputs['Color']); s.l(s.math('ADD',s.math('MULTIPLY',oi.outputs['Random'],.055),.468),hs.inputs['Hue']); s.l(s.math('ADD',s.math('MULTIPLY',s.math('FRACT',s.math('MULTIPLY',oi.outputs['Random'],7.3)),.6),.75),hs.inputs['Value']); hs.inputs['Saturation'].default_value=.88; a=hs.outputs[0]; b=s.n("ShaderNodeBsdfPrincipled"); s.l(a,b.inputs['Base Color']); b.inputs['Roughness'].default_value=.42; t=s.n("ShaderNodeBsdfTranslucent"); s.l(s.mixc(1,a,(1.5,1.5,.55),'MULTIPLY'),t.inputs[0]); m=s.n("ShaderNodeMixShader"); m.inputs[0].default_value=.38; s.l(b.outputs[0],m.inputs[1]); s.l(t.outputs[0],m.inputs[2]); return s.finish(m.outputs[0])
 MT.update(alum=mat('alum',(.72,.73,.75),.28,metal=.8), kayutua=mat('kayutua',(.075,.045,.03),.5), pintuc=mat('pintuc',(.13,.065,.04),.35,coat=.4), marun=mat('marun',(.26,.03,.035),.45), sengp=mat('sengp',(.80,.82,.83),.3,metal=.2), cat=halus_mat('cat',(.86,.87,.88),(.83,.84,.86),.5,.42,.10,120), beton=beton_mat(), aspal2=aspal2(), lis=mat('lis',(.62,.022,.04),.3,coat=.6), abu=halus_mat('abu',(.20,.21,.225),(.17,.18,.195),.5,.4),
  putihcat=mat('putihcat',(.85,.85,.83),.55), kuningcat=mat('kuningcat',(.90,.42,.02),.55), besi=mat('besi',(.022,.024,.028),.32,metal=.3,spec=.7), biru=mat('biru',(.10,.27,.50),.38), krem=halus_mat('krem',(.86,.76,.55),(.80,.70,.50),.5,.6), oranye=halus_mat('oranye',(.80,.36,.14),(.74,.32,.12),.5,.6), pasir=halus_mat('pasir',(.50,.42,.31),(.42,.35,.25),.7,.9,.3,30),
- tendam=kain('tendam',(.66,.018,.032)), tendap=kain('tendap',(.88,.88,.88)), tendat=kain('tendat',None,'pnj_tenda'), jaring=kain('jaring',(.03,.30,.20)), umbul=kain('umbul',None,'pnj_umbul'),
+ tendam=kain('tendam',(.70,.006,.016),None,True,.10), tendap=kain('tendap',(.90,.90,.90),None,True), tendat=kain('tendat',None,'pnj_tenda',True,.14), jaring=kain('jaring',(.03,.30,.20)), umbul=kain('umbul',None,'pnj_umbul',True,.10),
  papan=mat('papan',(1,1,1),.75,tex='pnj_papan',etex='pnj_papan',ealways=.10,spec=.15), kotak=mat('kotak',(1,1,1),.22,tex='pnj_kotak',etex='pnj_kotak',ealways=.15,coat=.6), nama=mat('nama',(1,1,1),.25,tex='pnj_nama',coat=.5), sp1=mat('sp1',(1,1,1),.5,tex='pnj_sp1'), sp2=mat('sp2',(1,1,1),.5,tex='pnj_sp2'), sp3=mat('sp3',(1,1,1),.5,tex='pnj_sp3'), van=mat('van',(1,1,1),.25,tex='pnj_van',coat=1),
  seng=mat('seng',(.42,.60,.66),.35,metal=.4), kaca2=mat('kaca2',(.035,.05,.065),.03,spec=1), lantaid=mat('lantaid',(.62,.60,.56),.06,spec=.8), dindingd=mat('dindingd',(.82,.80,.76),.6), lampud=mat('lampud',(1,1,1),.5,ealways=4.5,ecol=(1,.94,.84)))
 _lm=daun_mat(); MT['leaf']=_lm
@@ -140,13 +142,13 @@ LATER_DALAM=True
 K=Batch(); tx0,tx1,ty0,ty1=-6.7,2.9,8.0,13.1; ZE,ZR=H0+2.55,H0+3.95; nk=28; ns=3
 def lengkungtenda(u,v):   # u 0..1 menyeberang (y), v sepanjang x; melengkung + sedikit kendur di antara rangka
     y=ty0+(ty1-ty0)*u; z=ZE+(ZR-ZE)*math.sin(math.pi*u)**.75; seg=(v*ns)%1; z-=.10*math.sin(math.pi*seg)*math.sin(math.pi*u); return (tx0+(tx1-tx0)*v,y,z)
-nv=36; V=[lengkungtenda(i/nk,j/nv) for j in range(nv+1) for i in range(nk+1)]
-K.add('tendam',V,[(j*(nk+1)+i,j*(nk+1)+i+1,(j+1)*(nk+1)+i+1,(j+1)*(nk+1)+i) for j in range(nv) for i in range(nk)])
+nv=39; V=[lengkungtenda(i/nk,j/nv) for j in range(nv+1) for i in range(nk+1)]
+for w_ in (0,1): K.add(('tendam','tendap')[w_],V,[(j*(nk+1)+i,j*(nk+1)+i+1,(j+1)*(nk+1)+i+1,(j+1)*(nk+1)+i) for j in range(nv) if (j//3)%2==w_ for i in range(nk)])      # belang merah-putih
 for x in (tx0,tx1):                                                        # ujung tenda: merah + pita putih
     P=[lengkungtenda(i/nk,0 if x==tx0 else 1) for i in range(nk+1)]
     for i in range(nk): a,b_=P[i],P[i+1]; f=lambda p,k:(x,ty0+.25+(p[1]-ty0)*(1-.5/(ty1-ty0)),ZE+(p[2]-ZE)*k); K.quad('tendap',f(a,.78),f(b_,.78),b_,a); K.quad('tendam',(x,a[1],ZE),(x,b_[1],ZE),f(b_,.78),f(a,.78))
 for y in (ty0,ty1): K.quad('tendat',(tx0,y-.01*(1 if y==ty0 else -1),ZE-.55),(tx1,y-.01,ZE-.55),(tx1,y-.01,ZE),(tx0,y-.01,ZE),[(0,0),(2,0),(2,1),(0,1)])
-for x in (tx0,tx1): K.quad('tendap',(x,ty0,ZE-.55),(x,ty1,ZE-.55),(x,ty1,ZE),(x,ty0,ZE))
+for x,a_,b_ in ((tx0,ty1,ty0),(tx1,ty0,ty1)): K.quad('tendat',(x,a_,ZE-.55),(x,b_,ZE-.55),(x,b_,ZE),(x,a_,ZE),[(0,0),(1.06,0),(1.06,1),(0,1)])
 for x in np.linspace(tx0,tx1,ns+1):
     for y in (ty0+.05,ty1-.05): K.box('putihcat',x-.035,x+.035,y-.035,y+.035,H0,ZE); K.box('abu',x-.11,x+.11,y-.11,y+.11,H0,H0+.03)
     P=[lengkungtenda(i/nk,(x-tx0)/(tx1-tx0)) for i in range(nk+1)]

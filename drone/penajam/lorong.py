@@ -1,4 +1,4 @@
-# lorong tengah: pelat lantai cor, plint, pipa, jendela, pintu, AC, panel listrik, lampu yang berbeda-beda
+# lorong tengah: dinding polos TANPA pintu & jendela (permintaan pengguna), pelat lantai cor, plint, pipa, AC, panel listrik, lampu yang berbeda-beda
 Q=Batch(); MT.update(rambu=mat('rambu',(1,1,1),.3,tex='pnj_rambu',etex='pnj_rambu',ealways=.08,coat=.3), kuning=mat('kuning',(.86,.58,.02),.5), pvc=mat('pvc',(.74,.75,.76),.35), apar=mat('apar',(.62,.015,.02),.22,coat=.7), cermin=mat('cermin',(.92,.93,.94),.02,metal=1))
 z0=H0; YL=[YF+.02,YF+5,YF+10,YB-.4]
 for y in np.arange(YF+.6,YB,2.4): Q.box('abu',LA,LB,y-.006,y+.006,z0+.001,z0+.0045)
@@ -8,22 +8,6 @@ for x,sg in ((LA,1),(LB,-1)):       # dado abu muda, plint, pilaster di bawah ti
     Q.box('dado',*f(-.01,.014),YF+.05,YB-.06,z0+.12,z0+1.05); Q.box('abu',*f(-.01,.024),YF+.05,YB-.06,z0,z0+.12); Q.box('pvc',*f(-.01,.020),YF+.05,YB-.06,z0+1.05,z0+1.085)
     for y in YL[1:3]: Q.box('cat',*f(-.01,.10),y-.02,y+.42,z0,F1-.38); Q.box('abu',*f(-.01,.112),y-.032,y+.432,z0,z0+.12)
 MT['dado']=halus_mat('dado',(.60,.62,.64),(.56,.58,.60),1.5,.38,.05,140)
-def jendela(x,sg,y,w,h,z):          # kusen, daun kaca, ambang, teralis
-    X=lambda a,b_:(min(x+sg*a,x+sg*b_),max(x+sg*a,x+sg*b_)); Q.box('kaca2',*X(-.01,.018),y,y+w,z,z+h)
-    for a,b_ in ((y-.06,y+.02),(y+w-.02,y+w+.06),(y+w/2-.025,y+w/2+.025)): Q.box('kayutua',*X(-.01,.05),a,b_,z-.06,z+h+.06)
-    for a in (z-.06,z+h-.01): Q.box('kayutua',*X(-.01,.05),y-.06,y+w+.06,a,a+.07)
-    Q.box('cat',*X(-.01,.12),y-.12,y+w+.12,z-.11,z-.06)
-    for k in range(1,int(w/.13)): cap(Q,'besi',(x+sg*.065,y+k*.13,z),(x+sg*.065,y+k*.13,z+h),.007,.007,6)
-jendela(LA,1,YF+6.7,1.5,1.15,z0+1.25); jendela(LA,1,YF+12.0,1.0,.8,z0+1.55); jendela(LB,-1,YF+2.0,1.2,1.05,z0+1.30)
-def pintu(x,sg,y,w,m,pan):
-    X=lambda a,b_:(min(x+sg*a,x+sg*b_),max(x+sg*a,x+sg*b_)); Q.box(m,*X(-.01,.035),y,y+w,z0+.02,z0+2.08)
-    for a,b_ in ((y-.09,y),(y+w,y+w+.09)): Q.box('kayutua',*X(-.01,.06),a,b_,z0,z0+2.17)
-    Q.box('kayutua',*X(-.01,.06),y-.09,y+w+.09,z0+2.08,z0+2.17)
-    if pan:
-        for a,b_ in ((.22,.85),(.98,1.92)): Q.box('pintuc',*X(.03,.050),y+.13,y+w-.13,z0+a,z0+b_)
-    else: Q.box('kaca2',*X(.03,.042),y+w*.55,y+w*.80,z0+1.15,z0+1.85); Q.box('besi',*X(.03,.042),y+.02,y+w-.02,z0+.06,z0+.28)
-    cap(Q,'logam',(x+sg*.035,y+.09,z0+1.02),(x+sg*.10,y+.09,z0+1.02),.013,.013,8); cap(Q,'logam',(x+sg*.10,y+.08,z0+1.02),(x+sg*.10,y+.21,z0+1.02),.012,.012,8)
-pintu(LB,-1,YF+7.1,.92,'kayutua',True); pintu(LB,-1,YF+11.6,.86,'pvc',False)
 def acl(y,z,s):                     # unit luar AC: kisi, kipas, pipa turun
     x=LB; a,b_=y,y+.80*s; Q.box('putihcat',x-.33,x-.05,a,b_,z,z+.56*s); cy_,cz_=a+.31*s,z+.28*s
     for r_ in (.05,.10,.15,.20,.235):
