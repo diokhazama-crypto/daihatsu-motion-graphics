@@ -188,7 +188,7 @@ for m_,x0,x1 in (('sp2',-10.6,-6.7),('sp1',-6.2,-1.3),('sp3',-.8,1.5)):
 K.box('cat',XL-.02,XL+.18,YP,YF+1,-.2,H0+1.9); K.box('abu',XL-.05,XL+.21,YP,YF+1,H0+1.9,H0+1.97)       # tembok samping kiri
 K.build('kelengkapan',True,('tendam','tendap','biru','abu','putihcat'))
 FL=Batch()
-for x,y,h in ((-11.9,5.75,6.6),(4.5,6.9,6.6)): cap(FL,'putihcat',(x,y,0),(x,y,h),.035,.02,7); bendera(x+.03,y,1.75,.92,4.5,'umbul',(0,0,1,1),-.35+.2*FIX.random(),.13,1.2+.3*FIX.random(),FIX.random(),8,12,.7)
+for x,y,h in ((-11.9,5.75,6.6),(14.5,5.75,6.6)): cap(FL,'putihcat',(x,y,0),(x,y,h),.035,.02,7); bendera(x+.03,y,1.75,.92,4.5,'umbul',(0,0,1,1),-.35+.2*FIX.random(),.13,1.2+.3*FIX.random(),FIX.random(),8,12,.7)
 FL.build('tiangumbul')
 # mobil Daihatsu Mobile Service: kabin Gran Max + bodi van bersudut bulat
 vx,vy,va=-9.7,8.75,math.pi; van=put_car(vx,vy,va,H0,'granmax',(.86,.87,.88)); B_=Batch(); w=.885
@@ -205,7 +205,7 @@ vb=B_.build('bodivan',True,('van','carputih')); vb.parent=van
 
 # ================= mobil & orang di halaman =================
 SRV=[]
-for k,(n,c) in enumerate((('sigra',(.86,.87,.88)),('rocky',(.62,.02,.03)),('ayla',(.86,.42,.02)))): put_car(-5.2+k*2.95,10.45,-math.pi/2,H0+(.32 if k==0 else 0),n,c); k==0 and SRV.append(CARLIST[-1])
+for k,(n,c) in enumerate((('sigra',(.86,.87,.88)),('rocky',(.45,.46,.48)),('ayla',(.86,.42,.02)))): put_car(-5.2+k*2.95,10.45,-math.pi/2,H0+(.32 if k==0 else 0),n,c); k==0 and SRV.append(CARLIST[-1])
 put_car(14.2,13.2,-math.pi/2-.05,H0,'rocky',(.86,.87,.88)); 
 exec(compile(open(D0+'/penajam/motor.py').read(),'motor','exec')); motor('nmax',6.5,14.75,H0,-1.42); motor('scoopy',11.1,14.75,H0,-1.72,'b')
 # 10 sales (5 pria, 5 wanita: 3 berjilbab, 2 tidak; 3 di antaranya di dalam showroom), 4 mekanik di tenda, 3 pengunjung
@@ -326,18 +326,18 @@ def laju(o,x,y,a,v,z=.02):
     for f,t_ in ((1,0.),(301,10.)): o.location=(x+d*v*(t_-2.),y,z); o.keyframe_insert('location',frame=f)
     for c_ in fcurves(o.animation_data.action):
         for k_ in c_.keyframe_points: k_.interpolation='LINEAR'
-for x,y,a,n,c in ((-88,1.35,0,'ayla',(.86,.42,.02)),(24,1.35,0,'sigra',(.50,.51,.53)),(47,-3.15,math.pi,'granmax',(.86,.87,.88)),(-40,-3.15,math.pi,'rocky',(.62,.02,.03)),(58,-3.15,math.pi,'sigra',(.86,.87,.88)),(-106,1.35,0,'rocky',(.86,.87,.88)),(96,-3.15,math.pi,'ayla',(.62,.02,.03))):
+for x,y,a,n,c in ((-104,1.35,0,'ayla',(.75,.62,.03)),(24,1.35,0,'ayla',(.86,.87,.88)),(20,-3.15,math.pi,'granmax',(.86,.87,.88)),(-40,-3.15,math.pi,'sigra',(.50,.51,.53)),(84,-3.15,math.pi,'sigra',(.86,.87,.88)),(-122,1.35,0,'rocky',(.86,.87,.88)),(130,-3.15,math.pi,'ayla',(.62,.02,.03))):
     o=put_car(x,y,a,.02,n,c)
     if GERAK:
         laju(o,x,y,a,8.5); spin(o,[(1,0),(301,85.)])
         for w_ in next(q for k,q,_c in CARLIST if k is o):
             for c_ in fcurves(w_.animation_data.action):
                 for k_ in c_.keyframe_points: k_.interpolation='LINEAR'
-for x,y,a,n,v,p_ in ((6.0,2.6,0,'vario','','naik1'),(15.5,-4.5,math.pi,'scoopy','b','naik2'),(-17,-4.4,math.pi,'nmax','','naik1'),(-52,2.5,0,'scoopy','','naik2'),(74,-4.4,math.pi,'stylo','','naik1')):
+for x,y,a,n,v,p_ in ((6.0,2.6,0,'vario','','naik1'),(15.5,-4.5,math.pi,'scoopy','b','naik2'),(-17,-4.4,math.pi,'nmax','','naik1'),(-112,2.5,0,'scoopy','','naik2'),(74,-4.4,math.pi,'stylo','','naik1')):
     for o in naik(n,v,p_,x,y,.02,a):
         if GERAK: laju(o,o.location.x,o.location.y,a,9.5,o.location.z)
 
-MSK=Masuk('sigra',(.50,.51,.53),float(os.environ.get('TMASUK','-1.5')))
+MSK=Masuk('rocky',(.62,.02,.03),float(os.environ.get('TMASUK','-1.5')))
 
 # ================= cahaya, langit, kamera =================
 SUN=Vector((-.62,-.62,.60)).normalized(); i0=_src.index('w = bpy.data.worlds.new("w")'); exec(compile(_src[i0:_src.index('NL=[]   # lampu')],'langit','exec'))

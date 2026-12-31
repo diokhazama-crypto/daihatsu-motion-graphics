@@ -25,8 +25,10 @@ huruf('TAMU',8.4,7.35,zh+.006,.44,'kuning')
 rz=lambda y:.05+(zh-.05)*(y-3.85)/(YP-3.85)
 def panah(x,y0,l,d=1):
     P=[(-.07,0),(.07,0),(.07,.62),(.24,.62),(0,1.),(-.24,.62),(-.07,.62)]; V=[(x+p[0],(y0+p[1]*l) if d>0 else (y0+l-p[1]*l),0) for p in P]; V=[(a,b_,rz(b_)+.008) for a,b_,_ in V]; DP.add('kuning',V,[(0,1,2,6),(3,4,5)] if d>0 else [(6,2,1,0),(5,4,3)])
-panah(6.4,4.15,1.6); panah(11.2,4.15,1.6,-1)
-ang_=math.atan2(zh-.05,YP-3.85); huruf('MASUK',6.4,6.02,rz(6.02)+.009,.34,'kuning',0,ang_); huruf('KELUAR',11.2,6.02,rz(6.02)+.009,.34,'kuning',0,ang_)
+panah(6.4,4.0,1.3); panah(11.2,4.0,1.3,-1)
+ang_=math.atan2(zh-.05,YP-3.85); 
+for tk,xk,mk in (('MASUK',6.4,'hijaur'),('KELUAR',11.2,'daur3')):               # tulisan putih besar di atas kotak cat
+    y0,y1=5.42,6.20; DP.quad(mk,(xk-1.02,y0,rz(y0)+.006),(xk+1.02,y0,rz(y0)+.006),(xk+1.02,y1,rz(y1)+.006),(xk-1.02,y1,rz(y1)+.006)); o_=huruf(tk,xk,5.81,rz(5.81)+.011,.44,'putihcat',0,ang_); o_.scale=(1.0,1.45,1)
 for i in range(26): x=4.05+i*.36; DP.add('kuning' if i%2 else 'karet',[(x,YP+.02,zh),(x+.36,YP+.02,zh),(x+.36,YP+.32,zh),(x,YP+.32,zh),(x+.0,YP+.10,zh+.045),(x+.36,YP+.10,zh+.045),(x+.36,YP+.24,zh+.045),(x,YP+.24,zh+.045)],[(0,1,5,4),(4,5,6,7),(7,6,2,3),(1,2,6,5),(3,0,4,7)])     # polisi tidur karet
 for x in (4.02,13.38):                                                      # tepi landaian bercat
     for i in range(6): y=3.86+i*.407; DP.box('kuning' if i%2 else 'hitamk2',x-.07,x+.07,y,y+.407,-.05,rz(y+.2)+.075)

@@ -105,7 +105,7 @@ def halusin(P,F,U,TC,H=None,amp=.18):  # kain dihaluskan (subdivisi) lalu lipata
 def helai(P,F,U,TC,tex,gaya,sd,C):    # helai rambut satu per satu di atas rambut dasar: arah sisir, tepi dahi lembut, siluet tidak licin
     r=np.random.default_rng(sd); im=bpy.data.images.load(tex,check_existing=True); w,h=im.size; al=np.empty(w*h*4,'f'); im.pixels.foreach_get(al); al=al.reshape(h,w,4)[...,3]
     T=np.concatenate([F[:,[0,1,2]],F[:,[0,2,3]]]); TU=np.concatenate([U[:,[0,1,2]],U[:,[0,2,3]]]); a,b,c=P[T[:,0]],P[T[:,1]],P[T[:,2]]; n=np.cross(b-a,c-a); ar=np.linalg.norm(n,axis=1); ok=ar>1e-7; T,TU,n,ar=T[ok],TU[ok],n[ok],ar[ok]
-    n_=dict(cowok=6500,ikat=7000,urai=6000)[gaya]; k=r.choice(len(T),n_*2,p=ar/ar.sum()); q=r.random((n_*2,2)); s_=q.sum(1)>1; q[s_]=1-q[s_]; B=np.stack([1-q.sum(1),q[:,0],q[:,1]],1); p=(P[T[k]]*B[...,None]).sum(1); uv=(TC[TU[k]]*B[...,None]).sum(1); A_=al[np.clip((uv[:,1]*h).astype(int),0,h-1),np.clip((uv[:,0]*w).astype(int),0,w-1)]
+    n_=dict(cowok=6500,ikat=9000,urai=15000)[gaya]; k=r.choice(len(T),n_*2,p=ar/ar.sum()); q=r.random((n_*2,2)); s_=q.sum(1)>1; q[s_]=1-q[s_]; B=np.stack([1-q.sum(1),q[:,0],q[:,1]],1); p=(P[T[k]]*B[...,None]).sum(1); uv=(TC[TU[k]]*B[...,None]).sum(1); A_=al[np.clip((uv[:,1]*h).astype(int),0,h-1),np.clip((uv[:,0]*w).astype(int),0,w-1)]
     lo,hi=C.min(0),C.max(0); ct=(lo+hi)/2; nn=n[k]/ar[k][:,None]; nn*=np.sign(((p-ct)*nn).sum(1))[:,None]+1e-9
     j=A_>(.12 if gaya=='cowok' else .45)
     if gaya=='urai': j&=p[:,1]>lo[1]-1.2
@@ -126,21 +126,33 @@ def helai(P,F,U,TC,tex,gaya,sd,C):    # helai rambut satu per satu di atas rambu
                 if h_[0] is not None: g_=np.array(h_[0])+nn[z_]*(.012+lf[z_]*l[z_]*i/ns)-mid; V[2*i][z_]+=g_; V[2*i+1][z_]+=g_
     V=np.concatenate(V); I=np.arange(m); FF=np.concatenate([np.stack([I+2*i*m,I+(2*i+1)*m,I+(2*i+3)*m,I+(2*i+2)*m],1) for i in range(ns-1)]); cu=r.random(m); TT=np.concatenate([np.stack([cu,np.full(m,.06+.88*i/(ns-1))],1) for i in range(ns) for _ in (0,1)]); return V,FF,FF,TT
 def tex_helai():
-    f=TX+'/helai.png'; im=bpy.data.images.new('helai',64,64); r=np.random.default_rng(3); a=np.ones((64,64,4),'f'); k=np.exp(r.normal(0,.35,64))[None,:,None]; v=np.linspace(.75,1.35,64)[:,None,None]; a[...,:3]=np.clip(np.array((.105,.080,.066))*k*v,0,.5); im.pixels.foreach_set(a.ravel()); im.filepath_raw=f; im.file_format='PNG'; im.save(); return f
+    f=TX+'/helai.png'; im=bpy.data.images.new('helai',64,64); r=np.random.default_rng(3); a=np.ones((64,64,4),'f'); k=np.exp(r.normal(0,.35,64))[None,:,None]; v=np.linspace(.75,1.35,64)[:,None,None]; a[...,:3]=np.clip(np.array((.058,.043,.035))*k*v,0,.5); im.pixels.foreach_set(a.ravel()); im.filepath_raw=f; im.file_format='PNG'; im.save(); return f
+def tali_putih():                     # tali ID card putih
+    f=TX+'/tali_putih.png'
+    if not os.path.exists(f): i_=bpy.data.images.new('tali_putih',8,8); i_.pixels.foreach_set(np.tile(np.array((.93,.93,.92,1),'f'),64)); i_.filepath_raw=f; i_.file_format='PNG'; i_.save()
+    return f
 def mat(name,tex,kind):
     k=(tex,kind)
     if k in MC: return MC[k]
     m=bpy.data.materials.new(name); m.use_nodes=True; t=m.node_tree; b=next(n for n in t.nodes if n.type=='BSDF_PRINCIPLED'); im=t.nodes.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(tex); 
     LB=1536 if kind=='kain' else 1024
     if max(im.image.size)>LB: q=LB/max(im.image.size); im.image.scale(int(im.image.size[0]*q),int(im.image.size[1]*q))
-    im.image.pack(); t.links.new(im.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=dict(kulit=.46,kain=.88,rambut=.45,helai=.36,mata=.08,sepatu=.45,helm=.18,visor=.03)[kind]
-    if kind=='rambut': g_=t.nodes.new('ShaderNodeMixRGB'); g_.blend_type='MULTIPLY'; g_.inputs[0].default_value=1; g_.inputs[2].default_value=(.32,.27,.24,1); t.links.new(im.outputs[0],g_.inputs[1]); t.links.new(g_.outputs[0],b.inputs['Base Color'])
+    im.image.pack(); t.links.new(im.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=dict(kulit=.46,kain=.88,rambut=.72,helai=.50,mata=.08,sepatu=.45,helm=.18,visor=.03)[kind]
+    if kind=='rambut': g_=t.nodes.new('ShaderNodeMixRGB'); g_.blend_type='MULTIPLY'; g_.inputs[0].default_value=1; g_.inputs[2].default_value=(.32,.27,.24,1); t.links.new(im.outputs[0],g_.inputs[1]); e_=t.nodes.new('ShaderNodeMixRGB'); e_.inputs[0].default_value=.8; e_.inputs[2].default_value=(.020,.015,.012,1); t.links.new(g_.outputs[0],e_.inputs[1]); t.links.new(e_.outputs[0],b.inputs['Base Color'])
+    if kind in('rambut','helai'): b.inputs['Specular IOR Level'].default_value=.12 if kind=='rambut' else .28
     if kind in('rambut','mata'): t.links.new(im.outputs[1],b.inputs['Alpha'])
     if kind=='kulit': b.inputs['Subsurface Weight'].default_value=.18; b.inputs['Subsurface Radius'].default_value=(.012,.005,.002); b.inputs['Subsurface Scale'].default_value=1; b.inputs['Specular IOR Level'].default_value=.4
     if kind=='kain': b.inputs['Specular IOR Level'].default_value=.2; b.inputs['Sheen Weight'].default_value=.15
     if kind=='visor': b.inputs['Alpha'].default_value=.22
     tg={'s1':'01','s2':'01','mek':'01','s3':'03','s4':'03','s5':'03','s6':'03'}.get(os.path.basename(tex)[:-4])
     if kind=='kain' and tg: hi=t.nodes.new('ShaderNodeTexImage'); hi.image=bpy.data.images.load(f'{TX}/tinggi{tg}.png',check_existing=True); hi.image.colorspace_settings.name='Non-Color'; hi.image.pack(); bp=t.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=1.0; bp.inputs['Distance'].default_value=.012; t.links.new(hi.outputs[0],bp.inputs['Height']); t.links.new(bp.outputs[0],b.inputs['Normal']); b.inputs['Roughness'].default_value=.80
+    if kind=='kain' and tg:           # anyaman kain halus, terlihat saat dekat
+        g=bpy.data.images.get('anyam')
+        if not g:
+            g=bpy.data.images.new('anyam',64,64); Y_,X_=np.mgrid[0:64,0:64]/64.; a1=np.abs(np.sin(X_*8*np.pi)); a2=np.abs(np.sin(Y_*8*np.pi)); ck=((X_*8).astype(int)+(Y_*8).astype(int))%2; h_=np.where(ck==0,a1**.6*(.55+.45*a2),a2**.6*(.55+.45*a1)); q_=np.ones((64,64,4),'f'); q_[...,:3]=h_[...,None]; g.colorspace_settings.name='Non-Color'; g.pixels.foreach_set(q_.ravel()); g.filepath_raw=TX+'/anyam.png'; g.file_format='PNG'; g.save(); g.pack()
+        uv=t.nodes.new('ShaderNodeTexCoord'); mp=t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(70,70,70); an=t.nodes.new('ShaderNodeTexImage'); an.image=g; t.links.new(uv.outputs['UV'],mp.inputs[0]); t.links.new(mp.outputs[0],an.inputs[0])
+        b2=t.nodes.new('ShaderNodeBump'); b2.inputs['Strength'].default_value=.55; b2.inputs['Distance'].default_value=.0012; t.links.new(an.outputs[0],b2.inputs['Height']); t.links.new(bp.outputs[0],b2.inputs['Normal']); t.links.new(b2.outputs[0],b.inputs['Normal'])
+        mr=t.nodes.new('ShaderNodeMapRange'); mr.inputs[3].default_value=.80; mr.inputs[4].default_value=1.10; t.links.new(an.outputs[0],mr.inputs[0]); mk=t.nodes.new('ShaderNodeMixRGB'); mk.blend_type='MULTIPLY'; mk.inputs[0].default_value=1; t.links.new(im.outputs[0],mk.inputs[1]); t.links.new(mr.outputs[0],mk.inputs[2]); t.links.new(mk.outputs[0],b.inputs['Base Color'])
     MC[k]=m; return m
 def bungkus_hijab(C,masuk=False):                 # hijab: selubung dari kepala turun ke bahu & dada, lubang wajah, lipatan halus
     from mathutils.kdtree import KDTree
@@ -227,6 +239,9 @@ def orang(nama,jk,usia,berat,bentuk,kulit_t,baju,sepatu,rambut,gaya,alis='eyebro
         if len(P)!=len(P0_):
             from mathutils.kdtree import KDTree
             kd_=KDTree(len(P0_)); [kd_.insert(v,i) for i,v in enumerate(P0_)]; kd_.balance(); W=np.array([sum(W0_[k]/(d+.02) for _,k,d in kd_.find_n(v,3)) for v in P])
+        if kd=='rambut' and 'long' in rambut and '/hair/' in f:      # rambut panjang: ikal lembut & bergumpal, makin ke ujung makin kentara
+            P=P.copy(); yh=P[:,1].max(); q_=np.clip((yh-1.3-P[:,1])/3.,0,1)**1.2; an_=np.arctan2(P[:,0],P[:,2]-P[:,2].mean()); fa=P[:,1]*2.6+np.sin(an_*5)*1.4; rn=np.stack([np.sin(an_),np.zeros(len(P)),np.cos(an_)],1); tn=np.stack([np.cos(an_),np.zeros(len(P)),-np.sin(an_)],1)
+            P+=rn*(q_*(.10*np.sin(fa)+.07*np.sin(an_*11+P[:,1]*.7)))[:,None]+tn*(q_*.13*np.cos(fa))[:,None]; P[:,1]+=q_*.35*(np.sin(an_*7)*.5+np.sin(an_*13+1)*.5)
         PR.append((P,F,U,TC,mat(nama+kd,tx,kd),W))
         if kd=='rambut' and '/hair/' in f and not hijab and not naik: RB=(P,F,U,TC,tx)
     if hijab:
@@ -244,7 +259,7 @@ def orang(nama,jk,usia,berat,bentuk,kulit_t,baju,sepatu,rambut,gaya,alis='eyebro
             FL.extend([(o+2*i,o+2*i+1,o+2*i+3,o+2*i+2) for i in range(len(Q_)-1)])
         for k in (-1,1): pita([(k*(.62-.60*t),5.35-2.75*t) for t in np.linspace(0 if not hijab else .12 if hijab!='hijab2.png' else .45,1,14)],.045)
         n0=len(FL); L=np.array(L); L=list(L); a,b=titik(0,2.3,.17)
-        ok_=len(L); L+= [a+np.array(q) for q in ((-.27,-.36,0),(.27,-.36,0),(.27,.36,0),(-.27,.36,0))]; WL+=[b]*4; WL=np.array(WL); Lp=pose(np.array(L),WL/WL.sum(1)[:,None],A); PR.append((Lp,np.array(FL),np.zeros((len(FL),4),int),np.array([(.5,.5)]),mat(nama+'tali',TX+'/tali.png','kain'))); PR.append((Lp,np.array([(ok_,ok_+1,ok_+2,ok_+3)]),np.array([(0,1,2,3)]),np.array([(0,0),(1,0),(1,1),(0,1)]),mat(nama+'kartu',TX+'/kartu.png','sepatu')))
+        ok_=len(L); L+= [a+np.array(q) for q in ((-.27,-.36,0),(.27,-.36,0),(.27,.36,0),(-.27,.36,0))]; WL+=[b]*4; WL=np.array(WL); Lp=pose(np.array(L),WL/WL.sum(1)[:,None],A); PR.append((Lp,np.array(FL),np.zeros((len(FL),4),int),np.array([(.5,.5)]),mat(nama+'tali',tali_putih(),'kain'))); PR.append((Lp,np.array([(ok_,ok_+1,ok_+2,ok_+3)]),np.array([(0,1,2,3)]),np.array([(0,0),(1,0),(1,1),(0,1)]),mat(nama+'kartu',TX+'/kartu.png','sepatu')))
     PR=[q if len(q)>5 else (*q,'spine03') for q in PR]
     if bekal:                         # papan jalan / brosur di antara kedua tangan
         w1,w2=[pose(C,WM,A)[SK['joints'][SK['bones']['finger3-1.'+q]['head']]].mean(0) for q in 'LR']; c=(w1+w2)/2 if bekal=='papan' else w2+np.array([.1,.1,.25]); u=np.array([1.,0,0]) if bekal!='papan' else (w1-w2)/np.linalg.norm(w1-w2); v=np.array([0,.72,.62]); v/=np.linalg.norm(v); h_,l_=(1.5,1.1) if bekal=='papan' else (1.45,1.02); nn=np.cross(u,v); B4=np.array([c+a*u*l_+b*v*h_+k*nn*.03 for k in(-1,1) for a,b in((-1,-1),(1,-1),(1,1),(-1,1))]); B4[:]=B4+v*.7

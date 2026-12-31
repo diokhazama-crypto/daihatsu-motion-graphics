@@ -37,7 +37,8 @@ def tinggi(n):                        # tinggi kain 0..1 menurut posisi badan: l
     H+=badan*alur(y*2.9+ax*1.25+w1*1.5)*np.exp(-((y-2.45)/.75)**2)*(.35+.65*sm(.5,1.5,ax))*.70                                # pinggang
     H+=badan*alur(th*3.2+w1*1.1)*(1-sm(1.2,2.7,y))*.75                                                                      # ujung baju jatuh bergelombang
     H+=kaki*(alur(y*3.2+w1*1.4+x*1.1)*(.16+.8*np.exp(-((y+3.4)/.8)**2)+.8*np.exp(-((y+7.1)/.8)**2))*.7+alur(y*2.1-ax*3.0+w1)*np.exp(-((y-.1)/.8)**2)*.6)
-    H=cv2.GaussianBlur((H+.05*w3*(badan+lengan)).astype(np.float32),(0,0),2.2); H=np.clip(H,0,1.3)/1.3; M=np.ones_like(H); dp=(z>.25)&(badan>.5); X=(P[...,0],P[...,1])
+    H*=np.where(kaki>.5,.10,0)          # kemeja rapi disetrika: tanpa lipatan (permintaan pengguna), celana nyaris polos
+    H=cv2.GaussianBlur(H.astype(np.float32),(0,0),2.2); H=np.clip(H,0,1.3)/1.3; M=np.ones_like(H); dp=(z>.25)&(badan>.5); X=(P[...,0],P[...,1])
     garis=lambda d,l:np.exp(-(d/l)**2)
     if True:
         lj=dp&(ax<.17)&(y<5.45); H=np.where(lj,H*.75+.12,H); jt=garis(ax-.17,.016)*(dp&(y<5.45)); M*=1-.42*jt; H-=.16*jt                                    # lajur kancing
@@ -49,7 +50,7 @@ def tinggi(n):                        # tinggi kain 0..1 menurut posisi badan: l
     H=np.clip(H,0,1); halus_=cv2.GaussianBlur(H,(0,0),14); M*=np.clip(1+(H-halus_)*.95,.62,1.22); np.save(f'{TX}/tinggi{n[-2:]}.npy',cv2.resize(H,(768,768),interpolation=cv2.INTER_AREA)); cv2.imwrite(f'{TX}/tinggi{n[-2:]}.png',(H*255).astype('uint8')); return M.astype(np.float32)
 TG={}
 def kemeja(n,keluar,navy,celana,batas,pola=True,seed=1,lengan=99):
-    P=peta(n); h,ao=lipat(n); x,y,z=np.moveaxis(np.nan_to_num(P,nan=-99),2,0); f=(h if n.endswith('01') else 1+(cv2.GaussianBlur(h,(0,0),9)-1)*.35)*ao; baju=batas(x,y,z,n); K=np.where(baju[...,None],np.array(navy,float),np.array(celana,float)); g=h*ao; K=K*np.where(baju,f,(1+(h-1)*(.38 if n.endswith('01') else .28))*ao)[...,None]
+    P=peta(n); h,ao=lipat(n); x,y,z=np.moveaxis(np.nan_to_num(P,nan=-99),2,0); h=1+(cv2.GaussianBlur(h,(0,0),9)-1)*.12; f=h*ao; baju=batas(x,y,z,n); K=np.where(baju[...,None],np.array(navy,float),np.array(celana,float)); g=h*ao; K=K*np.where(baju,f,h*ao)[...,None]
     TG[n]=TG[n] if n in TG else tinggi(n)
     if pola:                          # motif di sisi kanan pemakai, meruncing ke atas
         s=np.arctan2(-x,z+.1); hb=1.15; t=np.clip(1-abs(s-1.25)/1.15,0,1); hh=.35+2.3*t**1.3; m=baju&(y<hb+hh)&(abs(s-1.25)<1.15)&(abs(x)<3)&(y<3.8); im=motif(seed); u=((s-.1)/2.3*860).clip(0,899).astype(int); v=((1-(y-.9)/3.0)*590).clip(0,599).astype(int); K=np.where(m[...,None],im[v,u]*f[...,None],K)
