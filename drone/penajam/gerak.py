@@ -1,7 +1,7 @@
 # gerak orang (rangka 16 tulang) & mobil masuk dari jalan ke halaman showroom
 PENUH=os.environ.get('JALUR')=='penuh'; SAMBUT=(4.0,15.0) if PENUH else (2.0,9.5); ORANGG=[]; UT_=('root','spine03','neck01','head')+tuple(f'{a}.{b}' for b in 'LR' for a in ('upperarm01','lowerarm01','wrist','upperleg01','lowerleg01','foot'))
 IND={'spine03':'root','neck01':'spine03','head':'neck01',**{f'upperarm01.{b}':'spine03' for b in 'LR'},**{f'lowerarm01.{b}':f'upperarm01.{b}' for b in 'LR'},**{f'wrist.{b}':f'lowerarm01.{b}' for b in 'LR'},**{f'upperleg01.{b}':'root' for b in 'LR'},**{f'lowerleg01.{b}':f'upperleg01.{b}' for b in 'LR'},**{f'foot.{b}':f'lowerleg01.{b}' for b in 'LR'}}
-MIM=np.load(D0+'/penajam/mimik.npz') if os.path.exists(D0+'/penajam/mimik.npz') else None
+MIM={k:v for f_ in ('mimik','mimik2') if os.path.exists(D0+f'/penajam/{f_}.npz') for k,v in np.load(D0+f'/penajam/{f_}.npz').items()} or None
 def hidup(n,x,y,z,a,jenis='diam',jalur=None):     # jalur: [(t,x,y)] untuk yang berjalan
     if os.environ.get('ORANG')=='0': return
     sd=json.loads(ORG[n]['sendi']); ar=bpy.data.armatures.new('r_'+n); rg=bpy.data.objects.new('r_'+n,ar); COL.objects.link(rg); bpy.context.view_layer.objects.active=rg; bpy.ops.object.mode_set(mode='EDIT')
@@ -13,6 +13,7 @@ def hidup(n,x,y,z,a,jenis='diam',jalur=None):     # jalur: [(t,x,y)] untuk yang 
         me=o.data; B_0=np.empty(len(me.vertices)*3,'f'); me.vertices.foreach_get('co',B_0); o.shape_key_add(name='Basis')
         for k in ('kedip','lirik','mulut'): c_=B_0.reshape(-1,3).copy(); c_[MIM[f'{n}.{k}.i']]+=MIM[f'{n}.{k}.d']; q_=o.shape_key_add(name=k); q_.data.foreach_set('co',c_.ravel()); q_.value=0
     for pb in rg.pose.bones: pb.rotation_mode='QUATERNION'
+    if jenis in('layani','ngopi','makan'): rg.location[2]=z+(.60 if jenis=='layani' else .56)-sd['upperleg01.L'][2]      # duduk: pinggul setinggi dudukan kursi
     ORANGG.append((rg,jenis,sum(map(ord,n))*.37,(x,y,z,a),jalur)); return rg
 def _rot(rg,b,x=0,y=0,z=0):      # putaran menurut sumbu badan: x+ condong/ayun, z+ menoleh ke kiri
     pb=rg.pose.bones[b]; M=pb.bone.matrix_local.to_quaternion(); q=Matrix.Rotation(z,3,'Z')@Matrix.Rotation(y,3,'Y')@Matrix.Rotation(x,3,'X'); pb.rotation_quaternion=M.inverted()@q.to_quaternion()@M
@@ -28,7 +29,7 @@ def orang_bergerak(t):
         kb=bpy.data.objects[rg['mesh']].data.shape_keys
         if kb:                       # berkedip, melirik, mulut bicara
             kb=kb.key_blocks; pr=3.0+(f*7.3)%1.9; q=(t+f*2.9)%pr; kb['kedip'].value=max(0,1-abs(q-.10)/.10) if q<.20 else 0; kb['lirik'].slider_min=-1; kb['lirik'].value=max(-1,min(1,1.6*s(t*.7+f*3.1)))*.8
-            kb['mulut'].value=max(0,s(t*11+f)*.5+s(t*7.3+f*2)*.5)*(.35+.65*(s(t*1.3+f)>-.35))*.8 if j in('bicara','sambut','serah') and s(t*.45+f)>-.6 else 0
+            kb['mulut'].value=max(0,s(t*11+f)*.5+s(t*7.3+f*2)*.5)*(.35+.65*(s(t*1.3+f)>-.35))*.8 if j in('bicara','sambut','serah','layani','ngopi','meracik') and s(t*.45+f)>-.6 else 0
         n1=s(t*.9+f)*.6+s(t*.53+f*2.1)*.4; n2=s(t*.71+f*1.7)*.5+s(t*1.23+f)*.5; na=s(t*1.65+f)     # menoleh, mengangguk, napas
         jalan=0
         if jl:
@@ -46,6 +47,19 @@ def orang_bergerak(t):
             if j=='tepuk':
                 c_=Vector((x,y,z+1.12))+Matrix.Rotation(a,3,'Z')@Vector((0,-.34,.02*s(t*1.3+f))); g=.055+.075*abs(s(t*9.5+f)); sp=Matrix.Rotation(a,3,'Z')@Vector((g,0,0)); [_capai(rg,sd,b_,c_+sp*k_) for b_,k_ in (('L',1),('R',-1))]
             else: k_=-1 if j=='serah' else 1; [_capai(rg,sd,b_,K_+Vector((k_*q_,.0,-.05))) for b_,q_ in ((('R',.17),('L',.27)) if j=='serah' else (('L',.17),('R',.27)))]
+        elif j=='layani':        # customer service duduk mengetik, sesekali mengangkat wajah menyapa tamu
+            sd=json.loads(ORG[rg.name.split('.')[0][2:]]['sendi']); v=min(1,max(0,.5+1.6*s(t*.55+.6))); _rot(rg,'spine03',.07+.012*na,0,.04*n1); _rot(rg,'neck01',.10*(1-v),0,.10*v+.05*n1); _rot(rg,'head',.16*(1-v)-.02*v+.03*n2,.03*n1,.26*v-.10*(1-v)+.05*n1)
+            for b_,k_ in (('L',1),('R',-1)):
+                _rot(rg,'upperleg01.'+b_,-1.52,0,.06*k_); _rot(rg,'lowerleg01.'+b_,1.50); _capai(rg,sd,b_,(x+k_*.085+.012*s(t*2.3+k_),y-.555+.008*s(t*3.1+k_),z+.835+.010*abs(s(t*8.5+k_*1.3))))
+        elif j in('ngopi','makan'):        # duduk; menyeruput kopi / menyuap mie, sambil mengobrol
+            sd=json.loads(ORG[rg.name.split('.')[0][2:]]['sendi']); q=((t*(.115 if j=='ngopi' else .30)+f*.37)%1); v=min(1,max(0,min((q-.30)/.13,(.72-q)/.13))); v=v*v*(3-2*v); R_=Matrix.Rotation(a,3,'Z'); o_=Vector((x,y,z)); hz=rg.location[2]+sd['head'][2]
+            _rot(rg,'spine03',.10-.04*v+.012*na,0,.04*n1); _rot(rg,'neck01',.04*n2,0,.07*n1); _rot(rg,'head',.05-.10*v*(j=='ngopi')+.10*(j=='makan')+.03*n2,.03*n1,.14*n1*(1-v))
+            for b_,k_ in (('L',1),('R',-1)): _rot(rg,'upperleg01.'+b_,-1.50,0,.07*k_); _rot(rg,'lowerleg01.'+b_,1.42)
+            bw=o_+R_@Vector((-.17,-.44,.80)); mu=Vector((o_.x,o_.y,hz))+R_@Vector((-.085,-.24,-.12)); _capai(rg,sd,'L',o_+R_@Vector((.19,-.42,.80+.01*n2))); _capai(rg,sd,'R',bw.lerp(mu,v))
+            if 'cup' in rg: c_=bpy.data.objects[rg['cup']]; c_.location=(bw.lerp(mu,v))+R_@Vector((.055,-.075,-.035)).lerp(Vector((.075,-.015,.075)),v); c_.rotation_euler=(-.42*v,0,a)
+        elif j in('meracik','masak'):      # penjual bekerja di meja saji
+            sd=json.loads(ORG[rg.name.split('.')[0][2:]]['sendi']); R_=Matrix.Rotation(a,3,'Z'); o_=Vector((x,y,z)); w=t*(2.4 if j=='masak' else 1.6)+f; v=max(0,s(t*.42+f)); _rot(rg,'spine03',.10-.05*v+.012*na,0,.05*n1); _rot(rg,'head',.20*(1-v)+.03*n2,.03*n1,.16*n1+.12*v)
+            _capai(rg,sd,'R',o_+R_@Vector((-.13+.05*s(w),-.40+.05*math.cos(w),1.12+.02*s(w*2)))); _capai(rg,sd,'L',o_+R_@Vector((.17+.02*n1,-.38,1.09+.015*na)))
         elif j=='dengar': _rot(rg,'head',.10*max(0,s(t*2.4+f))*(s(t*.6+f)>0)+.03*n2,.04*n1,.10*n1); _rot(rg,'upperarm01.L',.03*na,0,0)
         elif j=='sambut': g=min(1,max(0,(t-SAMBUT[0])/.6))*min(1,max(0,(SAMBUT[1]-t)/.6)); _rot(rg,'upperarm01.L',-.55*g,0,.1*g); _rot(rg,'lowerarm01.L',-.9*g+.25*g*s(t*4.2),0,.25*g*s(t*4.2)); _rot(rg,'spine03',.05*g+.012*na,0,.05*n1)
         elif j=='kerja': k=s(t*3.3+f)*(s(t*.7+f)>-.45); _rot(rg,'upperarm01.R',.07*k,0,.05*k); _rot(rg,'lowerarm01.R',-.13*k,.12*k,.10*k); _rot(rg,'wrist.R',.30*k,0,0); _rot(rg,'upperarm01.L',.03*n1,0,0); _rot(rg,'spine03',.025*k,.02*n1,.04*n1); _rot(rg,'head',.06*n2,.03*n1,.10*n1)

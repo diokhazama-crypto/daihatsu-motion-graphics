@@ -131,5 +131,5 @@ for i in range(-40,40):
         for y,m in ((-.90,'amber'),(3.16,'putihcat'),(-4.96,'putihcat')): x=i*6.5+4.85; DP.box('abu',x-.04,x+.04,y-.045,y+.045,.021,.034); DP.box(m,x-.042,x-.038,y-.035,y+.035,.024,.032); DP.box(m,x+.038,x+.042,y-.035,y+.035,.024,.032)
 for x in (-15.2,-4.6,17.6):                                                 # lubang air di kerb
     DP.box('hitamk2',x-.3,x+.3,3.30,3.60,.021,.024); [DP.box('besi',x-.3+i*.06,x-.27+i*.06,3.30,3.60,.022,.030) for i in range(11)]
-cap(DP,'putihcat',(15.9,4.7,0),(15.9,4.7,2.55),.03,.03,10); cakram(DP,'biru',15.9,4.66,2.32,.27,.008,32); cakram(DP,'putihcat',15.9,4.655,2.32,.285,.004,32); huruf('P',15.9,4.648,2.32,.36,'putihcat',0,TG_); huruf('P',15.9,4.70,2.32,.36,'putihcat',math.pi,TG_)
+cap(DP,'putihcat',(15.9,4.7,0),(15.9,4.7,2.55),.03,.03,10); cakram(DP,'biru',15.9,4.652,2.32,.265,.008,32); cakram(DP,'putihcat',15.9,4.664,2.32,.285,.006,32); huruf('P',15.9,4.640,2.32,.36,'putihcat',0,TG_); huruf('P',15.9,4.70,2.32,.36,'putihcat',math.pi,TG_)
 DP.build('detaildepan',True,('besi','alum','hitamk2','putihcat','lis','pvc','tembaga','hijaur','oranye','amber','lampud','jok','karet','cat','beton2','daur3','kacab','logam','marun'))

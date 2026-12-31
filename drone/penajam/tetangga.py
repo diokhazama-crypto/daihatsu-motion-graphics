@@ -57,10 +57,7 @@ def bulat(b,x,y,z,r_,s_,m_='papant'):   # papan kopi bundar menghadap arah jalan
 bulat(N,-58.6,6.9,3.75,.6,1)
 geser(q0,19.0,2.2)
 # ---- KANAN DEALER: kios hitam, papan bundar, rumah atap merah karat, warung
-N.box('besi',14.9,18.3,7.3,9.9,.4,2.75); N.box('besi',14.7,18.5,7.1,10.1,2.75,2.86)
-for k in range(17): N.box('hitamk',14.93+k*.2,15.05+k*.2,7.24,7.30,.45,2.7)
-for k in range(13): N.box('hitamk',14.84,14.90,7.33+k*.2,7.45+k*.2,.45,2.7)
-N.box('besi',14.82,18.35,7.2,7.24,1.5,1.58); N.box('besi',14.80,14.84,7.25,9.9,1.5,1.58)
+# kios hitam + kedai: lihat kedai.py
 cap(N,'besi',(14.4,6.6,0),(14.4,6.6,5.3),.06,.06,8); cap(N,'besi',(14.4,6.6,3.75),(15.9,6.6,3.75),.035,.035,6); cap(N,'besi',(14.4,6.6,4.9),(14.9,6.6,4.9),.03,.03,6); bulat(N,15.45,6.6,4.55,.68,1,'arsakha')
 N.box('kremtua',19.5,33.5,17,26,0,3.3); pel(N,'gkarat',26.5,21.5,14,9,3.3,2.0,'x',.9,'kremtua'); [jdl(N,x,x+1.5,17,.95,2.3,-1) for x in (21,24,30)]; N.box('kayutua',27.4,28.4,16.93,17,.05,2.15)
 N.box('kayutua',26.5,31.5,8.6,12,.1,2.5); N.box('sengb',26,32,7.4,12.4,2.6,2.68); [cap(N,'kayutua',(x,7.7,0),(x,7.7,2.6),.05,.05,6) for x in (26.3,31.7)]; N.box('kayutua',26.8,31.2,8.0,8.5,.8,.88)

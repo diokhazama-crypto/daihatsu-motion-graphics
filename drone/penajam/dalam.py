@@ -85,7 +85,7 @@ MT['hitamk2']=mat('hitamk2',(.022,.022,.026),.6)
 def meja(cx):
     y=dyb-1.55; D.box('mejak',cx-.75,cx+.75,y-.36,y+.36,Z+.71,Z+.75); D.box('mejak',cx-.72,cx+.72,y-.30,y-.27,Z+.12,Z+.71); [D.box('mejak',x,x+.04,y-.34,y+.34,Z,Z+.71) for x in (cx-.74,cx+.70)]
     D.box('hitamk2',cx+.12,cx+.62,y+.02,y+.05,Z+.88,Z+1.18); D.box('hitamk2',cx+.33,cx+.41,y+.03,y+.06,Z+.75,Z+.9); D.box('putihcat',cx-.45,cx-.15,y-.22,y+.0,Z+.75,Z+.765)
-    kursi(cx+.1,y+.75,-math.pi/2); kursi(cx-.42,y-.80,math.pi/2); kursi(cx+.36,y-.82,math.pi/2)
+    kursi(cx-.22,y+.80,-math.pi/2); D.box('hitamk2',cx-.42,cx-.04,y+.10,y+.22,Z+.75,Z+.768); D.box('hitamk2',cx+.02,cx+.07,y+.12,y+.20,Z+.75,Z+.775); kursi(cx-.60,y-.80,math.pi/2-.22); kursi(cx+.46,y-.82,math.pi/2+.18)
 meja(-6.75)
 def kursi2(x,y,a,m):      # kursi tamu: busa membulat, rangka krom melengkung
     c,q=math.cos(a),math.sin(a); f=lambda u,v,z:(x+u*c-v*q,y+u*q+v*c,Z+z)
@@ -115,21 +115,25 @@ D.box('hitamk2',-8.75,-8.25,ry+.12,ry+.15,Z+1.12,Z+1.42); D.box('hitamk2',-8.54,
 xb,yb_=-7.72,YG+3.10; D.quad('xbanner',(xb-.36,yb_-.02,Z+.10),(xb+.36,yb_-.02,Z+.10),(xb+.36,yb_+.10,Z+1.92),(xb-.36,yb_+.10,Z+1.92),UVF)
 for a_,b_ in (((-.36,.10,1.92),(.36,-.02,.10)),((.36,.10,1.92),(-.36,-.02,.10))): cap(D,'hitamk2',(xb+a_[0],yb_+a_[1]+.02,Z+a_[2]),(xb+b_[0],yb_+b_[1]+.02,Z+b_[2]),.008,.008,6)
 cap(D,'hitamk2',(xb,yb_+.05,Z+1.0),(xb,yb_+.42,Z),.008,.008,6); [cap(D,'hitamk2',(xb+q,yb_-.02,Z+.10),(xb+q*1.12,yb_-.10,Z),.008,.008,6) for q in (-.36,.36)]
-D.box('mputih',-6.62,-6.30,YG+3.16,YG+3.48,Z+.02,Z+.98); D.box('abu',-6.60,-6.32,YG+3.155,YG+3.16,Z+.60,Z+.86); D.box('krm',-6.55,-6.52,YG+3.12,YG+3.16,Z+.76,Z+.80); D.box('lis',-6.42,-6.39,YG+3.12,YG+3.16,Z+.76,Z+.80); D.cyl('galon',-6.46,YG+3.32,.05,.135,Z+.98,Z+1.06,24); [D.cyl('galon',-6.46,YG+3.32,.135-(.008 if i%2 else 0),.135-(0 if i%2 else .008),Z+1.06+i*.04,Z+1.10+i*.04,24) for i in range(8)]; D.cyl('galon',-6.46,YG+3.32,.135,.10,Z+1.38,Z+1.42,24)
+QX,QY=-5.85,dyb-.235      # dispenser merapat ke kolom belakang, tidak menghalangi kamera
+D.box('mputih',QX-.16,QX+.16,QY-0.320,QY-0.000,Z+.02,Z+.98); D.box('abu',QX-.14,QX+.14,QY-0.325,QY-0.320,Z+.60,Z+.86); D.box('krm',QX-.09,QX-.06,QY-0.360,QY-0.320,Z+.76,Z+.80); D.box('lis',QX+.04,QX+.07,QY-0.360,QY-0.320,Z+.76,Z+.80); D.cyl('galon',QX,QY-0.160,.05,.135,Z+.98,Z+1.06,24); [D.cyl('galon',QX,QY-0.160,.135-(.008 if i%2 else 0),.135-(0 if i%2 else .008),Z+1.06+i*.04,Z+1.10+i*.04,24) for i in range(8)]; D.cyl('galon',QX,QY-0.160,.135,.10,Z+1.38,Z+1.42,24)
 # perlengkapan kecil: stopkontak, saklar, pengumuman, brosur, berkas, tanaman (posisi & isi berbeda)
 def tempel(m,x,y,z,w,h): D.box(m,x-w/2,x+w/2,y-.008,y,z,z+h)
 yt=YG+3.12
 tempel('putihcat',-6.90,yt-.001,Z+1.30,.085,.085); D.box('abu',-6.925,-6.875,yt-.012,yt-.008,Z+1.32,Z+1.365); tempel('putihcat',-6.96,yt-.001,Z+1.62,.15,.21); tempel('rolbirux',-6.96,yt-.010,Z+1.77,.13,.045); [tempel('abu',-6.96+(.01 if k%2 else 0),yt-.010,Z+1.64+k*.022,.10+(.02 if k%3 else 0),.006) for k in range(5)]
 tempel('galon',-6.80,yt-.001,Z+1.58,.12,.17); tempel('kuningx',-6.80,yt-.010,Z+1.68,.10,.05)
-for x,z,w in ((-5.92,1.25,.12),(-5.78,1.25,.08)): tempel('putihcat',x,dyb-.22,Z+z,w,.08)
+for x,z,w in ((-5.96,1.62,.10),(-5.78,1.62,.08)): tempel('putihcat',x,dyb-.22,Z+z,w,.08)
 MT['kuningx']=mat('kuningx',(.90,.60,.04),.4)
 rb=random.Random(9)
 for x,n_,m_ in ((-8.95,9,'putihcat'),(-7.72,5,'rolbirux')): [D.obox(m_ if k%3 else 'putihcat',x+.03,ry+.12,.15,.21,Z+1.046+k*.004,Z+1.0496+k*.004,rb.uniform(-.12,.12)) for k in range(n_)]
 D.cyl('hitamk2',-6.30,dyb-1.62,.035,.04,Z+.75,Z+.85,16); [cap(D,('lis','rolbirux','hitamk2')[k%3],(-6.30+rb.uniform(-.015,.015),dyb-1.62,Z+.78),(-6.30+rb.uniform(-.04,.04),dyb-1.62+rb.uniform(-.03,.03),Z+.93),.004,.004,6) for k in range(5)]
 [D.obox('putihcat' if k%2 else 'kuningx',-7.22,dyb-1.65,.22,.30,Z+.7505+k*.006,Z+.756+k*.006,rb.uniform(-.2,.2)) for k in range(6)]
 D.quad('lis',(-8.2,YG+5.45,Z+.752),(-8.0,YG+5.40,Z+.752),(-7.94,YG+5.68,Z+.752),(-8.14,YG+5.73,Z+.752)); D.quad('rolbirux',(-8.05,YG+5.35,Z+.753),(-7.86,YG+5.42,Z+.753),(-7.95,YG+5.68,Z+.753),(-8.14,YG+5.61,Z+.753))
+# lampu di ujung atas kedua tangga: plafon tangga + lampu bulat, supaya tidak gelap
+TGL=[(dx0+.70,dyb+1.75),((sx1+dx1)/2,dyb+1.75)]
+for x,y in TGL: D.cyl('putihcat',x,y,.10,.08,F1-.13,F1-.07,20); bulat('lampud',x,y,F1-.19,.085,1.0)
 D.build('dalam',True,('xenia','terios','ayla','sigra','alum','besi','sofa','krm','galon','lampud','mputih','acputih'))
-put_car(-9.55,YG+3.0,-math.pi/2+.06,Z+.008,'rocky',(.88,.89,.90)); put_car(-4.25,YG+2.9,-math.pi/2-.05,Z+.008,'ayla',(.50,.006,.016)); hidup('p6',-7.95,YG+1.35,Z,1.4,'dengar'); hidup('w3',-6.75,YG+1.45,Z,-1.5,'bicara'); hidup('w4',-2.55,YG+1.9,Z,-.9,'diam')
+put_car(-9.55,YG+3.0,-math.pi/2+.06,Z+.008,'rocky',(.88,.89,.90)); put_car(-4.25,YG+2.9,-math.pi/2-.05,Z+.008,'ayla',(.50,.006,.016)); hidup('cs',-6.97,dyb-1.55+.77,Z,0,'layani'); hidup('p6',-7.95,YG+1.35,Z,1.4,'dengar'); hidup('w3',-6.75,YG+1.45,Z,-1.5,'bicara'); hidup('w4',-3.02,YG+3.62,Z,-.45,'sambut')
 for x in (-9.3,-4.2):
     d=bpy.data.lights.new('dl','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=3.6,2.4; d.energy=75; d.color=(1,.97,.93); q=bpy.data.objects.new('dl',d); q.location=(x,dyb-2.0,F1-.18); q.visible_camera=False; COL.objects.link(q)
     q.data.energy=120
@@ -138,3 +142,7 @@ for x,y in BOH:
 # sorot ke tiap mobil + sorot ke latar merah
 for x,y,tx,ty,en in ((-8.6,YG+.9,-9.5,YG+2.9,170),(-5.0,YG+.9,-4.0,YG+2.9,170),(-8.3,dyb-1.7,-8.3,dyb,70),(-4.1,dyb-1.7,-4.1,dyb,70)):
     d=bpy.data.lights.new('sr','SPOT'); d.energy=en; d.spot_size=1.5 if en>100 else 1.7; d.spot_blend=.7; d.shadow_soft_size=.12; d.color=(1,.96,.90); q=bpy.data.objects.new('sr',d); q.location=(x,y,F1-.2); q.rotation_euler=(Vector((tx,ty,Z+(.6 if en>100 else 1.6)))-Vector(q.location)).to_track_quat('-Z','Y').to_euler(); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)
+
+for x,y in TGL:
+    d=bpy.data.lights.new('tg','POINT'); d.energy=48; d.shadow_soft_size=.10; d.color=(1,.95,.87); q=bpy.data.objects.new('tg',d); q.location=(x,y-.15,F1-.42); q.visible_camera=False; COL.objects.link(q)
+    d=bpy.data.lights.new('tg2','POINT'); d.energy=20; d.shadow_soft_size=.25; d.color=(1,.96,.90); q=bpy.data.objects.new('tg2',d); q.location=(x,dyb+.35,F1-.75); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)

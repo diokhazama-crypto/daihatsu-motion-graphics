@@ -17,5 +17,9 @@
 - Bagian depan Penajam harus sedetail bagian dalam (`drone/penajam/depan.py`, spanduk `spanduk_depan.py`): parkiran, spanduk, tenda, pagar, fasad.
 - Kalau ada saran, tanyakan ke pengguna.
 - Kamera drone: meluncur halus dan sinematik, TIDAK boleh goyang/getar; tanpa blur sama sekali (tanpa depth of field, tanpa motion blur).
-- Konsep video Penajam 60 detik (`JALUR=penuh`): cerita pelanggan datang, satu gerakan kamera menyambung: jalan, Rocky merah masuk, sales menyambut, tenda mekanik, dalam showroom, lorong, parkiran belakang, mengitari gedung, ditutup serah terima Sigra berpita di halaman depan (`drone/penajam/serah.py`).
+- Konsep video Penajam 64 detik (`JALUR=penuh`): cerita pelanggan datang, satu gerakan kamera menyambung: jalan, Rocky merah masuk, sales menyambut, tenda mekanik, dalam showroom, lorong, parkiran belakang, mengitari gedung, ditutup serah terima Sigra berpita di halaman depan (`drone/penajam/serah.py`).
 - Narasi Penajam: gaya narator iklan TV yang menjelaskan dengan tenang, tidak terlalu hard selling, sebut harga terbaik cash/kredit dan alamat; suaranya dibuat pengguna sendiri di Google TTS lalu dikirim ke sini. Tanpa musik.
+- Jalan raya Penajam: aspal baru hitam bersih tanpa debu, ada pantulan cahaya (material `aspal2`). Gran Max pakai model terbaru dari cabang `claude/mobil-granmax-hitam` (dibake `drone/bake_cars.py`), bukan versi lama.
+- Akhir video Penajam: gambar & suara meredup pelan (fade out sekitar 4 detik) setelah narasi selesai.
+- Baju sales pria Penajam di luar celana (tidak dimasukkan). Ujung atas tangga showroom diberi lampu, jangan gelap.
+- CS di showroom Penajam: sales wanita duduk di belakang meja kayu melayani tamu (`cs`, gerak `layani`). Kios hitam di kanan depan dealer = Arsakha Coffee + warung mie (`drone/penajam/kedai.py`): depannya terbuka, ada penjual berbaju biasa dan orang ngopi.

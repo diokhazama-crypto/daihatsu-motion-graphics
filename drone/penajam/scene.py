@@ -21,14 +21,12 @@ def halus_mat(name,col,col2,sk=.6,rough=.5,bs=.0,bsk=60,spec=.5,coat=0,kuat=1.):
     b.inputs['Roughness'].default_value=rough; b.inputs['Specular IOR Level'].default_value=spec; b.inputs['Coat Weight'].default_value=coat; b.inputs['Coat Roughness'].default_value=.06
     if bs: k=s.n("ShaderNodeTexNoise"); k.inputs['Scale'].default_value=bsk; k.inputs['Detail'].default_value=3; s.l(g,k.inputs['Vector']); bp=s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value=bs; bp.inputs['Distance'].default_value=.01; s.l(k.outputs[0],bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal'])
     return s.finish(b.outputs[0])
-def aspal2():
+def aspal2():      # aspal baru: hitam, bersih tanpa debu, butiran halus, memantulkan langit & lampu
     s=M('aspal2'); b=s.n("ShaderNodeBsdfPrincipled"); g=s.n("ShaderNodeNewGeometry").outputs[0]
     def nz(sc_,det,a,z): mp=s.n("ShaderNodeMapping"); mp.inputs[3].default_value=sc_; s.l(g,mp.inputs[0]); n=s.n("ShaderNodeTexNoise"); n.inputs['Scale'].default_value=1; n.inputs['Detail'].default_value=det; s.l(mp.outputs[0],n.inputs[0]); r=s.n("ShaderNodeMapRange"); s.l(n.outputs[0],r.inputs[0]); r.inputs[1].default_value=a; r.inputs[2].default_value=z; return r.outputs[0]
-    gr=s.math('ADD',s.math('MULTIPLY',nz((55,55,55),3,.3,.7),.62),s.math('MULTIPLY',nz((170,170,170),2,.35,.65),.38)); c=s.mixc(gr,(.040,.042,.048),(.092,.094,.100)); c=s.mixc(s.math('MULTIPLY',nz((.05,.6,1),2,.35,.65),.35),c,(.050,.052,.058)); 
-    sp=s.n("ShaderNodeSeparateXYZ"); s.l(g,sp.inputs[0]); jl=None      # bekas jalur ban halus di tiap lajur, tetap bersih
-    for y_ in (.60,2.10,-3.90,-2.40): q=s.math('SUBTRACT',1.,s.math('DIVIDE',s.math('ABSOLUTE',s.math('SUBTRACT',sp.outputs[1],y_)),.42)); q=s.math('MAXIMUM',q,0.); jl=q if jl is None else s.math('ADD',jl,q)
-    c=s.mixc(s.math('MULTIPLY',jl,s.math('ADD',.22,s.math('MULTIPLY',nz((.12,1.5,1),2,.3,.7),.22))),c,(.030,.031,.035)); s.l(c,b.inputs['Base Color']); b.inputs['Roughness'].default_value=.55
-    bp=s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value=.35; bp.inputs['Distance'].default_value=.012; s.l(gr,bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal']); return s.finish(b.outputs[0])
+    gr=s.math('ADD',s.math('MULTIPLY',nz((55,55,55),3,.3,.7),.55),s.math('MULTIPLY',nz((170,170,170),2,.35,.65),.45)); s.l(s.mixc(gr,(.0045,.0048,.0055),(.017,.0175,.019)),b.inputs['Base Color'])
+    r=s.n("ShaderNodeMapRange"); s.l(gr,r.inputs[0]); r.inputs[3].default_value=.24; r.inputs[4].default_value=.40; s.l(r.outputs[0],b.inputs['Roughness']); b.inputs['Specular IOR Level'].default_value=.62; b.inputs['Coat Weight'].default_value=.35; b.inputs['Coat Roughness'].default_value=.16
+    bp=s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value=.22; bp.inputs['Distance'].default_value=.006; s.l(gr,bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal']); return s.finish(b.outputs[0])
 def kain(name,col,tex=None,doff=False,nyala=0.):   # kain tenda: sedikit tembus cahaya
     s=M(name); c=s.tex(tex).outputs[0] if tex else col; b=s.n("ShaderNodeBsdfPrincipled"); t=s.n("ShaderNodeBsdfTranslucent")
     if tex: s.l(c,b.inputs['Base Color']); s.l(c,t.inputs[0])
@@ -176,7 +174,7 @@ for x in np.linspace(tx0,tx1,ns+1):
     P=[lengkungtenda(i/nk,(x-tx0)/(tx1-tx0)) for i in range(nk+1)]
     for a,b_ in zip(P,P[1:]): cap(K,'putihcat',(a[0],a[1],a[2]-.05),(b_[0],b_[1],b_[2]-.05),.025,.025,5)
 for x in (tx0,tx1):                                                        # tirai kaki tenda diikat rapi
-    for y in (ty0+.05,ty1-.05): cap(K,'tendam',(x,y,ZE-.6),(x,y,H0+1.25),.16,.06,10); cap(K,'tendap',(x,y,H0+1.25),(x,y,H0+.1),.05,.13,10)
+    for y in (ty0+.05,ty1-.05): k_=.34 if x==tx1 and y<10 else 1; cap(K,'tendam',(x,y,ZE-.6),(x,y,H0+1.25),.16*k_,.06*max(k_,.75),14); cap(K,'tendap',(x,y,H0+1.25),(x,y,H0+.1),.05*max(k_,.85),.13*k_,14)      # sudut yang dilewati kamera diikat lebih ramping
 # atap jaring hijau untuk mobil servis
 for x in (-12.1,-7.3):
     for y in (6.9,10.6): cap(K,'biru',(x,y,H0),(x,y,H0+2.55+(.3 if x>-9 else 0)),.035,.035,8)
@@ -201,7 +199,7 @@ for m_,x0,x1 in (('sp2',-10.6,-6.7),('sp1',-6.2,-1.3),('sp3',-.8,1.5)):
 K.box('cat',XL-.02,XL+.18,YP,YF+1,-.2,H0+1.9); K.box('abu',XL-.05,XL+.21,YP,YF+1,H0+1.9,H0+1.97)       # tembok samping kiri
 K.build('kelengkapan',True,('tendam','tendap','biru','abu','putihcat'))
 FL=Batch()
-for x,y,h in ((-11.9,5.75,6.6),(15.3,5.75,6.6)): cap(FL,'putihcat',(x,y,0),(x,y,h),.035,.02,7); bendera(x+.03,y,1.75,.92,4.5,'umbul',(0,0,1,1),-.35+.2*FIX.random(),.13,1.2+.3*FIX.random(),FIX.random(),8,12,.7)
+for x,y,h in ((-11.9,5.75,6.6),(2.2,5.62,6.2)): cap(FL,'putihcat',(x,y,0),(x,y,h),.035,.02,7); bendera(x+.03,y,1.75,.92,4.5,'umbul',(0,0,1,1),-.35+.2*FIX.random(),.13,1.2+.3*FIX.random(),FIX.random(),8,12,.7)
 FL.build('tiangumbul')
 # mobil Daihatsu Mobile Service: kabin Gran Max + bodi van bersudut bulat
 vx,vy,va=-9.7,8.75,math.pi; van=put_car(vx,vy,va,H0,'granmax',(.86,.87,.88)); B_=Batch(); w=.885
@@ -330,7 +328,7 @@ for i,x in enumerate(np.arange(-12.0,2.6,.92)): inst(PD[(0,1,0,2)[i%4]],(x,5.98,
 print('rumput',nr,'benda',len(bpy.data.objects))
 # parkiran belakang, dicapai lewat lorong tengah
 MT['beton2']=halus_mat('beton2',(.66,.66,.65),(.58,.58,.575),4,.6,.1,120)
-for f_ in ('dalam','lorong','belakang','depan','atap','serah'): exec(compile(open(D0+f'/penajam/{f_}.py').read(),f_,'exec'))
+for f_ in ('dalam','lorong','belakang','depan','atap','serah','kedai'): exec(compile(open(D0+f'/penajam/{f_}.py').read(),f_,'exec'))
 # lalu lintas
 put_car(-19.6,16.6,2.6,.16,'granmax',(.03,.03,.035)); put_car(-25.0,-17.5,1.4,.09,'ayla',(.90,.55,.02)); put_car(33,6.0,math.pi,.1,'granmax',(.80,.82,.84)); motor('vario',-3.6,-14.4,.1,1.50); motor('scoopy',-2.75,-14.4,.1,1.62); motor('nmax',-1.8,-14.35,.1,1.55,'b'); motor('stylo',-4.5,-14.4,.1,1.60)
 GERAK=sys.argv[1]=='anim'      # video: kendaraan melaju; gambar diam: posisi tetap
@@ -357,7 +355,7 @@ SUN=Vector((-.62,-.62,.60)).normalized(); i0=_src.index('w = bpy.data.worlds.new
 _g=t.nodes.new('ShaderNodeMix'); _g.data_type='RGBA'; _g.blend_type='MULTIPLY'; _g.inputs[0].default_value=1; _g.inputs[7].default_value=(.80,.93,1.10,1); t.links.new(e[0].outputs[0],_g.inputs[6])
 _sx=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(tc.outputs[0],_sx.inputs[0]); _mr=t.nodes.new('ShaderNodeMapRange'); t.links.new(_sx.outputs[2],_mr.inputs[0]); _mr.inputs[1].default_value=-.02; _mr.inputs[2].default_value=.42; _mr.inputs[3].default_value=.85; _mr.inputs[4].default_value=0; _h=t.nodes.new('ShaderNodeMix'); _h.data_type='RGBA'; _h.blend_type='MULTIPLY'; t.links.new(_mr.outputs[0],_h.inputs[0]); _h.inputs[7].default_value=(.40,.70,1.12,1); t.links.new(_g.outputs[2],_h.inputs[6]); t.links.new(_h.outputs[2],mx.inputs[6])
 sl.energy=float(os.environ.get('SE','6.6')); sl.color=(1,.90,.76); sl.angle=.012
-for nm_,p_,q_,sx_,sy_,en_ in (('isi',(8.8,.6,4.6),(9.2,9.0,1.4),9,2.6,520),('teras',(8.9,14.9,H0+2.82),(8.9,16.6,H0),5,1.6,75)):      # pantulan lembut ke wajah & teras kantor
+for nm_,p_,q_,sx_,sy_,en_ in (('isi',(8.8,.6,4.6),(9.2,9.0,1.4),9,2.6,520),('teras',(8.9,14.9,H0+2.82),(8.9,16.6,H0),5,1.6,75),('tenda',(-1.9,10.5,H0+2.75),(-1.9,10.6,0),7.5,3.2,170),('fasad',(-5.0,13.6,H0+3.2),(-5.2,17.4,H0+1.3),6,1.4,120)):      # pantulan lembut ke wajah & teras kantor
     d=bpy.data.lights.new(nm_,'AREA'); d.shape='RECTANGLE'; d.size,d.size_y=sx_,sy_; d.energy=en_; d.color=(1,.96,.90); q=bpy.data.objects.new(nm_,d); q.location=p_; q.rotation_euler=(Vector(q_)-Vector(p_)).to_track_quat('-Z','Y').to_euler(); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)
 for x in (-9.3,-4.7):
     d=bpy.data.lights.new('sp','AREA'); d.size=3; d.energy=95; d.color=(1,.96,.90); q=bpy.data.objects.new('sp',d); q.location=(x,YG+2.6,F1-.15); q.visible_camera=False; COL.objects.link(q)

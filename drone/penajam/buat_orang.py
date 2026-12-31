@@ -338,11 +338,13 @@ def wajah(sd):                        # tiap orang beda: bentuk hidung, pipi, da
     Q['mouth/mouth-angles-up']=r.uniform(.2,.45); Q['expression/units/asian/mouth-corner-puller']=r.uniform(.35,.65); return Q
 mm=lambda a,b=0.,c=0.:{'averagemuscle-averageweight':1-a-b-c,'averagemuscle-maxweight':a,'averagemuscle-minweight':b,'maxmuscle-averageweight':c}
 S1,S3='male_casualsuit01','male_casualsuit03'; J=lambda n:TX+f'/{n}.jpg'; T_=lambda n:TX+f'/k_{n}.jpg'; O=[]
+KEL=os.environ.get('KEL'); orang_=orang      # KEL=warung: hanya penjual & pengunjung kedai (orang2.blend, mimik2.npz)
+if KEL: orang=lambda *a,**k: None
 for a in (('p1','young',mm(.15),'young_asian_male',(S3,J('s3')),'shoes05','short04','standing01+tunjuk','eyebrow006',1),('p2','young',mm(0,.35),'terang',(S3,J('s3')),'shoes06','short02','standing04+bicara','eyebrow005',0),('p3','young',mm(.45),'gelap',(S3,J('s3')),'shoes02','short01','standing02+bicara2','eyebrow009',1),
     ('p4','young',mm(.05,.2),'terang',(S3,J('s3')),'shoes05','short02','standing03+sambut','eyebrow008',1),('p6','young',mm(.25,0,.2),'terang',(S3,J('s3')),'shoes06','short01','standing01+depan','eyebrow009',1)):
     O.append(orang(a[0],'male',a[1],a[2],wajah(a[0]),T_(a[3]),a[4],a[5],a[6],a[7],a[8],pendek=True,kartu=bool(a[9]),bekal='brosur' if a[0]=='p4' else None))
-for a in (('w1',mm(.05),'young_asian_female','s4','hijab1.png','standing04+bicara'),('w2',mm(.3),'putih2','s5',None,'standing01+depan'),('w4',mm(.15),'putih2','s4','hijab2.png','standing02+depan'),('w5',mm(0,.35),'young_asian_female','s6',None,'standing04+bicara2'),('w3',mm(0,.3),'young_asian_female','s6','hijab3.png','standing03+sambut')):
-    O.append(orang(a[0],'female','young',a[1],wajah(a[0]),T_(a[2]),(S3,J(a[3])),dict(w4='shoes06',w5='shoes05',w1='shoes05',w2='shoes06',w3='shoes02')[a[0]],{'w2':'ponytail01','w5':'long01'}[a[0]] if a[4] is None else 'bob01',a[5],'eyebrow010',hijab=a[4],kartu=a[0]!='w3',bekal='brosur' if a[0]=='w3' else None))
+for a in (('w1',mm(.05),'young_asian_female','s4','hijab1.png','standing04+bicara'),('w2',mm(.3),'putih2','s5',None,'standing01+depan'),('w4',mm(.15),'putih2','s4','hijab2.png','standing02+depan'),('w5',mm(0,.35),'young_asian_female','s6',None,'standing04+bicara2'),('w3',mm(0,.3),'young_asian_female','s6','hijab3.png','standing03+sambut'),('cs',mm(0,.2),'putih2','s5',None,'standing02')):
+    O.append(orang(a[0],'female','young',a[1],wajah(a[0]),T_(a[2]),(S3,J(a[3])),dict(w4='shoes06',w5='shoes05',w1='shoes05',w2='shoes06',w3='shoes02',cs='shoes06')[a[0]],{'w2':'ponytail01','w5':'long01','cs':'ponytail01'}[a[0]] if a[4] is None else 'bob01',a[5],'eyebrow010',hijab=a[4],kartu=a[0]!='w3',bekal='brosur' if a[0]=='w3' else None))
 for a in (('m1',mm(.1,0,.3),'gelap','short04','+jongkok'),('m2',mm(.35),'middleage_asian_male','short01','+jongkok2'),('m3',mm(0,.2),'young_asian_male','short02','+bungkuk'),('m4',mm(.1),'terang','short04','standing04+papan')):
     O.append(orang(a[0],'male','young',a[1],wajah(a[0]),T_(a[2]),(S1,J('mek')),'shoes03',a[3],a[4],bekal='papan' if a[0]=='m4' else None))
 O+=[orang('tamu1','male','young',mm(.45),wajah(1),T_('middleage_asian_male'),('male_casualsuit06',J('m2')),'shoes02','short02','standing02'),
@@ -350,7 +352,12 @@ O+=[orang('tamu1','male','young',mm(.45),wajah(1),T_('middleage_asian_male'),('m
    orang('tamu3','male','old',mm(.4),wajah(3),T_('old_asian_male'),(S3,J('m3')),'shoes01','short01','standing01+santai'),
    orang('naik1','male','young',mm(.1),wajah(4),T_('young_asian_male'),('male_casualsuit05',J('m5')),'shoes02','/helm1','motor'),
    orang('naik2','female','young',mm(.1),wajah(5),T_('middleage_asian_female'),('female_casualsuit01',J('f2')),'shoes05','/helm2','motor')]
-np.savez_compressed(os.path.join(os.path.dirname(os.path.abspath(OUT)),'mimik.npz'),**MIMIK)
+if KEL: O=[orang_('jual1','male','young',mm(.2),wajah(11),T_('young_asian_male'),('male_casualsuit04',J('v1')),'shoes05','short02','standing02'),
+   orang_('jual2','female','young',mm(.35),wajah(12),T_('young_asian_female'),(S3,J('v5')),'shoes05','bob01','standing02','eyebrow010',hijab='hijab1.png'),
+   orang_('ngopi1','male','young',mm(.3),wajah(13),T_('terang'),('male_casualsuit04',J('v2')),'shoes02','short04','standing02'),
+   orang_('ngopi2','female','young',mm(.05),wajah(14),T_('putih2'),('female_casualsuit01',J('v4')),'shoes06','long01','standing02','eyebrow010'),
+   orang_('ngopi3','male','young',mm(.1),wajah(15),T_('middleage_asian_male'),('male_casualsuit04',J('v3')),'shoes06','short01','standing02','eyebrow009')]
+np.savez_compressed(os.path.join(os.path.dirname(os.path.abspath(OUT)),'mimik2.npz' if KEL else 'mimik.npz'),**MIMIK)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(OUT),compress=True)
 if len(sys.argv)>4:
     DK=len(sys.argv)>5
