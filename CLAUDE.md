@@ -7,3 +7,4 @@
 - Gedung dealer Penajam: satu gedung panjang, lorong mobil tembus di TENGAH lantai bawah (lantai 2 menyambung di atasnya) ke parkiran belakang seukuran halaman depan, isi satu baris mobil. Jangan ada jalan di samping.
 - Depan showroom Penajam: dua bukaan KACA penuh berbingkai merah dengan pintu kaca aluminium, tanpa rolling door; papan besar = logo dalam bingkai + "ASTRA DAIHATSU" di bawahnya (sesuai foto pengguna).
 - Isi showroom Penajam (`drone/penajam/dalam.py`, sesuai foto pengguna): keramik mengilap bernat, latar merah miring DAIHATSU, meja sales, tangga kiri, tiang putih, kipas; Rocky putih di kiri, Ayla merah di kanan.
+- Proyek Penajam: kualitas setinggi mungkin, tidak ada tenggat; waktu render lama tidak masalah (yang dihemat hanya usage, yaitu penulisan kode & pemeriksaan gambar).
