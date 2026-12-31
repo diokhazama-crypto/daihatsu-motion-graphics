@@ -299,8 +299,22 @@ PB.build('parkiran')
 exec(compile(open(D0+'/penajam/dalam.py').read(),'dalam','exec'))
 # lalu lintas
 put_car(-20.0,12.4,2.6,.16,'granmax',(.03,.03,.035)); put_car(-22.4,-20,1.4,.09,'ayla',(.90,.55,.02)); put_car(33,6.0,math.pi,.1,'granmax',(.80,.82,.84)); [inst(PARKIR,(x_,-14.4,.1),1.57+R.uniform(-.1,.1),1,c_) for x_,c_ in ((-3.6,(.62,.02,.03)),(-2.8,(.03,.03,.035)),(-1.9,(.86,.87,.88)))]
-for x,y,a,n,c in ((-24,1.75,0,'ayla',(.86,.42,.02)),(22,1.75,0,'sigra',(.50,.51,.53)),(27,-1.75,math.pi,'granmax',(.86,.87,.88)),(-40,-1.75,math.pi,'rocky',(.62,.02,.03)),(58,-1.8,math.pi,'sigra',(.86,.87,.88))): put_car(x,y,a,.02,n,c)
-for x,y,a,c in ((-3.5,2.6,0,(.03,.03,.035)),(15.5,-2.7,math.pi,(.62,.02,.03)),(-17,-2.6,math.pi,(.05,.16,.42))): inst(MOTOR,(x,y,.02),a,1,c)
+GERAK=sys.argv[1]=='anim'      # video: kendaraan melaju; gambar diam: posisi tetap
+def laju(o,x,y,a,v,z=.02):
+    d=1 if abs(a)<1 else -1
+    for f,t_ in ((1,0.),(301,10.)): o.location=(x+d*v*(t_-2.),y,z); o.keyframe_insert('location',frame=f)
+    for c_ in fcurves(o.animation_data.action):
+        for k_ in c_.keyframe_points: k_.interpolation='LINEAR'
+for x,y,a,n,c in ((-24,1.75,0,'ayla',(.86,.42,.02)),(22,1.75,0,'sigra',(.50,.51,.53)),(27,-1.75,math.pi,'granmax',(.86,.87,.88)),(-40,-1.75,math.pi,'rocky',(.62,.02,.03)),(58,-1.8,math.pi,'sigra',(.86,.87,.88)),(-72,1.75,0,'rocky',(.86,.87,.88)),(96,-1.8,math.pi,'ayla',(.62,.02,.03))):
+    o=put_car(x,y,a,.02,n,c)
+    if GERAK:
+        laju(o,x,y,a,8.5); spin(o,[(1,0),(301,85.)])
+        for w_ in next(q for k,q,_c in CARLIST if k is o):
+            for c_ in fcurves(w_.animation_data.action):
+                for k_ in c_.keyframe_points: k_.interpolation='LINEAR'
+for x,y,a,c in ((-3.5,2.6,0,(.03,.03,.035)),(15.5,-2.7,math.pi,(.62,.02,.03)),(-17,-2.6,math.pi,(.05,.16,.42)),(-52,2.5,0,(.62,.02,.03)),(74,-2.6,math.pi,(.03,.03,.035))):
+    o=inst(MOTOR,(x,y,.02),a,1,c)
+    if GERAK: laju(o,x,y,a,9.5)
 
 # ================= cahaya, langit, kamera =================
 SUN=Vector((-.62,-.62,.60)).normalized(); i0=_src.index('w = bpy.data.worlds.new("w")'); exec(compile(_src[i0:_src.index('NL=[]   # lampu')],'langit','exec'))
@@ -310,6 +324,8 @@ sl.energy=float(os.environ.get('SE','6.6')); sl.color=(1,.90,.76); sl.angle=.012
 for x in (-9.3,-4.7):
     d=bpy.data.lights.new('sp','AREA'); d.size=3; d.energy=95; d.color=(1,.96,.90); q=bpy.data.objects.new('sp',d); q.location=(x,YG+2.6,F1-.15); q.visible_camera=False; COL.objects.link(q)
 d=bpy.data.lights.new('pb','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=28,9; d.energy=float(os.environ.get('PBE','1900')); d.color=(1,.90,.76); q=bpy.data.objects.new('pb',d); q.location=(2.5,36,13); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)      # pantulan cahaya untuk parkiran belakang
+for y_ in (YF+3,YF+7.5,YF+12):      # lampu lorong
+    d=bpy.data.lights.new('lr','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=2.4,3.2; d.energy=52; d.color=(1,.95,.87); q=bpy.data.objects.new('lr',d); q.location=((LA+LB)/2,y_,F1-.45); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)
 KAM=dict(dalam=((-7.75,YG+.42,2.2),(-8.75,YG+8,1.65),15), dalam2=((-5.95,YG+.42,2.2),(-4.75,YG+8,1.65),15), mobil=((-9.6,3.2,3.4),(-9.4,9.5,1.9),24), kaca=((-5.0,13.25,2.15),(-6.7,17.3,4.15),12), parkir=((3.4,20,14.5),(3.6,49,1.0),17), parkir2=((3.4,29,2.6),(4.6,52,1.3),17), foto=((9.4,-1.2,3.0),(8.6,16,5.2),13.5), lorong=((5.6,7.4,2.3),(4.0,24,3.0),18), kiri=((-11.2,-1.0,2.6),(-34,13,3.4),16), seberang=((-11.2,1.0,2.6),(-24,-21,3.6),16), seberang2=((-11.2,1.0,2.6),(3,-15,3.2),16), kanan=((-4,-1.6,3.2),(24,8,3.2),18), atas=((32,34,26),(-16,-8,0),20), halaman=((8.4,6.9,2.7),(-6.5,17.5,3.7),18), depan=((-1.0,-4.6,5.0),(-1.0,14,4.9),14.5), serong=((15.5,-7.5,6.4),(-3.5,13,3.6),20), udara=((-25,-27,19),(0,16,3.2),21), dekat=((8.6,3.0,2.6),(-3.0,11.5,2.7),20), datang=((-46,-1.5,9.5),(0,11,3.5),24))
 for a in os.environ.get('KAMERA','').split(';'):
     if a: nm,v=a.split('='); v=[float(q) for q in v.split(',')]; KAM[nm]=(tuple(v[:3]),tuple(v[3:6]),v[6])
@@ -322,5 +338,14 @@ for m in bpy.data.materials: m.cycles.emission_sampling='NONE'
 sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('THR','4')); sc.render.use_persistent_data=True
 sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=float(os.environ.get('EX','.34')); sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=96
 sc.frame_set(20)
+if GERAK:      # anim <-> <folder> <skala%> <spp> <langkah> <mulai> [fps]
+    sys.path.insert(0,D0+'/penajam'); from kamera import cam10
+    st,m0=int(ar[5]),int(ar[6]); fp=float(ar[7]) if len(ar)>7 else 30.; os.makedirs(ar[2],exist_ok=True)
+    for k in range(m0,int(10*fp),st):
+        o_=f"{os.path.abspath(ar[2])}/{k+1:05d}.jpg"
+        if os.path.exists(o_) and os.path.getsize(o_)>0: continue
+        t_=k/fp; F_=1+t_*30; sc.frame_set(int(F_),subframe=F_-int(F_)); p,tg,ro,lens=cam10(t_); cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y')@Matrix.Rotation(ro,3,'Z').to_quaternion(); cd.lens=lens
+        t0=time.time(); sc.render.filepath=o_; bpy.ops.render.render(write_still=True); print('FRAME',k+1,round(time.time()-t0,1),flush=True)
+    sys.exit()
 for nm in ar[1].split(','):
     p,tg,lens=KAM[nm]; cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=lens; t0=time.time(); sc.render.filepath=f"{os.path.abspath(ar[2])}/{nm}.jpg"; bpy.ops.render.render(write_still=True); print('FRAME',nm,round(time.time()-t0,1),flush=True)
