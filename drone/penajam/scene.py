@@ -341,7 +341,7 @@ sc.frame_set(20)
 if GERAK:      # anim <-> <folder> <skala%> <spp> <langkah> <mulai> [fps]
     sys.path.insert(0,D0+'/penajam'); from kamera import cam10
     st,m0=int(ar[5]),int(ar[6]); fp=float(ar[7]) if len(ar)>7 else 30.; os.makedirs(ar[2],exist_ok=True)
-    for k in range(m0,int(10*fp),st):
+    for k in range(m0,int(os.environ.get('SAMPAI',10*fp)),st):      # SAMPAI = frame terakhir
         o_=f"{os.path.abspath(ar[2])}/{k+1:05d}.jpg"
         if os.path.exists(o_) and os.path.getsize(o_)>0: continue
         t_=k/fp; F_=1+t_*30; sc.frame_set(int(F_),subframe=F_-int(F_)); p,tg,ro,lens=cam10(t_); cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y')@Matrix.Rotation(ro,3,'Z').to_quaternion(); cd.lens=lens
