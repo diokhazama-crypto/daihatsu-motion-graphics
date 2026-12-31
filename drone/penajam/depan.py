@@ -42,7 +42,7 @@ for x,y in ((-8.7,7.6),(4.9,9.3)):                                           # t
 KR=Batch(); KR.box('karet',-.19,.19,-.19,.19,0,.03); KR.cyl('oranye',0,0,.135,.030,.03,.70,22)
 for a_,b_ in ((.26,.36),(.46,.54)): KR.cyl('putihcat',0,0,.136-.105*(a_-.03)/.67+.002,.136-.105*(b_-.03)/.67+.002,a_,b_,22)
 KR=KR.build('kerucut',False,('oranye','putihcat'))
-for x,y,a in ((4.75,6.95,.3),(5.0,8.1,1.2),(13.7,7.1,.8),(-7.05,7.3,.1)): inst(KR,(x,y,zh),a)
+for x,y,a in ((4.75,6.95,.3),(5.0,8.1,1.2),(-7.05,7.3,.1)): inst(KR,(x,y,zh),a)
 # ---- tanaman pot, bangku, tempat sampah, kipas air ----
 def pot(x,y,r,h,m,k,s,tipe=0):
     DP.cyl(m,x,y,r*.72,r,zh,zh+h,28); DP.cyl(m,x,y,r*1.07,r*1.07,zh+h-.05,zh+h,28); DP.cyl('tanahp',x,y,r*.94,r*.94,zh+h,zh+h+.004,24); DP.cyl('hitamk2',x,y,r*.95,r*.95,zh,zh+.018,24)
@@ -74,8 +74,10 @@ for x,y,z,a in ((-11.7,YF-.02,4.15,-.6),(-1.85,YF-.02,4.12,.5),(5.65,YF-.02,4.15
     DP.cyl('putihcat',x,y-.14,.052,.052,z,z+.05,18); cap(DP,'putihcat',(x,y,z+.03),(x,y-.14,z+.03),.02,.02,8); p=(x+.17*math.sin(a),y-.14-.17*math.cos(a),z-.05); cap(DP,'putihcat',(x,y-.14,z-.02),p,.036,.036,14); cap(DP,'hitamk2',p,(p[0]+.02*math.sin(a),p[1]-.02*math.cos(a),p[2]-.004),.030,.027,14)
 def rambu(x,y,z,w,h,m,t,s=.06,dy=-1): DP.box(m,x-w/2,x+w/2,y-.012,y,z-h/2,z+h/2); DP.box('putihcat',x-w/2+.012,x+w/2-.012,y-.0135,y-.012,z-h/2+.012,z-h/2+.018); huruf(t,x,y-.0145,z+.01,s,'putihcat',0,TG_)
 rambu(.45,YG-.0+0,zh+.62,.01,.01,'cat',''); rambu(-1.02+.0,YG-.0,zh+1.78,.34,.20,'hijaur','TITIK\nKUMPUL',.048); rambu(12.35,YG-.005,zh+1.72,.36,.20,'biru','KASIR &\nKANTOR',.046)
-huruf('BUKA',-5.63,YG-.012,zh+1.72,.13,'putihcat',0,TG_); huruf('SENIN - SABTU  08.00 - 16.00',-5.63,YG-.012,zh+1.56,.047,'putihcat',0,TG_); huruf('DORONG',-4.45,YG-.012,zh+1.22,.045,'putihcat',0,TG_); huruf('TARIK',-3.95,YG-.012,zh+1.22,.045,'putihcat',0,TG_)
-for x0,x1 in ((-11.35,-7.45),(-6.35,-2.05)): [DP.box('kacab',x-.045,x+.045,YG-.006,YG-.004,zh+1.42,zh+1.445) for x in np.arange(x0+.1,x1,.18)]      # garis pengaman kaca
+huruf('BUKA',-5.86,YG-.012,zh+1.72,.13,'putihcat',0,TG_); huruf('SENIN - SABTU  08.00 - 16.00',-5.86,YG-.012,zh+1.56,.040,'putihcat',0,TG_); 
+for tk,k_,lx in (('DORONG',0,.55),('TARIK',1,-.55)):        # tulisan & garis pengaman menempel di daun pintu, ikut terbuka
+    o_=huruf(tk,lx,-.012,1.22,.045,'putihcat',0,TG_); o_.parent=DAUN[k_][0]; gp=Batch(); [gp.box('kacab',x-.045,x+.045,-.006,-.004,1.42,1.445) for x in ([.18,.36,.54,.72,.90] if k_==0 else [-.18,-.36,-.54,-.72,-.90])]; o_=gp.build('garispintu',True); o_.parent=DAUN[k_][0]
+for x0,x1 in ((-11.35,-7.45),(-6.35,-2.05)): [DP.box('kacab',x-.045,x+.045,YG-.006,YG-.004,zh+1.42,zh+1.445) for x in np.arange(x0+.1,x1,.18) if not -5.36<x<-3.04]      # garis pengaman kaca (bukaan pintu dikosongkan)
 # talang, klem pipa, pipa AC, ambang parapet, kabel
 for x in (-1.6,.9):
     for z in (F1+.6,F1+2.0,F1+3.4,F1+4.8): DP.box('alum',x-.075,x+.075,YF-.075,YF,z,z+.035); [bautv(DP,x+s_*.066,YF-.078,z+.018,.007) for s_ in (-1,1)]

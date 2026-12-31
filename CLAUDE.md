@@ -1,7 +1,8 @@
 - Balas dalam bahasa Indonesia, dan panggil pengguna "Star Lord".
 - Caption dan hashtag selalu diriset dulu (lihat postingan sejenis yang ramai), jangan asal. Sertakan juga thumbnail.
 - Standar mutu video 3D berikutnya (disetujui pengguna, contoh di `drone/scene.py` & `drone/hidup.py`): cahaya berdimensi (lampu sorot ke tiap mobil, plafon lebih gelap dari lantai, bayangan jelas), langit biru bersih tanpa kabut krem, permukaan berdetail (sambungan panel, rumput bertekstur), tanpa blur. Lantai dalam showroom tetap ubin krem polos mengilap (material `floor`), JANGAN marmer. Sampel render dinaikkan 4-6x terbukti tidak terasa; perbaiki cahaya dan material. Supaya detail jauh tajam: render 160% dengan 3 spp (PF=FAST DQ=BALANCED), lalu dikecilkan ke 1080x1920 di `grade.txt`.
-- Kirim gambar contoh dulu; render penuh hanya setelah pengguna setuju.
+- JANGAN PERNAH render VIDEO sebelum pengguna bilang kerjakan render. FOTO dari Blender boleh dibuat kapan saja untuk memeriksa dan dikirim sebagai contoh. Tabrakan jalur kamera diperiksa pakai hitungan (mode `CEK=1` di `drone/penajam/scene.py`).
+- Urutan render video: 30 fps dulu untuk dicek pengguna, lalu 60 fps setelah semuanya oke.
 - Video drone Klandasan versi baru: siang cerah sampai akhir tanpa senja (`SENJA=False` di `drone/camera.py`), tanpa watermark TikTok, tanpa karakter Dio di depan showroom, tanpa musik (khawatir hak cipta; narasi + suara suasana tetap). Ubin halaman depan putih bersih seperti rooftop (material `halaman`).
 - Video Penajam (`drone/penajam/`): bangunan dealer dan semua bangunan sekitar harus sama dengan Street View (posisi, bentuk, warna), tapi bersih tanpa noda; gedung dealer putih polos tanpa lis merah; color grading hidup (`drone/penajam/grade.txt`).
 - Gedung dealer Penajam: satu gedung panjang, lorong mobil tembus di TENGAH lantai bawah (lantai 2 menyambung di atasnya) ke parkiran belakang seukuran halaman depan, isi satu baris mobil. Jangan ada jalan di samping.
@@ -16,3 +17,5 @@
 - Bagian depan Penajam harus sedetail bagian dalam (`drone/penajam/depan.py`, spanduk `spanduk_depan.py`): parkiran, spanduk, tenda, pagar, fasad.
 - Kalau ada saran, tanyakan ke pengguna.
 - Kamera drone: meluncur halus dan sinematik, TIDAK boleh goyang/getar; tanpa blur sama sekali (tanpa depth of field, tanpa motion blur).
+- Konsep video Penajam 60 detik (`JALUR=penuh`): cerita pelanggan datang, satu gerakan kamera menyambung: jalan, Rocky merah masuk, sales menyambut, tenda mekanik, dalam showroom, lorong, parkiran belakang, mengitari gedung, ditutup serah terima Sigra berpita di halaman depan (`drone/penajam/serah.py`).
+- Narasi Penajam: gaya narator iklan TV yang menjelaskan dengan tenang, tidak terlalu hard selling, sebut harga terbaik cash/kredit dan alamat; suaranya dibuat pengguna sendiri di Google TTS lalu dikirim ke sini. Tanpa musik.

@@ -1,20 +1,34 @@
 # gerak orang (rangka 16 tulang) & mobil masuk dari jalan ke halaman showroom
 PENUH=os.environ.get('JALUR')=='penuh'; SAMBUT=(4.0,15.0) if PENUH else (2.0,9.5); ORANGG=[]; UT_=('root','spine03','neck01','head')+tuple(f'{a}.{b}' for b in 'LR' for a in ('upperarm01','lowerarm01','wrist','upperleg01','lowerleg01','foot'))
 IND={'spine03':'root','neck01':'spine03','head':'neck01',**{f'upperarm01.{b}':'spine03' for b in 'LR'},**{f'lowerarm01.{b}':f'upperarm01.{b}' for b in 'LR'},**{f'wrist.{b}':f'lowerarm01.{b}' for b in 'LR'},**{f'upperleg01.{b}':'root' for b in 'LR'},**{f'lowerleg01.{b}':f'upperleg01.{b}' for b in 'LR'},**{f'foot.{b}':f'lowerleg01.{b}' for b in 'LR'}}
+MIM=np.load(D0+'/penajam/mimik.npz') if os.path.exists(D0+'/penajam/mimik.npz') else None
 def hidup(n,x,y,z,a,jenis='diam',jalur=None):     # jalur: [(t,x,y)] untuk yang berjalan
     if os.environ.get('ORANG')=='0': return
     sd=json.loads(ORG[n]['sendi']); ar=bpy.data.armatures.new('r_'+n); rg=bpy.data.objects.new('r_'+n,ar); COL.objects.link(rg); bpy.context.view_layer.objects.active=rg; bpy.ops.object.mode_set(mode='EDIT')
     for b in UT_: e=ar.edit_bones.new(b); e.head=sd[b]; e.tail=(sd[b][0],sd[b][1],sd[b][2]+.08)
     for b,p in IND.items(): ar.edit_bones[b].parent=ar.edit_bones[p]
     bpy.ops.object.mode_set(mode='OBJECT'); rg.location=(x,y,z); rg.rotation_euler=(0,0,a); rg.hide_render=False
-    o=bpy.data.objects.new('g_'+n,ORG[n].data); COL.objects.link(o); o.parent=rg; m=o.modifiers.new('r','ARMATURE'); m.object=rg
+    o=bpy.data.objects.new('g_'+n,ORG[n].data); COL.objects.link(o); o.parent=rg; m=o.modifiers.new('r','ARMATURE'); m.object=rg; rg['mesh']=o.name
+    if MIM is not None and f'{n}.kedip.i' in MIM and not o.data.shape_keys:
+        me=o.data; B_0=np.empty(len(me.vertices)*3,'f'); me.vertices.foreach_get('co',B_0); o.shape_key_add(name='Basis')
+        for k in ('kedip','lirik','mulut'): c_=B_0.reshape(-1,3).copy(); c_[MIM[f'{n}.{k}.i']]+=MIM[f'{n}.{k}.d']; q_=o.shape_key_add(name=k); q_.data.foreach_set('co',c_.ravel()); q_.value=0
     for pb in rg.pose.bones: pb.rotation_mode='QUATERNION'
     ORANGG.append((rg,jenis,sum(map(ord,n))*.37,(x,y,z,a),jalur)); return rg
 def _rot(rg,b,x=0,y=0,z=0):      # putaran menurut sumbu badan: x+ condong/ayun, z+ menoleh ke kiri
     pb=rg.pose.bones[b]; M=pb.bone.matrix_local.to_quaternion(); q=Matrix.Rotation(z,3,'Z')@Matrix.Rotation(y,3,'Y')@Matrix.Rotation(x,3,'X'); pb.rotation_quaternion=M.inverted()@q.to_quaternion()@M
+def _capai(rg,sd,b,tuju):        # lengan menjangkau titik dunia (dua ruas), siku turun ke luar
+    A=Vector(sd['upperarm01.'+b]); E=Vector(sd['lowerarm01.'+b]); W=Vector(sd['wrist.'+b]); P=Matrix.Rotation(-rg.rotation_euler[2],3,'Z')@(Vector(tuju)-rg.location); l1,l2=(E-A).length,(W-E).length; d=P-A; L=min(max(d.length,abs(l1-l2)+.01),(l1+l2)*.995); u=d.normalized(); a=(l1*l1-l2*l2+L*L)/(2*L); h=max(0,l1*l1-a*a)**.5
+    k=Vector((.45 if b=='L' else -.45,.25,-1)); k=(k-u*k.dot(u)).normalized(); e=u*a+k*h; g=u*L-e; q1=(E-A).rotation_difference(e); q2=(W-E).rotation_difference(q1.inverted()@g)
+    for nm,q in (('upperarm01.',q1),('lowerarm01.',q2)): pb=rg.pose.bones[nm+b]; M=pb.bone.matrix_local.to_quaternion(); pb.rotation_quaternion=M.inverted()@q@M
+    return (Vector(tuju)-(rg.location+Matrix.Rotation(rg.rotation_euler[2],3,'Z')@(A+u*L))).length
+KUNCI=Vector((13.0,7.60,0))      # titik serah kunci; tinggi diisi serah.py
 def orang_bergerak(t):
     s=math.sin
     for rg,j,f,(x,y,z,a),jl in ORANGG:
+        kb=bpy.data.objects[rg['mesh']].data.shape_keys
+        if kb:                       # berkedip, melirik, mulut bicara
+            kb=kb.key_blocks; pr=3.0+(f*7.3)%1.9; q=(t+f*2.9)%pr; kb['kedip'].value=max(0,1-abs(q-.10)/.10) if q<.20 else 0; kb['lirik'].slider_min=-1; kb['lirik'].value=max(-1,min(1,1.6*s(t*.7+f*3.1)))*.8
+            kb['mulut'].value=max(0,s(t*11+f)*.5+s(t*7.3+f*2)*.5)*(.35+.65*(s(t*1.3+f)>-.35))*.8 if j in('bicara','sambut','serah') and s(t*.45+f)>-.6 else 0
         n1=s(t*.9+f)*.6+s(t*.53+f*2.1)*.4; n2=s(t*.71+f*1.7)*.5+s(t*1.23+f)*.5; na=s(t*1.65+f)     # menoleh, mengangguk, napas
         jalan=0
         if jl:
@@ -27,6 +41,11 @@ def orang_bergerak(t):
         _rot(rg,'spine03',.012*na,.018*n1,.05*n1); _rot(rg,'neck01',.05*n2,0,.12*n1); _rot(rg,'head',.05*n2,.03*n1,.20*n1)
         if j=='bicara':          # tangan ikut menjelaskan
             g=max(0,s(t*.8+f))**.6; _rot(rg,'upperarm01.R',-.10*g+.04*na,0,.10*g*s(t*2.1+f)); _rot(rg,'lowerarm01.R',-.28*g*(.6+.4*s(t*2.7+f)),0,.22*g*s(t*2.3+f)); _rot(rg,'wrist.R',.25*g*s(t*3.1+f),0,0); _rot(rg,'lowerarm01.L',-.10*max(0,s(t*1.1+f)),0,0)
+        elif j in('serah','terima','tepuk'):
+            sd=json.loads(ORG[rg.name.split('.')[0][2:]]['sendi']); _rot(rg,'spine03'); K_=KUNCI+Vector((0,0,.012*s(t*1.9)))
+            if j=='tepuk':
+                c_=Vector((x,y,z+1.12))+Matrix.Rotation(a,3,'Z')@Vector((0,-.34,.02*s(t*1.3+f))); g=.055+.075*abs(s(t*9.5+f)); sp=Matrix.Rotation(a,3,'Z')@Vector((g,0,0)); [_capai(rg,sd,b_,c_+sp*k_) for b_,k_ in (('L',1),('R',-1))]
+            else: k_=-1 if j=='serah' else 1; [_capai(rg,sd,b_,K_+Vector((k_*q_,.0,-.05))) for b_,q_ in ((('R',.17),('L',.27)) if j=='serah' else (('L',.17),('R',.27)))]
         elif j=='dengar': _rot(rg,'head',.10*max(0,s(t*2.4+f))*(s(t*.6+f)>0)+.03*n2,.04*n1,.10*n1); _rot(rg,'upperarm01.L',.03*na,0,0)
         elif j=='sambut': g=min(1,max(0,(t-SAMBUT[0])/.6))*min(1,max(0,(SAMBUT[1]-t)/.6)); _rot(rg,'upperarm01.L',-.55*g,0,.1*g); _rot(rg,'lowerarm01.L',-.9*g+.25*g*s(t*4.2),0,.25*g*s(t*4.2)); _rot(rg,'spine03',.05*g+.012*na,0,.05*n1)
         elif j=='kerja': k=s(t*3.3+f)*(s(t*.7+f)>-.45); _rot(rg,'upperarm01.R',.07*k,0,.05*k); _rot(rg,'lowerarm01.R',-.13*k,.12*k,.10*k); _rot(rg,'wrist.R',.30*k,0,0); _rot(rg,'upperarm01.L',.03*n1,0,0); _rot(rg,'spine03',.025*k,.02*n1,.04*n1); _rot(rg,'head',.06*n2,.03*n1,.10*n1)
