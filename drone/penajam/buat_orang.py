@@ -105,33 +105,48 @@ def mat(name,tex,kind):
     if kind=='kain': b.inputs['Specular IOR Level'].default_value=.2; b.inputs['Sheen Weight'].default_value=.15
     if kind=='visor': b.inputs['Alpha'].default_value=.22
     MC[k]=m; return m
-def bungkus_hijab(C):                 # hijab: selubung dari kepala turun ke bahu & dada, lubang wajah, lipatan halus
+def bungkus_hijab(C,masuk=False):                 # hijab: selubung dari kepala turun ke bahu & dada, lubang wajah, lipatan halus
     from mathutils.kdtree import KDTree
     ii=[i for i in range(13380) if C[i,1]>3.1 and abs(C[i,0])<2.9]; Q=C[ii]; hj=C[SK['joints']['head____head']].mean(0); yt=Q[:,1].max(); cz=hj[2]+.12; na,ny=96,64; Y=np.linspace(yt+.10,3.3,ny); A_=np.arange(na)*2*np.pi/na
     ra=np.hypot(Q[:,0],Q[:,2]-cz); an=np.arctan2(Q[:,0],Q[:,2]-cz); r=np.zeros((ny,na))
     for j,y in enumerate(Y):
         d=np.exp(-((Q[:,1]-y)/.16)**2); s_=d>.05
         for i,a in enumerate(A_): w=np.exp(-((np.angle(np.exp(1j*(an-a))))/.16)**2)*d; w[~s_]=0; r[j,i]=(ra*(w>.25)).max()
-    r=np.where(r>0,r,0.02); yh=hj[1]+.35; muka=C[[i for i in range(13380) if abs(C[i,0])<.35 and C[i,1]>hj[1]-.9]]; dg=muka[muka[:,2]>cz+.5][:,1].min()     # dagu
+    r=np.where(r>0,r,0.02); yh=hj[1]+.35; T_m=[i for i in range(13380) if abs(C[i,0])<.12 and hj[1]-1.7<C[i,1]<hj[1] and C[i,2]>cz]; ys=np.arange(hj[1]-1.6,hj[1]-.1,.04); zf=np.array([max([C[k,2] for k in T_m if abs(C[k,1]-y)<.07] or [-9]) for y in ys]); zd=zf[(ys<hj[1]-.55)].max(); dg=ys[np.argmax(zf>zd-.16)]; print('dagu',round(dg-hj[1],2))     # titik bawah dagu
     for i in range(na):                # leher ditutup: garis lurus dari rahang ke bahu
-        a=abs(np.angle(np.exp(1j*A_[i]))); j0=np.argmin(abs(Y-(dg+.12 if a<1.2 else hj[1]+.15))); cap_=2.05 if a<.9 or a>2.3 else 1.75; j1=next((j for j in range(j0+3,ny) if r[j,i]>=cap_*.86),ny-1); t=(np.arange(j0,j1+1)-j0)/(j1-j0); r[j0:j1+1,i]=np.maximum(r[j0:j1+1,i]*0+r[j0,i]*(1-t)+max(r[j1,i],.9)*t,np.minimum(r[j0:j1+1,i],cap_)); r[j1:,i]=np.maximum(r[j1,i],np.minimum(r[j1:,i],cap_))
-    for _ in range(16): r=.5*r+.125*(np.roll(r,1,1)+np.roll(r,-1,1))+.25*np.vstack([r[:1],(r[:-2]+r[2:])/2,r[-1:]])
-    r+=.11; lp=np.clip((dg-.2-Y)/1.8,0,1)[:,None]; r+=lp*(.05*np.sin(A_*9+Y[:,None]*1.7)+.035*np.sin(A_*17-Y[:,None]*2.3))
+        a=abs(np.angle(np.exp(1j*A_[i]))); j0=np.argmin(abs(Y-(dg+.02 if a<1.0 else dg+.02+(hj[1]-.25-dg)*min(1,(a-1.0)/.7)))); cap_=2.05 if a<.9 or a>2.3 else 1.75; j1=next((j for j in range(j0+3,ny) if r[j,i]>=cap_*.86),ny-1); t=(np.arange(j0,j1+1)-j0)/(j1-j0); r[j0:j1+1,i]=np.maximum(r[j0:j1+1,i]*0+r[j0,i]*(1-t)+max(r[j1,i],.9)*t,np.minimum(r[j0:j1+1,i],cap_)); r[j1:,i]=np.maximum(r[j1,i],np.minimum(r[j1:,i],cap_))
+    if masuk:                         # ujung jilbab masuk ke kerah kemeja
+        for i in range(na): a=abs(np.angle(np.exp(1j*A_[i]))); y0=dg+.02 if a<1.0 else dg+.02+(hj[1]-.25-dg)*min(1,(a-1.0)/.7); t=np.clip((y0-Y)/(y0-4.0),0,1); lh=.80+.10*np.cos(A_[i]); r[:,i]=np.where(Y<y0,np.interp(-y0,-Y,r[:,i])*(1-t**.55)+lh*t**.55,r[:,i])
+    for _ in range(9 if masuk else 16): r=.5*r+.125*(np.roll(r,1,1)+np.roll(r,-1,1))+.25*np.vstack([r[:1],(r[:-2]+r[2:])/2,r[-1:]])
+    r+=.065 if masuk else .10; lp=np.clip((dg-.2-Y)/1.8,0,1)[:,None]
+    if masuk: lp2=np.clip((dg+.5-Y)/.5,0,1)[:,None]*np.clip((Y-4.9)/.3,0,1)[:,None]; r+=lp2*(.035*np.sin(Y[:,None]*17+2.2*np.cos(A_))+.02*np.sin(Y[:,None]*29-3*np.sin(A_)))     # lilitan di leher
+    r+=(0 if masuk else 1)*lp*(.05*np.sin(A_*9+Y[:,None]*1.7)+.035*np.sin(A_*17-Y[:,None]*2.3))
     r=np.minimum(r,np.sqrt(np.clip(1-((Y-(yt-.95))/1.10).clip(0,1)**2,0,1))[:,None]*r[np.argmin(abs(Y-(yt-.95)))]+(Y<yt-.95)[:,None]*9)      # puncak kepala membulat
-    aa=abs(np.angle(np.exp(1j*A_))); ujung=3.45+.95*np.clip(1-abs(aa-1.57)/.85,0,1)**.8+.10*np.sin(A_*5+1); ujung=np.convolve(np.r_[ujung[-5:],ujung,ujung[:5]],np.ones(11)/11,'valid'); P=[];F=[]
+    aa=abs(np.angle(np.exp(1j*A_))); ujung=3.45+.95*np.clip(1-abs(aa-1.57)/.85,0,1)**.8+.10*np.sin(A_*5+1); ujung=np.convolve(np.r_[ujung[-5:],ujung,ujung[:5]],np.ones(11)/11,'valid'); ujung=ujung*0+4.05-.25*np.cos(A_) if masuk else ujung; P=[];F=[]
     for j in range(ny):
         for i in range(na): t=j/(ny-1); y=yt+.15+(ujung[i]-yt-.15)*t; q=np.interp(-y,-Y,r[:,i]) if y<Y[0] else 0.; q=q*(1-.05*np.clip((t-.85)/.15,0,1)); P.append((q*np.sin(A_[i]),y,cz+q*np.cos(A_[i])))
-    P=np.array(P); ym=(dg+yt)/2-.15; hm=(yt-dg)*.5-.25
+    P=np.array(P); bw,at=dg+.05,yt-.42; ym=(bw+at)/2; hm=(at-bw)/2
     Aa=np.angle(np.exp(1j*np.tile(A_,ny))); lb=.84; e=(Aa/lb)**2+((P[:,1]-ym)/hm)**2; R0=np.hypot(P[:,0],P[:,2]-cz)
     e=np.maximum(e,1e-6); d_=e<1; Aa=np.where(d_,Aa/np.sqrt(e),Aa); P[:,1]=np.where(d_,ym+(P[:,1]-ym)/np.sqrt(e),P[:,1]); 
     from mathutils.bvhtree import BVHTree
     bv=BVHTree.FromPolygons([tuple(q) for q in C],[[int(k) for k in q] for q,g_ in zip(BF,BG) if g_==GN.index('body')])
     for i in range(len(P)):           # tepi jilbab menempel di kulit wajah, bagian lain tidak boleh ditembus kepala
-        if P[i,1]<dg-.05: continue
+        if P[i,1]<dg-.05 and not (masuk and abs(Aa[i])<1.1): continue
         d=np.array([np.sin(Aa[i]),0,np.cos(Aa[i])]); h_=bv.ray_cast(tuple(np.array([0,P[i,1],cz])+d*4),tuple(-d),4)
         if h_[0] is None: continue
-        rb=np.hypot(h_[0][0],h_[0][2]-cz); w=np.clip((1.75-e[i])/.75,0,1)**1.3; R0[i]=max(max(R0[i],rb+.07)*(1-w)+(max(rb,R0[i]-.45)+.025)*w,rb+.02)
+        rb=np.hypot(h_[0][0],h_[0][2]-cz)
+        if P[i,1]<dg-.05: R0[i]=max(R0[i],rb+.045); continue
+        w=np.clip((1.75-e[i])/.75,0,1)**1.3; R0[i]=max(max(R0[i],rb+.07)*(1-w)+(max(rb,R0[i]-.45)+.025)*w,rb+.02)
     P[:,0],P[:,2]=R0*np.sin(Aa),cz+R0*np.cos(Aa)
+    if masuk:                         # di bawah dagu kain membalut leher lalu masuk ke kerah
+        n0,n1=C[SK['joints'][SK['bones']['neck01']['head']]].mean(0),hj
+        for i in range(len(P)):
+            y=P[i,1]; f=np.clip((dg+.10-y)/.38,0,1); f=f*f*(3-2*f)
+            if f<=0 or e[i]<1.0001: continue
+            u=(y-n0[1])/(n1[1]-n0[1]); zc=n0[2]+(n1[2]-n0[2])*np.clip(u,-.3,1); d=np.array([np.sin(Aa[i]),0,np.cos(Aa[i])]); h_=bv.ray_cast((0,y,zc),tuple(d),3)
+            if h_[0] is None: continue
+            rb=min(np.hypot(h_[0][0],h_[0][2]-zc),.80)+.075+.022*np.sin(y*21+2.4*np.cos(Aa[i]))+.014*np.sin(y*37-3*np.sin(Aa[i]))
+            q=np.array([rb*d[0],y,zc+rb*d[2]]); P[i]=P[i]*(1-f)+q*f
     for j in range(ny-1):
         for i in range(na):
             k=[j*na+i,(j+1)*na+i,(j+1)*na+(i+1)%na,j*na+(i+1)%na]
@@ -172,7 +187,7 @@ def orang(nama,jk,usia,berat,bentuk,kulit_t,baju,sepatu,rambut,gaya,alis='eyebro
             mm=open(f.replace('.mhclo','.mhmat')).read(); tx=os.path.join(os.path.dirname(f),re.search(r'diffuseTexture (\S+)',mm)[1])
         PR.append((P,F,U,TC,mat(nama+kd,tx,kd)))
     if hijab:
-        PR.pop(2); Ph,Wh,Fh,na,ny=bungkus_hijab(C); PR.append((pose(Ph,Wh,A),Fh,Fh,np.array([(i%na/na*6,1-i//na/ny*4) for i in range(na*ny)]),mat(nama+'hijab',TX+'/'+hijab,'kain')))
+        PR.pop(2); Ph,Wh,Fh,na,ny=bungkus_hijab(C,hijab!='hijab2.png'); PR.append((pose(Ph,Wh,A),Fh,Fh,np.array([(i%na/na*6,1-i//na/ny*4) for i in range(na*ny)]),mat(nama+'hijab',TX+'/'+hijab,'kain')))
     if kartu:                         # tanda pengenal bertali menempel di baju
         Ps,Ws=ST; fr=Ps[:,2]>0
         def titik(x,y,m=.05): d=(Ps[:,0]-x)**2+(Ps[:,1]-y)**2+(~fr)*99; k=np.argsort(d)[:6]; return np.array([x,y,Ps[k,2].max()+m]),Ws[k].mean(0)
@@ -180,9 +195,9 @@ def orang(nama,jk,usia,berat,bentuk,kulit_t,baju,sepatu,rambut,gaya,alis='eyebro
         def pita(Q_,lb):
             o=len(L)
             for x,y in Q_:
-                for d in (-lb,lb): a,b=titik(x+d,y,.05 if not hijab else .22); L.append(a); WL.append(b)
+                for d in (-lb,lb): a,b=titik(x+d,y,.05 if hijab!='hijab2.png' else .22); L.append(a); WL.append(b)
             FL.extend([(o+2*i,o+2*i+1,o+2*i+3,o+2*i+2) for i in range(len(Q_)-1)])
-        for k in (-1,1): pita([(k*(.62-.60*t),5.35-2.75*t) for t in np.linspace(0 if not hijab else .45,1,14)],.045)
+        for k in (-1,1): pita([(k*(.62-.60*t),5.35-2.75*t) for t in np.linspace(0 if not hijab else .12 if hijab!='hijab2.png' else .45,1,14)],.045)
         n0=len(FL); L=np.array(L); L=list(L); a,b=titik(0,2.3,.10)
         ok_=len(L); L+= [a+np.array(q) for q in ((-.27,-.36,0),(.27,-.36,0),(.27,.36,0),(-.27,.36,0))]; WL+=[b]*4; WL=np.array(WL); Lp=pose(np.array(L),WL/WL.sum(1)[:,None],A); PR.append((Lp,np.array(FL),np.zeros((len(FL),4),int),np.array([(.5,.5)]),mat(nama+'tali',TX+'/tali.png','kain'))); PR.append((Lp,np.array([(ok_,ok_+1,ok_+2,ok_+3)]),np.array([(0,1,2,3)]),np.array([(0,0),(1,0),(1,1),(0,1)]),mat(nama+'kartu',TX+'/kartu.png','sepatu')))
     if bekal:                         # papan jalan / brosur di antara kedua tangan
@@ -233,7 +248,7 @@ S1,S3='male_casualsuit01','male_casualsuit03'; J=lambda n:TX+f'/{n}.jpg'; T_=lam
 for a in (('p1','young',mm(.15),'young_asian_male',(S1,J('s1')),'shoes05','short04','standing01+tunjuk','eyebrow006',1),('p2','young',mm(0,.35),'terang',(S3,J('s3')),'shoes06','short02','standing04+bicara','eyebrow005',0),('p3','young',mm(.45),'gelap',(S1,J('s2')),'shoes02','short01','standing02+bicara2','eyebrow009',1),
     ('p4','young',mm(.05,.2),'middleage_asian_male',(S1,J('s1')),'shoes05','short02','standing03+sambut','eyebrow008',1),('p6','young',mm(.25,0,.2),'terang',(S1,J('s2')),'shoes06','short01','standing01+depan','eyebrow009',1)):
     O.append(orang(a[0],'male',a[1],a[2],wajah(a[0]),T_(a[3]),a[4],a[5],a[6],a[7],a[8],pendek=True,kartu=bool(a[9]),bekal='brosur' if a[0]=='p4' else None))
-for a in (('w1',mm(.05),'young_asian_female','s4','hijab1.png','standing04+bicara'),('w2',mm(.3),'putih2','s5',None,'standing01+depan'),('w4',mm(.15),'putih2','s4','hijab3.png','standing02+depan'),('w5',mm(0,.35),'young_asian_female','s6',None,'standing04+bicara2'),('w3',mm(0,.3),'young_asian_female','s6','hijab3.png','standing03+sambut')):
+for a in (('w1',mm(.05),'young_asian_female','s4','hijab1.png','standing04+bicara'),('w2',mm(.3),'putih2','s5',None,'standing01+depan'),('w4',mm(.15),'putih2','s4','hijab2.png','standing02+depan'),('w5',mm(0,.35),'young_asian_female','s6',None,'standing04+bicara2'),('w3',mm(0,.3),'young_asian_female','s6','hijab3.png','standing03+sambut')):
     O.append(orang(a[0],'female','young',a[1],wajah(a[0]),T_(a[2]),(S3,J(a[3])),dict(w4='shoes06',w5='shoes05',w1='shoes05',w2='shoes06',w3='shoes02')[a[0]],{'w2':'ponytail01','w5':'long01'}[a[0]] if a[4] is None else 'bob01',a[5],'eyebrow010',hijab=a[4],kartu=a[0]!='w3',bekal='brosur' if a[0]=='w3' else None))
 for a in (('m1',mm(.1,0,.3),'gelap','short04','+jongkok'),('m2',mm(.35),'middleage_asian_male','short01','+jongkok2'),('m3',mm(0,.2),'young_asian_male','short02','+bungkuk'),('m4',mm(.1),'terang','short04','standing04+papan')):
     O.append(orang(a[0],'male','young',a[1],wajah(a[0]),T_(a[2]),(S1,J('mek')),'shoes03',a[3],a[4],bekal='papan' if a[0]=='m4' else None))
@@ -250,4 +265,4 @@ if len(sys.argv)>4:
     for i,o in enumerate(O): o.location=((i%10-4.5)*.82,-(i//10)*1.9,(.75 if o.name[:4]=='naik' else 0)); o.rotation_euler[2]=(.6 if i>9 else 0)-(i%10-4.5)*.08
     w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.75,.82,.9,1); w.node_tree.nodes['Background'].inputs[1].default_value=.7
     l=bpy.data.lights.new('s','SUN'); l.energy=3; l.angle=.03; q=bpy.data.objects.new('s',l); q.rotation_euler=(.8,.2,.5); sc.collection.objects.link(q); bpy.ops.mesh.primitive_plane_add(size=30)
-    c=bpy.data.cameras.new('c'); c.lens=(75 if sys.argv[5]=='helm' else 78) if DK else 40; q=bpy.data.objects.new('c',c); q.location=((2.3,-9.6,2.2) if DK else (0,-9.6,3.1)); q.rotation_euler=(Vector((1.2,0,.95) if DK and sys.argv[5]=='helm' else (2.35,0,1.02) if DK else (0,-1.1,.72))-q.location).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(q); sc.camera=q; sc.render.filepath=sys.argv[4]; bpy.ops.render.render(write_still=True)
+    c=bpy.data.cameras.new('c'); c.lens=(260 if sys.argv[5]=='helm' else 78) if DK else 40; q=bpy.data.objects.new('c',c); q.location=((2.3,-9.6,2.2) if DK else (0,-9.6,3.1)); q.rotation_euler=(Vector((3.55,0,1.32) if DK and sys.argv[5]=='helm' else (2.35,0,1.02) if DK else (0,-1.1,.72))-q.location).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(q); sc.camera=q; sc.render.filepath=sys.argv[4]; bpy.ops.render.render(write_still=True)

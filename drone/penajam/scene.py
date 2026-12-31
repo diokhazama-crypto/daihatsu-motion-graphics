@@ -218,7 +218,7 @@ cap(Kv,'alatm',(-6.55,12.1,H0+.36),(-6.55,12.75,H0+.36),.17,.17,20); Kv.cyl('hit
 o_,ws_,c_=SRV[0]; kr=max(range(4),key=lambda k:c_['pos'][k][0]+c_['pos'][k][1]); w_=ws_[kr]; w_.parent=None; w_.location=(-4.35,7.62,H0+.115); w_.rotation_euler=(math.pi/2,0,.6); hb=c_['pos'][kr]; hy_=10.45-hb[0]; hx_=-5.2+hb[1]; Q_=c_['pos'][kr][2]+H0+.32
 cap(Kv,'besi',(hx_-.16,hy_,Q_),(hx_-.06,hy_,Q_),.135,.135,24); cap(Kv,'besi',(hx_-.06,hy_,Q_),(hx_-.01,hy_,Q_),.055,.05,14); [cap(Kv,'besi',(hx_-.06,hy_+.048*math.cos(k*1.571),Q_+.048*math.sin(k*1.571)),(hx_-.005,hy_+.048*math.cos(k*1.571),Q_+.048*math.sin(k*1.571)),.007,.007,6) for k in range(4)]
 Kv.build('bengkel',True,('besi','alatm','hitamk2'))
-for a_ in (('m1',-3.72,9.0,-1.62),('m2',-6.55,9.25,1.45),('m3',-5.78,7.72,2.95),('m4',-6.35,7.35,2.45)): manusia(a_[0],a_[1],a_[2],H0,a_[3])
+for a_ in (('m1',-3.72,9.0,-1.62),('m2',-6.55,9.25,1.45),('m3',-5.02,7.62,3.05),('m4',-6.35,7.35,2.45)): manusia(a_[0],a_[1],a_[2],H0,a_[3])
 
 # ================= tetangga (menurut Street View) =================
 exec(compile(open(D0+'/penajam/tetangga.py').read(),'tetangga','exec'))
