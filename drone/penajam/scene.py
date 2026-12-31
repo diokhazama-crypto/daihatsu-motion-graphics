@@ -407,4 +407,7 @@ if ar[1].startswith('gsv'):      # foto pembanding dari titik & arah Street View
     for y_ in ar[1].split(',')[1:]: q=math.radians(228-float(y_)); KAM[y_]=((-11.2,0,2.5),(-11.2+10*math.cos(q),10*math.sin(q),2.5),cd.sensor_width/2/math.tan(math.radians(40)))
     ar[1]=ar[1][4:]
 for nm in ar[1].split(','):
+    if nm[0]=='d' and nm[1:].replace('.','').isdigit():      # d28.5 = foto dari jalur kamera video pada detik 28,5
+        sys.path.insert(0,D0+'/penajam'); from kamera import cam10
+        t_=float(nm[1:]); F_=1+t_*30; sc.frame_set(int(F_),subframe=F_-int(F_)); orang_bergerak(t_); MSK.di(t_); pintu_buka(t_); p,tg,ro,lens=cam10(t_); KAM[nm]=(tuple(p),tuple(tg),lens)
     p,tg,lens=KAM[nm]; cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=lens; t0=time.time(); sc.render.filepath=f"{os.path.abspath(ar[2])}/{nm}.jpg"; bpy.ops.render.render(write_still=True); print('FRAME',nm,round(time.time()-t0,1),flush=True)
