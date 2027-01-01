@@ -75,4 +75,4 @@ def deret(P0,P1,D,pola):      # barisan bangunan di kiri garis P0->P1, muka meng
 PL=dict(A=(('p',13),('r2s',13),('k',16),('p',12),('r1',9)),B=(('r3',9),('r2',17),('k',19),('r3',9),('p',12)),C=(('r2',18),('r3',9),('d',26),('r2s',12),('p',13)),D=(('r2s',13),('r3',13),('r2',17),('r1',9),('p',12)),E=(('r4',22),('r2',17),('r1',9),('r3',13)),F=(('k',15),('p',13),('r2s',13),('p',14),('r3',9)),G=(('r3',13),('r2',17),('p',13),('k',16),('r2s',13)))
 for P0,P1,D,p in tata.DERET: deret(P0,P1,D,PL[p])
 b.build('deret_bangunan',True,('galv','hitamk'))
-b=Batch(); [bendera(b,*c,5.5,RK.uniform(.2,.9)) for c,t in jejer([(-497,-54),(-440,-28)],9.)]; [bendera(b,*c,5.5,RK.uniform(.2,.9)) for c,t in jejer([(-385,-84),(-365,-150)],11.)]; b.build('bendera')
+b=Batch(); [bendera(b,*c,5.5,RK.uniform(.2,.9)) for c,t in jejer([(-497,-48.2),(-438.5,-23.3)],9.)]; [bendera(b,*c,5.5,RK.uniform(.2,.9)) for c,t in jejer([(-380,-82),(-363.5,-148)],11.)]; b.build('bendera')
