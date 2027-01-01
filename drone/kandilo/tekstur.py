@@ -76,3 +76,38 @@ for j in range(0,2*NV+1):
         if (i+j)%2: continue
         x,y=i*S/2,NV*S-j*S/2; v=j/(2*NV); em=v<.10 or v>.80 or (.10<=v<.3 and (i%8 in(0,))); r=S/2-2; d.polygon([(x-r,y),(x,y-r),(x+r,y),(x,y+r)],fill=(188,138,40) if em else ((244,243,238) if (i+j)%4 else (226,224,216)))
 simpan(im,'kubah_emas')
+# 9. papan nama toko umum (bukan merek siapa pun): atlas 4 x 6
+NM=['TOKO SEMBAKO|Beras - Gula - Minyak','SALON|Pria & Wanita','WARUNG MAKAN|Soto - Nasi Campur','FOTOCOPY|Print - Jilid - ATK','PULSA & KUOTA|Semua Operator','TOKO KAIN|Batik - Seragam','BENGKEL MOTOR|Servis - Ganti Oli','APOTEK|Resep - Obat Bebas','TOKO EMAS|Terima Jual Beli','PENJAHIT|Pria & Wanita','TOKO BANGUNAN|Cat - Semen - Besi','PANGKAS RAMBUT|Dewasa & Anak','TOKO SEPATU|Sekolah - Kerja','KOPI & ROTI BAKAR|Buka Pagi - Malam','TOKO ELEKTRONIK|Kipas - TV - Kulkas','LAUNDRY KILOAN|Cuci - Setrika','TOKO BUAH|Segar Setiap Hari','KUE BASAH|Terima Pesanan','OPTIK|Periksa Mata','TOKO PLASTIK|Grosir - Eceran','BUSANA MUSLIM|Gamis - Jilbab','TOKO MAINAN|Anak - Bayi','DISEWAKAN|','SERVIS HP|Cepat - Bergaransi']
+WN=[((178,28,30),(255,240,210)),((24,84,150),(255,255,255)),((240,196,40),(150,20,20)),((22,110,62),(250,250,230)),((240,238,228),(20,60,120)),((36,38,44),(240,200,80)),((120,30,90),(255,230,240)),((230,110,30),(255,255,240))]
+W,H=512,128; im=Image.new('RGB',(W*4,H*6)); d=ImageDraw.Draw(im)
+def pas(d,t,x,y,w,h,f,c):
+    k=h
+    while k>8:
+        F=ImageFont.truetype(f,k); b=d.textbbox((0,0),t,font=F)
+        if b[2]-b[0]<=w and b[3]-b[1]<=h: break
+        k-=2
+    d.text((x-(b[0]+b[2])/2,y-(b[1]+b[3])/2),t,font=F,fill=c)
+for i,n in enumerate(NM):
+    x,y=i%4*W,i//4*H; bg,fg=WN[(i*5+i//4)%8]; a,c=n.split('|'); d.rectangle((x,y,x+W,y+H),fill=bg); d.rectangle((x+5,y+5,x+W-6,y+H-6),outline=fg,width=3); pas(d,a,x+W/2,y+(46 if c else 64),W-44,58 if c else 74,FB,fg)
+    if c: d.rectangle((x+5,y+88,x+W-6,y+H-6),fill=fg); pas(d,c,x+W/2,y+106,W-60,24,FB,bg)
+a_=np.asarray(im,float); g_=np.random.default_rng(4).normal(0,1,(H*6//16,W*4//16)); g_=np.asarray(Image.fromarray((g_*40+128).clip(0,255).astype('u1')).resize(im.size,3),float)/255; im=Image.fromarray((a_*(.82+.25*g_)[...,None]).clip(0,255).astype('u1')); simpan(im,'papan_toko')
+# 10. baliho ucapan selamat datang (rancangan sendiri)
+W,H=900,1350; y=np.linspace(0,1,H)[:,None,None]; x=np.linspace(0,1,W)[None,:,None]; A=np.array((16,70,92))*(1-y)+np.array((236,150,62))*y; A=np.broadcast_to(A,(H,W,3)).copy(); im=Image.fromarray(A.clip(0,255).astype('u1')); d=ImageDraw.Draw(im)
+d.ellipse((310,560,590,840),fill=(255,226,150)); d.rectangle((0,905,W,H),fill=(112,72,40))
+for k in range(34): yy=rg.randint(915,1130); xx=rg.randint(0,W); d.line((xx,yy,xx+rg.randint(40,160),yy),fill=(186,126,66),width=3)
+f=lambda u,h0:(60+u*780,900-h0*math.sin(math.pi*u))
+for h0 in (230,178): d.line([f(u/60,h0) for u in range(61)],fill=(14,84,52),width=13)
+for k in range(1,30): p,q=f(k/30,230),f((k+(1 if k%2 else -1)*.5)/30,178); d.line((*p,*q),fill=(14,84,52),width=5); k%2 and d.line((*f(k/30,178),f(k/30,0)[0],900),fill=(225,225,215),width=2)
+d.rectangle((0,888,W,912),fill=(178,48,34)); pas(d,'SELAMAT DATANG DI',450,150,760,62,FB,(255,255,255)); pas(d,'TANAH GROGOT',450,265,800,120,FB,(255,214,80)); pas(d,'Kabupaten Paser - Kalimantan Timur',450,375,760,44,FB,(255,255,255)); d.rectangle((0,1160,W,H),fill=(18,92,58)); pas(d,'Jaga kebersihan, sayangi Sungai Kandilo',450,1255,800,50,FB,(255,255,255)); simpan(im,'baliho')
+# 11. perisai tugu: bidang putih, perisai hijau muda, untaian padi-kapas, lambang merah di tengah (disederhanakan)
+W,H=600,780; im=Image.new('RGB',(W,H),(232,232,226)); d=ImageDraw.Draw(im); P=[(110,110),(490,110),(500,480),(300,660),(100,480)]; d.polygon(P,fill=(196,232,214)); d.line(P+P[:2],fill=(40,120,112),width=12); d.line([(300+(a-300)*.9,370+(b-370)*.9) for a,b in P+P[:2]],fill=(200,166,60),width=5)
+for s in (-1,1):
+    for k in range(13):
+        t=math.pi*(.5+ .085*k)*1; cx,cy=300+s*abs(math.cos(math.pi/2-(k/12)*2.3))*0+s*(38+105*math.sin(k/12*2.1)),520-k*23; c=(222,178,54) if s<0 else (40,120,60); d.ellipse((cx-13,cy-8,cx+13,cy+8),fill=c); s>0 and d.ellipse((cx+8,cy-16,cx+24,cy),fill=(250,250,250),outline=(120,140,120))
+d.ellipse((215,235,385,475),fill=(28,58,110)); d.rounded_rectangle((246,262,354,448),26,fill=(176,34,30)); [d.ellipse((300+u-9,355+v-9,300+u+9,355+v+9),fill=(28,20,20)) for u,v in ((-24,-40),(24,-40),(0,0),(-24,44),(24,44))]; d.polygon([(300,168),(309,196),(338,196),(315,212),(324,240),(300,223),(276,240),(285,212),(262,196),(291,196)],fill=(222,178,54)); d.rounded_rectangle((170,545,430,590),12,fill=(222,178,54)); pas(d,'PASER',300,567,200,32,FB,(120,20,20)); simpan(im,'perisai')
+# 12. ukiran sulur putih di atas merah marun (sudut kaki tugu)
+W,H=256,512; im=Image.new('RGB',(W*2,H*2),(122,36,30)); d=ImageDraw.Draw(im); e=(226,216,204)
+for j in range(5):
+    for s in (-1,1):
+        cx,cy=W+s*96,H*2-110-j*200; d.line([(cx+s*(62-k*3.2)*math.cos(k*.42),cy-(62-k*3.2)*math.sin(k*.42)) for k in range(18)],fill=e,width=20,joint='curve'); d.polygon([(cx-s*60,cy+70),(cx-s*96,cy-10),(cx-s*40,cy+20)],fill=e); d.line([(W,cy+100),(cx-s*50,cy+56),(cx+s*62,cy)],fill=e,width=18,joint='curve')
+simpan(im.resize((W,H),Image.LANCZOS),'ukir_marun')

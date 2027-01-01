@@ -22,6 +22,9 @@ def selasar(b,P0,P1,d=2.9,n=None,tg=4.15):      # deret lengkung: dua muka, pila
             u=k*w; f.lubang('hijaum',u,u+w,ZL,tg,lengkungan(f,u+w/2,w/2-.42,2.35,1.15),d/2,.42,'hijaumt'); g_=lengkungan(f,u+w/2,w/2-.42,2.35,1.15); f.bingkai('hijaumt',g_,lengkungan(f,u+w/2,w/2-.28,2.35,1.33),d/2,d/2+.05,False)
         for k in range(n+1):
             u=k*w; f.kotak('hijaumt',u-.30,u+.30,d/2-.40,d/2+.10,ZL,tg-.05); f.kotak('hijaum',u-.12,u+.12,d/2+.02,d/2+.125,ZL+1.3,tg-.3); f.kotak('putih',u-.44,u+.44,d/2-.46,d/2+.16,ZL+1.10,ZL+1.22); f.kotak('hijaum',u-.40,u+.40,d/2-.44,d/2+.14,ZL,ZL+1.10); f.kotak('putih',u-.34,u+.34,d/2-.42,d/2+.14,tg-.42,tg-.32)
+        for k in range(n):      # bidang di atas lengkung: panel timbul & garis
+            u=(k+.5)*w; [f.bingkai('hijaumt',[(u+s_*(w*.36)-.10,tg-.95),(u+s_*(w*.36)+.10,tg-.95),(u+s_*(w*.36)+.10,tg-.55),(u+s_*(w*.36)-.10,tg-.55)],[(u+s_*(w*.36)-.15,tg-1.0),(u+s_*(w*.36)+.15,tg-1.0),(u+s_*(w*.36)+.15,tg-.5),(u+s_*(w*.36)-.15,tg-.5)],d/2,d/2+.04) for s_ in (-1,1)]; f.kotak('putih',u-w/2+.42,u+w/2-.42,d/2,d/2+.05,tg-.20,tg-.13)
+        for u in np.arange(.35,L,.7): f.kotak('hijaumt',u-.05,u+.05,d/2+.10,d/2+.17,tg+.22,tg+.46)
         f.kotak('hijaumt',-.1,L+.1,d/2-.05,d/2+.16,tg,tg+.12); f.kotak('putih',-.15,L+.15,d/2-.05,d/2+.24,tg+.12,tg+.20); f.kotak('hijaum',-.1,L+.1,d/2-.08,d/2+.12,tg+.20,tg+.48); f.kotak('putih',-.12,L+.12,d/2-.10,d/2+.14,tg+.48,tg+.54)
     b.obox('atapbeton',*c_,L,d+.1,tg+.05,tg+.22,a); b.obox('putih',*c_,L,d-.1,tg-.02,tg+.04,a)
 def kubahm(b,x,y,z,r):
@@ -33,6 +36,9 @@ def paviliun(b,u,v,s_=2.55,tg=5.6,r=2.25,besar=False,puter=0.):
         a=AM+puter+k*math.pi/2; f=Muka(b,x-s_*math.cos(a),y-s_*math.sin(a),a); h_=1.75 if besar else 1.45; zs=3.35 if besar else 2.75; a_=s_-.78
         g_=lancip(s_,a_,zs,h_,10); f.lubang('hijaum',0,w,ZL,tg,g_,s_,.45,'hijaumt'); f.bingkai('hijaumt',g_,lancip(s_,a_+.20,zs,h_+.24,10),s_,s_+.07,False)
         for c in (0,w): f.kotak('hijaumt',c-.44,c+.44,s_-.4,s_+.14,ZL,tg-.05); f.kotak('putih',c-.54,c+.54,s_-.45,s_+.24,ZL+1.15,ZL+1.30); f.kotak('hijaum',c-.50,c+.50,s_-.42,s_+.20,ZL,ZL+1.15); f.kotak('putih',c-.50,c+.50,s_-.45,s_+.20,tg-.75,tg-.62)
+        for z in np.arange(ZL+1.55,tg-.85,.42): [f.q('hijaumt',c-.44,c+.44,z,z+.03,s_+.144) for c in (0,w)]
+        f.kotak('hijaumt',.44,w-.44,s_,s_+.07,tg-.35,tg-.27); o=[(s_,tg-.95),(s_+.2,tg-.68),(s_,tg-.41),(s_-.2,tg-.68)]; f.poli('putih',o,s_+.05); [f.kotak('putih',u-.07,u+.07,s_+.24,s_+.46,tg+.06,tg+.20) for u in np.arange(-.2,w+.3,.42)]
+        cap(b,'hitamk',f.P(s_,s_-.5,tg-.05),f.P(s_,s_-.5,tg-1.0),.012,.012,4) if k==0 else None
         f.kotak('hijaumt',-.35,w+.35,s_-.2,s_+.28,tg,tg+.20); f.kotak('putih',-.55,w+.55,s_-.2,s_+.50,tg+.20,tg+.36)
     b.obox('atapbeton',x,y,w+.6,w+.6,tg+.05,tg+.34,AM+puter); bubut(b,'hijaum',x,y,[(r*.93,tg+.3),(r*.93,tg+.75)],40); kubahm(b,x,y,tg+.9,r)
 b=Batch()
@@ -68,6 +74,7 @@ for sg in (0,1):      # badan tengah berbukaan lengkung lancip berundak
         b.quad('ubinmt',f.P(p[0],0,p[1]),f.P(p[0],-1.15,p[1]),f.P(q[0],-1.15,q[1]),f.P(q[0],0,q[1]))
     f.bingkai('hijaumt',g_,[(4.75+(x-4.75)*1.13,z+(.34 if z>zs+.5 else .0)) for x,z in g_],0,.14,False)
     for z in np.arange(2.2,9.2,.62): w_=max([abs(x-4.75) for x,zz in g_ if zz>=z-.3] or [0])*1.15; [f.q('hijaumt',*q,z,z+.03,.004) for q in ((0,4.75-w_-.1),(4.75+w_+.1,9.5))]
+    for e_,z_ in ((1.34,.62),(1.52,.95)): f.bingkai('hijaumt',[(4.75+(x-4.75)*e_,z+z_*.55 if z>zs+.3 else z) for x,z in g_[2:-2]],[(4.75+(x-4.75)*(e_+.022),z+z_*.55+.045 if z>zs+.3 else z) for x,z in g_[2:-2]],0,.035,False)
     o=[(4.75,7.45),(5.35,8.25),(4.75,9.05),(4.15,8.25)]; f.poli('putih',o,.05); f.bingkai('hijaumt',o,[(4.75+(x-4.75)*1.2,8.25+(z-8.25)*1.2) for x,z in o],0,.07)
 kt(b,'hijaum',GU-2.9,GU+2.9,GV-1.13,GV+1.13,9.28,10.6); topi(GU-2.9,GU+2.9,GV-1.15,GV+1.15,10.6); [kt(b,'hijaumt',GU+s_*2.9 if s_>0 else GU-4.75,GU+4.75 if s_>0 else GU-2.9,GV-1.2,GV+1.2,9.28,9.5) for s_ in (-1,1)]
 pilon(-5.,2.4,2.2,8.6); pilon(42.,2.4,2.2,8.6)
@@ -105,13 +112,26 @@ LRh=tata.halus(tata.LR,4); pita(b,'aspalj',np.column_stack([LRh,LRh[:,0]*0]),-8,
 for d in (-7.7,7.7): pita(b,'marka',np.column_stack([LRh,LRh[:,0]*0]),d-.06,d+.06,.068)
 for s_ in (-1,1): kanstin_bw(b,geser(LRh,s_*8.15)[3:-3],.05)
 Q_=geser(LRh,0)[6:-7]; [kanstin_bw(b,geser(Q_,e),.05,.2,.18,.6) for e in (-.6,.6)]; pita(b,'tanaht',np.column_stack([Q_,Q_[:,0]*0]),-.55,.55,.2); [inst(SEMAK_K,(*c,.18),math.atan2(t[1],t[0]),(R.uniform(.8,1.1),1,R.uniform(.7,1))) if k%3==0 else inst(R.choice(RUMPUT),(*c,.2),k,(.5,.5,1.3)) for k,(c,t) in enumerate(jejer(Q_,2.2))]; [pju(b,*c,math.atan2(t[1],t[0])+math.pi/2) for c,t in jejer(Q_,30)]
-datar(b,'aspalk',tata.SIMPANG,.072); datar(b,'rumputl',tata.TAMAN,.12); kanstin_bw(b,tata.halus(tata.TAMAN[3:]+tata.TAMAN[:3],3),.05); bubut(b,'pavingb',-358,-58,[(6.5,.1),(6.5,.35),(0,.36)],36,(40,0,4)); b.build('mtq_lapangan',True,('galv',))
+datar(b,'aspalk',tata.SIMPANG,.072); datar(b,'rumputl',tata.TAMAN,.12); kanstin_bw(b,tata.halus(tata.TAMAN[3:]+tata.TAMAN[:3],3),.05); bubut(b,'pavingb',-358,-58,[(6.5,.1),(6.5,.35),(0,.36)],36,(40,0,4)); 
+AK[0]=b
+def bangku(u,v,a=0.):      # bangku taman besi-kayu
+    x,y=Q(u,v); a+=AM; f=Muka(b,x-.8*math.cos(a),y-.8*math.sin(a),a); [K(f,'kayup',0,1.6,-.42+q*.15,-.30+q*.15,ZL+.42,ZL+.46) for q in range(3)]; [K(f,'kayup',0,1.6,-.50,-.46,ZL+.58+q*.16,ZL+.69+q*.16) for q in range(3)]; [(balok(b,'hitamk',f.P(e,.0,ZL),f.P(e,.0,ZL+.42),.05,.05),balok(b,'hitamk',f.P(e,-.5,ZL),f.P(e,-.54,ZL+1.05),.05,.05),balok(b,'hitamk',f.P(e,-.5,ZL+.40),f.P(e,.02,ZL+.40),.05,.05)) for e in (.12,1.48)]
+for v in (6.5,18.7,31,36.5,48.5,54,67,79): bangku(3.2,v,-math.pi/2); bangku(33.3,v,math.pi/2)
+# trotoar beton berlembar di keliling MTQ + halte kecil
+for P in ([Q(45.2,2),Q(48.4,88)],[(-470,-50),(-452,-46),(-436,-44)],): 
+    for c,t in jejer(P,1.25): b.obox('betonk',*c,1.18,1.9,.06,.115,math.atan2(t[1],t[0]))
+hx,hy=Q(45.6,30); a=AM-math.pi/2; f=Muka(b,hx-1.8*math.cos(a),hy-1.8*math.sin(a),a); [b.obox('galv',*f.P(u,d,0)[:2],.09,.09,.1,2.7) for u in (.1,3.5) for d in (0,-1.5)]; K(f,'catv',-.3,3.9,-1.8,.6,2.7,2.95,(.42,.38,.50)); K(f,'catv',0,3.6,-1.55,-1.5,.5,2.1,(.50,.46,.58)); K(f,'betonm',.3,3.3,-1.3,-.9,.1,.52)
+# ubin salem bergaris abu di gerbang samping & gerbang utama
+for k in range(4): kt(b,'andesit',39.9,47.3,38.2+k*2.9,38.9+k*2.9,.2,.207); kt(b,'andesit',9.5+k*5.6,10.6+k*5.6,96,107.5,.2,.207) if k!=3 else None
+b.build('mtq_lapangan',True,('galv',))
 Lg=np.array([(-541,-82.),(-500,-208.)]); b=Batch(); pita(b,'aspalj',np.column_stack([tata.halus(Lg,8),tata.halus(Lg,8)[:,0]*0]),-7.,-3.2,.05); b.build('gang')
 # pepohonan persis deretan di citra satelit: palem ekor tupai berseling pohon rindang
 def jajar(P,st,pl,s0=.5,s1=.68):
     for k,(c,t) in enumerate(jejer(P,st)): c=c+np.array((R.uniform(-.5,.5),R.uniform(-.5,.5))); (tanam(FOX[k%3],*c,R.uniform(.95,1.2),.08) if pl and k%2 else tanam(RB[(k*3)%len(RB)],*c,R.uniform(s0,s1),.08))
-jajar([Q(-6,1),Q(-6.3,90)],3.5,False,.75,1.0); jajar([(-471,-47),(-452,-43),(-436,-41),(-424,-52),(-414,-64),(-407,-82),(-404,-88)],4.4,True); jajar([(-398,-108),(-391,-124),(-386,-140),(-383,-152)],4.6,True); jajar([(-538,-90),(-506,-168)],3.6,False,.62,.85); jajar([(-507,-176),(-499,-203)],3.6,False,.7,.9); jajar([Q(33,103),Q(47,96)],4.5,True); jajar([Q(4,104),Q(-6,108)],3.5,False,.5,.6)
+jajar([Q(-6,1),Q(-6.3,90)],3.5,False,.75,1.0); jajar([(-471,-47),(-452,-43),(-436,-41),(-424,-52),(-414,-64),(-407,-82),(-404,-88)],3.6,True,.72,1.0); jajar([(-398,-108),(-391,-124),(-386,-140),(-383,-152)],3.8,True,.7,.95); jajar([(-538,-90),(-506,-168)],3.6,False,.62,.85); jajar([(-507,-176),(-499,-203)],3.6,False,.7,.9); jajar([Q(33,103),Q(47,96)],4.5,True); jajar([Q(4,104),Q(-6,108)],3.5,False,.5,.6)
 jajar([(-380,-66),(-388,-50),(-383,-27),(-366,-23)],5.5,False,.5,.65)
+LU=[(-532,-78),(-500,-66),(-476,-60),(-470,-51),(-452,-47),(-437,-46),(-424,-58),(-438,-52),(-455,-58),(-462,-66),(-480,-65)]; b=Batch(); datar(b,'rumputl',LU,.05); b.build('lot_utara')      # lahan di utara lapangan: rumput liar berselang tanah
+for i in range(1500): x,y=R.uniform(-532,-424),R.uniform(-80,-44); tata.di(LU,x,y) and inst(R.choice(RUMPUT),(x,y,.02),R.random()*6,(R.uniform(.7,1.3),R.uniform(.7,1.3),R.uniform(.35,.9)))
 for i in range(2600): x,y=R.uniform(-536,-440),R.uniform(-204,-66); tata.di(LP,x,y) and inst(R.choice(RUMPUT),(x,y,.04),R.random()*6,(R.uniform(.9,1.5),R.uniform(.9,1.5),R.uniform(.22,.42)))
 # pengunjung & mobil
 for n,u,v,a,j in (('tamu3',16,36,.4,'bicara'),('jual2',16.9,36.6,2.7,'bicara'),('tamu2',23.5,57,1.5,'diam'),('ngopi3',18.2,99,0,'bicara'),('tamu1',19.1,99.6,2.9,'bicara')): orang(n,*Q(u,v),ZL if v<95 else .2,a+AM,j)
