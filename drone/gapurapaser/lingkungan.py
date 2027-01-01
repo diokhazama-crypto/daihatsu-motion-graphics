@@ -27,7 +27,7 @@ for sg in (-1,1):
 leb=lambda s:5.0+2.8*float(ss(-32,-8,s))      # melebar menjelang gapura
 pita('aspal2',-380,-4,0,0,0,3.,lambda s:-leb(s),leb); pita('aspal2',-4,1420,-7.8,7.8,0,3.)
 for sg in (-1,1):
-    pita('putihcat',-34,-4,0,0,.012,2.,lambda s:sg*(leb(s)-.56),lambda s:sg*(leb(s)-.44))
+    pita('putihcat',-34,-4,0,0,.012,2.,lambda s:sg*(leb(s)-.56+.15*float(ss(-32,-8,s))),lambda s:sg*(leb(s)-.44+.15*float(ss(-32,-8,s))))
     pita('putihcat',-380,-34,sg*4.5-.06,sg*4.5+.06,.012); pita('putihcat',-4,772,sg*7.45-.06,sg*7.45+.06,.012); pita('putihcat',832,1420,sg*7.45-.06,sg*7.45+.06,.012); pita('beton',5,775,sg*7.8,sg*8.5,-.03); pita('beton',836,1420,sg*7.8,sg*8.5,-.03)
     for s in np.arange(4,1400,9.): (790<s<826 or 82<s<92) or pita('putihcat',s,s+3.6,sg*4.15-.06,sg*4.15+.06,.012,4)
 for s in np.arange(-378,-40,8.): pita('putihcat',s,s+3.6,-.06,.06,.012,4)
@@ -93,8 +93,8 @@ def toko(cx,cy,w,d,a,atap,h=3.4,n=None,col=None):      # a = arah muka (derajat;
     B.hip(cx,cy,*((d,w) if d>w else (d,w)),z+h,min(w,d)*.24,a,atap,.5) if d>=w else B.hip(cx,cy,w,d,z+h,d*.24,a+math.pi/2,atap,.5)
 T_=-15      # ruas awal condong 15 derajat
 for q in ((-9,-26,10,5,AB),(-5,-38,12,5,AB),(-2,-52,14,5,AB),(2,-66,11,5,AB),(-21,-30,18,11,MR),(-17,-52,14,12,CK),(4,-104,15,24,CK),(1,-118,11,28,MR),(20,-135,13,9,CK),(20,-149,13,9,MR),(23,-163,12,10,CK),(17,-176,10,16,AB),(-22,16,12,10,MR),(-31,34,12,12,CK),(-36,50,12,12,MR),(-41,66,12,13,CK),(-46,82,12,13,MR),(-52,100,13,13,AB),(-58,118,13,12,CK)): toko(q[0],q[1],q[2],q[3],(18 if q[1]<5 else 12),q[4])
-toko(71,-176,14,21,180+13,MR,3.8,3,(.84,.60,.20)); toko(74,-199,13,18,180+10,AB,4.,3)      # dua bangunan di kiri jalan (atap merah, dinding kuning, tampak di foto udara)
-toko(24,-248,10,40,7,CK); toko(28,-264,16,9,7,MR)
+toko(71,-176,14,21,180+13,MR,3.8,3,(.84,.60,.20));       # dua bangunan di kiri jalan (atap merah, dinding kuning, tampak di foto udara)
+toko(28,-264,16,9,7,MR)
 for q in ((50,-364,9,18,MR),(53,-378,10,18,CK),(56,-392,10,15,AB),(55,-414,8,11,CK),(64,-423,6,8,CK),(54,-443,12,16,CK),(34,-446,12,14,AB),(25,-452,10,9,MR)): toko(*q[:4],6,q[4])
 for q in ((86,-376,8,8,MR),(96,-381,12,8,CK),(115,-434,12,24,MR),(118,-473,13,28,CK),(123,-495,9,28,CK),(123,-514,18,22,CK),(133,-528,8,7,MR),(152,-493,42,18,AB)): toko(*q[:4],180+8,q[4])
 toko(186,-722,10,9,180+12,MR); [toko(*q,a) for *q,a in ((172,-870,8,7,6,CK),(174,-886,8,7,6,MR),(176,-903,9,7,6,AB),(178,-918,8,7,6,CK),(150,-958,22,26,6,MR),(190,-1030,10,8,6,CK),(192,-1045,9,8,6,MR),(195,-1092,9,8,6,MR),(70,-862,14,34,20,AB),(38,-888,16,44,18,AB),(112,-862,12,16,18,AB))]
@@ -142,6 +142,7 @@ pn=[(-.05,.22),(.05,.22),(.05,-.02),(.16,.07),(.0,-.24),(-.16,.07),(-.05,-.02)];
 B.build('kota')
 exec(compile(open(D1+'/kantor.py').read(),'kantor','exec'))
 exec(compile(open(D1+'/lapangan.py').read(),'lapangan','exec'))
+exec(compile(open(D1+'/terminal.py').read(),'terminal','exec'))
 # ---------- tumbuhan ----------
 KP=np.array(KEP); G7=np.random.default_rng(17)
 def kosong(x,y,jl_=11.5):
@@ -149,11 +150,12 @@ def kosong(x,y,jl_=11.5):
     for P in DANAU: ok&=~dalam(x,y,P)
     for cx,cy,r in KP: ok&=np.hypot(x-cx,y-cy)>r
     for a,b,w in (((-2,12),(290,120),7),((-8,12),(-130,-42),6),((178,-814),(-60,-870),7)): a,b=np.array(a,float),np.array(b,float); u=np.clip(((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/((b-a)@(b-a)),0,1); ok&=np.hypot(x-a[0]-u*(b[0]-a[0]),y-a[1]-u*(b[1]-a[1]))>w
-    kk=kotak(x,y,448,800,-1560,-845)<0; ok&=~kk|((jkantor(x,y)>3)&(kotak(x,y,452,634,-1000,-850)>0)&(kotak(x,y,450,505,-1524,-1318)>0)&(G7.random(len(x))<.55)); ok&=(jkantor(x,y)>3)&jlap(x,y)
+    kk=kotak(x,y,448,800,-1560,-845)<0; ok&=~kk|((jkantor(x,y)>3)&(kotak(x,y,452,634,-1000,-850)>0)&(kotak(x,y,450,505,-1524,-1318)>0)&(G7.random(len(x))<.55)); ok&=(jkantor(x,y)>3)&jlap(x,y)&jterm(x,y)
     return ok&~((np.abs(y+1080)<280)&(np.abs(x-433)<11))
 def sebar(nx0,nx1,ny0,ny1,sp):
     xx,yy=np.meshgrid(np.arange(nx0,nx1,sp),np.arange(ny0,ny1,sp)); return xx.ravel()+G7.uniform(-.45,.45,xx.size)*sp,yy.ravel()+G7.uniform(-.45,.45,xx.size)*sp
 nt=0
+for a,b,k,v in ((35.2,-220.4,0,.8),(20.3,-230.8,1,.6),(12.9,-240.2,2,.55),(.5,-239,0,.6),(37,-234,1,.45)): inst((MANGGA,KETAPANG,NANGKA)[k],(a,b,ZTM),k*2.1,v)      # pohon halaman terminal
 x,y=sebar(-255,555,-1240,125,6.2); k=kelas(x,y); ok=kosong(x,y)&((k==2)|((k==1)&(G7.random(len(x))<.22))|((k==0)&(G7.random(len(x))<.015))); x,y,k=x[ok],y[ok],k[ok]; z=tinggi(x,y); dj=dekat(x,y)[0]
 for a,b,c,d in zip(x,y,z,dj):
     u=G7.random(); sawit=(a>60 and b>10) or (a>640 and b>-1300) or (a>150 and b>-130)
@@ -177,7 +179,7 @@ for s in np.arange(6,1380,.95):      # median: pagar tanaman + pohon pucuk muda 
 for s in np.arange(9,1380,6.):
     if 780<s<840 or (s-14)%34<1.2: continue
     inst((KETAPANG,NANGKA,MANGGA)[G7.integers(3)],pj(s,G7.uniform(-.1,.1),.15),G7.random()*6,G7.uniform(.30,.44))
-x=np.r_[G7.uniform(-200,420,9000),G7.uniform(-60,160,8000)]; o=np.where(G7.random(len(x))<.5,1,-1)*(8.6+G7.exponential(3.2,len(x))); o=np.where((x<-8),np.sign(o)*(np.abs(o)-2.6),o); a,b,_z,_=jalan(x,o); z=tinggi(a,b); ok=~((x>-46)&(x<-3))&~((x>-90)&(x<-44)&(o>0)); nr=0
+x=np.r_[G7.uniform(-200,420,9000),G7.uniform(-60,160,8000)]; o=np.where(G7.random(len(x))<.5,1,-1)*(8.6+G7.exponential(3.2,len(x))); o=np.where((x<-8),np.sign(o)*(np.abs(o)-2.6),o); a,b,_z,_=jalan(x,o); z=tinggi(a,b); ok=~((x>-46)&(x<-3))&~((x>-90)&(x<-44)&(o>0))&jterm(a,b)&jlap(a,b); nr=0
 for q in np.nonzero(ok)[0]:
     if KP.size and (np.hypot(KP[:,0]-a[q],KP[:,1]-b[q])<KP[:,2]-2).any(): continue
     inst(RP[q%4],(a[q],b[q],z[q]-.03),G7.random()*6,G7.uniform(.8,1.5)); nr+=1

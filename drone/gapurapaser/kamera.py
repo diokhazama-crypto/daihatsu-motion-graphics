@@ -1,11 +1,11 @@
 """Jalur drone & waktu cerita. DUR detik video; waktu dunia W(t) dipercepat di tengah (terbang tinggi) lalu normal lagi."""
 import os,sys,math,numpy as np; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from peta import ss,jalan,TUGU,ZP,SP
-DUR=64.; VT=15.5      # laju Terios m/s
-_t=np.linspace(-1,DUR+1,5201); _ss=lambda a,b,v:(lambda u:u*u*(3-2*u))(np.clip((v-a)/(b-a),0,1)); _v=1+2.75*_ss(11.5,15.5,_t)*(1-_ss(23.5,27.5,_t)); _w=np.r_[0,np.cumsum((_v[1:]+_v[:-1])/2*np.diff(_t))]; _w-=np.interp(0,_t,_w)
+DUR=67.; VT=15.5      # laju Terios m/s
+_t=np.linspace(-1,DUR+1,5201); _ss=lambda a,b,v:(lambda u:u*u*(3-2*u))(np.clip((v-a)/(b-a),0,1)); _v=1+2.75*_ss(13.5,16.5,_t)*(1-_ss(24.,27.5,_t)); _w=np.r_[0,np.cumsum((_v[1:]+_v[:-1])/2*np.diff(_t))]; _w-=np.interp(0,_t,_w)
 def W(t): return float(np.interp(t,_t,_w))
 J=lambda s,o,h:(lambda q:(float(q[0]),float(q[1]),float(q[2])+h))(jalan(s,o)); tg=lambda dx,dy,h:(TUGU[0]+dx,TUGU[1]+dy,ZP+h)
-KEYS=[(0,J(-122,-10,16),J(-42,13,2.5),21),(3.3,J(-58,-3,11.5),J(2,1.5,4.6),21),(6.0,J(-15,5.0,4.9),J(30,4.6,3.9),20),(7.4,J(3,5.4,4.3),J(48,4.2,2.2),20),(10.2,J(44,6.6,4.0),J(92,3.5,.6),21),(13,J(92,9,11),J(170,2,-6),22),(16.5,J(250,18,38),J(420,0,-16),22),(20.5,J(480,18,60),J(715,-16,-20),22),(24.5,J(690,40,50),tg(-20,40,0),23),(28.2,tg(-70,92,38),tg(4,-12,7),25),(32.0,tg(-92,14,31),tg(14,-26,3),25),(37.5,tg(-70,-82,22),tg(4,-8,7),25),(41.8,tg(-36,-142,3.6),tg(0,0,8.5),36),(46.2,tg(26,-114,13.5),tg(1,0,8.5),31),(50.2,tg(66,-66,17),tg(1,0,10),24),(54.2,tg(64,6,11),tg(-1,5,11),23),(58.2,tg(27,55,3.6),tg(-5,10,10.3),23),(60.2,tg(9,62,2.8),tg(-6,12,9.8),23),(64,tg(4,82,17),tg(-3,-4,9),22)]
+KEYS=[(0,J(-122,-10,16),J(-42,13,2.5),21),(3.3,J(-58,-3,11.5),J(2,1.5,4.6),21),(6.0,J(-15,5.0,4.9),J(30,4.6,3.9),20),(7.4,J(3,5.4,4.3),J(48,4.2,2.2),20),(10.2,J(44,6.6,4.0),J(92,3.5,.6),21),(13,J(90,3,9.5),J(185,0,-1),22),(15.6,J(138,-5,15.5),J(222,-4,-1),22),(17.8,J(184,-5,17),J(258,-17,-3),22),(20.2,J(300,13,38),J(460,-4,-18),22),(23.5,J(480,18,60),J(715,-16,-20),22),(27.5,J(690,40,50),tg(-20,40,0),23),(31.2,tg(-70,92,38),tg(4,-12,7),25),(35.0,tg(-92,14,31),tg(14,-26,3),25),(40.5,tg(-70,-82,22),tg(4,-8,7),25),(44.8,tg(-36,-142,3.6),tg(0,0,8.5),36),(49.2,tg(26,-114,13.5),tg(1,0,8.5),31),(53.2,tg(66,-66,17),tg(1,0,10),24),(57.2,tg(64,6,11),tg(-1,5,11),23),(61.0,tg(23,58,3.4),tg(-5,24,7.5),24),(63.4,tg(6,58.5,2.1),tg(-6,22,6.6),25),(67,tg(-1,58,2.3),tg(-5,16,7.6),25)]
 T=np.array([k[0] for k in KEYS],float); A=np.array([[*k[1],*k[2],k[3]] for k in KEYS],float)
 def _p(Y,x):
     h=np.diff(T); d=np.diff(Y)/h; m=np.zeros(len(T))
@@ -27,5 +27,5 @@ _ts=[_d0]; _tw=[0.]; dt=.05
 while _ts[-1]<TL-.05 and _tw[-1]<400:
     s=_ts[-1]; sisa=TL-s; v=min(VT,math.sqrt(max(.04,2*1.3*sisa)),9.5+max(0,(925-s))*.10 if s<945 else 9.5); _ts.append(s+v*dt); _tw.append(_tw[-1]+dt)
 if __name__=='__main__':
-    print('dunia total',W(DUR),'Terios parkir di dunia',_tw[-1],'-> video',float(np.interp(_tw[-1],_w,_t)),'TL',TL); print([(t,round(terios_m(t)-140),[round(v) for v in cam(t)[0]]) for t in range(0,65,3)])
-    P=np.array([cam(i/30)[0]+cam(i/30)[1] for i in range(int(DUR*30)+1)]); v=np.linalg.norm(np.diff(P[:,:3],axis=0),axis=1)*30; f=P[:,3:]-P[:,:3]; f/=np.linalg.norm(f,axis=1)[:,None]; w_=np.degrees(np.arccos(np.clip((f[1:]*f[:-1]).sum(1),-1,1)))*30; print('laju maks m/s',v.max().round(1),'di',v.argmax()/30,'putar maks der/s',w_.max().round(1),'di',w_.argmax()/30,'sentakan putar maks',(np.abs(np.diff(w_))*30).max().round(1)); print([(t,round(v[t*30-1],1),round(w_[t*30-1],1)) for t in range(2,65,3)])
+    print('dunia total',W(DUR),'Terios parkir di dunia',_tw[-1],'-> video',float(np.interp(_tw[-1],_w,_t)),'TL',TL); print([(t,round(terios_m(t)-140),[round(v) for v in cam(t)[0]]) for t in range(0,68,3)])
+    P=np.array([cam(i/30)[0]+cam(i/30)[1] for i in range(int(DUR*30)+1)]); v=np.linalg.norm(np.diff(P[:,:3],axis=0),axis=1)*30; f=P[:,3:]-P[:,:3]; f/=np.linalg.norm(f,axis=1)[:,None]; w_=np.degrees(np.arccos(np.clip((f[1:]*f[:-1]).sum(1),-1,1)))*30; print('laju maks m/s',v.max().round(1),'di',v.argmax()/30,'putar maks der/s',w_.max().round(1),'di',w_.argmax()/30,'sentakan putar maks',(np.abs(np.diff(w_))*30).max().round(1)); print([(t,round(v[t*30-1],1),round(w_[t*30-1],1)) for t in range(2,67,3)])

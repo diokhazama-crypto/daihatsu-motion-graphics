@@ -37,6 +37,7 @@ def jtepi(x,y,P):
 ss=lambda a,b,v:(lambda u:u*u*(3-2*u))(np.clip((v-a)/(b-a),0,1))
 def kotak(x,y,x0,x1,y0,y1): return np.maximum(np.maximum(x0-x,x-x1),np.maximum(y0-y,y-y1))      # jarak ke persegi (negatif = di dalam)
 RATA=[(205,436,-992,-797,ZP),(436,640,-1010,-800,ZP+.3),(436,790,-1560,-1010,ZP+.3)]      # lapangan tugu, perkantoran
+ZTM=float(jalan(188)[2]); RATA.append((0,43,-244,-184,ZTM)); RATA.append((66,84,-212,-192,ZTM))      # terminal & Indomaret rata dengan jalan
 STAD=(-24.,-622.); ZS=float(H0(*STAD))-_g; RATA.append((-140,128,-772,-490,ZS))
 ZSP=float(jalan(-62)[2]); RATA.append((-10,46,48,92,ZSP-.38))      # halaman SPBU Km 7 rata dengan jalan
 def tinggi(x,y):

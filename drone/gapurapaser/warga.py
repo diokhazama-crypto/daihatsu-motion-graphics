@@ -4,6 +4,8 @@ W_=random.Random(23); WG=[]; BNV=[]; zl=ZP+.045
 def muka_(x,y):      # tinggi permukaan tempat orang berpijak
     d,i=dekat(x,y); i=int(i[0]); d=float(d[0]); s=i-S0
     if kotak(x,y,186,448,-992,-797)<0: return zl+(.01 if y>-824 else 0)
+    if -5<x<50 and -246<y<-180 and d>8.5: return ZTM+.13
+    if 62<x<84 and -213<y<-191 and d>8.5: return ZTM+.13
     if s>-4 and d<8.6: return float(JZ[i])-.03*(d>7.8)
     if -86<s<-46 and d<14 and x>jalan(s)[0]: return zS
     if s<=-4 and d<5+2.8*float(ss(-32,-8,s)): return float(JZ[i])
@@ -25,6 +27,7 @@ def ragam(n,jauh=False):      # orang dasar yang sama dengan warna baju lain
             me.materials[i]=c
     o=bpy.data.objects.new(k,me); o['sendi']=ORG[n]['sendi']; _vr[k]=1; ORG[k]=o; return k
 def org(jk,x,y,a,jenis='diam',t0=0,t1=99,jl=None,z=None,dekat_=None,**k):
+    t0,t1=[v+3 if v>=14 else v for v in (t0,t1)]      # cerita digeser 3 detik sesudah terminal
     n=ragam(W_.choice(SIPIL[jk]) if jk in SIPIL else jk,t0>=14 if dekat_ is None else not dekat_); z0=muka_(x,y) if z is None else z; rg=hidup(n,x,y,z0,a,jenis,jl); rg['tampil']=(float(t0),float(t1))
     for q,v in k.items(): rg[q]=v
     WG.append((rg,jl,z0)); return rg
@@ -77,6 +80,11 @@ def foto_orang(pg,objek,t0,t1,z=None):      # noqa
 foto_orang(f(13.6,14.5),[f(12.4,9.6),f(13.2,9.5),f(14.0,9.7)],0,8)
 for s,o in ((26,-13.0),(44,-13.4),(88,-10.0),(95,10.3),(134,-11.3)): obrol(*sj(s,o),2,20,2+W_.randrange(2))
 for s,o in ((34,-11.2),(36,-11.4),(72,-11.6),(104,11.4),(106,11.5)): x,y=sj(s,o); motor(W_.choice(('vario','scoopy','nmax','stylo')),x,y,muka_(x,y),W_.uniform(.2,.7),'')
+# terminal & Indomaret (detik 11-22): calon penumpang, sopir, pembeli
+for x,y,n in ((41,-243.5,3),(45,-242.5,2),(36,-243,2),(8.5,-204,3),(18,-219,2),(9,-222,3),(30,-241.5,2),(39,-214,2)): obrol(x,y,7,20,n)
+for P,v,j in (([(38,-206),(30,-240)],1.2,'l'),([(12,-215),(40,-240)],1.25,'p'),([(44,-200),(10,-199)],1.2,'l'),([(6,-228),(25,-205)],1.1,'p'),([(68.4,-200),(65.5,-206),(67.8,-208)],1.,'p'),([(66,-197),(68,-205)],1.1,'l')): pejalan(j,P,v,7,20,W_.uniform(0,6))
+obrol(67.2,-199.3,7,20,2); [motor(n,x,y,ZTM+.13,a,'') for n,x,y,a in (('vario',67.3,-195.6,-.1),('scoopy',67.5,-196.7,-.1),('nmax',40,-236.5,1.2),('stylo',41.2,-236.8,1.2),('vario',42.4,-237,1.2))]
+gerobak(43.5,-225,.1,ZTM+.13,'w_kuning',1,5); org('jual1',42.5,-225,math.pi/2,'meracik',7,20); obrol(45.3,-225.3,7,20,2)
 # ---------- 2. stadion: latihan bola (detik 14-27) ----------
 sx_,sy_=STAD
 for k in range(12): a,b=W_.uniform(-26,26),W_.uniform(-62,62); pejalan('l',[(sx_+a+W_.uniform(-12,12),sy_+b+W_.uniform(-14,14)) for _ in range(4)],2.9,14,29,W_.uniform(0,6),ZS+.09)
@@ -105,7 +113,7 @@ for k in range(N):
     for sg in (-1,1): b_.quad('w_biru' if sg else 'w_biru',(X_(a),sg*U(a),Z_(a)),(X_(c),sg*U(c),Z_(c)),(X_(c),sg*U(c)*.5,-.12),(X_(a),sg*U(a)*.5,-.12)); b_.quad('w_putih',(X_(a),sg*U(a),Z_(a)),(X_(c),sg*U(c),Z_(c)),(X_(c),sg*(U(c)+.05),Z_(c)+.06),(X_(a),sg*(U(a)+.05),Z_(a)+.06))
     b_.quad('kayutua',(X_(a),-U(a)*.7,.06),(X_(c),-U(c)*.7,.06),(X_(c),U(c)*.7,.06),(X_(a),U(a)*.7,.06))
 b_.box('kayutua',-1.5,-1.1,-.5,.5,.30,.34); b_.box('kayutua',.9,1.3,-.5,.5,.30,.34); PRH=b_.build('perahu',False); PR_=[]
-for (cx,cy,rx,ry,w0,f0),(t0,t1) in (((330,-1075,42,36,.035,1.2),(27,99)),((290,-1060,16,24,.05,4.),(27,99)),((285,-560,22,60,.03,0.),(14,30)),((240,-700,12,20,.05,2.),(14,32))):
+for (cx,cy,rx,ry,w0,f0),(t0,t1) in (((322,-1075,42,36,.035,1.025),(27,99)),((290,-1050,16,12,.05,.65),(27,99)),((285,-560,22,60,.03,0.),(14,30)),((240,-700,12,20,.05,2.),(14,32))):
     o=inst(PRH,(0,0,0)); r1=org('l',cx,cy,0,'ngopi',t0,t1,None,WL,mj=.62); r2=org('lp'[int(f0)%2],cx,cy,0,'ngopi',t0,t1,None,WL,mj=.62); PR_.append((o,r1,r2,cx,cy,rx,ry,w0,f0))
 # ---------- 4. lapangan tugu (detik 26-60) ----------
 T0,T1=26,99
@@ -156,6 +164,10 @@ for k in range(10):      # tenda jajanan di sisi timur
 BL=Batch(); r_=random.Random(4)
 for k in range(26): a,h=k*2.4,r_.uniform(0,1); q=(.55*math.cos(a)*(1-abs(h-.5)),.55*math.sin(a)*(1-abs(h-.5)),2.5+1.1*h); bola(BL,WR[k%6],*q,.17,12,8); cap(BL,'kputih',(0,0,1.25),q,.004,.004,4)
 BLN=inst(BL.build('balon',False),(0,0,0)); BLR=pejalan('jual1',[(318,-912),(324,-930),(316,-908)],.6,T0,T1,4)
+# keramaian di timur tugu (detik 55-62)
+gerobak(333,-938,.5,zl,'w_merah',2,8); org('jual2',332.1,-938.5,mk(332.1,-938.5,334,-937.5),'meracik',T0,T1); obrol(334.9,-936.6,T0,T1,3); meja(329,-931,zl); [duduk('lpl'[i],329+a,-931+b,329,-931,T0,T1) for i,(a,b) in enumerate(((.75,0),(-.75,0),(0,-.75)))]; payung(329.1,-930.9,zl,'tb')
+for k in range(7): a,b=323+W_.uniform(-6,6),-922+W_.uniform(-6,6); pejalan('l',[(a+W_.uniform(-5,5),b+W_.uniform(-5,5)) for _ in range(4)],2.4,T0,T1,W_.uniform(0,6),mj=.74)      # anak-anak main bola
+for x,y,n in ((340,-928,3),(336,-948,2),(326,-944,4),(345,-941,2)): obrol(x,y,T0,T1,n)
 # keluarga menyambut perantau
 SAMBUT=(52.5,63.8); [org(j,x,y,mk(x,y,297.5,-909.5),g,T0,T1,None,zl,True) for j,x,y,g in (('tamu3',300.6,-908.6,'sambut'),('jual2',301.2,-907.5,'sambut'),('tamu2',300.3,-906.6,'sambut'),('l',302.1,-909.3,'dengar'))]
 # bianglala pasar malam di timur pintu masuk (ada di foto udara)
