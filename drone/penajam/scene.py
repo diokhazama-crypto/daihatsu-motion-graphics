@@ -258,7 +258,7 @@ for i in range(30):
         N=N_
 KP=[]
 if PENUH:      # kampung di belakang ruko seberang: gang cor + rumah + kebun, kelihatan saat drone terbang tinggi
-    gg=random.Random(77); GK=Batch(); N_=N; N=Batch(); GK.box('beton',-60,386,-45.2,-42.4,-.05,.03); GK.box('abu',-60,386,-45.35,-45.2,-.05,.06); GK.box('abu',-60,386,-42.4,-42.25,-.05,.06)
+    gg=random.Random(77); GK=Batch(); N_=N; N=Batch(); GK.box('beton',-60,JSX-3.5,-45.2,-42.4,-.05,.03); GK.box('abu',-60,JSX-3.5,-45.35,-45.2,-.05,.06); GK.box('abu',-60,JSX-3.5,-42.4,-42.25,-.05,.06)
     for x_ in (22,118,214,306): GK.box('beton',x_-1.3,x_+1.3,-42.4,-27,-.05,.028)
     for sg_,y_ in ((-1,-52.5),(1,-35.6),(-1,-69),(-1,-86)):
         x_=-56.
@@ -383,6 +383,7 @@ MSK=Masuk('rocky',(.62,.02,.03),float(os.environ.get('TMASUK','.5' if PENUH else
 
 # ================= cahaya, langit, kamera =================
 SUN=Vector((-.62,-.62,.60)).normalized(); i0=_src.index('w = bpy.data.worlds.new("w")'); exec(compile(_src[i0:_src.index('NL=[]   # lampu')],'langit','exec'))
+_vm=t.nodes.new('ShaderNodeVectorMath'); _vm.operation='MAXIMUM'; _vm.inputs[1].default_value=(-2,-2,.006); t.links.new(tc.outputs[0],_vm.inputs[0]); t.links.new(_vm.outputs[0],mp.inputs[0])      # di bawah cakrawala pakai warna cakrawala, supaya tidak ada garis datar saat drone tinggi
 _g=t.nodes.new('ShaderNodeMix'); _g.data_type='RGBA'; _g.blend_type='MULTIPLY'; _g.inputs[0].default_value=1; _g.inputs[7].default_value=(.80,.93,1.10,1); t.links.new(e[0].outputs[0],_g.inputs[6])
 _sx=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(tc.outputs[0],_sx.inputs[0]); _mr=t.nodes.new('ShaderNodeMapRange'); t.links.new(_sx.outputs[2],_mr.inputs[0]); _mr.inputs[1].default_value=-.02; _mr.inputs[2].default_value=.42; _mr.inputs[3].default_value=.85; _mr.inputs[4].default_value=0; _h=t.nodes.new('ShaderNodeMix'); _h.data_type='RGBA'; _h.blend_type='MULTIPLY'; t.links.new(_mr.outputs[0],_h.inputs[0]); _h.inputs[7].default_value=(.40,.70,1.12,1); t.links.new(_g.outputs[2],_h.inputs[6]); t.links.new(_h.outputs[2],mx.inputs[6])
 sl.energy=float(os.environ.get('SE','6.6')); sl.color=(1,.90,.76); sl.angle=.012
@@ -471,6 +472,7 @@ if ar[1]=='siaga':      # adegan tetap dimuat; tulis daftar sudut ke <folder>/mi
             if q_=='selesai': break
             try:
                 importlib.reload(kamera); c0=q_.split()
+                if c0[0]=='py': exec(compile(open(c0[1]).read(),c0[1],'exec'),globals()); print('BERES',flush=True); continue      # tambalan kode tanpa memuat ulang
                 if c0[0]=='cek': cek_(kamera,float(c0[1])); print('BERES',flush=True); continue
                 if c0[0]=='anim': anim_(kamera,c0[1],float(c0[2]),int(c0[3]),int(c0[4]),float(c0[5]),c0[6]); print('BERES',flush=True); continue
                 for a_ in [a_ for a_ in q_.split() if '=' in a_]: nm,v=a_.split('='); v=[float(c_) for c_ in v.split(',')]; KAM[nm]=(tuple(v[:3]),tuple(v[3:6]),v[6])
