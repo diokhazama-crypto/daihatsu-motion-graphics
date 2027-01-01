@@ -62,6 +62,12 @@ for x,y in ((-310,-24.2),(-289,-23.6),(-281,-38),(-299,-46),(-143.5,-7.2),(-147.
 for k in range(26): s=SRG[rk_.randrange(len(SRG))]; d=rk_.choice((3.9,4.6,s[2]-2.1)); d<s[2]-1.6 and ngobrol(*(s[0]+s[1]*d),.16,rk_.uniform(0,6),rk_.choice((2,2,3)))
 for x,y in ((-36,-52),(-22,-40),(-8,-36),(2,-58),(-44,-80),(14,-46),(-30,-88),(-50,-40)): ngobrol(x,y,.10,rk_.uniform(0,6),rk_.choice((2,3)))
 arus_orang([(-60,-36),(-30,-30),(-4,-21)],.10,5.,.9); arus_orang([(-58,-92),(-30,-60),(-8,-24)],.10,7.,1.2); arus_orang([(-66,-20),(-40,-24),(20,-26)],.10,6.,.8)
+# ramai di tengah siring, alun-alun MTQ, dan trotoar Plaza
+for h in (.34,.47,.60,.72): arus_orang([p+n*L*h for p,n,L,_ in SRG if L>9],.17,7.,.9,.5)
+for k in range(44): s=SRG[rk_.randrange(len(SRG))]; d=s[2]*rk_.uniform(.25,.8); s[2]>9 and ngobrol(*(s[0]+s[1]*d+np.array((rk_.uniform(-4,4),rk_.uniform(-1,1)))),.17,rk_.uniform(0,6),rk_.choice((2,3,3)))
+for k in range(16): a_,c_=(rk_.uniform(4,32),rk_.uniform(8,100)),(rk_.uniform(4,32),rk_.uniform(8,100)); math.dist(a_,c_)>25 and arus_orang([Q(*a_),Q(*c_)],ZL,9.,.8,.5)
+for k in range(26): ngobrol(*Q(rk_.uniform(5,31),rk_.uniform(8,98)),ZL,rk_.uniform(0,6),rk_.choice((2,3,3)))
+arus_orang([(-320,-6.6),(-285,-8.),(-245,-9.6),(-209,-11.)],.17,4.5,.5,.5); arus_orang([(-163,YU+4.1),(-80,YU+4.1)],.17,6.,.4); arus_orang([(-163,YS-4.1),(-86,YS-4.1)],.17,6.,.4); arus_orang([(-318,-27),(-275,-30),(-272,-56)],.06,7.,.9)
 # ---------- arus kendaraan: satu lintasan per lajur; kendaraan yang akan berdekatan dibuang lewat hitungan
 _r=lambda P:np.array(tata.halus(P,4),float); AB=geser(LRh,1); _s=1 if AB[len(AB)//2][0]>LRh[len(LRh)//2][0] else -1; LRt,LRb=geser(LRh,_s*4.3),geser(LRh,-_s*4.3)      # lajur timur (ke siring) & barat (ke bundaran)
 arah=lambda P,y0,y1:[tuple(p) for p in (P if (P[-1][1]-P[0][1])*(y1-y0)>0 else P[::-1])]
@@ -130,34 +136,78 @@ _hk2=hidup; _ANAK={}; _bp=collections.defaultdict(list) if 'collections' in glob
 for o in COL.objects:
     if o.parent: _bp[o.parent.name].append(o)
 _RD={c[0].name:c[1] for c in CARLIST}
-def _tampak(o,h):      # ubah hanya bila berganti (daftar anak disimpan sekali: 20x lebih cepat)
-    if _ANAK.get(o.name)!=h:
-        _ANAK[o.name]=h; o.hide_render=h
-        for w_ in _bp[o.name]: w_.hide_render=h
+def _tampak(o,h): _ANAK[o.name]=bool(h)      # dicatat dulu, diterapkan sekaligus oleh _terapkan()
+_IX={}
+def _terapkan():      # satu perubahan massal per frame: mengubah hide_render satu-satu membuat Blender menyusun ulang koleksi tiap kali
+    ob=bpy.data.objects; n=len(ob)
+    if _IX.get('n')!=n: _IX.clear(); _IX.update(n=n,ix={o.name:k for k,o in enumerate(ob)})
+    ix=_IX['ix']; a=np.empty(n,bool); ob.foreach_get('hide_render',a); c=a.copy()
+    for nm,h in _ANAK.items():
+        a[ix[nm]]=h
+        for w_ in _bp.get(nm,()): a[ix[w_.name]]=h
+    if (a!=c).any(): ob.foreach_set('hide_render',a); [ob[int(k)].update_tag() for k in np.where(a!=c)[0]]; o=ob[int(np.where(a!=c)[0][0])]; o.hide_render=o.hide_render; bpy.context.view_layer.update()
+    _ANAK.clear()
 def _gerak(L,z,mob):
     for o,Pj,s,s0,v,lat in L:
-        q=s0+v*t_g[0]; u_=not 4<q<s[-1]-4; _tampak(o,u_)
-        if u_: continue
-        e=1.5 if mob else 1.; p,p2=[np.array((np.interp(q+k,s,Pj[:,0]),np.interp(q+k,s,Pj[:,1]))) for k in (-e,e)]; d=p2-p; d/=np.linalg.norm(d)+1e-9; c=(p+p2)/2-np.array((-d[1],d[0]))*lebar_(Pj,p,lat); o.location=(c[0],c[1],z); o.rotation_euler=(0,0,math.atan2(d[1],d[0])+(math.pi if v<0 else 0))
+        q=s0+v*t_g[0]; u_=not 4<q<s[-1]-4
+        if u_: _tampak(o,True); continue
+        e=1.5 if mob else 1.; p,p2=[np.array((np.interp(q+k,s,Pj[:,0]),np.interp(q+k,s,Pj[:,1]))) for k in (-e,e)]; d=p2-p; d/=np.linalg.norm(d)+1e-9; c=(p+p2)/2-np.array((-d[1],d[0]))*lebar_(Pj,p,lat); 
+        if _luar((c[0],c[1],1.),3.): _tampak(o,True); continue
+        _tampak(o,False); o.location=(c[0],c[1],z); o.rotation_euler=(0,0,math.atan2(d[1],d[0])+(math.pi if v<0 else 0))
         if mob:
             for w_ in _RD[o.name]: w_.rotation_euler[1]=abs(v)*t_g[0]/.30
 t_g=[0.]
+_KC=[None]; _DIAM=None; _GERAKN=('perahu','jejak','burung','g_','r_','kr_','motor_','air','sungai')
+def _luar(c,r,dk=70.):      # bola (c,r) di luar kerucut pandang kamera dan lebih jauh dari dk (bayangannya pun tidak terlihat)
+    if _KC[0] is None: return False
+    p,f,ca,sa=_KC[0]; d=(c[0]-p[0],c[1]-p[1],c[2]-p[2]); L2=d[0]*d[0]+d[1]*d[1]+d[2]*d[2]; k=dk+r
+    if L2<k*k: return False
+    a=d[0]*f[0]+d[1]*f[1]+d[2]*f[2]; return a*sa-math.sqrt(max(0,L2-a*a))*ca<-r
+def pangkas(p,tg,lens):      # dipanggil sebelum hidup(t): benda di luar pandangan tidak dimuat ke memori render
+    global _DIAM
+    f=np.array(tg,float)-np.array(p,float); f/=np.linalg.norm(f); h=math.atan(18/lens*math.hypot(1,.67))+math.radians(3); _KC[0]=(tuple(p),tuple(f),math.cos(h),math.sin(h))
+    if _DIAM is None:
+        bpy.context.view_layer.update(); jl={x[0].name for x in (*JP,*JMR,*JBT)}; _DIAM=[]
+        for o in bpy.data.objects:
+            if o.parent is None and not o.hide_render and o.name not in jl and not o.name.startswith(_GERAKN) and o.type=='MESH': B_=np.array([o.matrix_world@Vector(q) for q in o.bound_box]); a,c=B_.min(0),B_.max(0); _DIAM.append((o,tuple((a+c)/2),float(np.linalg.norm(c-a))/2+(1 if o.name.startswith('mob_') else 0)))
+        print('benda diam',len(_DIAM),flush=True)
+    n=0
+    for o,c,r in _DIAM: u=_luar(c,r); n+=u; _tampak(o,u)
+    for rg,*_ in ORANGG:
+        if 'tampil' not in rg and 'mesh' in rg: _ANAK[rg['mesh']]=rg.location[2]<-20 or _luar(rg.location,2.)
+    print('dipangkas',n,'dari',len(_DIAM),flush=True)
 def mobil_jalan(t): t_g[0]=t; _gerak(JP,.07,True)
 def jembatan_jalan(t):
     for o,u,v,lt,mb in JBT:
-        q=u+v*t; u_=not -1<q<JL_+1; _tampak(o,u_)
+        q=u+v*t; u_=not -1<q<JL_+1 or _luar(J(q,lt,1.),3.); _tampak(o,u_)
         if u_: continue
         q2=np.array(J(q+1.2,lt))-np.array(J(q-1.2,lt)); kem=math.atan2(q2[2],2.4); o.location=J(q,lt,.012); o.rotation_euler=(0,-kem if v>0 else kem,JSd+(math.pi if v<0 else 0))
         if mb:
             for w_ in _RD[o.name]: w_.rotation_euler[1]=abs(v)*t/.30
 def hidup(t):
-    a_,c_=JMR[:],JBT[:]; JMR[:]=[]; JBT[:]=[]
+    _t0=time.time(); a_,c_=JMR[:],JBT[:]; JMR[:]=[]; JBT[:]=[]
     try: _hk2(t)
     finally: JMR[:]=a_; JBT[:]=c_
     t_g[0]=t; _gerak(JMR,.06,False); jembatan_jalan(t)
     for o,n,P,s,q0,v,lt,z,f in KRA:
-        L=s[-1]; q=(q0+v*t)%L; i=min(len(s)-2,max(0,int(np.searchsorted(s,q))-1)); d=P[i+1]-P[i]; d=d/(np.linalg.norm(d)+1e-9); u=(q-s[i])/(s[i+1]-s[i]+1e-9); p=P[i]+(P[i+1]-P[i])*u; c=p+np.array((-d[1],d[0]))*lt; o.location=(c[0],c[1],z); o.rotation_euler=(0,0,math.atan2(d[1],d[0])+math.pi/2+(math.pi if v<0 else 0)); o.data=POSE[n,'jalan'][int(((abs(v)*t/1.22+f)%1)*NL)%NL]; o.hide_render=bool(min(q,L-q)<.3)
-    for o,n,f in KRB: k=int((t*9+f))%(2*NB_-2); o.data=POSE[n,'bicara'][k if k<NB_ else 2*NB_-2-k]
+        L=s[-1]; q=(q0+v*t)%L; i=min(len(s)-2,max(0,int(np.searchsorted(s,q))-1)); d=P[i+1]-P[i]; d=d/(np.linalg.norm(d)+1e-9); u=(q-s[i])/(s[i+1]-s[i]+1e-9); p=P[i]+(P[i+1]-P[i])*u; c=p+np.array((-d[1],d[0]))*lt; u_=min(q,L-q)<.3 or _luar((c[0],c[1],1.),1.5); _tampak(o,u_)
+        if u_: continue
+        o.location=(c[0],c[1],z); o.rotation_euler=(0,0,math.atan2(d[1],d[0])+math.pi/2+(math.pi if v<0 else 0)); o.data=POSE[n,'jalan'][int(((abs(v)*t/1.22+f)%1)*NL)%NL]
+    for o,n,f in KRB:
+        u_=_luar(o.location,1.5); _tampak(o,u_)
+        if u_: continue
+        k=int((t*9+f))%(2*NB_-2); o.data=POSE[n,'bicara'][k if k<NB_ else 2*NB_-2-k]
+    _t1=time.time(); _terapkan(); print('gerak',round(_t1-_t0,1),'terapkan',round(time.time()-_t1,1),flush=True)
+# ---------- hemat memori: BVH ringkas, tekstur dibatasi, benda jauh di belakang kamera tidak ikut dimuat
+try: sc.cycles.debug_use_compact_bvh=True
+except Exception as e: print('bvh',e)
+if os.environ.get('CEK'):
+    _c=__import__('collections').Counter(); _m={}
+    for o in bpy.data.objects:
+        if o.type=='MESH' and not o.hide_render: _m[o.data.name]=len(o.data.loops); _c[o.data.name]+=1
+    _g=__import__('collections').Counter()
+    for n,k in _m.items(): _g[n.split('.')[0].split('_')[0][:14]]+=k
+    print('MUKA jt',round(sum(_m.values())/1e6,1),'mesh',len(_m),[(n,round(k/1e6,2)) for n,k in _g.most_common(25)]); _t=sorted(((im.size[0]*im.size[1]*(4 if not im.is_float else 16)/1e6,im.name,tuple(im.size)) for im in bpy.data.images if im.users and im.size[0]),reverse=True); print('GAMBAR MB',round(sum(t[0] for t in _t)),len(_t),_t[:14],flush=True)
 # CEK=1: hitung jarak kamera ke benda terdekat sepanjang jalur, tanpa render (hanya benda yang kotaknya dalam 2,5 m dari kamera)
 if os.environ.get('CEK'):
     from jalur import kamera,LAMA; from mathutils import Vector as V_; bpy.context.view_layer.update(); dg_=bpy.context.evaluated_depsgraph_get(); OB=[]; KT=[]

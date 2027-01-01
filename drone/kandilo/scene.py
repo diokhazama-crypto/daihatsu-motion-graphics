@@ -28,7 +28,7 @@ def open(f,*a,**k):      # berkas grogot yang ditambal dibaca dari sini
 _S=_asli(HG_+'/scene.py').read(); _bangun=os.environ.get('BAGIAN','bahan,detail,jembatan,siring,mtq,plaza,ruko,toko,ruas,tepi,keramaian').split(',')
 _S=_ganti(_S,[("# ================= cahaya, langit","for f_ in _bangun: _muat(f_); print(f_,round(time.time()-t0_,1),flush=True)\n# ================= cahaya, langit"),
  ("round(1080*pct/100),round(1920*pct/100),100","*((round(1800*pct/100),round(1200*pct/100)) if os.environ.get('AUDIT') else (round(1080*pct/100),round(1920*pct/100))),100"),
- ("KAM=dict(","KAM=dict(**KAMK,"),("HG=os.path.dirname(os.path.abspath(__file__))","HG=HG_")],'scene')
+ ("hidup(t_); p,tg,lens=KAM[nm];","p,tg,lens=KAM[nm]; 'pangkas' in globals() and pangkas(p,tg,lens); hidup(t_);"), ("KAM=dict(","KAM=dict(**KAMK,"),("HG=os.path.dirname(os.path.abspath(__file__))","HG=HG_")],'scene')
 _JEJAK={}
 def _muat(f_):      # ULANG=1: bila modul salah, tunggu berkasnya diperbaiki lalu ulangi tanpa memuat kota lagi; modul tepi tidak boleh menimpa nama modul lain
     import bpy
@@ -52,6 +52,7 @@ def _layani():      # LAYAN=berkas: tetap hidup; tiap baris baru "nama,nama fold
             a=a.split(); n+=1
             if a==['selesai']: return
             try:
+                if a[0]=='py': exec(compile(_asli(a[1]).read(),a[1],'exec'),G); print('BERES',n,flush=True); continue      # jalankan berkas di kota yang sudah termuat
                 if a[-1]=='muat': [_JEJAK[q]() for q in ('keramaian','tepi','ruas')]; [_muat(q) for q in ('ruas','tepi','keramaian')]; a=a[:-1]
                 for q in a[4:]: m_,v=q.split('='); v=[float(x) for x in v.split(',')]; G['KAM'][m_]=(tuple(v[:3]),tuple(v[3:6]),v[6])
                 W,H=(1800,1200) if a[0][0]=='r' else (1080,1920); r=G['sc'].render; r.resolution_x,r.resolution_y=round(W*float(a[2])/100),round(H*float(a[2])/100); G['cy'].samples=int(a[3]); G['ar'][1+1]=a[1]; G['foto_'](a[0]); print('BERES',n,flush=True)
