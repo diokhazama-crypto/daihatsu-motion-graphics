@@ -94,7 +94,7 @@ blok(181,1,asgard); tiangp(171.2,7.2,'foom',1.5,1.5,3.4)
 def balkon2(b,w,gt,t_=None,ac='gmer'): toko(b,w,12.5,8.5,3.2,(.85,.84,.82),('j','rputih','p') if not t_ else ('k','p','j'),None,0,(ac,2.5),((t_,-w*.1,w*.48,2.35,3.55,2.65),) if t_ else (),.15,None,.34); atas(b,w-1.5,12.5,8,3.75,2.9,(.86,.85,.83),3,True,('depan',gt),2.0)
 blok(164.5,1,balkon2,9.5,'gcok'); blok(153.6,1,balkon2,9.8,'gmr2','sekawan','sengp2')
 # 9. bengkel motor bergudang tinggi + toko kosmetik
-blok(142.6,1,toko,10,10.5,10,3.9,(.78,.78,.74),('o','o'),('depan','sengp2'),2.6,('sengp2',2.0),(('motor',-4.4,4.4,3.05,3.85,.2),),.15,None,.34)
+blok(142.6,1,toko,10,10.5,10,3.9,(.78,.78,.74),('o','o'),('depan','sengp2'),2.6,('sengp2',2.0),(('motor',-4.4,4.4,3.80,4.64,.25),),.15,None,.34)
 tiangp(136.9,7.4,'kosmetik',2.6,1.1,3.6)
 # 10. SS Fashion biru-kuning
 blok(130.6,1,toko,9.6,12,8,3.4,(.20,.44,.68),('o','j','o'),('depan','gbiru'),1.9,('gbiru',2.8),(('ssfashion',-2.6,2.6,3.4,4.9,1.0),),.15,'birus',0.,'rkuning','rkuning')
@@ -104,7 +104,7 @@ def stationery(b):
     for q in (0,1):
         z=4.0+q*3.3; b.box('wall',-4.8,4.8,11.5,21.5,z,z+3.3,(.86,.82,.76),top='beton'); [b.box('merahs',x-.16,x+.16,11.32,11.55,z,z+3.3) for x in (-4.65,0,4.65)]; b.box('merahs',-4.85,4.85,11.35,11.55,z+2.95,z+3.3); [jdl(b,x,x+1.3,11.5,z+.8,z+2.4,-1,'rkuning',2) for x in (-3.9,-1.9,.8,2.8)]
 blok(119.3,1,stationery)
-for x_ in (113.2,108.9): W2.box('cat',x_-.28,x_+.28,6.4,6.9,0,1.0); W2.box('merahs',x_-.28,x_+.28,6.4,6.9,1.0,4.3); px('smr_buana',x_-.27,x_+.27,6.38,1.1,4.2,-1,.02,b=W2); W2.box('merahs',x_-.5,x_+.5,6.3,7.0,3.2,3.45); cap(W2,'kusen',(x_,6.65,4.3),(x_,6.65,6.0),.03,.03,6)
+for x_ in (113.2,108.9): W2.box('cat',x_-.28,x_+.28,6.4,6.9,0,1.0); W2.box('merahs',x_-.28,x_+.28,6.4,6.9,1.0,4.3); px('smr_buana',x_-.27,x_+.27,6.38,1.1,4.2,-1,.02,b=W2); W2.box('merahs',x_-.5,x_+.5,6.3,7.0,4.3,4.5); cap(W2,'kusen',(x_,6.65,4.3),(x_,6.65,6.0),.03,.03,6)
 W2.box('beton',109.2,112.9,3.9,34,-.1,.075)
 def oranye2(b): b.box('wall',-4.4,4.4,13,21,0,3.3,(.82,.46,.17),top='beton'); jdl(b,-3.4,-1.8,13,1,2.4,-1,'birus',2); jdl(b,1.6,3.2,13,1,2.4,-1,'birus',2); b.box('kayus',-.5,.5,12.93,13,0,2.1); atas(b,8.8,13,8,3.5,2.9,(.83,.47,.18),3,True,('depan','gmer'),1.8,pg='hijaul',lis='kayus')
 blok(103.8,1,oranye2)
