@@ -25,17 +25,39 @@ class _Baca:
 def open(f,*a,**k):      # berkas grogot yang ditambal dibaca dari sini
     n=os.path.basename(str(f))[:-3]
     return _Baca(_SUMBER[n]) if n in _SUMBER and 'grogot' in str(f) else _asli(f,*a,**k)
-_S=_asli(HG_+'/scene.py').read(); _bangun=os.environ.get('BAGIAN','bahan,detail,jembatan,siring,mtq,plaza,ruko,toko,ruas,tepi').split(',')
+_S=_asli(HG_+'/scene.py').read(); _bangun=os.environ.get('BAGIAN','bahan,detail,jembatan,siring,mtq,plaza,ruko,toko,ruas,tepi,keramaian').split(',')
 _S=_ganti(_S,[("# ================= cahaya, langit","for f_ in _bangun: _muat(f_); print(f_,round(time.time()-t0_,1),flush=True)\n# ================= cahaya, langit"),
  ("round(1080*pct/100),round(1920*pct/100),100","*((round(1800*pct/100),round(1200*pct/100)) if os.environ.get('AUDIT') else (round(1080*pct/100),round(1920*pct/100))),100"),
  ("KAM=dict(","KAM=dict(**KAMK,"),("HG=os.path.dirname(os.path.abspath(__file__))","HG=HG_")],'scene')
-def _muat(f_):      # ULANG=1: bila modul salah, tunggu berkasnya diperbaiki lalu ulangi tanpa memuat kota lagi
-    p=f'{HK}/{f_}.py'
+_JEJAK={}
+def _muat(f_):      # ULANG=1: bila modul salah, tunggu berkasnya diperbaiki lalu ulangi tanpa memuat kota lagi; modul tepi tidak boleh menimpa nama modul lain
+    import bpy
+    p=f'{HK}/{f_}.py'; G=globals(); o0=set(o.name for o in bpy.data.objects); g0=dict(G); l0={k:list(v) for k,v in G.items() if type(v) is list and len(v)<100000}
+    def pulih():
+        bpy.data.batch_remove([o for o in bpy.data.objects if o.name not in o0])
+        G.update(g0); [G[k].__setitem__(slice(None),v) for k,v in l0.items()]
     while 1:
-        try: exec(compile(_asli(p).read(),f_,'exec'),globals()); return
+        try: exec(compile(_asli(p).read(),f_,'exec'),G); break
         except Exception:
             if not os.environ.get('ULANG'): raise
-            import traceback,time; traceback.print_exc(); print('TUNGGU',f_,flush=True); m=os.path.getmtime(p)
-            while os.path.getmtime(p)==m: time.sleep(.5)
+            import traceback,time as T_; m=os.path.getmtime(p); traceback.print_exc(); pulih(); print('TUNGGU',f_,flush=True)
+            while os.path.getmtime(p)==m: T_.sleep(.5)
+    if f_=='tepi': G.update(g0)
+    _JEJAK[f_]=pulih
+def _layani():      # LAYAN=berkas: tetap hidup; tiap baris baru "nama,nama folder skala spp [muat]" difoto, "muat" = bangun ulang tepi.py
+    import time as T_; G=globals(); p=os.environ['LAYAN']; _asli(p,'w').close(); n=0; print('SIAP',flush=True)
+    while 1:
+        L=_asli(p).read().split('\n')[:-1]
+        for a in L[n:]:
+            a=a.split(); n+=1
+            if a==['selesai']: return
+            try:
+                if a[-1]=='muat': [_JEJAK[q]() for q in ('keramaian','tepi','ruas')]; [_muat(q) for q in ('ruas','tepi','keramaian')]; a=a[:-1]
+                for q in a[4:]: m_,v=q.split('='); v=[float(x) for x in v.split(',')]; G['KAM'][m_]=(tuple(v[:3]),tuple(v[3:6]),v[6])
+                W,H=(1800,1200) if a[0][0]=='r' else (1080,1920); r=G['sc'].render; r.resolution_x,r.resolution_y=round(W*float(a[2])/100),round(H*float(a[2])/100); G['cy'].samples=int(a[3]); G['ar'][1+1]=a[1]; G['foto_'](a[0]); print('BERES',n,flush=True)
+            except Exception: import traceback; traceback.print_exc(); print('BERES',n,'GAGAL',flush=True)
+        T_.sleep(.5)
 KAMK=dict(tugu=((-412,-29,3.2),(-399,-10.5,7),20), salon=((-311,-15.5,2.2),(-303,8,4.6),20), serambi=((-262,-17,3),(-249,4,5.5),20), ruko=((-389,-106,2.6),(-368,-124,4.2),20), utara=((-489,-53.5,2.5),(-468,-30,4.2),20), jembatan=((-468,-298,15),(-585,-322,15),21), lengkung=((-628,-214,12.5),(-565,-356,16),22), siringk=((-352,-176,15),(-420,-196,0),22), huruf=((-399.3,-178.3,3.4),(-397.2,-192,3.9),17), mtq=((-528,-226,46),(-425,-100,2),22), gerbang=((-392,-186,4.2),(-413,-146,6.5),22), plazak=((-396,-36,4.2),(-352,8,8.2),20), udara=((-335,-330,120),(-500,-160,0),22), semua=((-720,-560,150),(-330,-80,0),24), selasar=((-385,-82,3),(-412,-98,4.5),20))
 exec(compile(_S,HG_+'/scene.py','exec'))
+
+if os.environ.get('LAYAN'): _layani()

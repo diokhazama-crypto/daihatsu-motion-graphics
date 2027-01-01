@@ -17,10 +17,10 @@ I_=[J(u,v)[:2] for u,v in ((92,-5.6),(122,-5.8),(131,-5.9),(136,-4.6),(138.6,-1.
 for k in range(6): c=J(rt.uniform(112,126),rt.uniform(-2,2)); [b.obox('betonk',c[0]+rt.uniform(-.2,.2),c[1]+rt.uniform(-.2,.2),2.2,.8,.22+q*.13,.34+q*.13,JSd+rt.uniform(-.4,.4)) for q in range(rt.randint(1,3))]
 FR=[J(u,8.6)[:2] for u in np.arange(70,137,3.)]; FR3=np.array([(*p,0) for p in FR]); pita(b,'aspalj',FR3,-2.3,2.3,.056); FL_=[J(u,-9.)[:2] for u in np.arange(70,134,3.)]; pita(b,'aspalj',np.array([(*p,0) for p in FL_]),-3,3,.056)
 TR_=[J(u,11.6)[:2] for u in np.arange(74,131,3.)]; trotoar(TR_,1.3); kanstin_bw(b,[J(u,6.1)[:2] for u in np.arange(74,122,3.)],.05)
-YD=[J(128,12.4)[:2],J(84,12.4)[:2],(-601,-205),(-589,-243),(-600,-250.5)]; datar(b,'tanaht',YD,.05); rumput_isi(YD,520,(.25,.8))
+YD=[J(126,12.4)[:2],J(84,12.4)[:2],(-601,-205),(-589.5,-240),(-601.5,-245)]; datar(b,'tanaht',YD,.05); rumput_isi(YD,520,(.25,.8))
 f=Muka(b,-620.,-219.5,.33); blk(f,0,16,-8,0,0,3.3,(.78,.76,.72)); K(f,'catv',0,16,0,.03,0,.7,(.10,.19,.16)); gmuka(Muka(b,-604.9,-214.3,.33+math.pi/2),0,7.6,3.3,1.7,16,.7,(.27,.11,.07),(.72,.70,.66),'seng_r','kayup',.5); [jendela(f,u,1.05,1.2,1.3,3) for u in (2.6,7.8,13)]; K(f,'kayutua',5,5.9,0,.05,.1,2.2); kanopi(f,-3.6,-.2,2.7,2.6,(.45,.46,.46),turun=.35); ac(f,10.4,2.3)
-f=Muka(b,-601.5,-229.5,-1.22); petak(f,[(0,4.4,'kain',(.78,.56,.07)),(4.4,8.8,'makan',(.78,.56,.07))],6,3.1,2.8); blk(f,0,8.8,-6,0,3.1,3.7,(.78,.56,.07)); kanopi(f,-.3,9.1,3.3,2.3,(.42,.12,.07),turun=.5); atapg(f,8.8,6,3.7,1.1,.5,(.30,.13,.08),'seng_r')
-tanam(MANGGA,-583.5,-239,1.15,.05); tanam(RB[1],-603.2,-248.2,.5); tanam(FOX[1],-606,-222,.7); tiang_papan(Muka(b,-608.5,-246,.6),0,0,'suplemen' if 0 else 'buka24',.01,.3) if 0 else None
+f=Muka(b,-601.5,-229.5,-1.22); petak(f,[(0,4.4,'kain',(.78,.56,.07)),(4.4,8.8,'makan',(.78,.56,.07))],6,3.1,2.8); blk(f,0,8.8,-6,0,3.1,3.7,(.78,.56,.07)); kanopi(f,-.3,9.1,3.3,2.3,(.42,.12,.07),turun=.5); atapg(f,8.8,6,3.7,1.1,.5,(.30,.13,.08),'seng_r'); g=Muka(b,*f.P(8.8,0,0)[:2],-1.22+math.pi/2); jendela(g,1.7,1.0,1.2,1.3,3); K(g,'kayutua',3.9,4.8,0,.05,.1,2.2); K(g,'catv',0,6,0,.02,0,.6,(.45,.26,.05)); ac(g,1.8,2.7); [mejakursi(g,u,1.6) for u in (1.6,4.4)]
+tanam(MANGGA,-583.5,-239,1.15,.05); tanam(RB[1],-604,-243.4,.55); tanam(FOX[1],-606,-222,.7); tiang_papan(Muka(b,-608.5,-246,.6),0,0,'suplemen' if 0 else 'buka24',.01,.3) if 0 else None
 # taman sisi sungai: rumput, jalan setapak ke tugu, lempeng beton, pagar gelombang biru, LED ungu
 TMK=[(-588.5,-266.5),(-596.5,-272.2),(-584.5,-301.5),(-576,-296),(-566,-288),(-585,-270)]; datar(b,'rumputl',TMK,.17)
 def rumput_siring(x0,x1,d0,d1):
@@ -32,7 +32,7 @@ for i in range(2400):
 p0=np.array((-574.5,-263.0)); d_=np.array((-563.5,-272.5))-p0; ln=np.linalg.norm(d_); d_/=ln; o_=np.array((-d_[1],d_[0])); datar(b,'ubinp',[tuple(p0+o_*1.5),tuple(p0-o_*1.5),tuple(p0-o_*1.5+d_*ln),tuple(p0+o_*1.5+d_*ln)],.20); bubut(b,'ubinp',-563.5,-272.5,[(7.2,.1),(7.2,.21),(0,.215)],40); b.obox('hijaumt',*(p0+d_*3),1.,1.3,.2,.95,math.atan2(d_[1],d_[0])); inst(SEMAK_K,(*(p0+d_*3),.9),.4,(.7,.7,.6))
 for k in range(13):
     p,q=[np.array(J(160+e*1.9,8.6)[:2]) for e in (k,k+1)]; b.quad('catv',(*p,.2),(*q,.2),(*q,1.35+.25*math.sin(k*1.1+1.1)),(*p,1.35+.25*math.sin(k*1.1)),None,(.05,.20,.50)) if 0 else b.add('catv',[(*p,.2),(*q,.2),(*q,1.35+.25*math.sin(k*1.1+1.1)),(*p,1.35+.25*math.sin(k*1.1))],[(0,1,2,3)],None,(.10,.30,.56)); cap(b,'putih',(*p,.1),(*p,1.7),.05,.05,8)
-for x,y,s in ((-592.3,-270.3,.85),(-588.8,-273,.6),(-578,-275,.62),(-571,-279.5,.5),(-553,-262,.72),(-556,-271,.5),(-581,-284,.5)): tanam(RB[int(-x*7)%len(RB)],x,y,s,.15)
+for x,y,s in ((-592.3,-270.3,.85),(-588.8,-273,.6),(-578,-275,.62),(-571,-279.5,.5),(-553,-262,.72),(-556,-271,.5),(-581,-284,.5)): tanam(RB[int(-x*7)%len(RB)],x,y,s*1.25,.15)
 led(-585.6,-267.2,2.15); [lampu_taman(x,y,.17) for x,y in ((-576,-268),(-568,-262.5),(-553,-256.5))]
 for x0,y0,x1,y1 in ((-590,-277,-586,-286),(-585.5,-288,-582,-296)): a=math.atan2(y1-y0,x1-x0); b.obox('betonk',(x0+x1)/2,(y0+y1)/2,math.hypot(x1-x0,y1-y0),2.6,.17,.24,a)
 kanstin_bw(b,[(-584.5,-265.6),(-590,-268),(-596.5,-271.2)],.05); kanstin_bw(b,[(-611,-279.3),(-628,-290.4),(-646,-301.5)],.05); trotoar(np.array([(-612,-280.6),(-629,-291.7),(-646.5,-302.8)]),1.7)
@@ -74,30 +74,32 @@ c=np.array((-383.3,-31.)); a=ke_luar(c,(.76,.65)); f=Muka(b,*c,a); led(c[0]+3.2*
 K(f,'catv',-3.3,3.3,.0,.35,0,.35,HM); E=[(-2.,.35),(2.,.35),(2.35,1.35)]+[(2.35*math.cos(q),1.35+.62*math.sin(q)) for q in np.linspace(.2,math.pi-.2,12)]+[(-2.35,1.35)]; f.poli('catv',[(u*1.05,z*1.03) for u,z in E],.36) if 0 else None; f.b.add('catv',[f.P(u*1.06,.30,.3+(z-.3)*1.06) for u,z in E],[tuple(range(len(E)))],None,HM); f.poli('putih',E,.36); tulis('TAMAN SIMPANG LIMA','hitamk',f,-1.66,1.18,.22,.37,.03,'r'); tulis('PUTRI PETONG','hitamk',f,-1.62,.66,.36,.37,.03,'r')
 for s_ in (-1,1): [K(f,'catv',s_*u-.07,s_*u+.07,.1,.3,.35,1.35-.1*k,(.03,.03,.035) if k%2 else (.8,.8,.77)) for k,u in enumerate((2.6,2.85,3.1,3.35))]
 f=Muka(b,-358.6,-19.9,ke_luar((-360,-20),(1,.1))); blk(f,-1.9,1.9,-3.2,-.3,0,2.7,(.76,.68,.50)); K(f,'catv',-2.3,2.3,-3.5,.5,2.7,2.95,HM); [K(f,'tembok',s_*1.25-.55,s_*1.25+.55,-.3,.15,0,2.7,(.78,.70,.52)) for s_ in (-1,1)]; [K(f,'catv',s_*1.25-.25,s_*1.25+.25,.15,.18,1.2,2.1,HM) for s_ in (-1,1)]; [K(f,'gelapm',s_*1.25-.15,s_*1.25+.15,.18,.19,1.3,2.0) for s_ in (-1,1)]; K(f,'gelapm',-.68,.68,-.3,-.28,.1,2.6)
+[tanam((MANGGA,KETAPANG)[k%2],x,y,s,.1) for k,(x,y,s) in enumerate(((-373.2,-25.5,.72),(-358.6,-33,.95),(-355.6,-42,.95),(-387.2,-43,.85),(-387,-50.5,.75),(-385.5,-59.5,.95)))]
 MU=[((-385.5,-69.6),(-373.,-66.5)),((-373,-66.5),(-368,-70.2)),((-368,-70.2),(-359,-66)),((-359.,-66),(-353.2,-50.)),((-353.2,-50.),(-356.6,-24))]
 for (x0,y0),(x1,y1) in MU:      # tembok mural biru: langit, bukit, rumah panggung, orang
     L=math.hypot(x1-x0,y1-y0); a=math.atan2(y1-y0,x1-x0); n=np.array((math.sin(a),-math.cos(a))); flip=(n@(np.array((-371,-45))-np.array((x0,y0))))<0; f=Muka(b,*((x1,y1) if flip else (x0,y0)),a+(math.pi if flip else 0)); K(f,'tembok',0,L,-.2,0,0,2.5,(.20,.42,.60)); K(f,'betonm',-.05,L+.05,-.24,.06,2.5,2.62); u=0.
-    while u<L-3:
-        w=min(rt.uniform(4,7),L-u); G_=[(u+w*q,.9+rt.uniform(.1,.75)) for q in np.linspace(0,1,7)]; f.b.add('catv',[f.P(x,.006,z) for x,z in [(u,0),*G_,(u+w,0)][::-1]],[tuple(range(9))],None,rt.choice(((.07,.19,.24),(.06,.13,.20),(.12,.24,.20)))); c_=u+w*.5; f.b.add('catv',[f.P(x,.012,z) for x,z in ((c_-.8,.35),(c_+.8,.35),(c_+.8,.95),(c_+1.05,.95),(c_,1.55),(c_-1.05,.95),(c_-.8,.95))],[tuple(range(7))],None,(.30,.19,.12)); [f.b.add('catv',[f.P(x,.014,z) for x,z in ((c_+e-.1,.25),(c_+e+.1,.25),(c_+e+.12,.95),(c_+e+.05,1.2),(c_+e-.05,1.2),(c_+e-.12,.95))],[tuple(range(6))],None,(.62,.52,.42)) for e in (1.5,1.85)]; u+=w
+    for z0,c_ in ((1.35,(.15,.33,.44)),(.95,(.10,.25,.28)),(.5,(.055,.15,.13))):      # tiga lapis bukit & hutan mural, bayangannya sudah pudar
+        g_r=np.random.default_rng(int(L*10+z0*100)); U=np.linspace(0,L,max(8,int(L/.45))); Z=z0+.28*np.sin(U*.55+z0*9)+.14*np.sin(U*1.7+z0*4)+g_r.normal(0,.045,len(U)); d_w=.004+.004*(1.4-z0)
+        for q in range(len(U)-1): f.b.add('catv',[f.P(U[q],d_w,0),f.P(U[q+1],d_w,0),f.P(U[q+1],d_w,Z[q+1]),f.P(U[q],d_w,Z[q])],[(0,1,2,3)],None,tuple(v*g_r.uniform(.86,1.12) for v in c_))
 b.build('taman_petong',True,('galv',))
 # ---------------- belakang taman: gedung putih berlis toska, kios gang, ruko tiga lantai tua & gedung abu tinggi
-b=Batch(); AK[0]=b; TS=(.11,.25,.27); PTB=(.76,.79,.80); H=11.6; x0,x1,y0,y1=-352.,-341.,-69.,-53.; dd(x0,x1,y0,y1,0,H,PTB); dak(x0,x1,y0,y1,H,3,31)
+b=Batch(); AK[0]=b; TS=(.11,.25,.27); PTB=(.76,.79,.80); H=11.6; x0,x1,y0,y1=-353.,-342.,-82.,-66.5; dd(x0,x1,y0,y1,0,H,PTB); dak(x0,x1,y0,y1,H,3,31)
 for f,W in ((Muka(b,x0,y1,-math.pi/2),16.),(S_(x1,y1),11.)):
     n=round(W/3.7); [K(f,'catv',k*W/n-.14,k*W/n+.14,0,.08,0,H+.5,TS) for k in range(n+1)]; [K(f,'catv',0,W,0,.09,z,z+.24,TS) for z in (3.6,7.3,11.3)]
     for k in range(n):
         u=(k+.5)*W/n; [jendela(f,u,z,.8,1.6,2,0,TS) for z in (4.6,8.1)]; [f.b.add('catv',[f.P(u+e+.14*math.cos(q),.02,zc+.18*math.sin(q)) for q in (0,1.57,3.14,4.71)],[(0,1,2,3)],None,TS) for e in (-1,-.5,0,.5,1) for zc in (6.95,10.9)]
 f=Muka(b,-348.6,-50.,math.pi/2); q=0
 for w,tm,cd,ca in ((6.,'makan',(.34,.25,.18),(.36,.15,.09)),(6.,'sembako',(.28,.24,.20),(.45,.45,.44)),(5.5,'makan',(.42,.30,.20),(.33,.13,.08)),(6.,'kain',(.20,.27,.34),(.42,.43,.43))): warung(geser_f(f,q,0),w-.15,6,tm,cd,ca,None,1.6,H=3.1); q+=w
-lantai('tanaht',-347.5,-341.2,-70,-17.5,.05)
-x0,x1=-340.8,-323.; TUA=(.66,.64,.58); dd(x0,x1,-70,-47.5,0,10.2,TUA); dd(x0+.6,x1-.8,-47.5,-34.6,0,15.2,(.62,.64,.68)); dak(x0+.6,x1-.8,-47.5,-34.6,15.2,4,33)
-for f,W,ti in ((Muka(b,x0,-47.5,-math.pi/2),22.5,0),(Muka(b,x1,-70,math.pi/2),22.5,1)):
-    n=5; w=W/n
-    if ti: petak(f,[(k*w,(k+1)*w,('motor','elektronik','sembako','kain','cat')[k],TUA) for k in range(n)],.1,3.25,.05) if 0 else [etalase(f,k*w+.5,(k+1)*w-.5,1.2) for k in range(n)]; [(K(f,'gelapm',k*w+.3,(k+1)*w-.3,0,.03,.15,2.9),K(f,'lampt',k*w+1,(k+1)*w-1,.03,.08,2.6,2.7),rak(f,k*w+.5,(k+1)*w-.5,.2,.2+.55*0,('motor','elektronik','sembako','kain','cat')[k])) for k in range(n)]; kanopi(f,0,W,3.3,2.2,(.42,.42,.41),turun=.4)
+lantai('tanaht',-347.5,-341.2,-70,-17.5,.05); f=S_(-349.2,-21.2); warung(f,6.4,4.8,'makan',(.12,.22,.40),(.12,.24,.44),None,2.2,H=3.0); gerobak(f,1.2,2.6,(.70,.70,.66)); mejakursi(f,4.6,2.2); kanopi(S_(-341.4,-21),0,6.,2.9,2.4,(.45,.45,.44),turun=.4); f=S_(-341.5,-21); K(f,'catv',0,6,-.1,0,2.9,4.2,(.10,.24,.50)); trotoar(np.array([(-356,-18.),(-325,-17.4)]),1.8); [motor(JM[k][0],-343.5-k*1.1,-19.2,.17,1.4+k*.1,JM[k][1]) for k in range(3)]
+x0,x1=-340.8,-323.; TUA=(.66,.64,.58); dd(x0,x1,-70,-47.5,0,10.2,TUA); dd(x0+.6,-331,-47.5,-34.6,0,18.2,(.62,.64,.68)); dak(x0+.6,-331,-47.5,-34.6,18.2,4,33); dd(-331,x1,-47.5,-35,0,10.2,TUA); atapg(Muka(b,x1,-47.5,math.pi/2),12.5,8,10.2,1.6,.6,(.34,.33,.32),'seng_r'); datar(b,'aspalj',[(-323,-14),(-313.5,-14),(-313,-64),(-321.5,-64)],.053); trotoar(np.array([(-312,-20.),(-271,-20.9)]),1.7); trotoar(np.array([(-322.2,-21),(-321.8,-66)]),1.5); tanam(FOX[0],-315.,-25,1.25,.05); tanam(FOX[1],-314.,-31,1.1,.05)
+for f,W,ti in ((Muka(b,x0,-47.5,-math.pi/2),22.5,0),(Muka(b,x1,-70,math.pi/2),35.,1)):
+    n=round(W/4.5); w=W/n
+    if ti: petak(f,[(k*w,(k+1)*w,('motor','elektronik','sembako','kain','cat')[k%5],TUA) for k in range(n)],.1,3.25,.05) if 0 else [etalase(f,k*w+.5,(k+1)*w-.5,1.2) for k in range(n)]; [(K(f,'gelapm',k*w+.3,(k+1)*w-.3,0,.03,.15,2.9),K(f,'lampt',k*w+1,(k+1)*w-1,.03,.08,2.6,2.7),rak(f,k*w+.5,(k+1)*w-.5,.2,.2+.55*0,('motor','elektronik','sembako','kain','cat')[k%5])) for k in range(n)]; kanopi(f,0,W,3.3,2.2,(.42,.42,.41),turun=.4)
     for l,z in enumerate((3.5,6.85)):
         balkon(f,0,W,z,1.2,gaya=1); [(jendela(f,(k+.34)*w,z+.95,1.5,1.35,3,0,(.20,.15,.11)),K(f,'kayutua',(k+.75)*w-.42,(k+.75)*w+.42,0,.05,z+.08,z+2.2)) for k in range(n)]; [K(f,'tembok',k*w-.12,k*w+.12,0,1.2,z,z+3.3,TUA) for k in range(n+1)]
     kanopi(f,-.3,W+.3,10.2,1.5,(.30,.17,.12),'genteng',tiang=False,turun=.4)
 atapg(Muka(b,x1,-70,math.pi/2),22.5,17.8,10.2,2.4,.6,(.34,.33,.32),'seng_r'); parabola(x0+2,-66,11,2.4); parabola(x0+1.6,-52,11,2.7)
-for f,W in ((Muka(b,x0+.6,-34.6,-math.pi/2),12.9),(S_(x1-.8,-34.6),16.4)): [K(f,'gelapm',u-.1,u+.1,0,.02,z,z+.1) for u in np.arange(1,W,1.5) for z in (5,8.6,12.2)]; [jendela(f,W*.8,z,1.1,1.2,2) for z in (4,7.6,11.2)]; K(f,'catv',W*.35,W*.35+.09,0,.1,0,15,(.72,.72,.70))
+for f,W in ((Muka(b,x0+.6,-34.6,-math.pi/2),12.9),(S_(-331,-34.6),9.2)): [K(f,'gelapm',u-.1,u+.1,0,.02,z,z+.1) for u in np.arange(1,W,1.5) for z in (5,8.6,12.2,15.6)]; [jendela(f,W*.8,z,1.1,1.2,2) for z in (4,7.6,11.2,14.6)]; K(f,'catv',W*.35,W*.35+.09,0,.1,0,18,(.72,.72,.70))
 b.build('belakang_taman',True,('galv','hitamk'))
 # ---------------- BANKALTIMTARA: empat lantai panel putih, kaca pita biru, lantai bawah parkir, pagar abu rel biru
 b=Batch(); AK[0]=b; a=math.pi/2+.145; f=Muka(b,-212.5,-101.,a); W,D=40.,42.; PB2=(.74,.76,.79); AB2=(.34,.36,.40)
@@ -112,8 +114,8 @@ for P0,P1 in (((-180.6,-97.5),(-183.6,-62.)),((-211.5,-105.5),(-181.5,-98.8))):
 for x in (-206,-199,-192): [b.box('putih',x-.05,x+.05,-66-k*3-.0,-63.4-k*3,.053,.058) for k in range(0)]
 [put_car(x,y,a_,.06) for x,y,a_ in ((-196,-70,.1),(-196,-76.5,.1),(-196.2,-83,.1),(-205,-73,.1),(-205,-79,.1),(-205,-88,.1),(-190,-92,1.6))]; [tanam(FOX[k%3],x,y,.9,.05) for k,(x,y) in enumerate(((-186,-66),(-185,-75),(-184.5,-84),(-184,-93)))]
 # seberangnya: Bintang Jaya, Photo Express, deretan ruko beratap merah; kios sisi jalan & deretan menghadap jalan sungai
-g=Muka(b,-168.,-41,-math.pi/2); K(g,'catv',.3,4.,.25,.3,2.25,3.05,(.16,.15,.15)); tulis('BINTANG JAYA','putihj',g,.62,2.45,.36,.3,.05,'s'); K(g,'catv',6.4,8.9,.9,1.02,3.35,4.2,(.05,.16,.24)); tulis('Photo Express','putihj',g,6.55,3.62,.30,1.02,.04,'s'); [barang(g,u,u+1.3,1.5,1.9,.5,1.1,PAL['kosmetik'],(.08,.16)) for u in (.4,2.7)]; [K(g,'galv',u,u+1.3,1.45,1.95,z,z+.03) for u in (.4,2.7) for z in (.5,1.,1.5)]
-q=0; f=Muka(b,-166.6,-54.6,-math.pi/2+.10)
+g=Muka(b,-168.,-41,-math.pi/2); K(g,'catv',.3,4.,.25,.3,2.25,3.05,(.16,.15,.15)); tulis('BINTANG JAYA','putihj',g,.62,2.45,.36,.3,.05,'s'); K(g,'catv',6.4,8.9,.9,1.02,3.35,4.2,(.05,.16,.24)); tulis('Photo Express','putihj',g,6.55,3.62,.30,1.02,.04,'s'); [barang(g,u,u+1.3,1.55,1.85,z+.03,.30,PAL['kain'],(.07,.16)) for u in (.4,2.7) for z in (.5,1.,1.5)]; r9=random.Random(9); [K(g,'catv',0,13,.01,.035+.012*(i%2),z,z+.17,tuple(v*r9.uniform(.75,1.3) for v in (.33,.32,.30))) for i,z in enumerate(np.arange(3.12,6.85,.18))]; [jendela(g,u,4.6,1.,1.3,2,.05,(.22,.19,.16)) for u in (4.6,10.4)]; [K(g,'catv',u,u+.34,2.0,2.02,1.35,2.0,c) for u,c in ((.35,(.42,.12,.16)),(.8,(.14,.22,.38)),(3.1,(.55,.46,.30)),(3.6,(.24,.36,.28)))]; [K(g,'galv',u,u+1.3,1.45,1.95,z,z+.03) for u in (.4,2.7) for z in (.5,1.,1.5)]
+q=0; datar(b,'aspalj',[(-189,-40),(-171.6,-40),(-170.6,-56),(-163.4,-95),(-163,-101),(-180,-101),(-178.3,-95),(-181.6,-62),(-182.5,-56)],.054); f=Muka(b,-167.4,-54.6,-math.pi/2+.19)
 for k,(w,tm,c,ca) in enumerate(((6.,'kosmetik',(.20,.46,.42),(.33,.10,.07)),(7.,'kain',(.72,.70,.64),(.42,.12,.08)),(7.,'elektronik',(.80,.79,.76),(.42,.12,.08)),(7.,'sembako',(.74,.66,.50),(.42,.12,.08)),(7.5,'makan',(.70,.58,.42),(.33,.17,.12)))):
     h=geser_f(f,q,0); rk(h,w-.1,15,[(0,w/2,tm,c),(w/2,w-.1,tm,c)],2,[(w*.28,1.5,1.4,3),(w*.72,1.5,1.4,3)],6.8,c,(ca,'seng_r',2.)); atapg(h,w,15,6.8,2.2,.7,ca,'seng_r'); ac(h,w*.5,4.); q+=w
 trotoar(np.array([f.P(0,3.0,0)[:2],f.P(q,3.0,0)[:2]]),1.6)
@@ -125,24 +127,6 @@ f=Muka(b,-85.2,-97.5,math.pi/2); L=58.; LM=(.34,.50,.06); TO=(.03,.25,.14); K(f,
 for c in np.arange(2.6,L-1.5,4.4):
     def lk(s,o): return [(c-1.75*s-o,.35-o),(c+1.75*s+o,.35-o),(c+1.75*s+o,1.0+o)]+[(c+1.05+(.52+o)*math.cos(q),1.05+(.62+o*1.2)*math.sin(q)) for q in np.linspace(.15,math.pi-.15,9)]+[(c+.48-o,.95+o),(c-.48+o,.95+o)]+[(c-1.05+(.52+o)*math.cos(q),1.05+(.62+o*1.2)*math.sin(q)) for q in np.linspace(.15,math.pi-.15,9)]+[(c-1.75*s-o,1.0+o)]
     f.bingkai('putih',lk(1,0),lk(1,.10),0,.06); f.b.add('catv',[f.P(u,.02,z) for u,z in lk(1,0)],[tuple(range(len(lk(1,0))))],None,TO)
-trotoar(np.array([(-84.1,-97),(-84.1,-41)]),1.5); blk(f,20,36,-12,-.5,0,6.2,(.42,.42,.41)); [K(f,'putih',u,u+.14,-.5,-.34,2.1,6.1) for u in (21,22,25,25.5,31,34)]; g=geser_f(f,2,-1.6); blk(g,0,17,-10,0,0,6.1,(.48,.47,.44)); [K(g,'catv',0,17,0,.03,z,z+.02,(.33,.32,.30)) for z in np.arange(3,6.1,.2)]; atapg(g,17,10,6.1,2.3,1.1,(.20,.09,.06),'seng_r'); [jendela(g,u,3.9,.8,1.4,2,.03,(.25,.20,.16)) for u in (4,10)]; balkon(g,13,17,3.3,1.2,gaya=0)
+trotoar(np.array([(-84.1,-97),(-84.1,-41)]),1.5); blk(f,30,49,-.62,-.3,0,6.4,(.36,.36,.35)); K(f,'betonm',29.8,49.2,-.7,.15,6.2,6.6); [K(f,'putih',u,u+.14,-.3,-.14,2.1,6.1) for u in (31,32,36,36.6,43,47.5,48)]; K(f,'seng_r',52.5,L+.4,-.5,-.25,2.1,5.2,(.40,.09,.07)); K(f,'hitamk',L+.3,L+.4,-.3,0,0,5.6); lantai('aspalj',-83.3,-74.5,-100,-36,.052); g=geser_f(f,2,-1.6); blk(g,0,17,-10,0,0,6.1,(.48,.47,.44)); [K(g,'catv',0,17,0,.03,z,z+.02,(.33,.32,.30)) for z in np.arange(3,6.1,.2)]; atapg(g,17,10,6.1,2.3,1.1,(.20,.09,.06),'seng_r'); [jendela(g,u,3.9,.8,1.4,2,.03,(.25,.20,.16)) for u in (4,10)]; balkon(g,13,17,3.3,1.2,gaya=0)
+P0,t,n,a=DRT[2]; [tanam(MANGGA,*(P0+t*q+n*3.4),s,.08) for q,s in ((38,1.0),(56,1.15),(71,.9))]; [tanam(FOX[k%3] if k%2 else MANGGA,x,y,1.1 if k%2 else .85,.1) for k,(x,y) in enumerate(((-432,-181.5),(-428.5,-180),(-425,-178.6),(-421.5,-177),(-400,-168.6),(-396.5,-167),(-393,-165.4),(-389.5,-164)))]
 b.build('ruas_selatan',True,('galv','hitamk'))
-# CEK=1: hitung jarak kamera ke benda terdekat sepanjang jalur, tanpa render (hanya benda yang kotaknya dalam 2,5 m dari kamera)
-if os.environ.get('CEK'):
-    from jalur import kamera,LAMA; from mathutils import Vector as V_; bpy.context.view_layer.update(); dg_=bpy.context.evaluated_depsgraph_get(); OB=[]; KT=[]
-    for i_ in dg_.object_instances:
-        o=i_.object
-        if o.type!='MESH' or o.hide_render: continue
-        M_=i_.matrix_world.copy(); c=np.array([M_@V_(v) for v in o.bound_box]); KT.append((c.min(0),c.max(0))); OB.append((o.original,M_))
-    KT=np.array(KT); nb=0
-    for t_ in np.arange(0,LAMA+.01,.25):
-        p=V_(kamera(t_)[0]); pn=np.array(p); hit=[]
-        for k in np.where(((KT[:,0]-2.5<pn)&(KT[:,1]+2.5>pn)).all(1))[0]:
-            o,M_=OB[k]; e=o.evaluated_get(dg_)
-            if not len(e.data.polygons): continue
-            ok,l,n_,_=e.closest_point_on_mesh(M_.inverted()@p)
-            if ok:
-                w_=M_@l; r=(w_-p).length
-                if r<2.5: hit.append((r,o.name))
-        if hit: nb+=1; r=min(hit); print('DEKAT',round(float(t_),2),[round(c,1) for c in p],'%.1f m'%r[0],r[1],flush=True)
-    print('CEK selesai, titik dekat:',nb,'dari',len(OB),'benda',flush=True)
