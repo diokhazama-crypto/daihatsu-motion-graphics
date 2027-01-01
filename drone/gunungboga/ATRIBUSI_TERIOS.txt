@@ -1,0 +1,8 @@
+terios.glb
+"2024 Daihatsu Terios" oleh Raysh (https://sketchfab.com/Raysh_.)
+Sumber: https://sketchfab.com/3d-models/2024-daihatsu-terios-666b3905fc314a76a01f7867d001c7a9
+Lisensi: CC Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Perubahan: diskalakan, roda dipisah per sisi, warna cat diganti, efek tembus pandang ditambahkan saat render.
+
+Wajib cantumkan di deskripsi video, contoh:
+  Model mobil: "2024 Daihatsu Terios" by Raysh (Sketchfab), CC BY 4.0
