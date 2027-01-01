@@ -41,7 +41,7 @@ def toko(b,w,y,d,h,c,muka,atap=None,hr=1.9,teras=None,papan_=(),z=.15,lis=None,n
         elif j=='limas': lim(b,m,0,y+d/2,w,d,zt,hr)
         elif j=='seng': atapm(m,-X-.3,X+.3,y-.5,zt+.05,y+d+.3,zt+hr,b=b)
     if teras:
-        m,o=teras; atapm(m,-X-.15,X+.15,y-o,z0+2.72,y+.05,z0+3.2,b=b); [cap(b,teras_tiang,(x,y-o+.15,0),(x,y-o+.15,z0+2.72),.045,.045,7) for x in np.linspace(-X,X,len(muka)+1)]; b.box(teras_tiang,-X,X,y-o+.11,y-o+.19,z0+2.60,z0+2.69)
+        m,o=teras; atapm(m,-X-.15,X+.15,y-o,z0+2.72,y+.05,z0+3.2,b=b); [cap(b,teras_tiang,(x,y-o+.15,0),(x,y-o+.15,z0+2.68),.045,.045,7) for x in np.linspace(-X,X,len(muka)+1)]; b.box(teras_tiang,-X,X,y-o+.11,y-o+.19,z0+2.60,z0+2.69)
     for t_,a,c_,za,zb,yo in papan_: px('smr_'+t_,a,c_,y-yo,za,zb,-1,.09,b=b)
 def atas(b,w,y,d,z,h,c,jend=3,balkon=True,atap=None,hr=1.9,x=0,mundur=1.4,pg='putihcat',lis='putihcat'):      # lantai dua
     X=w/2; yb=y+(mundur if balkon else 0); b.box(lis,x-X-.1,x+X+.1,y-.25,y+d,z-.22,z); b.box('wall',x-X,x+X,yb,y+d,z,z+h,c,top='beton')
