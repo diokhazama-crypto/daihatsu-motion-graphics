@@ -31,3 +31,4 @@
 - Air Sungai Kandilo di video Grogot: COKELAT BERSIH (terang, bening, ada pantulan langit); jangan cokelat kotor dan jangan biru laut. Sekitar masjid harus penuh kehidupan: banyak motor, pejalan kaki, pedagang, jamaah. Mobil yang jalan di jalan raya dibuat BANYAK (semua tetap Daihatsu).
 - Sungai di video Grogot ramai perahu KECIL saja: ketinting, klotok, speedboat berpenumpang (`speed`, `ARMADA` di `lingkungan.py`); tidak ada kapal besar.
 - Siring Grogot sesuai Street View Okt 2025 (`lingkungan.py`): kiri jalur pejalan berpagar besi hitam, kanan geladak kayu bertiang beton hijau muda; tidak ada dermaga berpayung.
+- Cahaya video Grogot: matahari PAGI rendah & hangat, langit tetap biru; awan kecil, tipis, jauh (jangan gumpalan besar). Kota rimbun pohon. Halaman masjid berisi taman, motor, rombongan jamaah, anak bermain (`drone/grogot/halaman.py`). Gelombang & buih perahu dihitung di permukaan sungai (`air_bergelombang`). Detail orang dari dekat ditunda pengguna.

@@ -33,7 +33,7 @@ def ganti_baju(o,k):      # warna baju & jilbab berbeda untuk tiap orang
             BAJU[m.name,k]=q
         q=BAJU[m.name,k]; sl.link='OBJECT'; sl.material=q
 orang_hidup=hidup; KOLAM_O={}
-for n_,k_ in dict(tamu1=9,tamu2=5,tamu3=9,jual1=11,jual2=16,ngopi1=8,ngopi2=4,ngopi3=9).items():
+for n_,k_ in dict(tamu1=13,tamu2=6,tamu3=14,jual1=17,jual2=29,ngopi1=12,ngopi2=4,ngopi3=16).items():
     for v_ in range(k_): rg_=orang_hidup(n_,0,0,-50,0); rg_ and (KOLAM_O.setdefault(n_,[]).append(len(ORANGG)-1),ganti_baju(bpy.data.objects[rg_['mesh']],v_))
 DUDUK={}      # pose duduk untuk penumpang perahu, titik asal = dudukan
 for n_ in ('tamu1','tamu2','tamu3','jual1','jual2','ngopi1','ngopi2','ngopi3'):

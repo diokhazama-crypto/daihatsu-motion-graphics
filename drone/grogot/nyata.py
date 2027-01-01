@@ -70,6 +70,14 @@ def sungai_():      # Kandilo: cokelat bersih bening, bukan keruh kotor (permint
 MT['sungai']=sungai_()
 MT['kubah']=mat('kubah',(.80,.84,.86),.24,tex=T_+'kubah',coat=.35,spec=.5); MT['mahkota']=mat('mahkota',(.72,.80,.70),.3,tex=T_+'kubah',ts=(1,.28),coat=.3)
 for n_ in ('kubah','mahkota'): kotori(n_,.38,.2,0,(.10,.12,.10),0,.10,1.3,.16)
+def buih2_():      # buih sungai: busa halus diam di air (koordinat dunia), tepinya larut ke air. UV x = kepadatan 0..1
+    s=M('buih2'); T=waktu(s); uv=s.n("ShaderNodeSeparateXYZ"); s.l(s.n("ShaderNodeUVMap").outputs[0],uv.inputs[0]); P=uv.outputs[0]; g=s.n("ShaderNodeNewGeometry").outputs[0]
+    def dr(sc_,det,rg,dis,w): n=s.n("ShaderNodeTexNoise",noise_dimensions='4D'); n.inputs['Scale'].default_value=sc_; n.inputs['Detail'].default_value=det; n.inputs['Roughness'].default_value=rg; n.inputs['Distortion'].default_value=dis; s.l(g,n.inputs['Vector']); s.l(s.math('MULTIPLY',T,w),n.inputs['W']); return n.outputs[0]
+    def lc(x,a,c): r=s.n("ShaderNodeMapRange",interpolation_type='SMOOTHSTEP'); s.l(x,r.inputs[0]); r.inputs[1].default_value=a; r.inputs[2].default_value=c; return r.outputs[0]
+    N=s.math('ADD',s.math('MULTIPLY',dr(1.3,4,.6,.5,.25),.45),s.math('MULTIPLY',dr(5.5,9,.74,.9,.5),.55)); bt=dr(38,3,.6,0,1.2)
+    busa=s.math('MULTIPLY',lc(s.math('ADD',N,s.math('MULTIPLY',P,.36)),.60,.92),s.math('ADD',.45,s.math('MULTIPLY',lc(bt,.34,.62),.55))); aer=s.math('MULTIPLY',lc(s.math('ADD',N,s.math('MULTIPLY',P,.55)),.60,1.05),.42)      # air keruh bergelembung di bawah busa
+    a=s.math('MULTIPLY',s.math('MAXIMUM',s.math('MULTIPLY',busa,.92),aer),s.math('MINIMUM',1,s.math('MULTIPLY',P,5))); f=s.n("ShaderNodeBsdfDiffuse"); s.l(s.mixc(lc(busa,.10,.60),(.34,.27,.18),(.74,.70,.63)),f.inputs[0]); tr=s.n("ShaderNodeBsdfTransparent"); m=s.n("ShaderNodeMixShader"); s.l(a,m.inputs[0]); s.l(tr.outputs[0],m.inputs[1]); s.l(f.outputs[0],m.inputs[2]); return s.finish(m.outputs[0],False)
+MT['buih2']=buih2_(); MT['rumputt']=H_('rumputt',(.085,.17,.030),(.050,.115,.020),.8,.85,.6,60); MT['terpalb']=mat('terpalb',(.05,.16,.42),.55); MT['terpalo']=mat('terpalo',(.62,.20,.05),.6)
 # ---------- tumbuhan khas: palem ekor tupai, alang-alang tepi sungai ----------
 def foxtail(seed,H=5.2):
     g=np.random.default_rng(seed); b=Batch(); n=12; r=lambda u:.145+.05*math.sin(math.pi*min(1,u*1.15))-.035*u

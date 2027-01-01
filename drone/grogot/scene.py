@@ -36,27 +36,32 @@ for k in range(16):
 PALMPOT=b.build('palempot',False)
 exec(compile(open(HG+'/muat_orang.py').read(),'muat_orang','exec')); hidup=None; print('motor & orang',round(time.time()-t0_,1),flush=True)
 exec(compile(open(HG+'/nyata.py').read(),'nyata','exec'))
-for f_ in ('masjid','lingkungan','kolam','hidup_kota'): exec(compile(open(f'{HG}/{f_}.py').read(),f_,'exec')); print(f_,round(time.time()-t0_,1),flush=True)
+for f_ in ('masjid','lingkungan','kolam','hidup_kota','halaman'): exec(compile(open(f'{HG}/{f_}.py').read(),f_,'exec')); print(f_,round(time.time()-t0_,1),flush=True)
 # ================= cahaya, langit =================
-_src=open(D0+'/scene.py').read(); SUN=Vector((.52,-.70,.56)).normalized(); i0=_src.index('w = bpy.data.worlds.new("w")'); exec(compile(_src[i0:_src.index('NL=[]   # lampu')],'langit','exec'))
+_src=open(D0+'/scene.py').read(); SUN=Vector((.70,-.60,.36)).normalized(); i0=_src.index('w = bpy.data.worlds.new("w")'); exec(compile(_src[i0:_src.index('NL=[]   # lampu')],'langit','exec'))
 # langit: awan 3D hasil hitungan langit_awan.py (tex/langit.hdr), hanyut pelan
 if not os.path.exists(HG+'/tex/langit.hdr'): import subprocess; subprocess.run(['python3',HG+'/langit_awan.py'],check=True)
 _W=M.__new__(M); _W.t=t; _W.m=type('o',(),{'name':'langit'})(); t.nodes.clear(); s=_W; tc=s.n("ShaderNodeTexCoord"); mp=s.n("ShaderNodeMapping"); s.l(tc.outputs[0],mp.inputs[0]); mp.inputs[2].default_value=(0,0,math.radians(float(os.environ.get('PUTAR','0')))); en=s.n("ShaderNodeTexEnvironment"); en.image=bpy.data.images.load(HG+'/tex/langit.hdr'); s.l(mp.outputs[0],en.inputs[0]); mp.inputs[2].driver_add('default_value',2).driver.expression=f"{math.radians(float(os.environ.get('PUTAR','0')))}+(frame-1)/30*.0006"
-lp=s.n("ShaderNodeLightPath"); bg=s.n("ShaderNodeBackground"); s.l(en.outputs[0],bg.inputs[0]); s.l(s.math('ADD',float(os.environ.get('LK','.80')),s.math('MULTIPLY',lp.outputs['Is Camera Ray'],.10)),bg.inputs[1]); o=s.n("ShaderNodeOutputWorld"); s.l(bg.outputs[0],o.inputs[0])
-sl.energy=float(os.environ.get('SE','5.8')); sl.color=(1,.93,.82); sl.angle=.010; cd.clip_end=40000
-KAM=dict(depan=((6,-64,5),(0,10,22),20), sungai=((-62,-186,1.6),(-8,0,15),25), atas=((-120,-215,75),(0,5,8),22), kolam=((-34,-92,6),(-16,-60,3.5),18), gapura=((4,-62,3.2),(31,-24,9),19), kubah=((34,-20,34),(-4,30,22),20), gmap=((15.6,-123,2.4),(1.6,0,15),16), satelit=((0,-60,330),(0,-59.9,0),24), klotok=((-98,-176,3.4),(0,8,14),24), pintu=((1,-22,3.2),(0,5,9),19), siring=((-91,-119.2,2.7),(-50,-122.5,3.4),22), geladak=((26,-127.5,3.0),(-30,-119,4.5),22), perahu=((-26,-184,3.4),(-52,-120,8),24), tepi=((40,-150,7),(-10,-100,8),22), kota=((70,-60,26),(10,60,6),22), jalan=((-46,-121.5,6.5),(-4,-98,9),20))
+lp=s.n("ShaderNodeLightPath"); bg=s.n("ShaderNodeBackground"); s.l(en.outputs[0],bg.inputs[0]); s.l(s.math('ADD',float(os.environ.get('LK','.72')),s.math('MULTIPLY',lp.outputs['Is Camera Ray'],.10)),bg.inputs[1]); o=s.n("ShaderNodeOutputWorld"); s.l(bg.outputs[0],o.inputs[0])
+sl.energy=float(os.environ.get('SE','7.0')); sl.color=(1,.84,.64); sl.angle=.010; cd.clip_end=40000
+KAM=dict(taman=((12,-88,5),(33,-58,0),22), bola=((2,-50,5.5),(19,-38,0),24), cepat=((-52,-176,2.6),(-26,-160,.3),26), halaman=((-52,-97,15),(0,-38,1),20), depan=((6,-64,5),(0,10,22),20), sungai=((-62,-186,1.6),(-8,0,15),25), atas=((-120,-215,75),(0,5,8),22), kolam=((-34,-92,6),(-16,-60,3.5),18), gapura=((4,-62,3.2),(31,-24,9),19), kubah=((34,-20,34),(-4,30,22),20), gmap=((15.6,-123,2.4),(1.6,0,15),16), satelit=((0,-60,330),(0,-59.9,0),24), klotok=((-98,-176,3.4),(0,8,14),24), pintu=((1,-22,3.2),(0,5,9),19), siring=((-91,-119.2,2.7),(-50,-122.5,3.4),22), geladak=((26,-127.5,3.0),(-30,-119,4.5),22), perahu=((-26,-184,3.4),(-52,-120,8),24), tepi=((40,-150,7),(-10,-100,8),22), kota=((70,-60,26),(10,60,6),22), jalan=((-46,-121.5,6.5),(-4,-98,9),20))
 for a in os.environ.get('KAMERA','').split(';'):
     if a: nm,v=a.split('='); v=[float(q) for q in v.split(',')]; KAM[nm]=(tuple(v[:3]),tuple(v[3:6]),v[6])
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; ar=sys.argv[1:]; pct=float(ar[3]) if len(ar)>3 else 50; spp=int(ar[4]) if len(ar)>4 else 16
 sc.render.resolution_x,sc.render.resolution_y,sc.render.resolution_percentage=round(1080*pct/100),round(1920*pct/100),100
 cy.samples=spp; cy.use_adaptive_sampling=False; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter=os.environ.get('PF','ACCURATE'); cy.denoising_quality=os.environ.get('DQ','HIGH')
 cy.max_bounces=5; cy.diffuse_bounces=2; cy.glossy_bounces=3; cy.transmission_bounces=4; cy.transparent_max_bounces=12; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=4; cy.use_light_tree=False; w.cycles.sampling_method='MANUAL'; w.cycles.sample_map_resolution=512
-for m in bpy.data.materials: m.cycles.emission_sampling='NONE'
+for m in bpy.data.materials:
+    m.cycles.emission_sampling='NONE'
+    for n_ in (m.node_tree.nodes if m.node_tree else ()):      # udara jauh kebiruan, bukan krem
+        if n_.type=='MIX' and n_.data_type=='RGBA' and abs(n_.inputs[6].default_value[0]-.80)+abs(n_.inputs[6].default_value[2]-.96)<.002: n_.inputs[6].default_value=(.56,.73,.98,1)
 sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('THR','4')); sc.render.use_persistent_data=True
-sc.view_settings.view_transform='AgX'; sc.view_settings.look=os.environ.get('LOOK','AgX - Medium High Contrast'); sc.view_settings.exposure=float(os.environ.get('EX','.38')); sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=95
+sc.view_settings.view_transform='AgX'; sc.view_settings.look=os.environ.get('LOOK','AgX - Medium High Contrast'); sc.view_settings.exposure=float(os.environ.get('EX','.52')); sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=95
 def foto_(daftar):
     for nm in daftar.split(','):
         t_=float(nm[1:]) if nm[0]=='d' and nm[1:].replace('.','').isdigit() else float(os.environ.get('TD','6.2'))
         if nm[0]=='d' and nm[1:].replace('.','').isdigit(): sys.path.insert(0,HG); from jalur import kamera; KAM[nm]=kamera(t_)
-        F_=1+t_*30; sc.frame_set(math.floor(F_),subframe=F_-math.floor(F_)); hidup(t_); p,tg,lens=KAM[nm]; cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=lens; t0=time.time(); sc.render.filepath=f"{os.path.abspath(ar[1+1])}/{nm}.jpg"; bpy.ops.render.render(write_still=True); print('FRAME',nm,round(time.time()-t0,1),flush=True)
+        F_=1+t_*30; sc.frame_set(math.floor(F_),subframe=F_-math.floor(F_)); hidup(t_)
+        if nm=='cepat': o_=min((q for q in PRH if q[3]>6),key=lambda q:math.hypot(q[0].location[0]+30,q[0].location[1]+160))[0]; g_=o_.rotation_euler[2]; q_=lambda x,y,z:(o_.location[0]+x*math.cos(g_)-y*math.sin(g_),o_.location[1]+x*math.sin(g_)+y*math.cos(g_),z); KAM[nm]=(q_(-15,-9,4.2),q_(6,5,1.5),24)      # mengejar speedboat dari buritan
+        p,tg,lens=KAM[nm]; cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=lens; t0=time.time(); sc.render.filepath=f"{os.path.abspath(ar[1+1])}/{nm}.jpg"; bpy.ops.render.render(write_still=True); print('FRAME',nm,round(time.time()-t0,1),flush=True)
 foto_(ar[1])
