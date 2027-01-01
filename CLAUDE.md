@@ -27,3 +27,4 @@
 - Pembuka video Penajam (`drone/penajam/kamera.py`, disukai pengguna): mulai dari ATAS simpang 3 Silkar (patokan orang), drone tinggi lalu melesat memotong miring di atas atap ke dealer (gaya video Balikpapan), TIDAK menyusuri jalan; berhenti jauh di depan supaya seluruh showroom kelihatan. Penanda nama tempat: `penanda.py`. Detik cerita -9..0; total 73 detik. Bangunan asli di kedua sisi jalan tetap ada (`simpang.py`, `ruas.py`), semua toko harus kelihatan BUKA. Jarak asli +-670 m dipadatkan jadi +-400 m.
 - Depan showroom Penajam: tanpa kabel & tiang listrik, tanpa tong sampah.
 - Sebelum render HD selalu buat video contoh kualitas rendah dulu (40%, 15 fps). Muat adegan sekali lewat mode `siaga` di `scene.py`.
+- Tiap proyek punya chat sendiri: semua laporan dan percakapan hanya di chat proyek itu. Jangan kirim pesan/laporan antar chat (hemat usage).
