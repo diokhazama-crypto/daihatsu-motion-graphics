@@ -26,6 +26,7 @@ KUNCI=Vector((13.0,7.60,0))      # titik serah kunci; tinggi diisi serah.py
 def orang_bergerak(t):
     s=math.sin
     for rg,j,f,(x,y,z,a),jl in ORANGG:
+        if 'tampil' in rg: w_=rg['tampil']; bpy.data.objects[rg['mesh']].hide_render=not(w_[0]<=t<=w_[1])      # orang yang hanya muncul pada rentang detik tertentu
         kb=bpy.data.objects[rg['mesh']].data.shape_keys
         if kb:                       # berkedip, melirik, mulut bicara
             kb=kb.key_blocks; pr=3.0+(f*7.3)%1.9; q=(t+f*2.9)%pr; kb['kedip'].value=max(0,1-abs(q-.10)/.10) if q<.20 else 0; kb['lirik'].slider_min=-1; kb['lirik'].value=max(-1,min(1,1.6*s(t*.7+f*3.1)))*.8
@@ -48,7 +49,7 @@ def orang_bergerak(t):
                 c_=Vector((x,y,z+1.12))+Matrix.Rotation(a,3,'Z')@Vector((0,-.34,.02*s(t*1.3+f))); g=.055+.075*abs(s(t*9.5+f)); sp=Matrix.Rotation(a,3,'Z')@Vector((g,0,0)); [_capai(rg,sd,b_,c_+sp*k_) for b_,k_ in (('L',1),('R',-1))]
             else: k_=-1 if j=='serah' else 1; [_capai(rg,sd,b_,K_+Vector((k_*q_,.0,-.05))) for b_,q_ in ((('R',.17),('L',.27)) if j=='serah' else (('L',.17),('R',.27)))]
         elif j=='layani':        # customer service duduk mengetik, sesekali mengangkat wajah menyapa tamu
-            sd=json.loads(ORG[rg.name.split('.')[0][2:]]['sendi']); v=min(1,max(0,.5+1.6*s(t*.55+.6))); _rot(rg,'spine03',.07+.012*na,0,.04*n1); _rot(rg,'neck01',.10*(1-v),0,.10*v+.05*n1); _rot(rg,'head',.16*(1-v)-.02*v+.03*n2,.03*n1,.26*v-.10*(1-v)+.05*n1)
+            sd=json.loads(ORG[rg.name.split('.')[0][2:]]['sendi']); v=min(1,max(0,.8+1.4*s(t*.55+.6))); _rot(rg,'spine03',.07+.012*na,0,.04*n1); _rot(rg,'neck01',.10*(1-v),0,.10*v+.05*n1); _rot(rg,'head',.16*(1-v)-.02*v+.03*n2,.03*n1,.26*v-.10*(1-v)+.05*n1)
             for b_,k_ in (('L',1),('R',-1)):
                 _rot(rg,'upperleg01.'+b_,-1.52,0,.06*k_); _rot(rg,'lowerleg01.'+b_,1.50); _capai(rg,sd,b_,(x+k_*.085+.012*s(t*2.3+k_),y-.555+.008*s(t*3.1+k_),z+.835+.010*abs(s(t*8.5+k_*1.3))))
         elif j in('ngopi','makan'):        # duduk; menyeruput kopi / menyuap mie, sambil mengobrol

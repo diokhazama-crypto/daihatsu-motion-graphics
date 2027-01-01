@@ -42,7 +42,7 @@ for x,y in ((-8.7,7.6),(4.9,9.3)):                                           # t
 KR=Batch(); KR.box('karet',-.19,.19,-.19,.19,0,.03); KR.cyl('oranye',0,0,.135,.030,.03,.70,22)
 for a_,b_ in ((.26,.36),(.46,.54)): KR.cyl('putihcat',0,0,.136-.105*(a_-.03)/.67+.002,.136-.105*(b_-.03)/.67+.002,a_,b_,22)
 KR=KR.build('kerucut',False,('oranye','putihcat'))
-for x,y,a in ((4.75,6.95,.3),(5.0,8.1,1.2),(-7.05,7.3,.1)): inst(KR,(x,y,zh),a)
+for x,y,a in ((5.0,8.1,1.2),(-7.05,7.3,.1)): inst(KR,(x,y,zh),a)
 # ---- tanaman pot, bangku, tempat sampah, kipas air ----
 def pot(x,y,r,h,m,k,s,tipe=0):
     DP.cyl(m,x,y,r*.72,r,zh,zh+h,28); DP.cyl(m,x,y,r*1.07,r*1.07,zh+h-.05,zh+h,28); DP.cyl('tanahp',x,y,r*.94,r*.94,zh+h,zh+h+.004,24); DP.cyl('hitamk2',x,y,r*.95,r*.95,zh,zh+.018,24)
@@ -131,5 +131,4 @@ for i in range(-40,40):
         for y,m in ((-.90,'amber'),(3.16,'putihcat'),(-4.96,'putihcat')): x=i*6.5+4.85; DP.box('abu',x-.04,x+.04,y-.045,y+.045,.021,.034); DP.box(m,x-.042,x-.038,y-.035,y+.035,.024,.032); DP.box(m,x+.038,x+.042,y-.035,y+.035,.024,.032)
 for x in (-15.2,-4.6,17.6):                                                 # lubang air di kerb
     DP.box('hitamk2',x-.3,x+.3,3.30,3.60,.021,.024); [DP.box('besi',x-.3+i*.06,x-.27+i*.06,3.30,3.60,.022,.030) for i in range(11)]
-cap(DP,'putihcat',(15.9,4.7,0),(15.9,4.7,2.55),.03,.03,10); cakram(DP,'biru',15.9,4.652,2.32,.265,.008,32); cakram(DP,'putihcat',15.9,4.664,2.32,.285,.006,32); huruf('P',15.9,4.640,2.32,.36,'putihcat',0,TG_); huruf('P',15.9,4.70,2.32,.36,'putihcat',math.pi,TG_)
 DP.build('detaildepan',True,('besi','alum','hitamk2','putihcat','lis','pvc','tembaga','hijaur','oranye','amber','lampud','jok','karet','cat','beton2','daur3','kacab','logam','marun'))

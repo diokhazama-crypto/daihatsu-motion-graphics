@@ -267,7 +267,7 @@ def orang(nama,jk,usia,berat,bentuk,kulit_t,baju,sepatu,rambut,gaya,alis='eyebro
             for x,y in Q_:
                 for d in (-lb,lb): a,b=titik(x+d,y,.13 if hijab!='hijab2.png' else .22); L.append(a); WL.append(b)
             FL.extend([(o+2*i,o+2*i+1,o+2*i+3,o+2*i+2) for i in range(len(Q_)-1)])
-        for k in (-1,1): pita([(k*(.62-.60*t),5.35-2.75*t) for t in np.linspace(0 if not hijab else .12 if hijab!='hijab2.png' else .45,1,14)],.045)
+        for k in (-1,1): pita([(k*((.46 if nama=='cs' else .62)-(.44 if nama=='cs' else .60)*t),(5.05 if nama=='cs' else 5.35)-(2.45 if nama=='cs' else 2.75)*t) for t in np.linspace(0 if not hijab else .12 if hijab!='hijab2.png' else .45,1,14)],.045)
         n0=len(FL); L=np.array(L); L=list(L); a,b=titik(0,2.3,.17)
         ok_=len(L); L+= [a+np.array(q) for q in ((-.27,-.36,0),(.27,-.36,0),(.27,.36,0),(-.27,.36,0))]; WL+=[b]*4; WL=np.array(WL); Lp=pose(np.array(L),WL/WL.sum(1)[:,None],A); PR.append((Lp,np.array(FL),np.zeros((len(FL),4),int),np.array([(.5,.5)]),mat(nama+'tali',tali_putih(),'kain'))); PR.append((Lp,np.array([(ok_,ok_+1,ok_+2,ok_+3)]),np.array([(0,1,2,3)]),np.array([(0,0),(1,0),(1,1),(0,1)]),mat(nama+'kartu',TX+'/kartu.png','sepatu')))
     PR=[q if len(q)>5 else (*q,'spine03') for q in PR]
@@ -344,7 +344,7 @@ for a in (('p1','young',mm(.15),'young_asian_male',(S3,J('s3')),'shoes05','short
     ('p4','young',mm(.05,.2),'terang',(S3,J('s3')),'shoes05','short02','standing03+sambut','eyebrow008',1),('p6','young',mm(.25,0,.2),'terang',(S3,J('s3')),'shoes06','short01','standing01+depan','eyebrow009',1)):
     O.append(orang(a[0],'male',a[1],a[2],wajah(a[0]),T_(a[3]),a[4],a[5],a[6],a[7],a[8],pendek=True,kartu=bool(a[9]),bekal='brosur' if a[0]=='p4' else None))
 for a in (('w1',mm(.05),'young_asian_female','s4','hijab1.png','standing04+bicara'),('w2',mm(.3),'putih2','s5',None,'standing01+depan'),('w4',mm(.15),'putih2','s4','hijab2.png','standing02+depan'),('w5',mm(0,.35),'young_asian_female','s6',None,'standing04+bicara2'),('w3',mm(0,.3),'young_asian_female','s6','hijab3.png','standing03+sambut'),('cs',mm(0,.2),'putih2','s5',None,'standing02')):
-    O.append(orang(a[0],'female','young',a[1],wajah(a[0]),T_(a[2]),(S3,J(a[3])),dict(w4='shoes06',w5='shoes05',w1='shoes05',w2='shoes06',w3='shoes02',cs='shoes06')[a[0]],{'w2':'ponytail01','w5':'long01','cs':'ponytail01'}[a[0]] if a[4] is None else 'bob01',a[5],'eyebrow010',hijab=a[4],kartu=a[0]!='w3',bekal='brosur' if a[0]=='w3' else None))
+    O.append(orang(a[0],'female','young',a[1],{**wajah(a[0]),**({'expression/units/asian/mouth-corner-puller':.85,'mouth/mouth-angles-up':.55} if a[0]=='cs' else {})},T_(a[2]),(S3,J(a[3])),dict(w4='shoes06',w5='shoes05',w1='shoes05',w2='shoes06',w3='shoes02',cs='shoes06')[a[0]],{'w2':'ponytail01','w5':'long01','cs':'long01'}[a[0]] if a[4] is None else 'bob01',a[5],'eyebrow010',hijab=a[4],kartu=a[0]!='w3',bekal='brosur' if a[0]=='w3' else None))
 for a in (('m1',mm(.1,0,.3),'gelap','short04','+jongkok'),('m2',mm(.35),'middleage_asian_male','short01','+jongkok2'),('m3',mm(0,.2),'young_asian_male','short02','+bungkuk'),('m4',mm(.1),'terang','short04','standing04+papan')):
     O.append(orang(a[0],'male','young',a[1],wajah(a[0]),T_(a[2]),(S1,J('mek')),'shoes03',a[3],a[4],bekal='papan' if a[0]=='m4' else None))
 O+=[orang('tamu1','male','young',mm(.45),wajah(1),T_('middleage_asian_male'),('male_casualsuit06',J('m2')),'shoes02','short02','standing02'),
