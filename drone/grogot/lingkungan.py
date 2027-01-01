@@ -52,10 +52,15 @@ b.build('jalan')
 # ---------- pelataran, halaman aspal, parkir ----------
 b=Batch()
 def poligon(m,P,z0,z1,ms='putih'): b.add(m,[(x,y,z1) for x,y in P],[tuple(range(len(P)))],[[(x,y) for x,y in P]]); [b.quad(ms,(*p,z0),(*q,z0),(*q,z1),(*p,z1)) for p,q in zip(P,P[1:]+P[:1])]
-poligon('ubin',[(-62,-19),(25.5,-19),(25.5,-9.5),(36.5,-9.5),(38,-6),(52,45),(28,47),(28,62),(-31,62),(-34,16),(-41,-14),(-62,-14)],0,ZP,'putih')
-poligon('aspalh',[(-62,-100.5),(44,-100.5),(40,-40),(36,-19),(-62,-19)],0,.10,'trotoar'); poligon('aspalp',[(-62,-14),(-41,-14),(-34,16),(-31,66),(-62,66)],0,.10,'trotoar'); poligon('aspalp',[(28,47),(52,45),(60,66),(28,62)],0,.11,'trotoar')
+poligon('ubin',[(-62,-19),(25.5,-19),(25.5,-9.5),(36.5,-9.5),(38,-6),(52,45),(28,47),(28,54.5),(-31.5,54.5),(-34,16),(-41,-14),(-62,-14)],0,ZP,'putih')
+poligon('aspalh',[(-62,-100.5),(44,-100.5),(40,-40),(36,-19),(-62,-19)],0,.10,'trotoar'); BATAS=((-69.2,22.4),(-64.,69.),(-51.,78.),(-42.3,73.2),(49.2,62.3),(54.,57.)); KOMPLEKS=[(-76.,-10.5),(-62,-10.5),*[(-62,-101),(43,-101),(37,-9)],(52.6,45),(54.,57.),(49.2,62.3),(-42.3,73.2),(-51.,78.),(-64.,69.),(-69.2,22.4),(-76.,22.8)]
+def dalam_(x,y,P=KOMPLEKS):      # di dalam tembok kompleks masjid
+    r=np.zeros(np.shape(x),bool)
+    for (a,c),(d,e) in zip(P,P[1:]+P[:1]): r^=((c>y)!=(e>y))&(x<(d-a)*(y-c)/((e-c) or 1e-9)+a)
+    return r
+poligon('aspalp',[(-67.5,-10),(-62,-10),(-62,-14),(-41,-14),(-34,16),(-31,61.9),(-31,71.8),(-42.3,73.1),(-51,77.9),(-63.9,69),(-69.1,22.4),(-67.5,22.4)],0,.10,'trotoar'); poligon('aspalp',[(-31.2,54.4),(28,54.4),(28,47),(52,45),(53.9,57),(49.2,62.2),(-31.2,71.8)],0,.104,'trotoar')
 for k in range(34): x=-56+k*2.6; x<20 and not -5.4<x<3.6 and b.quad('marka',(x,-25.2,.112),(x+.10,-25.2,.112),(x+.10,-20,.112),(x,-20,.112))
-for k in range(28): y=-10+k*2.6; [b.quad('marka',(x,y,.112),(x+5,y,.112),(x+5,y+.10,.112),(x,y+.10,.112)) for x in (-61,-41) if x<-50 or y>18]
+for k in range(28): y=-10+k*2.6; [b.quad('marka',(x,y,.112),(x+5,y,.112),(x+5,y+.10,.112),(x,y+.10,.112)) for x in (-61,)]
 def pagar(P0,P1,motif=True):      # pagar depan: dinding limau bermotif lengkung kembar, tiang putih-hijau berpanel emas, teralis bintang
     L=math.dist(P0,P1); n=max(1,round(L/6.2)); a=math.atan2(P1[1]-P0[1],P1[0]-P0[0]); f=Muka(b,*P0,a); w=L/n
     for k in range(n+1):
@@ -155,7 +160,7 @@ b.build('seberang')
 # ---------- rumah kota ----------
 RM=np.array(K_['rumah'],float); x,y=RM[:,0],RM[:,1]; C=RM[:,4:]; ds=dsungai(x,y); sel=y<np.interp(x,S1[:,0][np.argsort(S1[:,0])],S1[:,1][np.argsort(S1[:,0])]); dj=np.min([np.abs(jseg(x,y,np.column_stack([p[:,:2],np.full(len(p),l)]))) for p,l in JL],0)
 hij=C[:,1]-C[:,0]>2; gelap=C.sum(1)<255; buang=hij|gelap|(ds<7)|((x>-25)&(x<95)&(y<-205)&(y>-285))|((x>-172)&(x<-15)&(y<-222)&(y>-300))|((x>-376)&(x<-200)&(y>-3)&(y<52))|(sel&(dj>24)&(np.hypot(x,y)<2000)&(abs(x)<1400))
-RM=RM[~buang]; RM=RM[(np.hypot(RM[:,0],RM[:,1])<1750)]; print('rumah',len(RM),flush=True)
+RM=RM[~buang]; RM=RM[~np.any([dalam_(RM[:,0]+p*(RM[:,2]/2+.7),RM[:,1]+q*(RM[:,3]/2+.7)) for p in (-1,-.5,0,.5,1) for q in (-1,-.5,0,.5,1)],0)]; RM=RM[(np.hypot(RM[:,0],RM[:,1])<1750)]; print('rumah',len(RM),flush=True)
 ATM=((.235,.082,.052),(.27,.125,.08),(.20,.066,.048),(.30,.165,.115)); ATC=((.20,.065,.045),(.15,.06,.045),(.26,.10,.06),(.24,.062,.045),(.17,.10,.075),(.34,.16,.09)); ATB=((.13,.20,.31),(.25,.30,.35),(.10,.16,.26)); ATH=((.12,.23,.16),(.21,.29,.23),(.09,.17,.12)); ATP=((.50,.50,.48),(.42,.43,.45),(.52,.48,.41),(.36,.34,.31))
 WD=((.60,.56,.47),(.52,.56,.57),(.62,.50,.33),(.38,.52,.42),(.60,.44,.37),(.48,.48,.46),(.34,.47,.56),(.68,.66,.61)); BT={}
 for x,y,w_,d_,*c in RM:
@@ -191,7 +196,7 @@ for k,b in BT.items(): b.build(f'rumah{k}')
 def tanam(o,x,y,s,z=0): inst(o,(x,y,z),R.random()*6.28,(s*R.uniform(.88,1.12),s*R.uniform(.88,1.12),s*R.uniform(.9,1.15)))
 RB=[MANGGA,KETAPANG,NANGKA,JATI,*RINDANG]; PH=K_['pohon']; XP=np.array([p[:2] for p in PH]); dp_=dsungai(XP[:,0],XP[:,1]); np_=0
 for (x,y,k),d in zip(PH,dp_):
-    if -14<x<84 and -272<y<-216 or d<4: continue
+    if -14<x<84 and -272<y<-216 or d<4 or dalam_(x,y) and y>-10: continue
     sl=y<-200 and abs(x)<1300; u=R.random(); D=math.hypot(x,y); s=1 if D<700 else 1.45
     tanam(R.choice(PALMS) if u<(.45 if sl else .22) else PISANG[0] if u<.50 and D<500 and not sl else R.choice(RB),x,y,s*R.uniform(.75,1.15)); np_+=1
 for L,nn,sd in ((TK,NK,0),(TS,NS_,1)):      # semak & nipah di tebing
@@ -289,7 +294,7 @@ def buih_perahu(L,v):      # titik buih di koordinat perahu: buritan, haluan, ga
 PK,PB_=perahu('k'),perahu('b'); SP=np.r_[0,np.cumsum(np.linalg.norm(np.diff(S1[:,:2],axis=0),axis=1))]; i_=np.argmin(np.hypot(S1[:,0],S1[:,1]+165)); S0=SP[i_]
 PRH=[]; _nk=0; _am=lambda *d:d
 # lajur: ke kanan (+) dan ke kiri (-) dipisah menurut jarak ke tengah sungai; kapal cepat punya lajur sendiri
-ARMADA=[('b',-70,14,2.6),('b',190,-16,-2.3),('b',-330,14,2.6),('b',470,-16,-2.3),('k',25,20,3.4),('k',70,-22,-3.2),('k',-210,20,3.4),('k',330,-22,-3.2),('k',-60,20,3.4),('k',190,-22,-3.2),('k',-20,33,0),('k',9,34.5,0),('k',-44,34,0),('k',-120,20,3.4),('k',250,-22,-3.2)]+[('s',-420+k*57+(k*37%23),(5,7.5)[k%2],8.5) for k in range(9)]+[('s',420-k*57-(k*29%23),(-5,-8)[k%2],-8.) for k in range(9)]
+ARMADA=[('b',-96,11,2.6),('b',190,-16,-2.3),('b',-330,14,2.6),('b',470,-16,-2.3),('k',25,20,3.4),('k',70,-22,-3.2),('k',-210,20,3.4),('k',330,-22,-3.2),('k',-60,20,3.4),('k',190,-22,-3.2),('k',-20,33,0),('k',9,34.5,0),('k',-44,34,0),('k',-120,20,3.4),('k',250,-22,-3.2)]+[('s',-440+k*57+(k*37%23),(5,7.5)[k%2],8.5) for k in range(9)]+[('s',420-k*57-(k*29%23),(-5,-8)[k%2],-8.) for k in range(9)]
 for jn,q,lat,v in ARMADA:
     _nk+=1; o=inst(SPD[_nk%4] if jn=='s' else PB_ if jn=='b' else PK,(0,0,0)); w_=None
     if v: w_=dict(b=13.2,s=6.6,k=7.4)[jn]
@@ -339,9 +344,15 @@ def ramai(k,v,lat,jmin,jmax):      # arus mobil satu lajur: laju sama, jarak aca
     L=np.linalg.norm(np.diff(JL[k][0][:,:2],axis=0),axis=1).sum(); q=10.-v*23
     while q<L-10-v*23: jalur(k,q,v,lat); q+=R.uniform(jmin,jmax)
 ramai(0,8.,2.35,10,23); ramai(0,-7.6,-2.35,10,23); ramai(1,6.,2.1,18,48); ramai(1,-6.,-2.1,18,48)
+_AN={}
+def anak_(o):      # o.children menelusuri seluruh adegan; cukup sekali
+    if not _AN:
+        for q in bpy.data.objects:
+            if q.parent: _AN.setdefault(q.parent.name,[]).append(q)
+    return _AN.get(o.name,())
 def mobil_jalan(t):
     for o,Pj,s,s0,v,lat in JP:
-        q=s0+v*t; u_=not 4<q<s[-1]-4; o.hide_render=u_; [setattr(w_,'hide_render',u_) for w_ in o.children]
+        q=s0+v*t; u_=not 4<q<s[-1]-4; o.hide_render=u_; [setattr(w_,'hide_render',u_) for w_ in anak_(o)]
         if u_: continue
         p,p2=[np.array([np.interp(q+e,s,Pj[:,i]) for i in (0,1)]) for e in (-1.5,1.5)]; d=p2-p; d/=np.linalg.norm(d)+1e-9; c=(p+p2)/2+np.array([-d[1],d[0]])*-lat*(1); o.location=(c[0],c[1],.07); o.rotation_euler=(0,0,math.atan2(d[1],d[0])+(math.pi if v<0 else 0))
         for w_ in next(w for q_,w,c_ in CARLIST if q_ is o): w_.rotation_euler[1]=abs(v)*t/.30

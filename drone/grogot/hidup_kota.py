@@ -60,6 +60,6 @@ def burung(t):
 def hidup(t):
     _h0(t); orang_bergerak(t); burung(t)
     for o,Pj,s,s0,v,lat in JMR:
-        q=s0+v*t; u_=not 4<q<s[-1]-4; [setattr(w_,'hide_render',u_) for w_ in o.children]
+        q=s0+v*t; u_=not 4<q<s[-1]-4; [setattr(w_,'hide_render',u_) for w_ in anak_(o)]
         if u_: continue
         p,p2=[np.array([np.interp(q+e,s,Pj[:,i]) for i in (0,1)]) for e in (-1.,1.)]; d=p2-p; d/=np.linalg.norm(d)+1e-9; c=(p+p2)/2-np.array([-d[1],d[0]])*lat; o.location=(c[0],c[1],.06); o.rotation_euler=(0,0,math.atan2(d[1],d[0])+(math.pi if v<0 else 0))

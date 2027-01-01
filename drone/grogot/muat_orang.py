@@ -18,7 +18,7 @@ def _ringan(o):      # buang helai rambut lepas supaya puluhan orang muat di mem
     me=o.data.copy(); i_=[k for k,m in enumerate(me.materials) if m and m.name.startswith('helai')]
     if i_:
         import bmesh; bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm,geom=[f for f in bm.faces if f.material_index in i_],context='FACES'); bm.to_mesh(me); bm.free()
-    o.data=me
+    o.data=me; md=o.modifiers.new('ringkas','DECIMATE'); md.ratio=min(1,26000/len(me.vertices)); COL.objects.link(o) if o.name not in COL.objects else None; bpy.context.view_layer.update(); m2=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()),preserve_all_data_layers=True,depsgraph=bpy.context.evaluated_depsgraph_get()); o.modifiers.clear(); COL.objects.unlink(o); o.data=m2; print('ringkas',o.name,len(me.vertices),len(m2.vertices),len(o.vertex_groups),flush=True)
 for n_ in ('tamu1','tamu2','tamu3','jual1','jual2','ngopi1','ngopi2','ngopi3'): _ringan(ORG[n_])
 BAJU={}; _rb=random.Random(3); CELANA=((.028,.030,.036),(.30,.24,.165),(.12,.12,.125),(.030,.042,.085),(.10,.065,.040),(.05,.05,.052),(.20,.18,.15))      # hitam, krem, abu, navy, cokelat
 def ganti_baju(o,k):      # atasan & jilbab bergeser warna secukupnya, celana selalu warna wajar
