@@ -22,17 +22,6 @@ def m_tanah():      # attr Col: r = tanah merah terbuka, g = hutan jauh, b = rum
 def m_daun(nama,v=.38,sat=.80):
     s=M(nama); a=s.n("ShaderNodeVertexColor",layer_name="Col").outputs[0]; r=s.n("ShaderNodeObjectInfo").outputs['Random']; h=s.n("ShaderNodeHueSaturation"); s.l(a,h.inputs['Color']); s.l(s.math('ADD',s.math('MULTIPLY',r,.05),.458),h.inputs['Hue']); s.l(s.math('ADD',s.math('MULTIPLY',s.math('FRACT',s.math('MULTIPLY',r,7.3)),.55),.72),h.inputs['Value']); h.inputs['Saturation'].default_value=sat
     b=s.n("ShaderNodeBsdfPrincipled"); s.l(h.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.45; b.inputs['Specular IOR Level'].default_value=.35; t=s.n("ShaderNodeBsdfTranslucent"); s.l(s.mixc(1,h.outputs[0],(1.5,1.45,.55),'MULTIPLY'),t.inputs[0]); m=s.n("ShaderNodeMixShader"); m.inputs[0].default_value=v; s.l(b.outputs[0],m.inputs[1]); s.l(t.outputs[0],m.inputs[2]); return s.finish(m.outputs[0])
-NK=7      # jumlah kulit awan; attr Col: r = tebal awan di atas tanah, g = urutan kulit (0 bawah .. 1 atas)
-def m_awan():
-    s=M('awan'); d=s.n("ShaderNodeBsdfDiffuse"); d.inputs[0].default_value=(.95,.95,.97,1); t=s.n("ShaderNodeBsdfTranslucent"); t.inputs[0].default_value=(.97,.95,.93,1); m=s.n("ShaderNodeMixShader"); m.inputs[0].default_value=.45; s.l(d.outputs[0],m.inputs[1]); s.l(t.outputs[0],m.inputs[2])
-    e=s.n("ShaderNodeEmission"); e.inputs[0].default_value=(.66,.76,1.,1); e.inputs[1].default_value=.13; ad=s.n("ShaderNodeAddShader"); s.l(m.outputs[0],ad.inputs[0]); s.l(e.outputs[0],ad.inputs[1])
-    a=s.n("ShaderNodeSeparateColor"); s.l(s.n("ShaderNodeVertexColor",layer_name="Col").outputs[0],a.inputs[0]); g=s.n("ShaderNodeNewGeometry").outputs[0]
-    wp=s.n("ShaderNodeVectorMath",operation='ADD'); wn=s.n("ShaderNodeTexNoise"); wn.inputs['Scale'].default_value=.011; wn.inputs['Detail'].default_value=3; s.l(g,wn.inputs['Vector']); sk=s.n("ShaderNodeVectorMath",operation='SCALE'); s.l(wn.outputs[1],sk.inputs[0]); sk.inputs['Scale'].default_value=55; s.l(g,wp.inputs[0]); s.l(sk.outputs[0],wp.inputs[1])
-    w=s.math('ADD',s.math('MULTIPLY',nz(s,.0125,9,.30,.70,wp.outputs[0]),.68),s.math('MULTIPLY',nz(s,.0031,4,.32,.68),.32)); amb=s.math('ADD',s.math('MULTIPLY',a.outputs[1],.78),s.math('MULTIPLY',s.math('SUBTRACT',1,a.outputs[0]),1.05))
-    f=s.n("ShaderNodeMapRange",interpolation_type='SMOOTHSTEP'); s.l(s.math('SUBTRACT',w,amb),f.inputs[0]); f.inputs[1].default_value=-.06; f.inputs[2].default_value=.34; al=s.math('MULTIPLY',f.outputs[0],.80); al=s.math('MAXIMUM',al,s.math('MULTIPLY',s.math('LESS_THAN',a.outputs[1],.01),s.math('POWER',a.outputs[0],1.6)))
-    bp=s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value=.55; bp.inputs['Distance'].default_value=14.; s.l(w,bp.inputs['Height']); [s.l(bp.outputs[0],q.inputs['Normal']) for q in (d,t)]
-    lp=s.n("ShaderNodeLightPath"); al=s.math('MULTIPLY',al,s.math('SUBTRACT',1,s.math('MULTIPLY',lp.outputs['Is Shadow Ray'],.72)))      # cahaya menembus kulit atas
-    tr=s.n("ShaderNodeBsdfTransparent"); x=s.n("ShaderNodeMixShader"); s.l(al,x.inputs[0]); s.l(tr.outputs[0],x.inputs[1]); s.l(ad.outputs[0],x.inputs[2]); return s.finish(x.outputs[0])
 def m_paving(nama,c1,c2,kusam=.55):      # paving blok cat, aus menurut pemakaian. UV = meter
     s=M(nama); b=s.n("ShaderNodeBsdfPrincipled"); u=s.n("ShaderNodeUVMap").outputs[0]; k=s.n("ShaderNodeTexBrick"); s.l(u,k.inputs['Vector']); k.inputs['Scale'].default_value=1; k.inputs['Brick Width'].default_value=.21; k.inputs['Row Height'].default_value=.105; k.inputs['Mortar Size'].default_value=.006; k.inputs['Mortar Smooth'].default_value=.3; k.inputs['Color1'].default_value=(*c1,1); k.inputs['Color2'].default_value=(*c2,1); k.inputs['Mortar'].default_value=(.045,.048,.038,1)
     w=s.math('MULTIPLY',s.math('MULTIPLY',nz(s,.30,6,.44,.60),nz(s,9,5,.28,.60)),kusam); c=s.mixc(w,k.outputs[0],s.mixc(k.outputs[1],(.40,.385,.35),(.05,.05,.04))); c=s.mixc(s.math('MULTIPLY',nz(s,.9,6,.5,.8),.35),c,(.16,.12,.08)); s.l(c,b.inputs['Base Color']); b.inputs['Roughness'].default_value=.80; b.inputs['Specular IOR Level'].default_value=.22; timbul(s,b,s.math('SUBTRACT',nz(s,60,3,.2,.8),s.math('MULTIPLY',k.outputs[1],3)),.5,.006); return s.finish(b.outputs[0])
@@ -42,8 +31,8 @@ def m_rabat():
     s=M('cor'); b=s.n("ShaderNodeBsdfPrincipled"); u=s.n("ShaderNodeSeparateXYZ"); s.l(s.n("ShaderNodeUVMap").outputs[0],u.inputs[0]); sb=s.math('LESS_THAN',s.math('PINGPONG',u.outputs[1],2.5),.022); c=s.mixc(nz(s,.45,7,.3,.7),(.40,.37,.32),(.55,.52,.46)); c=s.mixc(s.math('MULTIPLY',nz(s,1.7,7,.50,.72),.55),c,(.33,.22,.14)); jejak=s.math('LESS_THAN',s.math('ABSOLUTE',s.math('SUBTRACT',s.math('ABSOLUTE',u.outputs[0]),.78)),.24); c=s.mixc(s.math('MULTIPLY',jejak,s.math('MULTIPLY',nz(s,.8,5,.3,.7),.35)),c,(.25,.22,.18)); c=s.mixc(sb,c,(.06,.05,.04)); s.l(c,b.inputs['Base Color']); b.inputs['Roughness'].default_value=.86; b.inputs['Specular IOR Level'].default_value=.25; timbul(s,b,s.math('SUBTRACT',s.math('ADD',nz(s,30,5,.25,.75),nz(s,110,3,.3,.7)),s.math('MULTIPLY',sb,4)),.45,.008); return s.finish(b.outputs[0])
 def m_kain(nama,v=.3):
     s=M(nama); a=s.n("ShaderNodeVertexColor",layer_name="Col").outputs[0]; b=s.n("ShaderNodeBsdfPrincipled"); s.l(a,b.inputs['Base Color']); b.inputs['Roughness'].default_value=.5; t=s.n("ShaderNodeBsdfTranslucent"); s.l(a,t.inputs[0]); m=s.n("ShaderNodeMixShader"); m.inputs[0].default_value=v; s.l(b.outputs[0],m.inputs[1]); s.l(t.outputs[0],m.inputs[2]); return s.finish(m.outputs[0])
-MT.update(bumi=m_tanah(),sawit=m_daun('sawit',.30),hutan=m_daun('hutan',.25),rambat=m_daun('rambat',.38),ilalang=m_daun('ilalang',.45),awan=m_awan(),phijau=m_paving('phijau',(.090,.165,.088),(.115,.20,.105),1.0),pterang=m_paving('pterang',(.095,.30,.07),(.12,.34,.09),.75),pmerah=m_paving('pmerah',(.42,.085,.055),(.50,.12,.075),.45),pabu=m_paving('pabu',(.36,.25,.21),(.42,.32,.28),.7),
- cor=m_rabat(),kerikil=m_jalan('kerikil',(.27,.15,.085),(.42,.27,.17),(.50,.42,.34)),kain=m_kain('kain'),parasut=m_kain('parasut',.45),kayu=m_jalan('kayu',(.20,.125,.07),(.33,.22,.13),(.10,.06,.035)),putih=mat('putih',(.86,.87,.88),.4),krem=mat('krem',(.74,.66,.44),.65),seng=mat('seng',(.50,.53,.55),.35,metal=.6),sengm=mat('sengm',(.42,.07,.05),.45),toska=mat('toska',(.10,.42,.38),.45),hijautong=mat('hijautong',(.03,.17,.06),.45),kuning=mat('kuning',(.80,.50,.05),.5),besi=mat('besi',(.10,.105,.11),.4,metal=.6),cata=mat('cata',(1,1,1),.55,vcol=True),hitam=mat('hitam',(.02,.02,.022),.6),sel=mat('sel',(.012,.02,.05),.15,spec=.8))
+MT.update(bumi=m_tanah(),sawit=m_daun('sawit',.30),hutan=m_daun('hutan',.25),rambat=m_daun('rambat',.38),ilalang=m_daun('ilalang',.45),phijau=m_paving('phijau',(.090,.165,.088),(.115,.20,.105),.62),pterang=m_paving('pterang',(.095,.30,.07),(.12,.34,.09),.75),pmerah=m_paving('pmerah',(.42,.085,.055),(.50,.12,.075),.45),pabu=m_paving('pabu',(.36,.25,.21),(.42,.32,.28),.7),
+ cor=m_rabat(),kerikil=m_jalan('kerikil',(.27,.15,.085),(.42,.27,.17),(.50,.42,.34)),kain=m_kain('kain'),parasut=m_kain('parasut',.45),kayu=m_jalan('kayu',(.20,.125,.07),(.33,.22,.13),(.10,.06,.035)),putih=mat('putih',(.86,.87,.88),.4),krem=mat('krem',(.74,.66,.44),.65),seng=mat('seng',(.50,.53,.55),.35,metal=.6),sengm=mat('sengm',(.42,.07,.05),.45),toska=mat('toska',(.10,.42,.38),.45),hijautong=mat('hijautong',(.03,.17,.06),.45),kuningp=mat('kuningp',(.78,.50,.02),.5),perak=mat('perak',(.86,.88,.90),.45),kayutua=m_jalan('kayutua',(.17,.145,.12),(.32,.285,.24),(.09,.08,.07)),kuning=mat('kuning',(.80,.50,.05),.5),besi=mat('besi',(.10,.105,.11),.4,metal=.6),cata=mat('cata',(1,1,1),.55,vcol=True),hitam=mat('hitam',(.02,.02,.022),.6),sel=mat('sel',(.012,.02,.05),.15,spec=.8))
 # ================= tanah =================
 def kisi(nama,m,X,Y,Z,C=None,buang=None,halus=True):
     ny,nx=X.shape; i=np.arange(ny*nx).reshape(ny,nx); F=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4)
@@ -60,14 +49,6 @@ def cincin(nama,R,ds,lubang):
     if lubang==0: pass
     return kisi(nama,'bumi',X,Y,Z,warna(X,Y,Z),k)
 cincin('tanah0',150,.6,0); cincin('tanah1',720,3.,150); cincin('tanah2',4400,20.,720); cincin('tanah3',60000,300.,4400); lap('tanah')
-# ================= lautan awan =================
-def laut(nama,R,ds,lb,nk,tb):
-    a=np.arange(-R,R+ds*.5,ds); X,Y=np.meshgrid(a,a); Z0=awan(X,Y); tn=tinggi(X,Y,False)
-    for k in range(nk):
-        Z=Z0+(k-nk*.45)*tb; d=Z-tn; A=ss(-3,46,d+derau(X,Y,70,3,2)*7); bu=d<-5
-        if lb: bu=bu|(np.abs(X)<lb-ds)&(np.abs(Y)<lb-ds)
-        kisi(f'{nama}_{k}','awan',X,Y,Z,np.stack([A,np.full_like(A,k/max(1,nk-1)),A],-1),bu)
-if os.environ.get('AWAN')!='0': laut('awan0',2600,9.,0,NK,3.6); laut('awan1',9100,38.,2600,NK,3.6); laut('awan2',60000,350.,9100,1,0); lap('awan')
 # ================= jalan & pelataran =================
 def pita(m,P,Z,w0,w1,uvs=1.):      # pita mengikuti garis, menempel pada tinggi
     t=np.gradient(P,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; n=np.stack([-t[:,1],t[:,0]],1); b=Batch(); L=P+n*w0; R=P+n*w1
@@ -95,29 +76,45 @@ def bendera(x,y,z,a,L=1.5,H=1.,pola=((.72,.01,.02),(.88,.88,.88))):
         h=H/len(pola)
         for i in range(n): P=[(x+c*L*i_/n-s*.10*math.sin(i_*.8)*i_/n,y+s*L*i_/n+c*.10*math.sin(i_*.8)*i_/n,z-j*h-dz-.10*(i_/n)**2) for i_,dz in ((i,0),(i+1,0),(i+1,h),(i,h))]; b.add('kain',P,[(0,1,2,3)],None,k_)
 bendera(bx,by,bz+6.4,math.radians(215))
-# ban cat warna-warni setengah tertanam + papan kayu nama (dari foto 2020-21)
-def ban(u,v,k,a=0.):
-    x,y,z=tt(u,v); c,s=math.cos(sud+a),math.sin(sud+a); n,m_=72,12; V=[]
-    for i in range(n):
-        t=i*6.2832/n
-        for j in range(m_): p=j*6.2832/m_; r=.47+.17*math.cos(p)-(.022 if i%3==0 and math.cos(p)>.45 else 0); w=.155*math.sin(p); V.append((x+c*r*math.cos(t)-s*w,y+s*r*math.cos(t)+c*w,z+.04+r*math.sin(t)))
-    b.add('cata',V,[(i*m_+j,((i+1)%n)*m_+j,((i+1)%n)*m_+(j+1)%m_,i*m_+(j+1)%m_) for i in range(n) for j in range(m_)],None,k)
-for i,k in enumerate(((.04,.27,.10),(.62,.42,.04),(.05,.25,.42),(.45,.05,.04),(.55,.55,.52),(.04,.27,.10),(.62,.42,.04))): ban(-UP+4+i*1.9+(3.4 if i>2 else 0),VP+1.1,k)
-pu=-UP+11.0
-for d_ in (-1.05,1.05): x,y,z=tt(pu+d_,VP+1.0); kayubulat('kuning',(x,y,z-.1),(x,y,z+1.25),.055); kayubulat('kayu',(x,y,z+1.25),(x,y,z+2.75),.05)
-def teks(isi,u,v,z,h,tebal=.0):
-    c=bpy.data.curves.new('t','FONT'); c.body=isi; c.size=h; c.align_x='CENTER'; c.align_y='CENTER'; c.extrude=.004
-    c.font=bpy.data.fonts.load('/usr/share/fonts/opentype/inter/Inter-Bold.otf',check_existing=True) if os.path.exists('/usr/share/fonts/opentype/inter/Inter-Bold.otf') else c.font; o=bpy.data.objects.new('t',c); COL.objects.link(o); c.materials.append(MT['hitam']); x,y=xy(u,v); o.location=(x,y,z); o.rotation_euler=(math.pi/2,0,sud+math.pi); return o
-zp=tt(pu,VP+1)[2]
-for z_,h_,w_ in ((zp+2.22,.46,1.62),(zp+1.68,.38,1.75)): x,y=xy(pu,VP+.93); b.obox('kayu',x,y,w_*2,.05,z_-h_/2,z_+h_/2,sud)
-teks('Gunung Embun',pu,VP+.895,zp+2.22,.36); teks('DESA LUAN KEC. MUARA SAMU KAB. PASER',pu,VP+.895,zp+1.68,.15)
-# lampu surya + umbul-umbul pastel sepanjang jalur (foto Des 2024)
+# lampu surya sepanjang jalur (tampak juga di video Juni 2025 & Desember 2026)
 for u_ in (-UP-20,-UP-44,-UP-68): x,y,z=tt(u_,LB+1.0); b.cyl('besi',x,y,.06,.045,z,z+6.4,10); px,py=xy(u_,LB+.1); kayubulat('besi',(x,y,z+6.2),(px,py,z+6.5),.03); b.obox('hitam',*xy(u_,LB-.2),.25,.6,z+6.45,z+6.52,sud); qx,qy=xy(u_,LB+1.5); b.add('sel',[(*xy(u_-.35,LB+.5),z+6.9),(*xy(u_+.35,LB+.5),z+6.9),(*xy(u_+.35,LB+1.5),z+6.45),(*xy(u_-.35,LB+1.5),z+6.45)],[(0,1,2,3)])
+# umbul-umbul pastel (tampak di video Juni & Juli 2026)
 for i,(u_,k) in enumerate(((-UP-24,(.75,.35,.45)),(-UP-28,(.55,.78,.70)),(-UP-32,(.80,.45,.55)),(-UP-36,(.45,.70,.72)),(-UP-40,(.82,.76,.70)))):
     x,y,z=tt(u_,LB+.7); b.cyl('putih',x,y,.02,.015,z,z+3.9,6); n=12; V=[]
-    for j in range(n+1): h=.5+3.3*j/n; w=.62*math.sin(math.pi*min(1,(j/n*.86+.14)))**.6; V+=[(x,y,z+h),(x+math.cos(sud+2.5)*w,y+math.sin(sud+2.5)*w,z+h+.05*math.sin(j))]
+    for j in range(n+1): h=.5+3.3*j/n; w=.62*math.sin(math.pi*min(1,(j/n*.86+.14)))**.6; V+=[(x,y,z+h),(x+math.cos(sud+1.25)*w,y+math.sin(sud+1.25)*w,z+h+.05*math.sin(j))]
     b.add('kain',V,[(2*j,2*j+1,2*j+3,2*j+2) for j in range(n)],None,k)
-# pondok foto kayu beratap curam di lereng kanan
+# kantong angin merah-putih di tepi pelataran (video April 2026)
+x,y,z=tt(-UP+1.5,VP+.9); b.cyl('putih',x,y,.04,.03,z,z+5.2,8)
+for i in range(5):
+    r0,r1=.24-.028*i,.24-.028*(i+1); V=[(x-.06*(i+j)-.05,y+r*math.cos(t),z+5.0-.36*(i+j)+r*math.sin(t)*.35) for j,r in ((0,r0),(1,r1)) for t in (q*6.2832/12 for q in range(12))]; b.add('kain',V,[(q,(q+1)%12,12+(q+1)%12,12+q) for q in range(12)],None,(.75,.03,.03) if i%2==0 else (.85,.85,.83))
+# pagar beton kuning-hitam di sisi lereng jalan (video Desember 2026)
+def jalan(i): p=JL[i]; t=JL[i+6]-JL[i-6]; t=t/np.linalg.norm(t); return p,t,np.array([-t[1],t[0]]),JZ[i]
+for i in range(606,690,2):
+    p,t,n,z=jalan(i); q=p-n*(md.LJ+.35); a_=math.atan2(t[1],t[0]); [b.obox('kuningp' if (k+i//2)%2 else 'hitam',*q,.20,.20,z-.3 if k==0 else z+k*.21,z+(k+1)*.21,a_) for k in range(4)]; q2=q+t; b.obox('kuningp' if i//2%2 else 'hitam',*q2,1.8,.12,z+.50,z+.72,a_)
+# gapura kayu "Selamat Datang di Negeri Atas Awan GUNUNG BOGA" (video Desember 2026; letak persis di jalan = taksiran)
+IG=808; p,t,n,zg=jalan(IG); t=-t; n=-n      # arah menanjak = indeks mengecil
+GP=lambda a_,b_,z_:(p[0]+t[0]*a_+n[0]*b_,p[1]+t[1]*a_+n[1]*b_,zg+z_)
+def balok(a,c,r=.06): kayubulat('kayutua',GP(*a),GP(*c),r,4)
+for s_ in (-.75,.75):
+    A,B_,C_,D_=(s_,5.3,-.8),(s_,3.7,5.9),(s_,4.3,-.8),(s_,2.9,5.1); balok(A,B_,.085); balok(C_,D_,.07); L_0=lambda f,P,Q:tuple(P[i]+(Q[i]-P[i])*f for i in range(3))
+    for k in range(9): balok(L_0(k/9,A,B_),L_0((k+1)/9,C_,D_),.04); balok(L_0((k+.5)/9,A,B_),L_0((k+.5)/9,C_,D_),.035)
+    E_,F_=(s_,-3.9,5.0),(s_,-3.5,4.25); balok(B_,E_,.085); balok(D_,F_,.07)
+    for k in range(8): balok(L_0(k/8,B_,E_),L_0((k+1)/8,D_,F_),.04); balok(L_0((k+1)/8,B_,E_),L_0((k+1)/8,D_,F_),.035)
+for k in range(11): balok((-.75,5.3-1.6*k/10,-.8+6.7*k/10),(.75,5.3-1.6*k/10,-.8+6.7*k/10),.035)
+for k in range(26): f=k/25; balok((-.85,3.7-7.6*f,5.97-.9*f),(.85,3.7-7.6*f,5.97-.9*f),.045)
+GA,GB,GC=(-2.75,-.6),(-6.5,-.6),(-4.4,5.3)      # pondok segitiga di kanan: (b,z)
+for s_ in (-1.25,1.25):
+    for k in range(24):
+        f0,f1=k/24,(k+.96)/24; q=lambda f,G:(G[0]+(GC[0]-G[0])*f,G[1]+(GC[1]-G[1])*f); a0,a1,c0,c1=q(f0,GA),q(f1,GA),q(f0,GB),q(f1,GB); g_=s_*1.03; b.add('kayutua',[GP(g_,*a0),GP(g_,*c0),GP(s_,*c1),GP(s_,*a1)],[(0,1,2,3)])
+    balok((s_*1.08,*GA),(s_*1.08,*GC),.09); balok((s_*1.08,*GB),(s_*1.08,*GC),.09)
+b.add('hitam',[GP(-1.31,-3.35,.9),GP(-1.31,-3.95,.9),GP(-1.31,-3.95,2.1),GP(-1.31,-3.35,2.1)],[(0,1,2,3)])
+for G in (GA,GB):
+    for k in range(20): f0,f1=k/20,(k+1.12)/20; o_=.03 if G is GA else -.03; b.add('kayutua',[GP(-1.45,G[0]+(GC[0]-G[0])*f0+o_*2,G[1]+(GC[1]-G[1])*f0),GP(1.45,G[0]+(GC[0]-G[0])*f0+o_*2,G[1]+(GC[1]-G[1])*f0),GP(1.45,G[0]+(GC[0]-G[0])*f1,G[1]+(GC[1]-G[1])*f1),GP(-1.45,G[0]+(GC[0]-G[0])*f1,G[1]+(GC[1]-G[1])*f1)],[(0,1,2,3)])
+def huruf(isi,b_,z_,h):
+    c=bpy.data.curves.new('huruf','FONT'); c.body=isi; c.size=h; c.align_x='CENTER'; c.align_y='CENTER'; c.extrude=.03; f_='/usr/share/fonts/opentype/inter/Inter-Bold.otf'; c.font=bpy.data.fonts.load(f_,check_existing=True) if os.path.exists(f_) else c.font; o=bpy.data.objects.new('huruf',c); COL.objects.link(o); c.materials.append(MT['perak']); o.location=GP(-.95,b_,z_); o.rotation_euler=(math.pi/2,0,math.atan2(t[1],t[0])-math.pi/2); return o
+huruf('Selamat Datang',1.55,5.05,.42); huruf('di Negeri Atas Awan',.75,4.52,.46); huruf('GUNUNG BOGA',.15,3.98,.50)
+for z_ in (4.80,4.27,3.73): balok((-.9,2.9,z_),(-.9,-1.9,z_),.022)
+# pondok kayu beratap curam di lereng kanan (tampak juga di video September 2025 & Desember 2026)
 x,y=xy(-UP-50,LB+9); z=zt(x,y); z0=z+.9
 for dx in (-1.1,1.1):
     for dy in (-1.1,1.1): kayubulat('kayu',(x+dx,y+dy,z-1.2),(x+dx,y+dy,z0),.07)
@@ -179,9 +176,9 @@ def tebar(nama,src,P,skl,rot=None,tenggelam=0.):      # ribuan salinan lewat Geo
     e=N('FunctionNodeEulerToRotation'); l(at('putar','FLOAT_VECTOR'),e.inputs[0]); l(i.outputs[0],p.inputs['Points']); l(ci.outputs[0],p.inputs['Instance']); p.inputs['Pick Instance'].default_value=True; l(at('jn','INT'),p.inputs['Instance Index']); l(e.outputs[0],p.inputs['Rotation']); l(at('skl','FLOAT'),p.inputs['Scale']); l(p.outputs[0],u.inputs[0]); m=o.modifiers.new('g','NODES'); m.node_group=ng; print(nama,len(P)); return o
 def titik(R,jarak,acak=.28,r0=0):      # kisi segitiga seperti barisan tanam
     a=np.arange(-R,R,jarak); X,Y=np.meshgrid(a,np.arange(-R,R,jarak*.866)); X=X+(np.arange(X.shape[0])%2)[:,None]*jarak/2; X=(X+g5.normal(0,acak,X.shape)).ravel(); Y=(Y+g5.normal(0,acak,Y.shape)).ravel(); r=np.hypot(X,Y); k=(r<R)&(r>=r0); return X[k],Y[k]
-def saring(X,Y,f): Z=tinggi(X,Y); u,v=uv(X,Y); d=np.maximum(np.abs(v)-LB-(VP-LB)*ss(-UP-3,-UP,u),np.maximum(u,-118-u)); q=np.minimum(md.JK.query(np.stack([X,Y],1),distance_upper_bound=60)[0],60); k=f(X,Y,Z,u,v,d,q)&(Z>awan(X,Y)-34); return np.stack([X,Y,Z],1)[k]
+def saring(X,Y,f): Z=tinggi(X,Y); u,v=uv(X,Y); d=np.maximum(np.abs(v)-LB-(VP-LB)*ss(-UP-3,-UP,u),np.maximum(u,-118-u)); q=np.minimum(md.JK.query(np.stack([X,Y],1),distance_upper_bound=60)[0],60); k=f(X,Y,Z,u,v,d,q)&(Z>awan(X,Y)-np.where(np.hypot(X,Y)<1000,140,48)); return np.stack([X,Y,Z],1)[k]
 lereng=lambda u,v:(v>0)&(u>-150)|(u>-2)            # sisi barat laut & ujung: tanaman rambat
-bersih=lambda X,Y:derau(X,Y,120,4,4)<.95
+bersih=lambda X,Y:(derau(X,Y,120,4,4)<.95)&~(np.hypot(X-6,Y+74)<16)&~((X>4)&(X<75)&(np.abs(Y+72+.25*(X-6))<11))      # sekitar gapura terbuka, kena matahari
 X,Y=titik(1500,8.6,.5); rmb=derau(X,Y,420,3,3)>.75
 P=saring(X,Y,lambda X,Y,Z,u,v,d,q:(d>8.5)&(q>5.5)&bersih(X,Y)&~rmb&~(lereng(u,v)&(np.hypot(X,Y)<190))&~((v<0)&(v>-16)&(u<-UP-46)&(u>-125))); PKB=P; tebar('kebun',[sawit(k) for k in range(5)],P,g5.uniform(.8,1.2,len(P)))
 RC=[(.022,.065,.014),(.035,.090,.018),(.055,.115,.022),(.075,.120,.028)]; RB=[rimba(20+k,g5.uniform(9,14),g5.uniform(2.6,3.9),3600,RC) for k in range(5)]
@@ -265,17 +262,18 @@ cd=bpy.data.cameras.new("cam"); cd.clip_end=90000; cd.clip_start=.1; cd.sensor_w
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; pct=float(ar[4]) if len(ar)>4 else 50; spp=int(ar[5]) if len(ar)>5 else 16
 def ukur(pct,spp): sc.render.resolution_x,sc.render.resolution_y=round(1080*pct/100),round(1920*pct/100); sc.render.resolution_percentage=100; cy.samples=spp
 ukur(pct,spp); cy.use_adaptive_sampling=False; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter=os.environ.get('PF','ACCURATE'); cy.denoising_quality=os.environ.get('DQ','HIGH'); cy.max_bounces=5; cy.diffuse_bounces=2; cy.glossy_bounces=2; cy.transmission_bounces=3; cy.transparent_max_bounces=24; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=4; cy.use_light_tree=False; w.cycles.sampling_method='MANUAL'; w.cycles.sample_map_resolution=512
+import kabut; KBT=kabut.pasang(SUN,w) if os.environ.get('AWAN')!='0' else None
 for m in bpy.data.materials: m.cycles.emission_sampling='NONE'
 sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('THR','4')); sc.render.use_persistent_data=True; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=float(os.environ.get('EX','.80')); sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=95
 KUB=(-2462,230,360)
 def sudut():
-    K={}; p=lambda u,v,h:(*xy(u,v),md.ZP+h); K['puncak']=(p(-UP-30,-15,17),(-900,20,205),22); K['pelataran']=(p(-UP-17,-3.5,5.2),p(6,9,-1.0),20); K['papan']=(p(-UP+7,VP-5.6,1.75),p(-UP+13.5,VP+6,1.9),23)
+    K={}; p=lambda u,v,h:(*xy(u,v),md.ZP+h); K['puncak']=(p(-UP-30,-15,17),(-900,20,205),22); K['pelataran']=(p(-UP-17,-3.5,5.2),p(6,9,-1.0),20)
     i=int(S_T); q=JL[i]; t=JL[i+10]-JL[i]; t/=np.linalg.norm(t); n=np.array([-t[1],t[0]]); c=q+t*9.+n*5.; K['terios']=((*c,JZ[i]+2.6),(*(q+t*.5),JZ[i]+.9),24); c=q-t*26+n*10; K['tanjak']=((*c,JZ[i]+13),(*(q+t*26),JZ[i]),22)
-    K['fajar']=((-62,2,258.5),(60,-28.6,263.),19); K['pangkal']=(p(-UP-66,.9,2.6),p(-UP-30,.6,1.5),20); K['warung']=(p(-UP-42,2.2,3.2),p(-UP-70,-7,1.6),21); K['dekat']=((px-6.5,py-1.4,ZL+.9),(px,py,ZL+.25),38); K['layang']=((px+18,py-4.5,ZL+3.6),(px-30,py+1.5,ZL+3.2),21); K['jauh']=((420,-60,330),(-900,80,190),22); return K
+    g=JL[IG+15]; t=JL[IG]-g; t/=np.linalg.norm(t); n=np.array([-t[1],t[0]]); K['gapura']=((*(g+t*-1.5-n*.9),JZ[IG+15]+2.1),(*(g+t*15-n*.6),JZ[IG]+2.9),22); K['fajar']=((-62,2,258.5),(60,-28.6,263.),19); K['pangkal']=(p(-UP-66,.9,2.6),p(-UP-30,.6,1.5),20); K['warung']=(p(-UP-42,2.2,3.2),p(-UP-70,-7,1.6),21); K['dekat']=((px-6.5,py-1.4,ZL+.9),(px,py,ZL+.25),38); K['layang']=((px+18,py-4.5,ZL+3.6),(px-30,py+1.5,ZL+3.2),21); K['jauh']=((420,-60,330),(-900,80,190),22); return K
 KAM=sudut()
 def foto(daftar,fol):
     for nm in daftar:
-        p,tg,l=KAM[nm]; cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=l; t0=time.time(); sc.render.filepath=f"{os.path.abspath(fol)}/{nm}.jpg"; bpy.ops.render.render(write_still=True); print('FOTO',nm,round(time.time()-t0,1),flush=True)
+        p,tg,l=KAM[nm]; cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=l; terios(IG+6.5,.95,-1) if nm=='gapura' else terios(S_T,.9); t0=time.time(); sc.render.filepath=f"{os.path.abspath(fol)}/{nm}.jpg"; bpy.ops.render.render(write_still=True); print('FOTO',nm,round(time.time()-t0,1),flush=True)
 os.makedirs(ar[3],exist_ok=True); lap('siap')
 if ar[1]=='still': foto(ar[2].split(','),ar[3])
 elif ar[1]=='siaga':      # tulis nama sudut / 'py berkas' ke <folder>/minta.txt
