@@ -127,24 +127,37 @@ def cek_(jd):      # jarak kamera ke permukaan terdekat (BVH per bentuk, hanya b
                 if h[0]: best=min(best,((o.matrix_world@h[0]-p).length,o.name))
         bur.append((round(best[0],2),round(float(t),2),best[1])); print('c',bur[-1],flush=True)
     print('CEK',len(bur),'titik; terdekat:',sorted(bur)[:14],flush=True)
-def hemat():      # orang di luar tampilan kamera (beserta bayangannya) tidak dihitung: rangka & badannya disembunyikan; gambar tidak berubah
-    if 'ORANGG' not in globals(): return
-    R_=cam.rotation_quaternion.to_matrix(); d=-R_.col[2]; kr=math.atan(math.tan(cd.angle/2)*math.hypot(1,9/16)); n=0
-    for rg,*_ in ORANGG:
-        o=bpy.data.objects[rg['mesh']]; tp=rg.get('tampil'); h=bool(tp) and not(tp[0]<=T_KINI[0]<=tp[1])
-        if not h: v=rg.location-cam.location; L=v.length; h=L>14 and math.acos(max(-1,min(1,v.dot(d)/L)))>kr+math.asin(min(.9,6/L))+.05
-        n+=not h
-        for q in (o,rg):
-            if q.hide_render!=h: q.hide_render=h
-            if q.hide_viewport!=h: q.hide_viewport=h
-    return n
-T_KINI=[0.]
-def anim_(fol,pct,spp,st,fp):      # JANGAN dipakai sebelum pengguna bilang kerjakan render
-    sc.render.resolution_x,sc.render.resolution_y=round(1080*pct/100),round(1920*pct/100); cy.samples=spp; cy.denoising_quality='BALANCED'; cy.denoising_prefilter='FAST'; os.makedirs(fol,exist_ok=True)
-    for k in range(0,round(kamera.DUR*fp),st):
+_HM={}
+def hemat(t0,lama=1.5):      # sekali per potongan 1,5 detik: orang, pohon, dan benda di luar pandangan kamera tidak dihitung. Jangan tiap frame: setiap perubahan tampil/sembunyi membuat Blender menyusun ulang adegan (+-15 detik)
+    if not _HM:      # benda diam: titik tengah & jari-jari di dunia
+        bpy.context.view_layer.update(); gr={o.name for L in (LL,globals().get('RT',[])) for q in L for o in q[0]}|{o.name for o in TO.values()}|{o.name for n in ('GD','LY','PR_','JO','PO') for o in [q[0] if isinstance(q,tuple) else q for q in globals().get(n,[])]}|{o.name for n in ('BLN','RD') for o in [globals().get(n)] if o}; bm={}; O=[]; P=[]
+        for o in bpy.data.objects:
+            if o.type!='MESH' or o.name in gr or o.name.startswith('g_') or o.parent or o.hide_render or not len(o.data.polygons): continue
+            me=o.data
+            if me.name not in bm: b=np.array(o.bound_box); bm[me.name]=((b.min(0)+b.max(0))/2,float(np.linalg.norm(b.max(0)-b.min(0)))/2)
+            c,r=bm[me.name]; M_=o.matrix_world; q=M_@Vector(c); r*=max(M_.to_scale())
+            if r<40 and (q.x-TUGU[0])**2+(q.y-TUGU[1])**2>60**2: O.append(o); P.append((q.x,q.y,q.z,r))      # benda besar, tugu & sekitarnya selalu dihitung
+        _HM.update(O=O,P=np.array(P),H=np.zeros(len(O),bool),T={rg.name:tuple(rg.get('tampil',(-9.,999.))) for rg,*_ in ORANGG})
+    K=[]
+    for t in np.linspace(t0,min(t0+lama,kamera.DUR),7): arah(*kamera.cam(float(t))); d=-cam.rotation_quaternion.to_matrix().col[2]; K.append((np.array(cam.location),np.array(d),cd.angle/2))
+    def tampak(P,jauh,dekat_):      # sudut mendatar terhadap arah kamera, dengan kelonggaran untuk ukuran benda & bayangannya
+        ok=np.zeros(len(P),bool)
+        for c,d,v in K: e=P[:,:2]-c[:2]; L=np.hypot(*e.T)+1e-6; h=math.hypot(d[0],d[1]); k=math.atan(math.tan(v)*9/16/max(.25,h))+.14; ok|=(L<max(dekat_,1.3*c[2]))|(np.arccos(np.clip((e@d[:2])/(L*h),-1,1))<k+np.arcsin(np.minimum(.95,(P[:,3]+jauh)/L)))
+        return ok
+    H=~tampak(_HM['P'],28,70)
+    for i in np.nonzero(H!=_HM['H'])[0]: _HM['O'][i].hide_render=bool(H[i])
+    _HM['H']=H; G=[rg for rg,*_ in ORANGG]; tm=t0+lama/2; PD={q.name for p_ in globals().get('PR_',[]) for q in p_[1:3]}; V=tampak(np.array([(*[float(np.interp(tm,[q[0] for q in jl],[q[a] for q in jl])) for a in (1,2)],0,1.) if jl else (*rg.location,1.) for rg,_,_,_,jl in ORANGG]),11,20)
+    for rg,a in zip(G,V):
+        T=_HM['T'][rg.name]; a=(bool(a) or rg.name in PD) and T[0]<=t0+lama and T[1]>=t0; rg['tampil']=T if a else (1e6,1e6)
+        if rg.hide_render==a: rg.hide_render=not a; rg.hide_viewport=not a
+    print('HEMAT',round(t0,1),'benda',int((~H).sum()),'/',len(H),'orang',sum(1 for rg in G if not rg.hide_render),flush=True)
+def anim_(fol,pct,spp,st,fp,ks=None):      # JANGAN dipakai sebelum pengguna bilang kerjakan render
+    sc.render.resolution_x,sc.render.resolution_y=round(1080*pct/100),round(1920*pct/100); cy.samples=spp; cy.denoising_quality='BALANCED'; cy.denoising_prefilter='FAST'; os.makedirs(fol,exist_ok=True); pt=None
+    for k in ks or range(0,round(kamera.DUR*fp),st):
         f=f'{fol}/{k+1:05d}.jpg'
         if os.path.exists(f) and os.path.getsize(f)>0: continue
-        T_KINI[0]=k/fp; dunia(k/fp); arah(*kamera.cam(k/fp)); hemat(); jepret(f)
+        if int(k/fp/1.5)!=pt: pt=int(k/fp/1.5); hemat(pt*1.5)
+        dunia(k/fp); arah(*kamera.cam(k/fp)); jepret(f)
 os.makedirs(ar[1],exist_ok=True); lap('siap')
 if ar[0]!='siaga': foto_(ar[0].split(','))
 else:
