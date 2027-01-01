@@ -127,12 +127,24 @@ def cek_(jd):      # jarak kamera ke permukaan terdekat (BVH per bentuk, hanya b
                 if h[0]: best=min(best,((o.matrix_world@h[0]-p).length,o.name))
         bur.append((round(best[0],2),round(float(t),2),best[1])); print('c',bur[-1],flush=True)
     print('CEK',len(bur),'titik; terdekat:',sorted(bur)[:14],flush=True)
+def hemat():      # orang di luar tampilan kamera (beserta bayangannya) tidak dihitung: rangka & badannya disembunyikan; gambar tidak berubah
+    if 'ORANGG' not in globals(): return
+    R_=cam.rotation_quaternion.to_matrix(); d=-R_.col[2]; kr=math.atan(math.tan(cd.angle/2)*math.hypot(1,9/16)); n=0
+    for rg,*_ in ORANGG:
+        o=bpy.data.objects[rg['mesh']]; tp=rg.get('tampil'); h=bool(tp) and not(tp[0]<=T_KINI[0]<=tp[1])
+        if not h: v=rg.location-cam.location; L=v.length; h=L>14 and math.acos(max(-1,min(1,v.dot(d)/L)))>kr+math.asin(min(.9,6/L))+.05
+        n+=not h
+        for q in (o,rg):
+            if q.hide_render!=h: q.hide_render=h
+            if q.hide_viewport!=h: q.hide_viewport=h
+    return n
+T_KINI=[0.]
 def anim_(fol,pct,spp,st,fp):      # JANGAN dipakai sebelum pengguna bilang kerjakan render
     sc.render.resolution_x,sc.render.resolution_y=round(1080*pct/100),round(1920*pct/100); cy.samples=spp; cy.denoising_quality='BALANCED'; cy.denoising_prefilter='FAST'; os.makedirs(fol,exist_ok=True)
     for k in range(0,round(kamera.DUR*fp),st):
         f=f'{fol}/{k+1:05d}.jpg'
         if os.path.exists(f) and os.path.getsize(f)>0: continue
-        dunia(k/fp); arah(*kamera.cam(k/fp)); jepret(f)
+        T_KINI[0]=k/fp; dunia(k/fp); arah(*kamera.cam(k/fp)); hemat(); jepret(f)
 os.makedirs(ar[1],exist_ok=True); lap('siap')
 if ar[0]!='siaga': foto_(ar[0].split(','))
 else:
