@@ -64,8 +64,8 @@ def gambar(out):
     # ubin: garis nat tipis pada lantai
     A=np.array(im); B=np.array(jn)[:,:,2]>128; yy,xx=np.mgrid[0:H,0:W]; nat=B&(((xx%(4*PX))==0)|((yy%(4*PX))==0)); A[nat]=(A[nat]*.86).astype('uint8'); im=Image.fromarray(A); d=ImageDraw.Draw(im)
     # lereng Istana Garuda: jalan setapak putih berkelok, jalan servis, teras belakang
-    pita(kurva([(-113,-56),(-104,-70),(-107,-92),(-90,-104),(-75,-92),(-79,-74),(-70,-66),(-60,-72),(-50,-84),(-24,-78)]),2.6,PUTIH,'l'); pita(kurva([(50,-8),(54,-18),(66,-26),(74,-38),(75,-70),(77,-108)]),5,(196,184,160),'l'); pol(kurva([(40,-10),(48,1),(60,-10),(66,-20),(56,-27),(44,-24)],tutup=True),(196,184,160),'l')
-    pita(kurva([(-36,90),(-28,78),(-40,68),(-62,55),(-66,44)]),5,(196,184,160),'l'); kot(-20,18,55,72,ASPAL,'a')
+    pita(kurva([(-113,-56),(-104,-70),(-107,-92),(-90,-104),(-75,-92),(-79,-74),(-70,-66),(-60,-72),(-50,-84),(-24,-78)]),2.6,PUTIH,'l')
+    kot(-20,18,55,72,ASPAL,'a')
     im.save(out+'/ikn_denah.png'); jn.save(out+'/ikn_jenis.png'); return im
 if __name__=='__main__':
     o=os.path.dirname(os.path.abspath(__file__))+'/tex'; os.makedirs(o,exist_ok=True); gambar(o)

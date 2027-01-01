@@ -14,12 +14,26 @@ Foto, citra, dan video hanya dipakai sebagai acuan ukuran; tidak ada berkasnya y
 | Topografi | bukit istana +-43 m di atas plaza | ubin elevasi terbuka AWS elevation-tiles-prod |
 | Garis puncak sayap, tinggi balkon, serambi, kanopi plaza | dihitung dari foto depan | foto di artikel Wikipedia |
 | Warna | hijau patina di tengah & atap, cokelat tua di sayap | pratinjau video YouTube 2025-2026 |
+| Kemenko | 4 kompleks x 4 menara; 6 lantai + semi-basement | detik (Kemenko 4), rumah123 menulis 5-6 lantai |
+| Letak kompleks | 1 & 2 sisi timur, 3 & 4 sisi barat; koordinat cocok dengan model | Wikipedia ID |
+
+## Fakta di narasi & label
+| Fakta | Sumber | Catatan |
+|---|---|---|
+| Rancangan I Nyoman Nuarta | Wikipedia, berita | |
+| 4.650 bilah, +-300 kg per bilah | Wikipedia, berita 2024 | sumber lain 4.661 dan 4.854, jadi disebut "sekitar" |
+| Kuningan berlapis patina hijau kebiruan | detik, OIKN | |
+| Sumbu Kebangsaan: manusia, Tuhan, alam, sesama | setkab.go.id | |
+| Lapangan 14.250 m2; upacara pertama 17 Agustus 2024 | detik/PUPR | lapangan bola 105x68 m = 7.140 m2 |
+| Plaza Seremoni: amfiteater, galeri UMKM, jalur pejalan kaki & sepeda | Kompas | |
+| Susunan meniru Istana Negara-Istana Merdeka Jakarta | Wikipedia | |
 
 ## Masih taksiran (belum ada data pasti, mohon foto)
-- Jumlah lantai dan tinggi gedung Kemenko; bentuk tiap gedung disederhanakan. Kemenko 3/4 baru dua blok.
-- Jumlah bilah di model: 314 baris, +-7.700 potongan (bukan 4.650), karena panjang tiap bilah asli tidak diketahui.
-- Detail Istana Negara dari dekat: pintu, lambang, tangga, lantai; tinggi tiang bendera (17 m).
+- Tinggi tiap lantai Kemenko (4,6 m) dan bentuk rinci tiap menara.
+- Panjang tiap bilah: model memakai 220 baris, 4.420 potongan (resmi 4.650).
+- Detail Istana Negara dari dekat: pintu, tangga, lantai; lambang Garuda emas di serambi TIDAK dipasang dulu (butuh foto dekat); tinggi tiang bendera (17 m).
 - Ketinggian jalan lingkar (aslinya sebagian jalan layang bertiang).
+- Jalan servis dan petak tanah di lereng (tampak di citra lama) dihilangkan karena tampaknya sisa masa konstruksi.
 - Jenis pohon dan letak tiap pohon.
 
 ## Sengaja tidak dibuat

@@ -97,6 +97,7 @@ def jauh(x,y): z=tinggi(x,y); d=(x>denah.X0+8)&(x<denah.X1-8)&(y>denah.Y0+8)&(y<
 grid('jauh',np.arange(-3600,3601,24.),np.arange(-3200,3601,24.),'hutan',jauh)
 B=Batch()
 for P,zk in KOL: B.add('air',[(float(a),float(b),zk) for a,b in P],[tuple(range(len(P)))[::1]])
+B.build('kolam'); B=Batch()
 # ================= selubung Garuda: bilah tegak bersambung mengikuti penampang =================
 BK=kurva([(0,57),(14,56.5),(28,52.5),(50,40),(68,20),(80,-3),(88.5,-30)],30); FR=kurva([(0,-4),(5,-1),(9,8),(16,14.5),(30,17.5),(45,10),(60,-7),(73,-22),(83,-33)],26)
 def arc(P,u):
@@ -112,12 +113,12 @@ def penampang(u,N=72):      # u 0..1 dari tengah ke ujung sayap; balikan titik l
     Q=A*(1-w)+C*w; q=kurva(Q,8); s=np.r_[0,np.cumsum(np.hypot(np.diff(q[:,0])*np.hypot(*(f-b)),np.diff(q[:,1])*(top-zb)))]; t=np.linspace(0,1,N)*s[-1]; c=np.interp(t,s,q[:,0]); v=np.interp(t,s,q[:,1]); iz=np.argmax(v)
     z=np.where(np.arange(N)<=iz,zb+(top-zb)*v,zf+(top-zf)*v); P=np.zeros((N,3)); P[:,0]=b[0]+(f[0]-b[0])*c; P[:,1]=b[1]+(f[1]-b[1])*c; P[:,2]=z; return P
 def garuda():
-    V=[];F=[];C=[]; nv=0; nb=int(PJ/.86); U=(np.arange(nb)+.5)/nb; g=G0; L=[penampang(u) for u in U]; nk=0
+    V=[];F=[];C=[]; nv=0; nb=int(PJ/1.22); U=(np.arange(nb)+.5)/nb; g=G0; L=[penampang(u) for u in U]; nk=0
     for sgn in(1,-1):
         for i,u in enumerate(U):
             P=L[i].copy(); a,b_=L[max(i-1,0)],L[min(i+1,nb-1)]; T=b_-a; T[:,2]=0; T/=np.linalg.norm(T,axis=1)[:,None]+1e-9; S=np.gradient(P,axis=0); S/=np.linalg.norm(S,axis=1)[:,None]+1e-9; Nn=np.cross(S,T); Nn/=np.linalg.norm(Nn,axis=1)[:,None]+1e-9
             if Nn[3]@np.array([P[3,0],max(P[3,1],1),0.])<0: Nn=-Nn
-            s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; pot=3.9; n=max(3,int(s[-1]/pot)); off=g.random()*.25; ka=.45+.55*sm(.35,.6,u)
+            s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; pot=4.7; n=max(3,int(s[-1]/pot)); off=g.random()*.25; ka=.45+.55*sm(.35,.6,u)
             for k in range(n):      # tiap bilah terdiri dari potongan +-4 m, bertumpuk seperti bulu
                 zt_=np.interp((k+.5)*s[-1]/n,s,P[:,2]); hi=P[:,2].max(); dpn=(k+.5)*s[-1]/n>s[int(np.argmax(P[:,2]))]
                 cm=np.interp((k+.5)*s[-1]/n,s,np.hypot(P[:,0]-P[0,0],P[:,1]-P[0,1]))/max(1e-6,math.hypot(P[-1,0]-P[0,0],P[-1,1]-P[0,1]))
@@ -218,11 +219,6 @@ pelat('beton',[(-62,-252),(0,-240),(62,-252),(60,-228),(-60,-228)],12.5,ZL)
 for k in range(9): P=[(x*(.70+.004*k),y-1.0-.55*k) for x,y in FAS]; pelat('beton',P+[(P[-1][0],-236),(P[0][0],-236)],11,ZL-.17*(k+1))      # anak tangga melengkung
 # balkon tengah & halaman atap
 pelat('putih',[(-16,-153),(-16,-172),(-10.8,-180),(-10.8,-197)]+busur(10.8,10.8,180,360,0,-198)+[(10.8,-180),(16,-172),(16,-153)],ZA-9,ZA+3); pelat('beton',[(-15,-154),(-15,-171),(-9,-180),(-9,-197)]+busur(9,9,180,360,0,-198)+[(9,-180),(15,-171),(15,-154)],ZA+2.9,ZA+3.05)
-# lambang Garuda emas di tengah serambi (disederhanakan dari foto depan)
-yl=-237.9
-for s in(-1,1):
-    for k in range(9): a=math.radians(12+k*13); r0,r1=.35,1.75-.045*k; B.add('emas',[(s*r0*math.cos(a),yl,25.3+r0*math.sin(a)-.2),(s*r1*math.cos(a-.07),yl-.1,25.3+r1*math.sin(a-.07)*.9),(s*r1*math.cos(a+.07),yl-.1,25.3+r1*math.sin(a+.07)*.9)],[(0,1,2)])
-B.cyl('emas',0,yl-.1,.42,.36,24.3,26.0,12); B.cyl('emas',0,yl-.2,.20,.10,26.0,26.6,10)
 B.build('negara').location.z=2; B=Batch()
 # tiang bendera lapangan upacara + bendera
 def bendera(x,y,z0,h,r,w,ht,sx=1,fase=0.):
@@ -253,7 +249,7 @@ for cx,cy,a,b,z,h in((-82,-722,17,26,-6,7.5),(185,-845,17,18,-2,7.)):
     z=float(tinggi(cx,cy)); P=[(cx+a*math.cos(t),cy+b*math.sin(t)) for t in np.linspace(0,6.283,56,endpoint=False)]; I=[(cx+.80*a*math.cos(t),cy+.84*b*math.sin(t)) for t in np.linspace(0,6.283,56,endpoint=False)]; pelat('kacab',I,z-3,z+h-1); pelat('putih',P,z+h-1,z+h); B.add('rumputatap',[(*p,z+h+.06) for p in I],[tuple(range(56))]); [B.cyl('putih',*(np.array(p)*.06+np.array(q)*.94),.25,.25,z-2,z+h-1,8) for p,q in zip(I[::4],P[::4])]
 # ================= gedung Kemenko: pelat bergelombang bertingkat, kaca mundur, taman di tiap teras =================
 def kemenko(i,cx,cy,w,d,sud,kl):
-    g=np.random.default_rng(100+i); a=math.radians(sud); ca,sa=math.cos(a),math.sin(a); z0=float(tinggi(cx,cy))-1; lt=9 if kl=='m' else 8+int(g.integers(0,2)); m='putih' if kl=='p' else 'bata'; N=72
+    g=np.random.default_rng(100+i); a=math.radians(sud); ca,sa=math.cos(a),math.sin(a); z0=float(tinggi(cx,cy))-2.4; lt=7; m='putih' if kl=='p' else 'bata'; N=72      # 6 lantai + semi-basement (detik, rumah123)
     def cin(k,e): 
         th=np.linspace(0,2*math.pi,N,endpoint=False); c,s=np.cos(th),np.sin(th); r=1/(np.abs(c)**5+np.abs(s)**5)**.2; u=k/lt; sus=(1-.16*u) ; gl=e+(1.1*np.sin(3*th+k*.55+i)+.8*np.sin(5*th-k*.4+i*2))*(1-.25*u); X=c*r*(w/2*sus)+np.cos(th)*gl; Y=s*r*(d/2*sus)+np.sin(th)*gl; return [(float(cx+x*ca-y*sa),float(cy+x*sa+y*ca)) for x,y in zip(X,Y)]
     for k in range(lt):
@@ -306,12 +302,16 @@ for _ in range(15000):      # lereng istana: semak & pohon muda; sisi luar: poho
     if not rumput_(x,y) or not kosong(x,y): continue
     lereng=abs(x)<108 and y>-90
     if lereng: 
-        if G0.random()<.55: taruh(SEMAK[nph%2],x,y,G0.uniform(.7,1.7))
+        if G0.random()<.62: taruh(SEMAK[nph%2],x,y,G0.uniform(.7,1.7))
         elif G0.random()<.30: taruh(RIMB[nph%3],x,y,G0.uniform(.28,.5))
         else: continue
     elif G0.random()<(.62 if abs(x)>120 or y<-690 else .25): taruh(EKAL[nph%3] if (abs(x)>240 or y<-860) and G0.random()<.7 else RIMB[nph%3],x,y,G0.uniform(.6,1.15))
     else: continue
     nph+=1
+for _ in range(5200):      # lereng istana ditanami rapat berkelompok (2.509 pohon & 82.948 semak menurut Wikipedia)
+    x,y=G0.uniform(-108,108),G0.uniform(-90,70)
+    if math.sin(x*.13+1.3*math.sin(y*.09))+math.cos(y*.16+x*.05)+G0.normal(0,.45)<.15 or not rumput_(x,y,1.) or not kosong(x,y): continue
+    taruh(SEMAK[nph%2],x,y,G0.uniform(.6,1.5)) if G0.random()<.9 else taruh(RIMB[nph%3],x,y,G0.uniform(.26,.42)); nph+=1
 for x in np.arange(-44,45,1.7):
     for y in(-403.2,-405.5): taruh(SEMAK[int(x)%2],x,y,G0.uniform(.7,1.0))
 for x in(61.5,72,84):      # deretan pohon promenade
@@ -348,4 +348,18 @@ sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.
 def foto(n_):
     p,g_,f=KAM[n_]; cam.location=p; cam.rotation_quaternion=(Vector(g_)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=f; t0=time.time(); sc.render.filepath=f'{os.path.abspath(ar[2])}/{n_}.jpg'; bpy.ops.render.render(write_still=True); print('FRAME',n_,round(time.time()-t0,1),flush=True)
 os.makedirs(ar[2],exist_ok=True)
-if ar[0]=='still': [foto(n_) for n_ in ar[1].split(',')]
+from kamera import cam as jalur, DUR
+def siap(t): p,g_,f=jalur(t); cam.location=p; cam.rotation_quaternion=(Vector(g_)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=f
+if ar[0]=='still':      # nama 'd<detik>' = bingkai di jalur kamera
+    for n_ in ar[1].split(','):
+        if n_[0]=='d' and n_[1].isdigit(): p,g_,f=jalur(float(n_[1:])); KAM[n_]=(tuple(p),tuple(g_),f)
+        foto(n_)
+if ar[0]=='cek':      # jarak kosong di sekeliling kamera sepanjang jalur (tanpa render)
+    dg=bpy.context.evaluated_depsgraph_get(); R=[Vector(v).normalized() for v in np.random.default_rng(1).normal(size=(60,3))]; H=[]
+    for t in np.arange(0,DUR+.01,.5):
+        p=Vector(jalur(t)[0]); m=(1e9,'-')
+        for d in R:
+            ok,lo,_,_,ob,_=sc.ray_cast(dg,p,d,distance=14)
+            if ok: m=min(m,((lo-p).length,ob.name))
+        H.append((m[0],float(t),m[1]))
+    print('CEK jarak terdekat:',[(round(a,1),t,b) for a,t,b in sorted(H)[:8]],flush=True)
