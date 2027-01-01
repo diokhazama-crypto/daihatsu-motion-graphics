@@ -1,0 +1,20 @@
+"""Jalur kamera Kawasan Kandilo: satu gerakan halus jembatan -> MTQ -> bundaran -> Kandilo Plaza -> Masjid Agung. kamera(t) -> (posisi, sasaran, lensa)"""
+import numpy as np
+LAMA=60.
+# detik, posisi kamera, titik yang dilihat, lensa
+T=[(0,(-512,-322,5.5),(-570,-322,13),21),(6,(-505,-298,13),(-560,-284,11),21),(12,(-480,-258,17),(-505,-190,6),21),(18,(-430,-218,15),(-412,-158,7),21),(23,(-408,-188,13),(-413,-130,7),21),(28,(-414,-140,20),(-414,-62,4),21),
+ (33,(-415,-98,18),(-402,-15,6),21),(37,(-413,-64,13),(-397,-6,7),21),(41,(-392,-31,10),(-346,-1,7),21),(45.5,(-340,-12.5,8.3),(-285,-3,6.5),21),(50,(-272,-16,11),(-200,-10,11),21),(55,(-190,-30,24),(-70,-8,20),21),(60,(-100,-52,35),(0,4,14),22)]
+_t=np.array([a[0] for a in T],float); _v=np.array([(*a[1],*a[2],a[3]) for a in T],float)
+def _gr():      # kemiringan monoton per sumbu (PCHIP): halus, tidak melewati titik
+    h=np.diff(_t)[:,None]; d=np.diff(_v,axis=0)/h; m=np.zeros_like(_v); w1=2*h[1:]+h[:-1]; w2=h[1:]+2*h[:-1]
+    with np.errstate(divide='ignore',invalid='ignore'): k=(w1+w2)/(w1/d[:-1]+w2/d[1:])
+    m[1:-1]=np.where(d[:-1]*d[1:]>0,k,0); m[0]=d[0]; m[-1]=d[-1]*.4; return m
+_m=_gr()
+def _mentah(t):
+    t=min(LAMA,max(0.,t)); i=min(len(_t)-2,int(np.searchsorted(_t,t,'right')-1)); h=_t[i+1]-_t[i]; s=(t-_t[i])/h
+    return (2*s**3-3*s*s+1)*_v[i]+(s**3-2*s*s+s)*h*_m[i]+(3*s*s-2*s**3)*_v[i+1]+(s**3-s*s)*h*_m[i+1]
+def kamera(t):      # dihaluskan dengan jendela Gauss +-2 detik supaya percepatan lembut
+    e=np.linspace(-2,2,17); w=np.exp(-(e/.95)**2); w/=w.sum(); p=sum(q*_mentah(t+a) for a,q in zip(e,w)); return tuple(map(float,p[:3])),tuple(map(float,p[3:6])),float(p[6])
+if __name__=='__main__':
+    P=np.array([kamera(t)[0] for t in np.arange(0,LAMA+.01,.5)]); A=np.array([np.degrees(np.arctan2(k[1][1]-k[0][1],k[1][0]-k[0][0])) for k in map(kamera,np.arange(0,LAMA+.01,.5))]); A=np.unwrap(A,period=360)
+    v=np.linalg.norm(np.diff(P,axis=0),axis=1)*2; w=np.diff(A)*2; print('laju m/dtk',v.round(1)[::4],'maks',v.max().round(1)); print('putar drj/dtk',w.round(1)[::4],'maks',abs(w).max().round(1))
