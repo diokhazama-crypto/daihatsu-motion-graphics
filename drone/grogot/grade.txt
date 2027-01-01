@@ -1,1 +1,1 @@
-scale=1080:1920:flags=lanczos,unsharp=3:3:0.45:3:3:0,curves=master='0/0 0.22/0.19 0.5/0.55 0.78/0.87 1/1',vibrance=intensity=0.16,eq=saturation=1.08,colorbalance=bs=0.02:rh=0.012:bh=-0.008
+scale=1080:1920:flags=lanczos,format=gbrp16le,curves=master='0/0 0.10/0.062 0.25/0.205 0.5/0.505 0.75/0.795 0.92/0.945 1/0.985':red='0/0 0.25/0.238 0.6/0.612 1/1':blue='0/0.016 0.25/0.262 0.6/0.588 1/0.965',selectivecolor=greens='0.02 0.05 0.06 0.05':yellows='0.0 0.02 -0.04 0.02':blues='0.08 0.0 -0.06 0.06',unsharp=5:5:0.35:3:3:0,noise=c0s=3:c0f=t+u

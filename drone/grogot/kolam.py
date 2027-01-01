@@ -15,7 +15,7 @@ for k in range(nr):
     if k%12: [cap(b,'perak',(*p,z),(*q,z),.022,.022,5) for z in (.45,1.12)]; [cap(b,'perak',(p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u,.45),(p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u,1.12),.011,.011,4) for u in np.arange(.1,1,.1)]
 # pancaran: (titik, kecepatan, butir)
 G_=9.81; JET=[]; AW=.92
-def jet(x,y,z,vx,vy,vz,n,sb): JET.append((x,y,z,vx,vy,vz,n,sb))
+def jet(x,y,z,vx,vy,vz,n,sb): JET.append((x,y,z,vx,vy,vz,int(n*2.3),sb))
 jet(KX,KY,1.5,0,0,11.6,900,.34)
 for k in range(8): a=k*math.pi/4; jet(KX+.55*math.cos(a),KY+.55*math.sin(a),1.35,.42*math.cos(a),.42*math.sin(a),8.9,330,.20)
 for k in range(24): a=k*math.pi/12; jet(KX+4.1*math.cos(a),KY+4.1*math.sin(a),.95,-1.25*math.cos(a),-1.25*math.sin(a),6.1,230,.10)
@@ -37,7 +37,7 @@ for j in range(_NJ): o=j*_NS*_KS; _F+=[(o+i*_KS+k,o+i*_KS+(k+1)%_KS,o+(i+1)*_KS+
 _mb=bpy.data.meshes.new('batang'); _mb.from_pydata(np.zeros((_NJ*_NS*_KS,3)).tolist(),[],_F); _mb.materials.append(MT['butir']); _mb.polygons.foreach_set('use_smooth',[True]*len(_mb.polygons)); COL.objects.link(bpy.data.objects.new('batang',_mb))
 def air_mancur(t):
     p0,v0,ph,tf,sz=_P[:,:3],_P[:,3:6],_P[:,6],_P[:,7],_P[:,8]; a=(t+ph)%tf; d=1+.05*np.sin(1.7*t+p0[:,0]*1.3); v=v0.copy(); v[:,2]*=d; X_=p0+v*a[:,None]; X_[:,2]-=.5*G_*a*a; vt=v.copy(); vt[:,2]-=G_*a; sp=np.linalg.norm(vt,axis=1)[:,None]; u=vt/sp
-    s=np.cross(u,[.31,.95,.05]); s/=np.linalg.norm(s,axis=1)[:,None]; w=np.cross(u,s); r=(.016+.020*np.minimum(1,a/tf*1.6))*sz; L=r*(1.3+sp[:,0]*.33); X_[:,2]=np.maximum(X_[:,2],AW-.05)
+    s=np.cross(u,[.31,.95,.05]); s/=np.linalg.norm(s,axis=1)[:,None]; w=np.cross(u,s); r=(.0095+.0125*np.minimum(1,a/tf*1.6))*sz**1.6; L=r*(1.2+sp[:,0]*.30); X_[:,2]=np.maximum(X_[:,2],AW-.05)
     V=(X_[:,None]+u[:,None]*(_OKT[None,:,0,None]*L[:,None,None])+s[:,None]*(_OKT[None,:,1,None]*r[:,None,None])+w[:,None]*(_OKT[None,:,2,None]*r[:,None,None])).reshape(-1,3)
     # percik di permukaan: butir yang baru jatuh memantul pendek
     q=(t+ph*1.37)%.42; h=_P[:,9]*6.283; e=p0+v0*tf[:,None]; c=np.column_stack([e[:,0]+np.cos(h)*(.10+1.0*q),e[:,1]+np.sin(h)*(.10+1.0*q),AW+np.maximum(0,(1.0+1.1*_P[:,9])*q-.5*G_*q*q)]); k=.014*sz; T4=np.array([(0,0,1.2),(1,0,-.5),(-.5,.87,-.5),(-.5,-.87,-.5)]); V2=(c[:,None]+T4[None]*k[:,None,None]).reshape(-1,3)
@@ -45,5 +45,5 @@ def air_mancur(t):
     O=[]
     for j,(x,y,z,vx,vy,vz,n,sb) in enumerate(JET):
         tf_=2*vz/G_*.36; A_t=np.linspace(0,tf_,_NS); dd=1+.05*math.sin(1.7*t+x*1.3)
-        for i,a_ in enumerate(A_t): rr=(.030+.05*i/_NS*(1+.5*math.sin(9*t+i*2.1+j)))*(1-(i/(_NS-1))**4); cx,cy,cz=x+vx*a_,y+vy*a_,z+vz*dd*a_-.5*G_*a_*a_; O+=[(cx+rr*math.cos(k*6.283/_KS),cy+rr*math.sin(k*6.283/_KS),cz) for k in range(_KS)]
+        for i,a_ in enumerate(A_t): rr=(.022+.034*i/_NS*(1+.5*math.sin(9*t+i*2.1+j)))*(1-(i/(_NS-1))**4); cx,cy,cz=x+vx*a_,y+vy*a_,z+vz*dd*a_-.5*G_*a_*a_; O+=[(cx+rr*math.cos(k*6.283/_KS),cy+rr*math.sin(k*6.283/_KS),cz) for k in range(_KS)]
     _mb.vertices.foreach_set('co',np.array(O,'f').ravel()); _mb.update()

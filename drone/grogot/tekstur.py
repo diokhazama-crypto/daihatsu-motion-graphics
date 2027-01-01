@@ -38,8 +38,8 @@ def ukir(w,h,n,dasar,isi,seed,tebal=9,cermin=True):
     if cermin: a=np.maximum(np.asarray(im),np.asarray(im)[:,::-1]); im=Image.fromarray(a)
     a=np.asarray(im.filter(ImageFilter.GaussianBlur(1.2)))[...,None]/255; b=np.asarray(im.filter(ImageFilter.GaussianBlur(5)),float); g=np.gradient(b)[0][...,None]
     return np.clip(np.array(dasar)*(1-a)+np.array(isi)*a+g*a*5,0,255), np.asarray(im.filter(ImageFilter.GaussianBlur(2.2)))
-a,h=ukir(256,1536,13,(120,168,70),(238,240,228),4,7); simpan(a,'ukir_p'); simpan(h,'ukir_p_h')
-T_=[ukir(256,1024,8,(120,168,70),(238,240,228),q,8) for q in (7,12)]; simpan(np.concatenate([T_[0][0],T_[1][0],T_[1][0],T_[0][0]],1),'ukir_l'); simpan(np.concatenate([T_[0][1],T_[1][1],T_[1][1],T_[0][1]],1),'ukir_l_h')
+a,h=ukir(256,1536,13,(158,178,132),(236,235,222),4,7); simpan(a,'ukir_p'); simpan(h,'ukir_p_h')
+T_=[ukir(256,1024,8,(158,178,132),(236,235,222),q,8) for q in (7,12)]; simpan(np.concatenate([T_[0][0],T_[1][0],T_[1][0],T_[0][0]],1),'ukir_l'); simpan(np.concatenate([T_[0][1],T_[1][1],T_[1][1],T_[0][1]],1),'ukir_l_h')
 a,h=ukir(512,512,5,(150,92,14),(226,160,38),21,8); simpan(a,'emas'); simpan(h,'emas_h')
 # 3. kisi krawang hijau bermotif bintang segi delapan
 n=128; im=Image.new('L',(n*4,n*4),0); d=ImageDraw.Draw(im)
