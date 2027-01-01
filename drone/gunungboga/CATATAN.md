@@ -29,3 +29,14 @@ Tanggal = tanggal unggah; tanggal rekam bisa lebih lama (Crw80pgCmcs diunggah Ap
 - `scene.py` adegan (`still <sudut,..> <folder> [skala%] [spp]` atau `siaga`), `medan.py` bentuk tanah, `grade.txt` warna akhir, `buat_terios.py` -> `terios.blend`.
 - Foto/video orang lain hanya dilihat untuk referensi, tidak disimpan di repo.
 - Model Terios: "2024 Daihatsu Terios" oleh Raysh (Sketchfab), CC BY 4.0. WAJIB dicantumkan di caption/deskripsi (lihat `ATRIBUSI_TERIOS.txt`).
+
+## Keramaian, gerak kamera, dan peta rute
+- `ramai.py`: pengunjung, kegiatan, warung, parkiran. `kamera.py`: 7 babak, 45 detik. `peta.py`: pembuka peta 3D, 9 detik.
+- Periksa tabrakan kamera: `python3 scene.py cek x <folder>` (terakhir: jarak terdekat 0,75 m, tidak ada yang menembus).
+- Foto per detik: `python3 scene.py still 9.5,24 <folder> 26 4`; peta: `python3 peta.py still 3.8,5.5 <folder> 60 8`.
+- KARANGAN (bukan dari acuan): letak dan ukuran parkiran, letak warung, jumlah dan posisi orang, jenis mobil/motor yang parkir.
+- Mobil parkir dibaca dari `drone/mobil/*.blend` (tidak ikut repo): `git archive` folder `blender` dari cabang `claude/mobil-ayla-merah`, `claude/mobil-sigra-putih`, `claude/mobil-rocky-kuning`, `claude/mobil-granmax-hitam`, lalu `python3 drone/bake_cars.py <folder>/blender <nama>`.
+- Rute dari Google Maps (dibaca 1 Jan 2027, titik akhir Take Off Paralayang Gunung Embun). Jarak dan waktu adalah perkiraan Google, bukan hasil dijalani:
+  - Utara: Tanah Grogot, Janju, Lolo (belok kiri), Gunung Embun; 41 km, 1 jam 5 menit. Cocok dengan berita: simpang tiga Lolo sekitar 21 km / 29 menit, lalu 30-45 menit lagi.
+  - Selatan: Tanah Grogot, Tanah Periuk, Olong Pinang, Lempesu, Gunung Embun; 31 km, 59 menit. Berita Mei 2026: aspal/cor sampai Olong Pinang, setelahnya aspal berlubang dan tanah berbatu.
+- Garis rute disalin sebagai titik dari layar, jadi belokan kecil disederhanakan. Tinggi bukit di peta dilebihkan 5,2 kali. Arah utara ada di kanan layar.

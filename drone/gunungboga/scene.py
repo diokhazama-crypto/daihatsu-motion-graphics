@@ -7,9 +7,9 @@ _s=_s.replace('exec(compile(open(HERE+"/hidup_aset.py").read(),"hidup_aset.py","
 exec(compile(_s,D0+'/scene.py','exec'))
 sys.path.insert(0,D1); import medan as md
 from medan import tinggi, awan, xy, uv, derau, ss
-from scipy.spatial import Delaunay
+from scipy.spatial import Delaunay, cKDTree
 g5=np.random.default_rng(9); T0=time.time(); lap=lambda s:print(s,round(time.time()-T0,1),flush=True)
-AZ,EL=[math.radians(float(v)) for v in os.environ.get('MTR','104,16').split(',')]; SUN=Vector((math.sin(AZ)*math.cos(EL),math.cos(AZ)*math.cos(EL),math.sin(EL)))
+AZ,EL=[math.radians(float(v)) for v in os.environ.get('MTR','104,20').split(',')]; SUN=Vector((math.sin(AZ)*math.cos(EL),math.cos(AZ)*math.cos(EL),math.sin(EL)))
 def nz(s,sk,det,a,z,vec=None,dim=None):
     n=s.n("ShaderNodeTexNoise"); n.inputs['Scale'].default_value=sk; n.inputs['Detail'].default_value=det; s.l(vec or s.n("ShaderNodeNewGeometry").outputs[0],n.inputs['Vector']); r=s.n("ShaderNodeMapRange"); s.l(n.outputs[0],r.inputs[0]); r.inputs[1].default_value=a; r.inputs[2].default_value=z; return r.outputs[0]
 def timbul(s,b,h,k,d): bp=s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value=k; bp.inputs['Distance'].default_value=d; s.l(h,bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal'])
@@ -127,7 +127,7 @@ def rumah(u,v,w,d,h,din,atp,ket=1.5,pel=True):
     o=.7; b.add(atp,[P(-w/2-o,-d/2-o,z+h-.12),P(w/2+o,-d/2-o,z+h-.12),P(w/2+o,0,z+h+ket),P(-w/2-o,0,z+h+ket),P(-w/2-o,d/2+o,z+h-.12),P(w/2+o,d/2+o,z+h-.12)],[(0,1,2,3),(3,2,5,4)]); [b.add(din,[P(s_*w/2,-d/2,z+h),P(s_*w/2,d/2,z+h),P(s_*w/2,0,z+h+ket-.12)],[(0,1,2)]) for s_ in (-1,1)]
     for i in range(int((w+2*o)/.25)): a_=-w/2-o+i*.25; [kayubulat(atp,P(a_,s_*(d/2+o),z+h-.10),P(a_,0,z+h+ket+.02),.022,4) for s_ in (-1,1)]
     for s_ in (-1,1): b.obox('kayu',*P(-w*.2,s_*(d/2+.02),0)[:2],.9,.05,z+.28,z+2.25,sud); [b.obox('kaca' if 'kaca' in MT else 'sel',*P(a_,s_*(d/2+.02),0)[:2],1.0,.05,z+1.15,z+2.05,sud) for a_ in (w*.12,w*.34)]
-rumah(-UP-66,-LB-7.5,11,6,2.9,'krem','toska'); rumah(-UP-80,-LB-7,8,5,2.8,'krem','sengm'); rumah(-UP-52,-LB-6.5,5,4,2.8,'krem','seng',.5)
+rumah(-UP-66,-LB-7.5,11,6,2.9,'krem','toska'); rumah(-UP-41,-LB-10.5,8,5,2.8,'krem','sengm'); rumah(-UP-52,-LB-6.5,5,4,2.8,'krem','seng',.5)
 # tenda dome
 def tenda(u,v,k,k2=None,R=1.15,H=1.25,a=None):
     x,y,z=tt(u,v); a=g5.random()*6.28 if a is None else a; n,m_=32,10; k2=k2 or tuple(c*.55 for c in k); V=[]; F=[]; W=[]
@@ -140,6 +140,8 @@ TW=[((.75,.03,.05),(.80,.55,.50)),((.02,.13,.55),(.50,.55,.62)),((.85,.62,.03),(
 for i in range(15): tenda(-UP-1-i*1.9+g5.normal(0,.3),-LB-5.2-(i%2)*2.5+g5.normal(0,.3),*TW[(i*3)%8])
 for u_,v_,i in ((-UP-3.5,LB+2.2,0),(-UP-10.5,LB+3.3,1),(-UP-15,LB+2.6,6),(-UP-20,LB+3.1,2),(-1.5,VP+2.4,4),(1.3,VP+.9,0)): tenda(u_,v_,*TW[i])
 b.build('bangunan'); lap('bangunan')
+import kamera as km
+KUB=(-2462,230,360); _k=[km.kamera(t) for t in np.arange(0,km.TOT,.05)]; DKAM=cKDTree(np.array([k[1][:2] for k in _k if k[0]!='kabut' and k[0]!='penutup'])); KAMUV=[tuple(float(q) for q in uv(*k[1][:2])) for k in _k[::4] if k[1][2]<md.ZP+6]
 # ================= tumbuhan =================
 def sawit(seed):
     g=np.random.default_rng(seed); q=Batch(); H=g.uniform(4.2,6.5)
@@ -173,14 +175,14 @@ def tebar(nama,src,P,skl,rot=None,tenggelam=0.):      # ribuan salinan lewat Geo
     c=bpy.data.collections.new('src_'+nama); [c.objects.link(o) for o in src]; me=bpy.data.meshes.new(nama); me.vertices.add(len(P)); me.vertices.foreach_set('co',(P-np.array([0,0,tenggelam])).astype('f4').ravel()); me.attributes.new('skl','FLOAT','POINT').data.foreach_set('value',np.asarray(skl,'f4')); me.attributes.new('putar','FLOAT_VECTOR','POINT').data.foreach_set('vector',(rot if rot is not None else np.stack([g5.normal(0,.05,len(P)),g5.normal(0,.05,len(P)),g5.random(len(P))*6.28],1)).astype('f4').ravel()); me.attributes.new('jn','INT','POINT').data.foreach_set('value',g5.integers(len(src),size=len(P)).astype('i4'))
     o=bpy.data.objects.new(nama,me); COL.objects.link(o); ng=bpy.data.node_groups.new('tebar_'+nama,'GeometryNodeTree'); ng.interface.new_socket('G',in_out='INPUT',socket_type='NodeSocketGeometry'); ng.interface.new_socket('G',in_out='OUTPUT',socket_type='NodeSocketGeometry'); N=ng.nodes.new; l=ng.links.new; i=N('NodeGroupInput'); u=N('NodeGroupOutput'); p=N('GeometryNodeInstanceOnPoints'); ci=N('GeometryNodeCollectionInfo'); ci.inputs['Collection'].default_value=c; ci.inputs['Separate Children'].default_value=True; ci.inputs['Reset Children'].default_value=True
     def at(n_,t): a=N('GeometryNodeInputNamedAttribute'); a.data_type=t; a.inputs[0].default_value=n_; return a.outputs[0]
-    e=N('FunctionNodeEulerToRotation'); l(at('putar','FLOAT_VECTOR'),e.inputs[0]); l(i.outputs[0],p.inputs['Points']); l(ci.outputs[0],p.inputs['Instance']); p.inputs['Pick Instance'].default_value=True; l(at('jn','INT'),p.inputs['Instance Index']); l(e.outputs[0],p.inputs['Rotation']); l(at('skl','FLOAT'),p.inputs['Scale']); l(p.outputs[0],u.inputs[0]); m=o.modifiers.new('g','NODES'); m.node_group=ng; print(nama,len(P)); return o
+    e=N('FunctionNodeEulerToRotation'); l(at('putar','FLOAT_VECTOR'),e.inputs[0]); l(i.outputs[0],p.inputs['Points']); l(ci.outputs[0],p.inputs['Instance']); p.inputs['Pick Instance'].default_value=True; l(at('jn','INT'),p.inputs['Instance Index']); l(e.outputs[0],p.inputs['Rotation']); l(at('skl','FLOAT'),p.inputs['Scale']); l(p.outputs[0],u.inputs[0]); m=o.modifiers.new('g','NODES'); m.node_group=ng; m.show_viewport=False; print(nama,len(P)); return o
 def titik(R,jarak,acak=.28,r0=0):      # kisi segitiga seperti barisan tanam
     a=np.arange(-R,R,jarak); X,Y=np.meshgrid(a,np.arange(-R,R,jarak*.866)); X=X+(np.arange(X.shape[0])%2)[:,None]*jarak/2; X=(X+g5.normal(0,acak,X.shape)).ravel(); Y=(Y+g5.normal(0,acak,Y.shape)).ravel(); r=np.hypot(X,Y); k=(r<R)&(r>=r0); return X[k],Y[k]
-def saring(X,Y,f): Z=tinggi(X,Y); u,v=uv(X,Y); d=np.maximum(np.abs(v)-LB-(VP-LB)*ss(-UP-3,-UP,u),np.maximum(u,-118-u)); q=np.minimum(md.JK.query(np.stack([X,Y],1),distance_upper_bound=60)[0],60); k=f(X,Y,Z,u,v,d,q)&(Z>awan(X,Y)-np.where(np.hypot(X,Y)<1000,140,48)); return np.stack([X,Y,Z],1)[k]
+def saring(X,Y,f): Z=tinggi(X,Y); u,v=uv(X,Y); d=np.maximum(np.abs(v)-LB-(VP-LB)*ss(-UP-3,-UP,u),np.maximum(u,-118-u)); q=np.minimum(md.JK.query(np.stack([X,Y],1),distance_upper_bound=60)[0],60); k=f(X,Y,Z,u,v,d,q)&~((u>md.PK[0]-.4)&(u<md.PK[1]+.4)&(v>md.PK[2]-.4)&(v<md.PK[3]+.4))&(Z>awan(X,Y)-np.where(np.hypot(X,Y)<1000,140,48)); return np.stack([X,Y,Z],1)[k]
 lereng=lambda u,v:(v>0)&(u>-150)|(u>-2)            # sisi barat laut & ujung: tanaman rambat
 bersih=lambda X,Y:(derau(X,Y,120,4,4)<.95)&~(np.hypot(X-6,Y+74)<16)&~((X>4)&(X<75)&(np.abs(Y+72+.25*(X-6))<11))      # sekitar gapura terbuka, kena matahari
 X,Y=titik(1500,8.6,.5); rmb=derau(X,Y,420,3,3)>.75
-P=saring(X,Y,lambda X,Y,Z,u,v,d,q:(d>8.5)&(q>5.5)&bersih(X,Y)&~rmb&~(lereng(u,v)&(np.hypot(X,Y)<190))&~((v<0)&(v>-16)&(u<-UP-46)&(u>-125))); PKB=P; tebar('kebun',[sawit(k) for k in range(5)],P,g5.uniform(.8,1.2,len(P)))
+P=saring(X,Y,lambda X,Y,Z,u,v,d,q:(d>8.5)&(q>5.5)&bersih(X,Y)&~rmb&~(lereng(u,v)&(np.hypot(X,Y)<190))&~((v<0)&(v>-16)&(u<-UP-46)&(u>-125))&~((v<0)&(v>-36)&(u<-84)&(u>-136))&~((np.hypot(X,Y)<330)&(DKAM.query(np.stack([X,Y],1))[0]<7.5)&(Z>md.ZP-60))); PKB=P; tebar('kebun',[sawit(k) for k in range(5)],P,g5.uniform(.8,1.2,len(P)))
 RC=[(.022,.065,.014),(.035,.090,.018),(.055,.115,.022),(.075,.120,.028)]; RB=[rimba(20+k,g5.uniform(9,14),g5.uniform(2.6,3.9),3600,RC) for k in range(5)]
 X,Y=titik(4300,7.5,1.8,300); rd=np.hypot(X+2462,Y-230); hut=(rd<900)|(np.hypot(X,Y)<1500)&(derau(X,Y,420,3,3)>.75)|(np.hypot(X,Y)>=1500); X,Y=X[hut],Y[hut]; P=saring(X,Y,lambda X,Y,Z,u,v,d,q:(q>7)&(d>40)); tebar('hutan',RB,P,g5.uniform(.7,1.3,len(P))*(1+.55*(g5.random(len(P))<.07)),None,.5)
 X,Y=titik(200,.92,.25); P=saring(X,Y,lambda X,Y,Z,u,v,d,q:(d+derau(X,Y,9,3,1)*1.2>4.2)&(q>3.6)&lereng(u,v)); RP=[rumpun(k) for k in range(5)]; tebar('rambat',RP,P,g5.uniform(.7,1.3,len(P))*(1+.45*ss(.3,1.4,derau(P[:,0],P[:,1],17,3,4))),None,.12)
@@ -234,9 +236,6 @@ for f_ in ('orang','orang2'):
     ORG.update({o.name:o for o in d_.objects if o and o.type=='MESH'})
 WG=[n for n in sorted(ORG) if not n.startswith('naik')]
 def orang(u,v,hadap,i): x,y=xy(u,v); z=max(zt(x,y),float(md.zjalur(u))+.05 if (-UP<u<0 and abs(v)<VP) or abs(v)<LB else -9); return inst(ORG[WG[i%len(WG)]],(x,y,z),hadap,1)
-if os.environ.get('ORANG')!='0':
-    kb=math.atan2(230,-2462)+math.pi/2       # menghadap kubah
-    for i,(u,v,h) in enumerate(((-3,8.6,0),(-4.1,8.9,.2),(-9,8.8,-.2),(-14,8.5,.1),(-1.2,2,.7),(-1.3,3.1,.5),(-1.1,-4,.9),(-12,-3,2.4),(-12.6,-1.7,-.8),(-20,4,.3),(-19.2,4.8,1.9),(-UP-6,.6,1.0),(-UP-7.1,-.5,1.0),(-UP-24,.4,1.0),(-16,-7,2.5),(-6,-7.6,.8),(-5.2,-8.1,.9))): orang(u,v,kb+h,i)
 ORANGG=[]; exec(compile(open(D0+'/penajam/gerak.py').read(),'gerak','exec'))
 def pilot(induk):
     n=os.environ.get('PILOT','tamu1'); sd=json.loads(ORG[n]['sendi']); rg=hidup(n,-.10,0,-.30-sd['upperleg01.L'][2],math.pi/2,'diam'); ORANGG.clear()
@@ -247,7 +246,8 @@ def pilot(induk):
         f=i/m*1.75; V+=[(K.x+.140*math.sin(f)*math.cos(t),K.y+.122*math.sin(f)*math.sin(t),K.z+.138*math.cos(f)) for t in (j*6.2832/n_ for j in range(n_))]
     H_.add('putih',V,[(i*n_+j,i*n_+(j+1)%n_,(i+1)*n_+(j+1)%n_,(i+1)*n_+j) for i in range(m) for j in range(n_) if not(i>5 and (j<4 or j>15))]); o=H_.build('helm',True,('putih',)); o.parent=induk; return rg
 px,py=xy(46,16); PL=paralayang(px,py,ZL:=md.ZP+7.5,sud-.25); PIL=pilot(PL)
-lap('orang')
+lap('orang'); KBT=None
+exec(compile(open(D1+'/ramai.py').read(),'ramai.py','exec'))
 # ================= langit, matahari, kamera, render =================
 w=bpy.data.worlds.new("w"); sc.world=w; w.use_nodes=True; w.node_tree.nodes.clear()
 class L_(M):
@@ -256,7 +256,7 @@ s=L_(); d=s.n("ShaderNodeTexCoord").outputs[0]; x=s.n("ShaderNodeSeparateXYZ"); 
 def rmp(v,a,z_): r=s.n("ShaderNodeMapRange",interpolation_type='SMOOTHSTEP'); s.l(v,r.inputs[0]); r.inputs[1].default_value=a; r.inputs[2].default_value=z_; return r.outputs[0]
 hz=s.math('ADD',s.math('MULTIPLY',dt.outputs['Value'],.5),.5); hor=s.mixc(s.math('POWER',hz,2.2),(.50,.62,.84),(1.0,.60,.30)); c=s.mixc(rmp(Z,0,.20),hor,(.27,.48,.82)); c=s.mixc(rmp(Z,.10,.75),c,(.055,.19,.52))
 pr=s.n("ShaderNodeCombineXYZ"); dv=s.math('ADD',Z,.10); s.l(s.math('DIVIDE',x.outputs[0],dv),pr.inputs[0]); s.l(s.math('MULTIPLY',s.math('DIVIDE',x.outputs[1],dv),2.1),pr.inputs[1]); kp=s.math('MULTIPLY',nz(s,.75,9,.50,.78,pr.outputs[0]),rmp(Z,.015,.16)); c=s.mixc(s.math('MULTIPLY',kp,.72),c,s.mixc(s.math('POWER',hz,1.6),(.80,.84,.92),(1.25,.86,.60)))
-gl=s.n("ShaderNodeEmission"); gw=s.math('ADD',s.math('MULTIPLY',s.math('POWER',C,2600),26.),s.math('ADD',s.math('MULTIPLY',s.math('POWER',C,160),.9),s.math('MULTIPLY',s.math('POWER',C,9),.16))); lp=s.n("ShaderNodeLightPath"); bg=s.n("ShaderNodeBackground"); s.l(c,bg.inputs[0]); s.l(s.math('SUBTRACT',float(os.environ.get('LGT','1.62')),s.math('MULTIPLY',lp.outputs['Is Camera Ray'],.80)),bg.inputs[1]); b2=s.n("ShaderNodeBackground"); b2.inputs[0].default_value=(1,.66,.34,1); s.l(s.math('MULTIPLY',gw,lp.outputs['Is Camera Ray']),b2.inputs[1]); ad=s.n("ShaderNodeAddShader"); s.l(bg.outputs[0],ad.inputs[0]); s.l(b2.outputs[0],ad.inputs[1]); s.l(ad.outputs[0],s.n("ShaderNodeOutputWorld").inputs[0])
+gl=s.n("ShaderNodeEmission"); gw=s.math('ADD',s.math('MULTIPLY',s.math('POWER',C,2600),26.),s.math('ADD',s.math('MULTIPLY',s.math('POWER',C,160),.9),s.math('MULTIPLY',s.math('POWER',C,9),.16))); lp=s.n("ShaderNodeLightPath"); bg=s.n("ShaderNodeBackground"); s.l(c,bg.inputs[0]); s.l(s.math('SUBTRACT',float(os.environ.get('LGT','2.05')),s.math('MULTIPLY',lp.outputs['Is Camera Ray'],.80)),bg.inputs[1]); b2=s.n("ShaderNodeBackground"); b2.inputs[0].default_value=(1,.66,.34,1); s.l(s.math('MULTIPLY',gw,lp.outputs['Is Camera Ray']),b2.inputs[1]); ad=s.n("ShaderNodeAddShader"); s.l(bg.outputs[0],ad.inputs[0]); s.l(b2.outputs[0],ad.inputs[1]); s.l(ad.outputs[0],s.n("ShaderNodeOutputWorld").inputs[0])
 sl=bpy.data.lights.new("sun",'SUN'); sl.angle=.012; sl.energy=float(os.environ.get('SE','11.5')); sl.color=(1,.74,.46); sun=bpy.data.objects.new("sun",sl); sun.rotation_euler=SUN.to_track_quat('Z','Y').to_euler(); COL.objects.link(sun)
 cd=bpy.data.cameras.new("cam"); cd.clip_end=90000; cd.clip_start=.1; cd.sensor_width=36; cam=bpy.data.objects.new("cam",cd); COL.objects.link(cam); sc.camera=cam; cam.rotation_mode='QUATERNION'
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; pct=float(ar[4]) if len(ar)>4 else 50; spp=int(ar[5]) if len(ar)>5 else 16
@@ -271,11 +271,31 @@ def sudut():
     i=int(S_T); q=JL[i]; t=JL[i+10]-JL[i]; t/=np.linalg.norm(t); n=np.array([-t[1],t[0]]); c=q+t*9.+n*5.; K['terios']=((*c,JZ[i]+2.6),(*(q+t*.5),JZ[i]+.9),24); c=q-t*26+n*10; K['tanjak']=((*c,JZ[i]+13),(*(q+t*26),JZ[i]),22)
     g=JL[IG+15]; t=JL[IG]-g; t/=np.linalg.norm(t); n=np.array([-t[1],t[0]]); K['gapura']=((*(g+t*-1.5-n*.9),JZ[IG+15]+2.1),(*(g+t*15-n*.6),JZ[IG]+2.9),22); K['fajar']=((-62,2,258.5),(60,-28.6,263.),19); K['pangkal']=(p(-UP-66,.9,2.6),p(-UP-30,.6,1.5),20); K['warung']=(p(-UP-42,2.2,3.2),p(-UP-70,-7,1.6),21); K['dekat']=((px-6.5,py-1.4,ZL+.9),(px,py,ZL+.25),38); K['layang']=((px+18,py-4.5,ZL+3.6),(px-30,py+1.5,ZL+3.2),21); K['jauh']=((420,-60,330),(-900,80,190),22); return K
 KAM=sudut()
-def foto(daftar,fol):
+def pasang_kamera(t):
+    n,p,tg,l=km.kamera(t); gerakkan(t); cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=l; return n
+def foto(daftar,fol):      # nama sudut atau detik video, mis. 9.5
     for nm in daftar:
-        p,tg,l=KAM[nm]; cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=l; terios(IG+6.5,.95,-1) if nm=='gapura' else terios(S_T,.9); t0=time.time(); sc.render.filepath=f"{os.path.abspath(fol)}/{nm}.jpg"; bpy.ops.render.render(write_still=True); print('FOTO',nm,round(time.time()-t0,1),flush=True)
+        t0=time.time()
+        if nm.replace('.','').isdigit(): pasang_kamera(float(nm)); nm=f'{float(nm):05.1f}'
+        else: p,tg,l=KAM[nm]; gerakkan(30.); cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=l
+        sc.render.filepath=f"{os.path.abspath(fol)}/{nm}.jpg"; bpy.ops.render.render(write_still=True); print('FOTO',nm,round(time.time()-t0,1),flush=True)
 os.makedirs(ar[3],exist_ok=True); lap('siap')
 if ar[1]=='still': foto(ar[2].split(','),ar[3])
+elif ar[1]=='cek':      # jarak kamera ke benda terdekat tiap 0,1 detik
+    from mathutils.bvhtree import BVHTree
+    dg=bpy.context.evaluated_depsgraph_get(); BV=[]
+    for o in COL.objects:
+        if o.type=='MESH' and len(o.data.polygons) and not o.parent and not o.name.startswith(('tanah','jauh','src','brg','kebun','hutan','rambat','semak','ilalang')) and len(o.data.polygons)<600000:
+            V=[o.matrix_world@v.co for v in o.data.vertices]; BV.append((o.name,BVHTree.FromPolygons(V,[tuple(p.vertices) for p in o.data.polygons])))
+    mn={}
+    for t in np.arange(0,km.TOT,.1):
+        n,p,_,_=km.kamera(float(t)); gerakkan(float(t)); c=[('tanah',p[2]-zt(p[0],p[1]))]; q=Vector(p); c+=[(k,r[3]) for k,bv in BV for r in (bv.find_nearest(q,6),) if r[3] is not None]
+        c+=[('sawit',max(0,math.hypot(*(PKB[i,:2]-p[:2]))-(4.2 if p[2]-PKB[i,2]<9 else -99))) for i in np.where(np.hypot(*(PKB[:,:2]-p[:2]).T)<9)[0]]
+        for rg in OG: l_=rg.location; d_=math.hypot(l_.x-p[0],l_.y-p[1]); dz_=max(0,p[2]-(l_.z+1.75)); c.append((rg.name,math.hypot(max(0,d_-.35),dz_)))
+        for e,*_ in PGD: c.append(('motor',(e.matrix_world.translation-q).length-1))
+        c.append(('terios',(next(iter(TO.values())).matrix_world.translation-q).length-2.2)); k=min(c,key=lambda a:a[1])
+        if n not in mn or k[1]<mn[n][1]: mn[n]=(k[0],round(float(k[1]),2),round(float(t),1))
+    [print('CEK',n,v,flush=True) for n,v in mn.items()]
 elif ar[1]=='siaga':      # tulis nama sudut / 'py berkas' ke <folder>/minta.txt
     print('SIAGA',flush=True)
     while True:
