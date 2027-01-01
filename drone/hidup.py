@@ -15,7 +15,7 @@ def sofa(x,y,z,a,L=2.0):
     c,s=math.cos(a),math.sin(a); I_.obox('sofa',x,y,.85,L,z+.12,z+.44,a); I_.obox('sofa',x-.34*c,y-.34*s,.2,L,z+.44,z+.88,a)
     for sg in (-1,1): I_.obox('sofa',x-s*sg*L/2,y+c*sg*L/2,.85,.18,z+.12,z+.62,a)
 YB=Y0+13.95
-for z,zt in ((Z1,5.8),(Z2,14.4)):
+for z,zt in ((Z1,5.8),(Z2,FZ)):
     for i in range(int((X1-X0-1)/.42)): x=X0+.8+i*.42; I_.box('kayu',x,x+.24,YB-.07,YB,z,z+2.6)     # kisi kayu
     I_.box('red',X0+.5,X1-.1,YB-.12,YB,z+2.75,z+3.75); lw=3.6
     for cx in ((-1.2,) if z<2 else (-12,4)): quadw('logo',cx-lw/2,cx+lw/2,YB-.14,z+2.88,z+3.62,(.012,0,1,1))
@@ -54,7 +54,7 @@ for x,zz in ((-16.8,Z1),(-12.6,Z1),(-15.5,Z2),(-9,Z2),(8,Z2)):
 orang(12.5,YB-3.7,Z1,math.pi,pose='duduk'); orang(12.5,YB-2.9,Z1,math.pi,pose='duduk'); orang(-3.8,YB-2.2,Z2,-math.pi/2,pose='duduk'); orang(1.8,YB-2.2,Z2,-math.pi/2,pose='duduk')
 for P,t0,z,k in (([(13.5,Y0+1.6),(4.5,Y0+1.7),(5,Y0+4)],3,Z1,{}),([(-13.2,Y0+1.3),(-13.0,Y0+7.2),(-10.5,Y0+12.2)],6,Z1,UN),([(-18,Y0+2.3),(12,Y0+2.0)],9,Z2,{}),([(12,Y0+8),(-17,Y0+7.4)],2,Z2,UN),([(-12,Y0+1.4),(5,Y0+1.5)],14,Z2,{})): rute(orang(0,0,z,pose='jalan',**k),P,1.15,z,t0)
 DLM=[]
-for x0,x1,z,pw in ((X0+1,X1-1,5.6,520),(X0+1,X1-1,14.2,420)):    # cahaya ruangan
+for x0,x1,z,pw in ((X0+1,X1-1,5.6,520),(X0+1,X1-1,FZ-.2,420)):    # cahaya ruangan
     d=bpy.data.lights.new('dlm','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=x1-x0,11; d.color=(1,.87,.70); d.energy=pw*1.15; DLM.append((d,pw*1.15)); q=bpy.data.objects.new('dlm',d); q.location=((x0+x1)/2,Y0+7,z); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)
 
 for x,y,z in ((-1.9,Y0+2.55,5.0),(4.2,Y0+9.2,5.0),(-7.6,Y0+9.4,5.0),(11.4,Y0+5.8,5.0),(-16.2,Y0+4.3,5.0)):    # sorotan ke tiap mobil pajangan
@@ -82,7 +82,7 @@ o=put_car(0,0,0,.2,'ayla',(.62,.02,.03),True); jalur_mobil(o,halus(39.2,46.5,[(-
 
 # umbul-umbul + bendera
 F_=Batch(); LU=[(0,0,.125,1),(.125,0,.25,1),(.25,0,.375,1),(.375,0,.5,1)]
-for i,x in enumerate((-31.5,-28.5,-25.5,-22.5,-19.5,-16.5,-13.5,-10.5,15.2,18.2,21.2,24.2,27.2,30.2)):
+for i,x in enumerate((-31.5,-28.5,-25.5,-22.5,-19.5,-16.5,-13.5,-10.5)+((15.2,28.4,31.0) if RINCI else (15.2,18.2,21.2,24.2,27.2,30.2))):
     cap(F_,'white',(x,10.75,.2),(x,10.75,5.6),.035,.025,7); bendera(x+.03,10.75,1.7,.85,3.7,'spanduk',LU[i%4],-.25+.1*FIX.random(),.13,1.1+.3*FIX.random(),FIX.random(),6,10,.7)
 for i,x in enumerate((-32.4,-30.6,-28.8)): cap(F_,'logam',(x,11.3,.2),(x,11.3,12.4),.06,.04,8); bendera(x+.05,11.3,10.4,2.7,1.8,'spanduk',((.52,.70,.98,.98) if i==1 else (.52,.40,.98,.66)),-.35,.26,1.35+.1*i,.3*i,14,5,1.3)
 F_.build('tiang')

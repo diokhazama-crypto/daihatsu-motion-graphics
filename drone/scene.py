@@ -413,12 +413,13 @@ for x in range(-38,38,4): G.quad('nat',(x-.016,10.5,.193),(x+.016,10.5,.193),(x+
 for y in (14.4,18.4,22.4): G.quad('nat',(-40,y-.016,.193),(38,y-.016,.193),(38,y+.016,.193),(-40,y+.016,.193))
 # sayap utama
 X0,X1,Y0,Y1 = -20,15,23,63
+FZ=16.6 if RINCI else 14.4      # tepi bawah fasia putih (foto asli: tebalnya +-2,6 m, kaca lantai atas tinggi)
 G.box('plinth',X0,X1,Y0,Y1,0,.9); G.quad('floor',(X0,Y0,.92),(X1,Y0,.92),(X1,Y0+14,.92),(X0,Y0+14,.92))
-G.box('interior',X0,X1,Y0+14,Y1,.9,14.6)                       # dinding dalam
-G.box('interior',X0,X1,Y0+.1,Y0+14,6.3,8.5); G.quad('interior',(X0,Y0,14.55),(X0,Y0+14,14.55),(X1,Y0+14,14.55),(X1,Y0,14.55))
-G.box('white',X0,X0+.5,Y0,Y1,.9,14.6)
+G.box('interior',X0,X1,Y0+14,Y1,.9,FZ+.2)                       # dinding dalam
+G.box('interior',X0,X1,Y0+.1,Y0+14,6.3,8.5); G.quad('interior',(X0,Y0,FZ+.15),(X0,Y0+14,FZ+.15),(X1,Y0+14,FZ+.15),(X1,Y0,FZ+.15))
+G.box('white',X0,X0+.5,Y0,Y1,.9,FZ+.2)
 G.box('white',X0-.35,X1+.2,Y0-.9,Y0+.2,5.85,6.2); G.box('red',X0-.25,X1+.1,Y0-.75,Y0+.2,6.2,8.35); G.box('white',X0-.4,X1+.2,Y0-1.05,Y0+.2,8.35,8.75)
-for z0,z1 in ((.9,5.85),(8.75,14.4)):
+for z0,z1 in ((.9,5.85),(8.75,FZ)):
     DOOR=((-11.2,-4.9),(3.9,11.2)) if z0<5 else ()
     seg=[X0+.4]+[v for d in DOOR for v in d]+[X1]
     for a_,c_ in zip(seg[::2],seg[1::2]): G.quad('glass',(a_,Y0,z0),(c_,Y0,z0),(c_,Y0,z1),(a_,Y0,z1))
@@ -430,20 +431,21 @@ for z0,z1 in ((.9,5.85),(8.75,14.4)):
         x=X0+.4+(X1-X0-.4)*i/n; dr=any(a_<x<c_ for a_,c_ in DOOR); G.box('white' if i%6==0 and not dr else 'rim',x-.035,x+.035,Y0-.02,Y0+.28,4.95 if dr else z0,z1)
     for i in range(7):
         for j in range(3): x=X0+3+i*4.6; y=Y0+2.5+j*4; zt=z1-.03 if z0>5 else 6.28; G.quad('lamp',(x-.28,y-.28,zt),(x-.28,y+.28,zt),(x+.28,y+.28,zt),(x+.28,y-.28,zt))
-G.box('white',X0-.5,X1+.4,Y0-1.5,Y1+.4,14.4,18.2,top='atapputih')   # fasia putih tebal
+G.box('white',X0-.5,X1+.4,Y0-1.5,Y1+.4,FZ,18.2,top='atapputih')   # fasia putih tebal
 for a in ((X0-.5,X1+.4,Y0-1.5,Y0-1.1),(X0-.5,X1+.4,Y1,Y1+.4),(X0-.5,X0-.1,Y0-1.1,Y1),(X1,X1+.4,Y0+8,Y1)): G.box('white',*a,18.2,19.25)
 for y in (30,38,46,54): G.quad('garis',(X0+1,y+3.1,18.215),(X1-1,y+3.1,18.215),(X1-1,y+3.2,18.215),(X0+1,y+3.2,18.215))
 for i in range(12):
     for y in (28.0,36.0,44.0,52.0): x=X0+1.2+i*2.85; G.quad('garis',(x-.05,y-2.5,18.216),(x+.05,y-2.5,18.216),(x+.05,y+2.6,18.216),(x-.05,y+2.6,18.216))
-for z_ in (6.292,14.542): G.quad('plafon',(X0+.5,Y0+.35,z_),(X0+.5,Y0+13.9,z_),(X1,Y0+13.9,z_),(X1,Y0+.35,z_))
+for z_ in (6.292,FZ+.142): G.quad('plafon',(X0+.5,Y0+.35,z_),(X0+.5,Y0+13.9,z_),(X1,Y0+13.9,z_),(X1,Y0+.35,z_))
 FY=Y0-1.504                                                       # sambungan panel aluminium pada fasia putih
-for i in range(1,12): x=X0-.5+i*(X1-X0+.9)/12; G.quad('garis',(x-.018,FY,14.42),(x+.018,FY,14.42),(x+.018,FY,19.24),(x-.018,FY,19.24))
-for z_ in (16.0,17.62): G.quad('garis',(X0-.5,FY,z_-.016),(X1+.4,FY,z_-.016),(X1+.4,FY,z_+.016),(X0-.5,FY,z_+.016))
+for i in range(1,12): x=X0-.5+i*(X1-X0+.9)/12; G.quad('garis',(x-.018,FY,FZ+.02),(x+.018,FY,FZ+.02),(x+.018,FY,19.24),(x-.018,FY,19.24))
+for z_ in () if RINCI else (16.0,17.62): G.quad('garis',(X0-.5,FY,z_-.016),(X1+.4,FY,z_-.016),(X1+.4,FY,z_+.016),(X0-.5,FY,z_+.016))
 # papan nama
 RINCI or G.quad('logo',(-19.2,Y0-.78,6.32),(-9.6,Y0-.78,6.32),(-9.6,Y0-.78,8.24),(-19.2,Y0-.78,8.24),[(.012,.0),(1,.0),(1,1),(.012,1)])
 G.quad('logo',(-6.2,Y0-1.53,15.1),(6.2,Y0-1.53,15.1),(6.2,Y0-1.53,17.55),(-6.2,Y0-1.53,17.55),[(.012,.0),(1,.0),(1,1),(.012,1)]) if False else None
 # kanopi
-G.box('white',1.5,14.6,11.5,Y0,6.1,7.35); G.box('white',12.3,13.7,12.2,13.6,.2,6.1); G.quad('mesh',(1.8,11.8,6.09),(1.8,Y0,6.09),(14.3,Y0,6.09),(14.3,11.8,6.09))
+KT,KX0,KX1=(6.72,12.55,13.5) if RINCI else (7.35,12.3,13.7)      # tebal kanopi & lebar tiang diukur dari foto asli
+G.box('white',1.5,14.6,11.5,Y0,6.1,KT); G.box('white',KX0,KX1,12.2,12.2+KX1-KX0,.2,6.1); G.quad('mesh',(1.8,11.8,6.09),(1.8,Y0,6.09),(14.3,Y0,6.09),(14.3,11.8,6.09))
 for i in range(5):
     for j in range(4): x,y=3+i*2.5,13+j*2.6; G.quad('lamp',(x-.16,y-.16,6.08),(x-.16,y+.16,6.08),(x+.16,y+.16,6.08),(x+.16,y-.16,6.08))
 for i in range(4): G.box('floor',-1,13,Y0-1.6+i*.4,Y0+.1,.19,.36+i*.18)
@@ -456,15 +458,16 @@ def rbox(m,x0,x1,y0,y1,z0,z1,r,flip=False):
     for i in range(n):
         p,q=P[i],P[(i+1)%n]; d=math.dist(p,q); G.quad(m,(*p,z0),(*q,z0),(*q,z1),(*p,z1),[(s,z0),(s+d,z0),(s+d,z1),(s,z1)]); s+=d
     G.add('concrete',[(*p,z1) for p in P],[tuple(range(n))])
-BX0,BX1,BY0,BY1 = 15,32,13,33
+# Ukuran menara dihitung dari foto asli yang diluruskan: muka 46 kotak kaca, jendela merah 19,5 x 16 kotak, 11,5 kotak dari kiri (1 kotak = UK m)
+UK=.27; BX0,BX1,BY0,BY1 = (15,15+46*UK,13,33) if RINCI else (15,32,13,33); FR=.38 if RINCI else .55
 G.box('plinth',BX0+.3,BX1-.3,BY0+.3,BY1,0,3.0); G.box('white',BX0-.3,BX1+.5,BY0-.5,BY1+.2,3.0,3.4)
-rbox('gblock',BX0,BX1,BY0,BY1,3.4,21.4,1.3); G.box('white',BX0+1,BX1-1,BY0+1,BY1-1,21.4,21.7,top='atapputih')
-wx0,wx1,wz1=17.6,24.4,11.2
-for a in ((wx0-.55,wx0,3.4,wz1),(wx1,wx1+.55,3.4,wz1),(wx0-.55,wx1+.55,wz1,wz1+.55)): G.box('red',a[0],a[1],BY0-.55,BY0+.1,a[2],a[3])
-G.box('interior',wx0,wx1,BY0-.08,BY0-.03,3.4,wz1); G.quad('glass',(wx0,BY0-.25,3.4),(wx1,BY0-.25,3.4),(wx1,BY0-.25,wz1),(wx0,BY0-.25,wz1))
-G.quad('winglass',(wx0,BY0-.09,3.4),(wx1,BY0-.09,3.4),(wx1,BY0-.09,wz1),(wx0,BY0-.09,wz1))
-for x in (19.86,22.13): G.box('white',x-.07,x+.07,BY0-.36,BY0-.1,3.4,wz1)
-for i in range(3): G.quad('lamp',(18.5+i*2.27,BY0-.10,9.7),(19.0+i*2.27,BY0-.10,9.7),(19.0+i*2.27,BY0-.10,9.95),(18.5+i*2.27,BY0-.10,9.95))
+RINCI or rbox('gblock',BX0,BX1,BY0,BY1,3.4,21.4,1.3); G.box('white',BX0+1,BX1-1,BY0+1,BY1-1,21.4,21.7,top='atapputih')
+wx0,wx1,wz1=(BX0+11.5*UK+FR,BX0+31*UK-FR,3.4+16*UK-FR) if RINCI else (17.6,24.4,11.2)
+for a in ((wx0-FR,wx0,3.4,wz1),(wx1,wx1+FR,3.4,wz1),(wx0-FR,wx1+FR,wz1,wz1+FR)): G.box('red',a[0],a[1],BY0-.55+(.15 if RINCI else 0),BY0+.1,a[2],a[3])
+RINCI or G.box('interior',wx0,wx1,BY0-.08,BY0-.03,3.4,wz1); G.quad('glass',(wx0,BY0-.25,3.4),(wx1,BY0-.25,3.4),(wx1,BY0-.25,wz1),(wx0,BY0-.25,wz1))
+RINCI or G.quad('winglass',(wx0,BY0-.09,3.4),(wx1,BY0-.09,3.4),(wx1,BY0-.09,wz1),(wx0,BY0-.09,wz1))
+for x in (wx0+(wx1-wx0)/3,wx0+(wx1-wx0)*2/3): G.box('white',x-.07,x+.07,BY0-.36,BY0-.1,3.4,wz1)
+for i in range(0 if RINCI else 3): G.quad('lamp',(18.5+i*2.27,BY0-.10,9.7),(19.0+i*2.27,BY0-.10,9.7),(19.0+i*2.27,BY0-.10,9.95),(18.5+i*2.27,BY0-.10,9.95))
 # blok Dayak: rangka putih, kawat gelap, panel ukir (sisi jalan & sisi halaman)
 DX0,DX1,DY0,DY1 = -33,-20.6,11.5,24
 G.box('concrete' if os.environ.get('LANTAI')=='lama' else 'halaman',DX0,DX1,DY0+.5,DY1+38,.19,.5); G.box('dark',DX0+.8,DX1-.9,DY0+.9,DY1+38,3.6,16.8,top='concrete'); G.box('white',DX0,DX1,DY0,DY1+38,3.0,3.7); G.box('white',DX0,DX1,DY0,DY1+38,16.6,17.4,top='atapputih')
@@ -480,16 +483,16 @@ G.box('white',-33,-7.5,10.3,10.55,.19,.8); G.box('white',12.6,33,10.3,10.55,.19,
 for x in () if RINCI else (-31,-27,-23,-19,-15,-11,15,19,23,27,31):
     for k in range(5): a=k*1.3; G.add('leaf',[(x+.9*math.cos(a)-.3,11+.35*math.sin(a),.2),(x+.9*math.cos(a)+.3,11+.35*math.sin(a),.2),(x+1.1*math.cos(a),11+.5*math.sin(a),1.0)],[(0,1,2)],None,(.08,.22,.04))
 # garis LED & lampu sorot fasad
-G.box('led',X0-.5,X1+.4,Y0-1.53,Y0-1.47,14.40,14.47); G.box('led',1.5,14.6,11.46,11.5,6.12,6.18); G.box('led',1.46,1.5,11.5,Y0,6.12,6.18)
-for a in ((wx0-.62,wx0-.56,3.4,wz1+.6),(wx1+.56,wx1+.62,3.4,wz1+.6),(wx0-.62,wx1+.62,wz1+.56,wz1+.62)): G.box('led',a[0],a[1],BY0-.57,BY0-.5,a[2],a[3])
+G.box('led',X0-.5,X1+.4,Y0-1.53,Y0-1.47,FZ,FZ+.07); G.box('led',1.5,14.6,11.46,11.5,6.12,6.18); G.box('led',1.46,1.5,11.5,Y0,6.12,6.18)
+for a in () if RINCI else ((wx0-.62,wx0-.56,3.4,wz1+.6),(wx1+.56,wx1+.62,3.4,wz1+.6),(wx0-.62,wx1+.62,wz1+.56,wz1+.62)): G.box('led',a[0],a[1],BY0-.57,BY0-.5,a[2],a[3])
 for i in range(4): x=-31.6+i*3.0; G.quad('sorotluar',(x+1.6,DY0-.14,14.8),(x-1.2,DY0-.14,14.8),(x-1.2,DY0-.14,3.8),(x+1.6,DY0-.14,3.8),[(0,0),(1,0),(1,1),(0,1)])
 for i in range(4): y=13.9+i*2.9; G.quad('sorotluar',(DX1+.12,y+1.5,14.8),(DX1+.12,y-1.5,14.8),(DX1+.12,y-1.5,3.8),(DX1+.12,y+1.5,3.8),[(0,0),(1,0),(1,1),(0,1)])
-for i in range(8): x=X0+2.4+i*4.5; G.quad('sorotluar',(x-2.2,Y0-1.54,14.5),(x+2.2,Y0-1.54,14.5),(x+2.2,Y0-1.54,19.2),(x-2.2,Y0-1.54,19.2),[(0,1),(1,1),(1,0),(0,0)])
+for i in range(8): x=X0+2.4+i*4.5; G.quad('sorotluar',(x-2.2,Y0-1.54,FZ+.1),(x+2.2,Y0-1.54,FZ+.1),(x+2.2,Y0-1.54,19.2),(x-2.2,Y0-1.54,19.2),[(0,1),(1,1),(1,0),(0,0)])
 # garis cahaya di lantai halaman menuju pintu + sorot dinding luar
 for x in (-11.4,-6.6): G.box('led',x-.035,x+.035,10.6,Y0-1.7,.19,.207)
 G.box('led',X0+.5,X1-.2,Y0-1.62,Y0-1.56,.19,.215); G.box('led',1.5,14.6,11.3,11.36,.19,.207)
-for i in range(7): x=BX0+1.6+i*2.35; G.quad('sorotdinding',(x-1.15,BY0+.27,0.1),(x+1.15,BY0+.27,0.1),(x+1.15,BY0+.27,3.0),(x-1.15,BY0+.27,3.0),[(0,0),(1,0),(1,1),(0,1)])
-G.quad('sorotdinding',(12.2,12.17,.2),(13.8,12.17,.2),(13.8,12.17,6.0),(12.2,12.17,6.0),[(0,0),(1,0),(1,1),(0,1)])
+for i in range(5 if RINCI else 7): x=BX0+1.6+i*2.35; G.quad('sorotdinding',(x-1.15,BY0+.27,0.1),(x+1.15,BY0+.27,0.1),(x+1.15,BY0+.27,3.0),(x-1.15,BY0+.27,3.0),[(0,0),(1,0),(1,1),(0,1)])
+G.quad('sorotdinding',(KX0-.1,12.17,.2),(KX1+.1,12.17,.2),(KX1+.1,12.17,6.0),(KX0-.1,12.17,6.0),[(0,0),(1,0),(1,1),(0,1)])
 G.build("dealer")
 for x,y,a,k,c in ((-13,19,-.9,'suv',(.85,.50,.02)),(-5.4,19.4,-.9,'suv',(.55,.02,.03)),(-17.6,19.6,-.9,'hatch',(.86,.42,.02))): put_car(x,y,a,.2,k,c)
 for i in range(5): put_car(X0+5+i*6,Y0+4.5,-1.2,8.6,['mpv','suv'][i%2],PAINT[(i*5)%len(PAINT)])
