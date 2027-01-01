@@ -18,3 +18,7 @@
 
 ## Wajib di deskripsi video
 Model mobil: "2024 Daihatsu Terios" by Raysh (Sketchfab), CC BY 4.0
+
+## Tambahan: perkantoran & lapangan
+- `kantor.py`: kompleks kantor pemerintah kabupaten & RSUD di timur lapangan. Letak, ukuran, warna atap dari citra satelit Google (2027); muka gedung dinas (3 lantai, krem, lis cokelat, kaca kehijauan) dari foto pengunjung Dinas Pendidikan (2018). Muka gedung lain tidak ada datanya, memakai gaya yang sama. Tanpa papan nama instansi.
+- `lapangan.py`: lapangan berpagar hijau (Taka Ballpark; aslinya tanah merah untuk sofbol), lapangan tenis di pelat beton selatannya, rumput stadion. Batas dari satelit, pagar & tribun dari foto pengunjung Nov 2026. Rumput hijau dan garis lapangan bola = permintaan pengguna, bukan keadaan asli.

@@ -57,7 +57,7 @@ for x in np.arange(206,420,1.): (290<x<312) or B.box('kuningcat' if int(x)%2 els
 [B.box('soil',a,b,-811.7,-809.3,zz,zz+.22) for a,b in ((206,290),(312,420))]
 for x in np.arange(208,420,8.): B.quad('putihcat',(x,-804.1,zz+.06),(x+3.5,-804.1,zz+.06),(x+3.5,-804,zz+.06),(x,-804,zz+.06)); B.quad('putihcat',(x,-817.1,zz+.06),(x+3.5,-817.1,zz+.06),(x+3.5,-817,zz+.06),(x,-817,zz+.06))
 GB=np.random.default_rng(3)
-MT.update({f'plat{k}':halus_mat(f'plat{k}',c,c2,.32,.66,.22,70) for k,(c,c2) in enumerate((((.36,.29,.20),(.25,.20,.135)),((.30,.275,.205),(.22,.225,.17)),((.40,.325,.235),(.29,.23,.155)),((.275,.28,.225),(.33,.265,.18))))})
+MT.update({f'plat{k}':halus_mat(f'plat{k}',c,c2,.32,.88,.22,70,.22) for k,(c,c2) in enumerate((((.36,.29,.20),(.25,.20,.135)),((.30,.275,.205),(.22,.225,.17)),((.40,.325,.235),(.29,.23,.155)),((.275,.28,.225),(.33,.265,.18))))})
 for x in np.arange(211,416,7.):      # pelat beton lapangan, warna tiap pelat sedikit beda, bernat
     for y in np.arange(-985,-828,7.): x1,y1=min(x+6.97,417),min(y+6.97,-829); B.quad(f'plat{GB.integers(4)}',(x,y,zz+.04),(x1,y,zz+.04),(x1,y1,zz+.04),(x,y1,zz+.04))
 B.quad('celah',(209,-987,zz+.02),(418,-987,zz+.02),(418,-828,zz+.02),(209,-828,zz+.02)); B.quad('aspal2',(292,-830,zz+.055),(310,-830,zz+.055),(310,-822,zz+.055),(292,-822,zz+.055))
@@ -98,7 +98,6 @@ toko(24,-248,10,40,7,CK); toko(28,-264,16,9,7,MR)
 for q in ((50,-364,9,18,MR),(53,-378,10,18,CK),(56,-392,10,15,AB),(55,-414,8,11,CK),(64,-423,6,8,CK),(54,-443,12,16,CK),(34,-446,12,14,AB),(25,-452,10,9,MR)): toko(*q[:4],6,q[4])
 for q in ((86,-376,8,8,MR),(96,-381,12,8,CK),(115,-434,12,24,MR),(118,-473,13,28,CK),(123,-495,9,28,CK),(123,-514,18,22,CK),(133,-528,8,7,MR),(152,-493,42,18,AB)): toko(*q[:4],180+8,q[4])
 toko(186,-722,10,9,180+12,MR); [toko(*q,a) for *q,a in ((172,-870,8,7,6,CK),(174,-886,8,7,6,MR),(176,-903,9,7,6,AB),(178,-918,8,7,6,CK),(150,-958,22,26,6,MR),(190,-1030,10,8,6,CK),(192,-1045,9,8,6,MR),(195,-1092,9,8,6,MR),(70,-862,14,34,20,AB),(38,-888,16,44,18,AB),(112,-862,12,16,18,AB))]
-for y in (-862,-893,-917,-940,-962,-1012,-1040,-1066,-1092): z=float(tinggi(505,y)[0]); [(B.obox('wall',x,y,40,17,z-.5,z+7.6,0,(.84,.80,.70)),B.hip(x,y,40,17,z+7.6,4.2,0,(.55,.14,.09),1.0),[B.box('winglass',x-20.05,x-20,y-6+k*3.2,y-4+k*3.2,z+q_,z+q_+1.5) for k in range(4) for q_ in (1.2,4.9)],[B.box('winglass',x-18+k*4.5,x-15+k*4.5,y+8.5,y+8.55,z+q_,z+q_+1.5) for k in range(8) for q_ in (1.2,4.9)]) for x in (505,)]; KEP.append((505,y,26))      # kompleks perkantoran beratap merah
 # masjid kecil berkubah di tepi danau
 z=float(tinggi(332,-752)[0]); B.obox('wall',332,-752,16,16,z-1,z+5,.1,(.84,.84,.78)); B.obox('gputih',332,-752,17,17,z+5,z+5.5,.1); bola(B,'green',332,-752,z+6.2,3.6,32,16,-.3,1.,1.,.2); [B.cyl('gputih',332+a*7.5,-752+b*7.5,.6,.5,z,z+9,12) for a in (-1,1) for b in (-1,1)]; [bola(B,'green',332+a*7.5,-752+b*7.5,z+9.3,.8,14,8,-.3) for a in (-1,1) for b in (-1,1)]; KEP.append((332,-752,16))
 # SPBU Km 7 di sudut Jl. Pelopor (foto tempat Google Maps Jun 2025 & satelit): kanopi merah-putih miring ke tengah, tiang putih, totem, toko kecil
@@ -141,6 +140,8 @@ for s in np.arange(14,1380,34.):
 p=pj(-5.6,0,.1); q_=AG; cap(B,'gputih',p,(p[0],p[1],p[2]+2.6),.035,.035,8); c_=np.array([p[0]-.05*math.sin(-q_),p[1]+.06,p[2]+2.5]); ex=np.array([math.cos(AG),math.sin(AG),0]); N=32; rr=lambda r,y:[tuple(c_+ex*r*math.cos(2*math.pi*k/N)+np.array([0,y,r*math.sin(2*math.pi*k/N)])) for k in range(N)]; MT['rambub']=mat('rambub',(.01,.07,.42),.4); B.add('gputih',rr(.38,.0),[tuple(range(N))]); B.add('rambub',rr(.35,.01),[tuple(range(N))])
 pn=[(-.05,.22),(.05,.22),(.05,-.02),(.16,.07),(.0,-.24),(-.16,.07),(-.05,-.02)]; kr=math.radians(-45); B.add('gputih',[tuple(c_+ex*(x*math.cos(kr)-z_*math.sin(kr))+np.array([0,.02,x*math.sin(kr)+z_*math.cos(kr)])) for x,z_ in pn],[tuple(range(7))])
 B.build('kota')
+exec(compile(open(D1+'/kantor.py').read(),'kantor','exec'))
+exec(compile(open(D1+'/lapangan.py').read(),'lapangan','exec'))
 # ---------- tumbuhan ----------
 KP=np.array(KEP); G7=np.random.default_rng(17)
 def kosong(x,y,jl_=11.5):
@@ -148,16 +149,17 @@ def kosong(x,y,jl_=11.5):
     for P in DANAU: ok&=~dalam(x,y,P)
     for cx,cy,r in KP: ok&=np.hypot(x-cx,y-cy)>r
     for a,b,w in (((-2,12),(290,120),7),((-8,12),(-130,-42),6),((178,-814),(-60,-870),7)): a,b=np.array(a,float),np.array(b,float); u=np.clip(((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/((b-a)@(b-a)),0,1); ok&=np.hypot(x-a[0]-u*(b[0]-a[0]),y-a[1]-u*(b[1]-a[1]))>w
+    kk=kotak(x,y,448,800,-1560,-845)<0; ok&=~kk|((jkantor(x,y)>3)&(kotak(x,y,452,634,-1000,-850)>0)&(kotak(x,y,450,505,-1524,-1318)>0)&(G7.random(len(x))<.55)); ok&=(jkantor(x,y)>3)&jlap(x,y)
     return ok&~((np.abs(y+1080)<280)&(np.abs(x-433)<11))
 def sebar(nx0,nx1,ny0,ny1,sp):
     xx,yy=np.meshgrid(np.arange(nx0,nx1,sp),np.arange(ny0,ny1,sp)); return xx.ravel()+G7.uniform(-.45,.45,xx.size)*sp,yy.ravel()+G7.uniform(-.45,.45,xx.size)*sp
 nt=0
 x,y=sebar(-255,555,-1240,125,6.2); k=kelas(x,y); ok=kosong(x,y)&((k==2)|((k==1)&(G7.random(len(x))<.22))|((k==0)&(G7.random(len(x))<.015))); x,y,k=x[ok],y[ok],k[ok]; z=tinggi(x,y); dj=dekat(x,y)[0]
 for a,b,c,d in zip(x,y,z,dj):
-    u=G7.random(); sawit=(a>60 and b>10) or (a>150 and b>-130)
+    u=G7.random(); sawit=(a>60 and b>10) or (a>640 and b>-1300) or (a>150 and b>-130)
     o=PALMS[G7.integers(3)] if sawit else ((MANGGA,KETAPANG,JATI,NANGKA)[G7.integers(4)] if d<60 or u<.25 else TREES[G7.integers(3)]); inst(o,(a,b,c-.25),G7.random()*6.28,G7.uniform(.55,.8) if sawit else G7.uniform(.75,1.35)); nt+=1
 x,y=sebar(-740,940,-1850,640,13.); ok=kosong(x,y,16)&(kotak(x,y,-255,555,-1240,125)>0); x,y=x[ok],y[ok]
-for a,b,c in zip(x,y,tinggi(x,y)): inst(TREES[G7.integers(3)],(a,b,c-.3),G7.random()*6.28,G7.uniform(1.5,2.3)); nt+=1
+for a,b,c in zip(x,y,tinggi(x,y)): dk=448<a<800 and -1560<b<-845; inst((MANGGA,KETAPANG,NANGKA)[G7.integers(3)] if dk else PALMS[G7.integers(3)] if 640<a and -1300<b<-780 else TREES[G7.integers(3)],(a,b,c-.3),G7.random()*6.28,G7.uniform(.8,1.2) if dk or 640<a and -1300<b<-780 else G7.uniform(1.5,2.3)); nt+=1
 for _ in range(5200): a=G7.random()*6.283; r=G7.uniform(900,2300); inst(TREES[G7.integers(3)],(100+r*math.cos(a),-600+r*math.sin(a),-22),G7.random()*6.28,G7.uniform(2.5,4.)) if not(-740<100+r*math.cos(a)<940 and -1850<-600+r*math.sin(a)<640) else None
 def perdu(seed,cols,n=2600):
     g=np.random.default_rng(seed); b=Batch()

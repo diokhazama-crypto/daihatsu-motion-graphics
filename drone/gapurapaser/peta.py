@@ -24,7 +24,8 @@ def dekat(x,y):      # jarak ke sumbu jalan, indeks
 TUGU=(304.,-951.); SP=int(np.argmin(abs(JY+900)))-S0; ZP=float(jalan(SP)[2])-.05      # tinggi lapangan = jalan di dekatnya
 WL=ZP-2.6
 DANAU=[np.array([(258,-1010),(275,-1004),(300,-1007),(350,-1007),(385,-1020),(398,-1045),(400,-1100),(399,-1200),(398,-1300),(390,-1340),(290,-1340),(262,-1250),(260,-1150),(255,-1070)],float),
- np.array([(201,-798),(203,-745),(222,-720),(236,-690),(226,-660),(204,-645),(200,-628),(235,-632),(262,-652),(273,-655),(262,-615),(258,-588),(262,-500),(252,-420),(243,-350),(236,-322),(246,-322),(268,-420),(290,-440),(330,-500),(335,-560),(322,-620),(326,-690),(322,-735),(306,-770),(297,-800),(250,-802)],float)]
+ np.array([(201,-798),(203,-745),(222,-720),(236,-690),(226,-660),(204,-645),(200,-628),(235,-632),(262,-652),(273,-655),(262,-615),(258,-588),(262,-500),(252,-420),(243,-350),(236,-322),(246,-322),(268,-420),(290,-440),(330,-500),(335,-560),(322,-620),(326,-690),(322,-735),(306,-770),(297,-800),(250,-802)],float),
+ np.array([(684,-938),(700,-984),(745,-986),(800,-1000),(838,-990),(900,-985),(900,-925),(830,-930),(785,-934),(765,-962),(735,-962),(705,-945)],float)]      # telaga di timur kantor
 def dalam(x,y,P):
     x,y=np.asarray(x,float),np.asarray(y,float); r=np.zeros(x.shape,bool); a=P; b=np.roll(P,-1,0)
     for (x0,y0),(x1,y1) in zip(a,b): c=((y0>y)!=(y1>y)); r^=c&(x<(x1-x0)*(y-y0)/((y1-y0) or 1e-9)+x0)
@@ -35,8 +36,8 @@ def jtepi(x,y,P):
     return best
 ss=lambda a,b,v:(lambda u:u*u*(3-2*u))(np.clip((v-a)/(b-a),0,1))
 def kotak(x,y,x0,x1,y0,y1): return np.maximum(np.maximum(x0-x,x-x1),np.maximum(y0-y,y-y1))      # jarak ke persegi (negatif = di dalam)
-RATA=[(205,436,-992,-797,ZP),(436,560,-1160,-800,ZP+.3)]      # lapangan tugu, perkantoran
-STAD=(-24.,-622.); ZS=float(H0(*STAD))-_g; RATA.append((-140,48,-760,-490,ZS))
+RATA=[(205,436,-992,-797,ZP),(436,640,-1010,-800,ZP+.3),(436,790,-1560,-1010,ZP+.3)]      # lapangan tugu, perkantoran
+STAD=(-24.,-622.); ZS=float(H0(*STAD))-_g; RATA.append((-140,128,-772,-490,ZS))
 ZSP=float(jalan(-62)[2]); RATA.append((-10,46,48,92,ZSP-.38))      # halaman SPBU Km 7 rata dengan jalan
 def tinggi(x,y):
     x,y=np.atleast_1d(np.asarray(x,float)),np.atleast_1d(np.asarray(y,float)); z=np.maximum(H0(x,y)-_g,WL+.5)

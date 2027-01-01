@@ -31,7 +31,7 @@ def org(jk,x,y,a,jenis='diam',t0=0,t1=99,jl=None,z=None,dekat_=None,**k):
 mk=lambda x,y,tx,ty: math.atan2(ty-y,tx-x)+math.pi/2      # arah badan menghadap titik
 def jalur(P,v=1.25,t0=0.,jeda=0.):      # lintasan bolak-balik selama video
     T,L,i,d=t0,[(t0-60*0,*P[0])],0,1
-    while T<70:
+    while T<74:
         j=i+d
         if not 0<=j<len(P): d=-d; continue
         T+=math.hypot(P[j][0]-P[i][0],P[j][1]-P[i][1])/v; i=j; L.append((T,*P[i]))
@@ -81,6 +81,12 @@ for s,o in ((34,-11.2),(36,-11.4),(72,-11.6),(104,11.4),(106,11.5)): x,y=sj(s,o)
 sx_,sy_=STAD
 for k in range(12): a,b=W_.uniform(-26,26),W_.uniform(-62,62); pejalan('l',[(sx_+a+W_.uniform(-12,12),sy_+b+W_.uniform(-14,14)) for _ in range(4)],2.9,14,29,W_.uniform(0,6),ZS+.09)
 for k in range(5): P=[(sx_+51*math.cos(t),sy_+51*math.sin(t)+(40 if math.sin(t)>0 else -40)) for t in np.linspace(-1.2,1.2,14)]; pejalan('lp'[k%2],P,2.5,14,29,k*5.,ZS+.07)
+la_lp=math.radians(-12); fb_lp=lambda u,v,q=.13:(86+u*math.cos(la_lp)-v*math.sin(la_lp),-678+u*math.sin(la_lp)+v*math.cos(la_lp))
+tx_lp,ty_lp,ta_lp=63.8,-751.,math.radians(13.4); ft_lp=lambda u,v:(tx_lp+u*math.cos(ta_lp)-v*math.sin(ta_lp),ty_lp+u*math.sin(ta_lp)+v*math.cos(ta_lp)); zt_lp=float(tinggi(tx_lp,ty_lp)[0])+.30
+# lapangan berpagar: main bola; lapangan tenis: ganda
+for k in range(14): u,v=W_.uniform(-13,13),W_.uniform(-20,20); pejalan('l',[fb_lp(u+W_.uniform(-8,8),v+W_.uniform(-10,10)) for _ in range(4)],2.8,14,34,W_.uniform(0,6),ZS+.12,dekat_=True)
+for u,v in ((-3,-10.5),(2.6,-6),(3,10.8),(-2.4,6.5)): pejalan('lp'[u>0],[ft_lp(u+a,v+b) for a,b in ((-1.6,0),(1.5,.7),(-.4,-1.),(1.2,.2))],2.1,14,34,W_.uniform(0,3),zt_lp+.03,dekat_=True)
+for x,y in (ft_lp(-7.6,4),(58,-730),(50,-735)): obrol(x,y,14,34,2,.6,zt_lp+.03 if y<-740 else None)
 # ---------- 3. danau utara & danau samping tugu: pemancing, dermaga, perahu ----------
 DM=(279.,-1003.); zd=WL+.75; B.box('kayutua',277.6,280.4,-1021,-1001,zd-.12,zd); B.box('kayutua',275,283,-1026,-1021,zd-.12,zd); [B.cyl('kayutua',x,y,.10,.10,WL-1.8,zd+(.9 if abs(y+1021)<6 else .0),8) for x,y in ((277.7,-1006),(280.3,-1006),(277.7,-1013),(280.3,-1013),(275.1,-1021),(282.9,-1021),(275.1,-1025.9),(282.9,-1025.9))]; [cap(B,'kayutua',p,q,.04,.04,6) for p,q in (((275.1,-1025.9,zd+.85),(282.9,-1025.9,zd+.85)),((275.1,-1021,zd+.85),(275.1,-1025.9,zd+.85)),((282.9,-1021,zd+.85),(282.9,-1025.9,zd+.85)))]
 JR=[]
@@ -151,7 +157,7 @@ BL=Batch(); r_=random.Random(4)
 for k in range(26): a,h=k*2.4,r_.uniform(0,1); q=(.55*math.cos(a)*(1-abs(h-.5)),.55*math.sin(a)*(1-abs(h-.5)),2.5+1.1*h); bola(BL,WR[k%6],*q,.17,12,8); cap(BL,'kputih',(0,0,1.25),q,.004,.004,4)
 BLN=inst(BL.build('balon',False),(0,0,0)); BLR=pejalan('jual1',[(318,-912),(324,-930),(316,-908)],.6,T0,T1,4)
 # keluarga menyambut perantau
-SAMBUT=(51.5,59.6); [org(j,x,y,mk(x,y,297.5,-909.5),g,T0,T1,None,zl,True) for j,x,y,g in (('tamu3',300.6,-908.6,'sambut'),('jual2',301.2,-907.5,'sambut'),('tamu2',300.3,-906.6,'sambut'),('l',302.1,-909.3,'dengar'))]
+SAMBUT=(52.5,63.8); [org(j,x,y,mk(x,y,297.5,-909.5),g,T0,T1,None,zl,True) for j,x,y,g in (('tamu3',300.6,-908.6,'sambut'),('jual2',301.2,-907.5,'sambut'),('tamu2',300.3,-906.6,'sambut'),('l',302.1,-909.3,'dengar'))]
 # bianglala pasar malam di timur pintu masuk (ada di foto udara)
 CX,CY,RB,ZC=330.,-842.,6.2,zl+7.4
 for sg in (-1,1): [cap(B,'w_putih',(CX+d,CY+sg*1.5,zl),(CX,CY+sg*.9,ZC),.09,.07,8) for d in (-4,4)]

@@ -107,10 +107,10 @@ def cek_(jd):      # jarak kamera ke permukaan terdekat (BVH per bentuk, hanya b
                 o=L[k]
                 if o.hide_render: continue
                 n=o.data.name
-                if n not in _bv: _bv[n]=BVHTree.FromPolygons([v.co[:] for v in o.data.vertices],[tuple(f.vertices) for f in o.data.polygons])
+                if n not in _bv: me=o.data; me.calc_loop_triangles(); V=np.empty(len(me.vertices)*3,'f'); me.vertices.foreach_get('co',V); F=np.empty(len(me.loop_triangles)*3,'i'); me.loop_triangles.foreach_get('vertices',F); _bv[n]=BVHTree.FromPolygons(V.reshape(-1,3).tolist(),F.reshape(-1,3).tolist(),all_triangles=True)
                 h=_bv[n].find_nearest(o.matrix_world.inverted()@p)
                 if h[0]: best=min(best,((o.matrix_world@h[0]-p).length,o.name))
-        bur.append((round(best[0],2),round(float(t),2),best[1]))
+        bur.append((round(best[0],2),round(float(t),2),best[1])); print('c',bur[-1],flush=True)
     print('CEK',len(bur),'titik; terdekat:',sorted(bur)[:14],flush=True)
 def anim_(fol,pct,spp,st,fp):      # JANGAN dipakai sebelum pengguna bilang kerjakan render
     sc.render.resolution_x,sc.render.resolution_y=round(1080*pct/100),round(1920*pct/100); cy.samples=spp; cy.denoising_quality='BALANCED'; cy.denoising_prefilter='FAST'; os.makedirs(fol,exist_ok=True)
