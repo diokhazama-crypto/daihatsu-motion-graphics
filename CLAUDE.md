@@ -31,3 +31,5 @@
 - Air Sungai Kandilo di video Grogot: COKELAT BERSIH (terang, bening, ada pantulan langit); jangan cokelat kotor dan jangan biru laut. Sekitar masjid harus penuh kehidupan: banyak motor, pejalan kaki, pedagang, jamaah. Mobil yang jalan di jalan raya dibuat BANYAK (semua tetap Daihatsu).
 - Siring Grogot sesuai Street View Okt 2025 (`lingkungan.py`): kiri jalur pejalan berpagar besi hitam, kanan geladak kayu bertiang beton hijau muda; tidak ada dermaga berpayung.
 - Kawasan Kandilo (`drone/kandilo/`, cabang `claude/jembatan-kandilo-mtq`): semua bangunan harus berdetail, tidak boleh polos, dan detailnya mengikuti Street View (alat di `detail.py`, deretan toko di `ruko.py`). Footage TikTok hanya untuk dipelajari, jangan disalin.
+- Toko di kawasan Kandilo: nama & bentuk ASLI dari Street View (`toko.py`, papan `tekstur_toko.py`), SEMUA toko buka (tidak ada rolling door tertutup). Dilarang: bendera segitiga/umbul-umbul warna-warni dan isi rak balok warna-warni (terlihat AI slop); isi rak pakai `tekstur_rak.py`.
+- Kabar proyek Kandilo cukup di chat Kandilo sendiri, jangan kirim pesan ke chat induk (hemat usage).
