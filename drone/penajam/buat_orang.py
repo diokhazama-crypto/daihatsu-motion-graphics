@@ -244,11 +244,11 @@ def orang(nama,jk,usia,berat,bentuk,kulit_t,baju,sepatu,rambut,gaya,alis='eyebro
                 h0,h1=J2('upperleg01.'+sd),J2('lowerleg01.'+sd); t2=((h0[1]-P[ih,1])/(h0[1]-h1[1])); ok=(t2>.02)&(t2<1.05); k=ih[ok]; c=h0+t2[ok][:,None]*(h1-h0); d=P[k]-c; d[:,1]=0; l=np.linalg.norm(d,axis=1); rr=(1.12+.26*np.clip(d[:,2]/np.maximum(l,.05),0,1))*(1-.18*t2[ok])*np.clip(.72+t2[ok],0,1); g=np.where(l<rr,rr/np.maximum(l,.05),1); P[k]+=d*(g-1)[:,None]
         if tx is None:
             mm=open(f.replace('.mhclo','.mhmat')).read(); tx=os.path.join(os.path.dirname(f),re.search(r'diffuseTexture (\S+)',mm)[1])
-        P0_,W0_=P,W
-        if kd=='kain': tg={'01':'01','03':'03'}.get(baju[0][-2:]) if re.match(r'(s\d|mek|m3)$',os.path.basename(tx)[:-4]) else None; P,F,U,TC=halusin(P,F,U,TC,np.load(f'{TX}/tinggi{tg}.npy') if tg else None)
+        P0_,W0_,T0_=P,W,(F,U,TC)
+        if kd=='kain': tg={'01':'01','03':'03'}.get(baju[0][-2:]) if re.match(r'(s\d|mek|m3)$',os.path.basename(tx)[:-4]) else None; hh=np.load(f'{TX}/tinggi{tg}.npy') if tg else None; P,F,U,TC=halusin(P,F,U,TC,hh); PA_=halusin(PQ,*T0_,None)[0]
         if len(P)!=len(P0_):
             from mathutils.kdtree import KDTree
-            kd_=KDTree(len(P0_)); [kd_.insert(v,i) for i,v in enumerate(P0_)]; kd_.balance(); W=np.array([sum(W0_[k]/(d+.02) for _,k,d in kd_.find_n(v,3)) for v in P])
+            Q0_,Q1_=(PQ,PA_) if kd=='kain' and len(PA_)==len(P) else (P0_,P); kd_=KDTree(len(Q0_)); [kd_.insert(v,i) for i,v in enumerate(Q0_)]; kd_.balance(); W=np.array([sum(W0_[k]/(d+.02) for _,k,d in kd_.find_n(v,3)) for v in Q1_])
         if kd=='rambut' and 'long' in rambut and '/hair/' in f:      # rambut panjang: ikal lembut & bergumpal, makin ke ujung makin kentara
             P=P.copy(); yh=P[:,1].max(); q_=np.clip((yh-1.3-P[:,1])/3.,0,1)**1.2; an_=np.arctan2(P[:,0],P[:,2]-P[:,2].mean()); fa=P[:,1]*2.6+np.sin(an_*5)*1.4; rn=np.stack([np.sin(an_),np.zeros(len(P)),np.cos(an_)],1); tn=np.stack([np.cos(an_),np.zeros(len(P)),-np.sin(an_)],1)
             P+=rn*(q_*(.10*np.sin(fa)+.07*np.sin(an_*11+P[:,1]*.7)))[:,None]+tn*(q_*.13*np.cos(fa))[:,None]; P[:,1]+=q_*.35*(np.sin(an_*7)*.5+np.sin(an_*13+1)*.5)

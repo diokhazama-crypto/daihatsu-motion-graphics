@@ -55,7 +55,7 @@ def orang_bergerak(t):
             sd=json.loads(ORG[rg.name.split('.')[0][2:]]['sendi']); q=((t*(.115 if j=='ngopi' else .30)+f*.37)%1); v=min(1,max(0,min((q-.30)/.13,(.72-q)/.13))); v=v*v*(3-2*v); R_=Matrix.Rotation(a,3,'Z'); o_=Vector((x,y,z)); hz=rg.location[2]+sd['head'][2]
             _rot(rg,'spine03',.10-.04*v+.012*na,0,.04*n1); _rot(rg,'neck01',.04*n2,0,.07*n1); _rot(rg,'head',.05-.10*v*(j=='ngopi')+.10*(j=='makan')+.03*n2,.03*n1,.14*n1*(1-v))
             for b_,k_ in (('L',1),('R',-1)): _rot(rg,'upperleg01.'+b_,-1.50,0,.07*k_); _rot(rg,'lowerleg01.'+b_,1.42)
-            bw=o_+R_@Vector((-.17,-.44,.80)); mu=Vector((o_.x,o_.y,hz))+R_@Vector((-.085,-.24,-.12)); _capai(rg,sd,'L',o_+R_@Vector((.19,-.42,.80+.01*n2))); _capai(rg,sd,'R',bw.lerp(mu,v))
+            mj=rg.get('mj',.80); bw=o_+R_@Vector((-.17,-.44,mj)); mu=Vector((o_.x,o_.y,hz))+R_@Vector((-.085,-.24,-.12)); _capai(rg,sd,'L',o_+R_@Vector((.19,-.42,mj+.01*n2))); _capai(rg,sd,'R',bw.lerp(mu,v))
             if 'cup' in rg: c_=bpy.data.objects[rg['cup']]; c_.location=(bw.lerp(mu,v))+R_@Vector((.055,-.075,-.035)).lerp(Vector((.075,-.015,.075)),v); c_.rotation_euler=(-.42*v,0,a)
         elif j in('meracik','masak'):      # penjual bekerja di meja saji
             sd=json.loads(ORG[rg.name.split('.')[0][2:]]['sendi']); R_=Matrix.Rotation(a,3,'Z'); o_=Vector((x,y,z)); w=t*(2.4 if j=='masak' else 1.6)+f; v=max(0,s(t*.42+f)); _rot(rg,'spine03',.10-.05*v+.012*na,0,.05*n1); _rot(rg,'head',.20*(1-v)+.03*n2,.03*n1,.16*n1+.12*v)

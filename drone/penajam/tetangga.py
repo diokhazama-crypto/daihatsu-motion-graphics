@@ -58,7 +58,6 @@ bulat(N,-58.6,6.9,3.75,.6,1)
 geser(q0,19.0,2.2)
 # ---- KANAN DEALER: kios hitam, papan bundar, rumah atap merah karat, warung
 # kios hitam + kedai: lihat kedai.py
-cap(N,'besi',(14.4,6.6,0),(14.4,6.6,5.3),.06,.06,8); cap(N,'besi',(14.4,6.6,3.75),(15.9,6.6,3.75),.035,.035,6); cap(N,'besi',(14.4,6.6,4.9),(14.9,6.6,4.9),.03,.03,6); bulat(N,15.45,6.6,4.55,.68,1,'arsakha')
 N.box('kremtua',19.5,33.5,17,26,0,3.3); pel(N,'gkarat',26.5,21.5,14,9,3.3,2.0,'x',.9,'kremtua'); [jdl(N,x,x+1.5,17,.95,2.3,-1) for x in (21,24,30)]; N.box('kayutua',27.4,28.4,16.93,17,.05,2.15)
 N.box('kayutua',26.5,31.5,8.6,12,.1,2.5); N.box('sengb',26,32,7.4,12.4,2.6,2.68); [cap(N,'kayutua',(x,7.7,0),(x,7.7,2.6),.05,.05,6) for x in (26.3,31.7)]; N.box('kayutua',26.8,31.2,8.0,8.5,.8,.88)
 N.box('lis',38,47,10,16,0,3.6); pel(N,'gmerah',42.5,13,9,6,3.6,1.4,'x',.7,'cat'); jdl(N,39,42,10,.8,2.6,-1,'putihcat',3); jdl(N,43,46,10,.8,2.6,-1,'putihcat',3)
