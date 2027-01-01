@@ -105,12 +105,13 @@ LRh=tata.halus(tata.LR,4); pita(b,'aspalj',np.column_stack([LRh,LRh[:,0]*0]),-8,
 for d in (-7.7,7.7): pita(b,'marka',np.column_stack([LRh,LRh[:,0]*0]),d-.06,d+.06,.068)
 for s_ in (-1,1): kanstin_bw(b,geser(LRh,s_*8.15)[3:-3],.05)
 Q_=geser(LRh,0)[6:-7]; [kanstin_bw(b,geser(Q_,e),.05,.2,.18,.6) for e in (-.6,.6)]; pita(b,'tanaht',np.column_stack([Q_,Q_[:,0]*0]),-.55,.55,.2); [inst(SEMAK_K,(*c,.18),math.atan2(t[1],t[0]),(R.uniform(.8,1.1),1,R.uniform(.7,1))) if k%3==0 else inst(R.choice(RUMPUT),(*c,.2),k,(.5,.5,1.3)) for k,(c,t) in enumerate(jejer(Q_,2.2))]; [pju(b,*c,math.atan2(t[1],t[0])+math.pi/2) for c,t in jejer(Q_,30)]
-datar(b,'aspalk',[(-437,-36),(-395,-62),(-380,-30),(-374,0),(-384,12),(-409,8),(-428,-4),(-438,-14)],.058); b.build('mtq_lapangan',True,('galv',))
+datar(b,'aspalk',tata.SIMPANG,.072); datar(b,'rumputl',tata.TAMAN,.12); kanstin_bw(b,tata.halus(tata.TAMAN[3:]+tata.TAMAN[:3],3),.05); bubut(b,'pavingb',-358,-58,[(6.5,.1),(6.5,.35),(0,.36)],36,(40,0,4)); b.build('mtq_lapangan',True,('galv',))
 Lg=np.array([(-541,-82.),(-500,-208.)]); b=Batch(); pita(b,'aspalj',np.column_stack([tata.halus(Lg,8),tata.halus(Lg,8)[:,0]*0]),-7.,-3.2,.05); b.build('gang')
 # pepohonan persis deretan di citra satelit: palem ekor tupai berseling pohon rindang
 def jajar(P,st,pl,s0=.5,s1=.68):
     for k,(c,t) in enumerate(jejer(P,st)): c=c+np.array((R.uniform(-.5,.5),R.uniform(-.5,.5))); (tanam(FOX[k%3],*c,R.uniform(.95,1.2),.08) if pl and k%2 else tanam(RB[(k*3)%len(RB)],*c,R.uniform(s0,s1),.08))
 jajar([Q(-6,1),Q(-6.3,90)],3.5,False,.75,1.0); jajar([(-471,-47),(-452,-43),(-436,-41),(-424,-52),(-414,-64),(-407,-82),(-404,-88)],4.4,True); jajar([(-398,-108),(-391,-124),(-386,-140),(-383,-152)],4.6,True); jajar([(-538,-90),(-506,-168)],3.6,False,.62,.85); jajar([(-507,-176),(-499,-203)],3.6,False,.7,.9); jajar([Q(33,103),Q(47,96)],4.5,True); jajar([Q(4,104),Q(-6,108)],3.5,False,.5,.6)
+jajar([(-380,-66),(-388,-50),(-383,-27),(-366,-23)],5.5,False,.5,.65)
 for i in range(2600): x,y=R.uniform(-536,-440),R.uniform(-204,-66); tata.di(LP,x,y) and inst(R.choice(RUMPUT),(x,y,.04),R.random()*6,(R.uniform(.9,1.5),R.uniform(.9,1.5),R.uniform(.22,.42)))
 # pengunjung & mobil
 for n,u,v,a,j in (('tamu3',16,36,.4,'bicara'),('jual2',16.9,36.6,2.7,'bicara'),('tamu2',23.5,57,1.5,'diam'),('ngopi3',18.2,99,0,'bicara'),('tamu1',19.1,99.6,2.9,'bicara')): orang(n,*Q(u,v),ZL if v<95 else .2,a+AM,j)

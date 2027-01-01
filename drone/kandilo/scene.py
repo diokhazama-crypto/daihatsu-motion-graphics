@@ -14,9 +14,11 @@ _L=_ganti(_L,[("K_=json.load(open(HG+'/kota.json'))","K_=tata.ubah(json.load(ope
  ("for k,(Pj,l) in enumerate(JL):","for k,(Pj,l) in enumerate(JLG):"),("listrik(JL[0][0],14,(0,1),-900,-76)","listrik(JLG[0][0],14,(0,1),-900,-76)"),
  ("if (not sd and -125<p[0]<330)","if (not sd and (-125<p[0]<330 or -592<p[0]<-376))"),("if L is TK and -232<p[0]<242","if L is TK and (-232<p[0]<242 or -592<p[0]<-376)"),
  ("c=(p+p2)/2+np.array([-d[1],d[0]])*-lat*(1)","c=(p+p2)/2+np.array([-d[1],d[0]])*-lebar_(Pj,p,lat)"),("JP=[]\n","JP=[]\ndef lebar_(Pj,p,lat): return lat+math.copysign(2.55,lat)*min(1,max(0,(-236-p[0])/40)) if Pj is JL[0][0] else lat\n")],'lingkungan')
+_L=_ganti(_L,[("    for i in range(lo,hi): b.add(m,","    for i in range(lo,hi): (m in ('marka','trotoar') and any(tata.di(tata.SIMPANG,*q) for q in (A[i],C[i+1]))) or b.add(m,"),("np.hypot(*a[0])<900 and b.quad(","np.hypot(*a[0])<900 and not tata.di(tata.SIMPANG,*a[0]) and b.quad(")],'simpang')
+_N=_ganti(_asli(HG_+'/nyata.py').read(),[("(.092,.077,.044),(.146,.120,.070)","(.200,.148,.082),(.265,.198,.112)"),("(.76,.80,.82),(1.20,1.18,1.12)","(.90,.92,.93),(1.09,1.08,1.06)"),("(.200,.162,.098)","(.31,.24,.145)")],'nyata')      # air cokelat bersih terang
 _H=_ganti(_asli(HG_+'/hidup_kota.py').read(),[("c=(p+p2)/2-np.array([-d[1],d[0]])*lat;","c=(p+p2)/2-np.array([-d[1],d[0]])*lebar_(Pj,p,lat);")],'hidup_kota')
 _O=_ganti(_asli(HG_+'/muat_orang.py').read(),[("dict(tamu1=8,tamu2=5,tamu3=7,jual1=8,jual2=13,ngopi1=7,ngopi2=4,ngopi3=8)","dict(tamu1=13,tamu2=9,tamu3=11,jual1=12,jual2=17,ngopi1=11,ngopi2=7,ngopi3=12)")],'orang')
-_SUMBER={'lingkungan':_L,'hidup_kota':_H,'muat_orang':_O}
+_SUMBER={'nyata':_N,'lingkungan':_L,'hidup_kota':_H,'muat_orang':_O}
 class _Baca:
     def __init__(s,t): s.t=t
     def read(s): return s.t
@@ -26,5 +28,5 @@ def open(f,*a,**k):      # berkas grogot yang ditambal dibaca dari sini
 _S=_asli(HG_+'/scene.py').read(); _bangun=os.environ.get('BAGIAN','bahan,jembatan,siring,mtq,plaza').split(',')
 _S=_ganti(_S,[("# ================= cahaya, langit","for f_ in _bangun: exec(compile(_asli(f'{HK}/{f_}.py').read(),f_,'exec')); print(f_,round(time.time()-t0_,1),flush=True)\n# ================= cahaya, langit"),
  ("KAM=dict(","KAM=dict(**KAMK,"),("HG=os.path.dirname(os.path.abspath(__file__))","HG=HG_")],'scene')
-KAMK=dict(jembatan=((-470,-395,24),(-578,-330,11),26), lengkung=((-628,-214,12.5),(-565,-356,16),22), siringk=((-392.5,-171,3.6),(-397.4,-194.5,2.6),23), huruf=((-414,-183,2.5),(-392,-193,2.4),24), mtq=((-365,-232,58),(-432,-105,0),24), gerbang=((-392,-186,4.2),(-413,-146,6.5),22), plazak=((-424,-34,7),(-350,15,7),22), udara=((-335,-330,120),(-500,-160,0),22), semua=((-720,-560,150),(-330,-80,0),24), selasar=((-385,-82,3),(-412,-98,4.5),20))
+KAMK=dict(jembatan=((-500,-338,15),(-583,-318,12),22), lengkung=((-628,-214,12.5),(-565,-356,16),22), siringk=((-352,-176,15),(-420,-196,0),22), huruf=((-405.5,-176.5,2.3),(-395.2,-199,2.6),22), mtq=((-365,-232,58),(-432,-105,0),24), gerbang=((-392,-186,4.2),(-413,-146,6.5),22), plazak=((-424,-34,7),(-350,15,7),22), udara=((-335,-330,120),(-500,-160,0),22), semua=((-720,-560,150),(-330,-80,0),24), selasar=((-385,-82,3),(-412,-98,4.5),20))
 exec(compile(_S,HG_+'/scene.py','exec'))

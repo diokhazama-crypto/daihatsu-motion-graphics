@@ -85,7 +85,7 @@ def huruf(ch,m,u,z,lb,tg,tebal=.50,font='s',gemuk=.030,miring=0.,v=-.25):      #
     V=np.empty(len(me.vertices)*3); me.vertices.foreach_get('co',V); V=V.reshape(-1,3); lo_,hi_=V.min(0),V.max(0); X=(V[:,0]-(lo_[0]+hi_[0])/2)/(hi_[0]-lo_[0])*lb; Y=(V[:,1]-lo_[1])/(hi_[1]-lo_[1])*tg; D_=V[:,2]/.1*tebal/2; uvx=X+u; uvy=Y/tg
     if miring: c,s_=math.cos(miring),math.sin(miring); yc=Y-tg/2; X,Y=X*c-yc*s_,X*s_+yc*c+tg/2
     # X lokal ke kanan pembaca = EX, muka menghadap jalan = NF
-    W=np.column_stack([CH[0]+EX[0]*(u+X)+NF[0]*(v+D_),CH[1]+EX[1]*(u+X)+NF[1]*(v+D_),z+Y]); me.vertices.foreach_set('co',W.ravel()); me.flip_normals() if np.cross(EX,NF)*-1<0 and 0 else None
+    W=np.column_stack([CH[0]+EX[0]*(u+X)+NF[0]*(v+D_),CH[1]+EX[1]*(u+X)+NF[1]*(v+D_),z+Y]); me.vertices.foreach_set('co',W.ravel())
     uv=me.uv_layers.new(name='UVMap') if not me.uv_layers else me.uv_layers[0]; uv.name='UVMap'; li=np.empty(len(me.loops),'i'); me.loops.foreach_get('vertex_index',li); uv.data.foreach_set('uv',np.column_stack([uvx[li],uvy[li]]).astype('f').ravel()); me.materials.clear(); me.materials.append(MT[m]); me.update(); COL.objects.link(bpy.data.objects.new('huruf_'+ch,me))
 huruf('I','hI',-5.85,ZB,.74,2.02); huruf('L','hL',-3.78,ZB+1.50,1.02,1.58,font='r'); huruf('O','hO',-2.52,ZB+1.50,1.22,1.52,font='r',gemuk=.045,miring=-.38); huruf('V','hL',-3.72,ZB,1.30,1.58,font='r'); huruf('E','hL',-2.48,ZB,1.12,1.50,font='r')
 for ch,m,u,lb in (('P','hP',.35,1.32),('A','hA',1.98,1.62),('S','hS',3.47,1.34),('E','hE',4.76,1.22),('R','hR',6.10,1.42)): huruf(ch,m,u,ZB,lb,2.02)

@@ -75,11 +75,16 @@ for k in range(4):
     c=(x+10.5*(1 if k in(1,2) else -1),y+13.5*(1 if k>1 else -1)); b.cyl('kremp',*c,1.25,1.1,0,13,8); bubut(b,'kubahe',*c,[(1.3*float(np.interp(q,[0,.3,.7,1.1,1.25],[.95,1.03,.8,.3,.03])),13+1.3*q) for q in np.linspace(0,1.25,10)],20,(1,0,1)); f=Muka(b,x+[-12,12,12,-12][k]*1.0,y+[-15,-15,15,15][k],a+k*math.pi/2); L=(24,30)[k%2]
     for q in range(int(L/3.6)): cu=(q+.5)*L/int(L/3.6); f.poli('kacag',lancip(cu,.85,4.2,1.3,6)+[(cu-.85,1.),(cu+.85,1.)],.05); f.bingkai('putih',lancip(cu,.85,4.2,1.3,6)+[(cu-.85,1.),(cu+.85,1.)],lancip(cu,1.1,4.2,1.65,6)+[(cu-1.1,.8),(cu+1.1,.8)],0,.12)
 datar(b,'ubinkr',[(-738,-326),(-700,-326),(-700,-284),(-738,-284)],.12)
-datar(b,'betonm',[(-541,-378),(-507,-356),(-474,-340),(-440,-316),(-378,-286),(-366,-312),(-430,-362),(-520,-452)],.10)
+datar(b,'betonk',[(-541,-378),(-507,-356),(-474,-340),(-440,-316),(-378,-286),(-366,-312),(-430,-362),(-520,-452)],.10)
 def kios(p,q,n,wr):
     p,q=np.array(p,float),np.array(q,float); t=(q-p)/np.linalg.norm(q-p); a=math.atan2(t[1],t[0]); w=np.linalg.norm(q-p)/n
     for k in range(n): c=p+t*w*(k+.5); b.obox(('tembok','lintas')[k%4==2],*c,w-.35,4.2,.1,2.9,a,(.55,.5,.45)); b.hip(*c,w-.3,4.6,2.9,1.1,a,wr,.35); f=Muka(b,*(c-t*(w/2-.17)+np.array((t[1],-t[0]))*2.1),a); f.q('gelapm',.3,w-.65,.5,2.3,.03)
 kios((-535,-385),(-500,-362),7,(.22,.045,.05)); kios((-488,-366),(-462,-352),5,(.22,.045,.05)); kios((-496,-356),(-466,-338),5,(.45,.46,.46)); kios((-511,-430),(-477,-398),8,(.22,.045,.05))
 FS=[(-412,-345),(-425,-318),(-380,-297),(-367,-324)]; datar(b,'rumputl',FS,.16); 
 for p,q in zip(FS,FS[1:]+FS[:1]): p,q=np.array(p,float),np.array(q,float); L=np.linalg.norm(q-p); n=round(L/4); [cap(b,'hijaumt',(*(p+(q-p)*k/n),.1),(*(p+(q-p)*k/n),7.),.05,.05,6) for k in range(n)]; [cap(b,'hijaumt',(*p,z),(*q,z),.035,.035,5) for z in (3.5,7.)]; b.add('jalah',[(*p,.1),(*q,.1),(*q,7),(*p,7)],[(0,1,2,3)],[[(0,0),(L,0),(L,6.9),(0,6.9)]]); cap(b,'putihj',(*(p+(q-p)*.03),.19),(*(q-(q-p)*.03),.19),.05,.05,4)
+SG=tata.halus(tata.SUNGAI,8); hw=SG[:,2]/2; _t=np.gradient(SG[:,:2],axis=0); _t/=np.linalg.norm(_t,axis=1)[:,None]; _n=np.column_stack([_t[:,1],-_t[:,0]])      # tanggul seberang berumput & alang-alang
+pita(b,'rumputl',SG[:,:2]+_n*(hw+16)[:,None],-15,24,.045)
+for i in range(5200):
+    k=R.randrange(len(SG)); e=R.uniform(2,40); p=SG[k,:2]+_n[k]*(hw[k]+e)+_t[k]*R.uniform(-4,4)
+    any(tata.di(P,*p) for P in ([(-541,-378),(-507,-356),(-474,-340),(-440,-316),(-378,-286),(-366,-312),(-430,-362),(-520,-452)],)) or tata.jgaris([tata.JA,tata.JB],*p)<6 or inst(R.choice(ALANG+RUMPUT),(*p,0),R.random()*6,R.uniform(.9,1.9))
 b.build('penanda',True,('kubahe','emas'))
