@@ -257,6 +257,18 @@ for i in range(30):
         else: rumah(x,y,R.uniform(9,11),8,3.2,R.choice(((.88,.82,.60),(.72,.84,.78),(.86,.86,.84),(.84,.68,.48))),R.choice(((.58,.10,.05),(.55,.16,.08),(.32,.35,.38),(.20,.30,.42))),-sg)
         N=N_
 KP=[]
+if PENUH:      # kampung di belakang ruko seberang: gang cor + rumah + kebun, kelihatan saat drone terbang tinggi
+    gg=random.Random(77); GK=Batch(); N_=N; N=Batch(); GK.box('beton',-60,386,-45.2,-42.4,-.05,.03); GK.box('abu',-60,386,-45.35,-45.2,-.05,.06); GK.box('abu',-60,386,-42.4,-42.25,-.05,.06)
+    for x_ in (22,118,214,306): GK.box('beton',x_-1.3,x_+1.3,-42.4,-27,-.05,.028)
+    for sg_,y_ in ((-1,-52.5),(1,-35.6),(-1,-69),(-1,-86)):
+        x_=-56.
+        while x_<376:
+            w_=gg.uniform(8,11.5); x_+=w_/2
+            if gg.random()<(.80 if y_>-60 else .55) and not any(abs(x_-q)<8 for q in (22,118,214,306) if sg_>0):
+                yy=y_+gg.uniform(-1.2,1.2); KP.append((x_,yy)); rumah(x_,yy,w_,gg.uniform(6.5,8),3.2,gg.choice(((.88,.82,.60),(.62,.80,.72),(.86,.86,.84),(.84,.62,.42),(.56,.70,.82),(.82,.66,.66))),gg.choice(((.58,.10,.05),(.50,.16,.09),(.32,.35,.38),(.16,.32,.48),(.42,.22,.12),(.52,.55,.57))),sg_)
+            elif gg.random()<.5: GK.box('paving',x_-3.5,x_+3.5,y_-3,y_+3,-.05,.02)
+            x_+=w_/2+gg.uniform(2.5,7)
+    N.build('kampungs',True); N=N_; GK.build('gangkp',True)
 for _ in range(210):      # kampung di belakang
     x,y=R.uniform(-260,260),R.choice((-1,1))*R.uniform(46,200)
     if min([math.dist((x,y),q) for q in KP] or [99])<15 or (-32<x<38 and 30<y<58): continue
