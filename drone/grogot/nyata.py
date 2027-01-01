@@ -1,4 +1,4 @@
-# Bahan "seperti asli": cat tembok berbekas hujan, sela gelap, tepi tumpul kena cahaya; aspal tua bertambal & retak; air sungai keruh dengan bercak angin. Dijalankan di scene.py setelah MT.update.
+# Bahan "seperti asli": cat tembok berbekas hujan, sela gelap, tepi tumpul kena cahaya; aspal mulus tanpa retak; air sungai keruh dengan bercak angin. Dijalankan di scene.py setelah MT.update.
 def _nz(s,v,sc_,det,lo,hi,st=(1,1,1),a=0.,c=1.,rg=.55,dis=0):
     if st!=(1,1,1): mp=s.n("ShaderNodeMapping"); mp.inputs[3].default_value=st; s.l(v,mp.inputs[0]); v=mp.outputs[0]
     n=s.n("ShaderNodeTexNoise"); n.inputs['Scale'].default_value=sc_; n.inputs['Detail'].default_value=det; n.inputs['Roughness'].default_value=rg; n.inputs['Distortion'].default_value=dis; s.l(v,n.inputs['Vector']); r=s.n("ShaderNodeMapRange",interpolation_type='SMOOTHSTEP'); s.l(n.outputs[0],r.inputs[0])
@@ -35,7 +35,8 @@ def seng_():      # atap seng/genteng: pudar tak rata, karat mengalir, lembar ya
     kr=s.math('MULTIPLY',_nz(s,g,.11,2,.50,.64),_nz(s,uv,1.6,5,.42,.68,(1,.16,1),rg=.66)); c=s.mixc(s.math('MULTIPLY',kr,.85),c,s.mixc(_nz(s,g,3,4,.3,.7),(.10,.042,.018),(.23,.10,.045))); s.l(c,b.inputs['Base Color']); s.l(s.math('ADD',.42,s.math('MULTIPLY',kr,.4)),b.inputs['Roughness']); b.inputs['Specular IOR Level'].default_value=.4
     w_=s.math('SINE',s.math('MULTIPLY',U,2*math.pi/.19)); bp=s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value=.6; bp.inputs['Distance'].default_value=.025; s.l(w_,bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal']); return s.finish(b.outputs[0])
 MT['seng_r']=seng_()
-def aspal_(nm,c0,c1,genang=0.,tambal=.14,retak=1.,jejak_=None):
+def aspal_(nm,c0,c1,genang=0.,tambal=0.,retak=0.,      # pengguna: aspal mulus, TANPA retak, genangan, tambalan
+           noda=.14,jejak_=None):
     s=M(nm); b=s.n("ShaderNodeBsdfPrincipled"); g=s.n("ShaderNodeNewGeometry").outputs[0]; v=s.n("ShaderNodeTexVoronoi"); v.inputs['Scale'].default_value=46; s.l(g,v.inputs['Vector']); bt=s.n("ShaderNodeSeparateColor"); s.l(v.outputs['Color'],bt.inputs[0]); k=bt.outputs[0]      # batu-batu kecil di permukaan
     c=s.mixc(_nz(s,g,.16,6,.28,.72),c0,c1); c=s.mixc(1,c,s.mixc(k,(.62,.62,.63),(1.45,1.42,1.36)),'MULTIPLY'); c=s.mixc(1,c,s.mixc(_nz(s,g,2.6,6,.25,.75,rg=.7),(.80,.80,.80),(1.14,1.13,1.11)),'MULTIPLY')
     if tambal:      # tambalan persegi lebih gelap
@@ -44,11 +45,11 @@ def aspal_(nm,c0,c1,genang=0.,tambal=.14,retak=1.,jejak_=None):
     if retak:
         d=s.n("ShaderNodeTexNoise"); d.inputs['Scale'].default_value=.9; d.inputs['Detail'].default_value=6; s.l(g,d.inputs['Vector']); dv=s.n("ShaderNodeVectorMath",operation='MULTIPLY_ADD'); s.l(d.outputs[1],dv.inputs[0]); dv.inputs[1].default_value=(1.5,1.5,0); s.l(g,dv.inputs[2]); q=s.n("ShaderNodeTexVoronoi",feature='DISTANCE_TO_EDGE'); q.inputs['Scale'].default_value=.16; s.l(dv.outputs[0],q.inputs['Vector']); r=s.n("ShaderNodeMapRange"); s.l(q.outputs[0],r.inputs[0]); r.inputs[1].default_value=.0012; r.inputs[2].default_value=.0042; r.inputs[3].default_value=1; r.inputs[4].default_value=0
         c=s.mixc(s.math('MULTIPLY',s.math('MULTIPLY',r.outputs[0],_nz(s,g,.07,2,.46,.58)),.8*retak),c,(.018,.018,.018))
-    c=s.mixc(s.math('MULTIPLY',_nz(s,g,.55,5,.60,.72,rg=.65),.50),c,s.mixc(1,c,(.40,.39,.38),'MULTIPLY'))      # noda lembap & oli
+    c=s.mixc(s.math('MULTIPLY',_nz(s,g,.55,5,.60,.72,rg=.65),noda),c,s.mixc(1,c,(.40,.39,.38),'MULTIPLY'))      # noda lembap & oli
     ro=s.math('ADD',.70,s.math('MULTIPLY',k,.15))
     if genang: p=_nz(s,g,.085,4,genang,genang+.014,(1,1.5,1),rg=.45); lb=_nz(s,g,.085,4,genang-.07,genang+.01,(1,1.5,1),rg=.45); c=s.mixc(s.math('MULTIPLY',lb,.62),c,s.mixc(1,c,(.34,.34,.36),'MULTIPLY')); ro=s.math('SUBTRACT',ro,s.math('MULTIPLY',p,.70)); ro=s.math('MAXIMUM',ro,.02)
     s.l(c,b.inputs['Base Color']); s.l(ro,b.inputs['Roughness']); b.inputs['Specular IOR Level'].default_value=.45; bp=s.n("ShaderNodeBump"); bp.inputs['Strength'].default_value=.35; bp.inputs['Distance'].default_value=.008; h=v.outputs['Distance']; h=s.math('MULTIPLY',h,s.math('SUBTRACT',1,p)) if genang else h; s.l(h,bp.inputs['Height']); s.l(bp.outputs[0],b.inputs['Normal']); return s.finish(b.outputs[0])
-MT.update(aspalj=aspal_('aspalj',(.118,.110,.101),(.175,.163,.147)),aspalh=aspal_('aspalh',(.060,.060,.063),(.105,.102,.099),.605,.10),aspalp=aspal_('aspalp',(.085,.082,.079),(.140,.134,.125),.62,.12))
+MT.update(aspalj=aspal_('aspalj',(.118,.110,.101),(.175,.163,.147)),aspalh=aspal_('aspalh',(.060,.060,.063),(.088,.087,.086)),aspalp=aspal_('aspalp',(.085,.082,.079),(.118,.114,.108)))
 def marka_():      # cat marka jalan yang sudah terkikis ban
     s=M('marka'); b=s.n("ShaderNodeBsdfPrincipled"); g=s.n("ShaderNodeNewGeometry").outputs[0]; v=s.n("ShaderNodeTexVoronoi"); v.inputs['Scale'].default_value=46; s.l(g,v.inputs['Vector']); bt=s.n("ShaderNodeSeparateColor"); s.l(v.outputs['Color'],bt.inputs[0]); f=s.math('MULTIPLY',_nz(s,g,.9,6,.40,.66,rg=.7),s.math('ADD',.35,s.math('MULTIPLY',bt.outputs[0],.9))); s.l(s.mixc(s.math('MINIMUM',f,.95),s.mixc(_nz(s,g,2,4,.3,.7),(.52,.50,.46),(.64,.62,.58)),(.14,.132,.12)),b.inputs['Base Color']); b.inputs['Roughness'].default_value=.7; return s.finish(b.outputs[0])
 MT['marka']=marka_()
