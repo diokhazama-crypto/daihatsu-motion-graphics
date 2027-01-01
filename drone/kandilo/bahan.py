@@ -2,7 +2,7 @@
 TK_='../kandilo/tex/'
 def poles(nm,col,rough=.42,**kw): cat_(nm,col,rough,None,**kw)
 poles('hijauj',(.012,.300,.130),.40,noda=.30,sela=.35,kd=(.06,.085,.05),warna=.10,tumpul=.012); poles('merahj',(.560,.050,.020),.48,noda=.42,sela=.35,kd=(.13,.05,.035),warna=.14); poles('merahp',(.30,.035,.022),.5,noda=.4); poles('putihj',(.70,.71,.69),.5,noda=.55)
-poles('hijaum',(.170,.390,.045),.55,noda=.42,sela=.42,kaki=.4); poles('hijaumt',(.010,.215,.105),.5,noda=.35,sela=.35,kaki=.3); poles('kremp',(.72,.67,.56),.6,noda=.55,sela=.45,kaki=.45,kd=(.15,.13,.10)); poles('marunp',(.27,.045,.038),.5,noda=.35); poles('batub',(.19,.20,.205),.5,noda=.5)
+poles('hijaum',(.120,.330,.040),.55,noda=.42,sela=.42,kaki=.4); poles('hijaumt',(.010,.215,.105),.5,noda=.35,sela=.35,kaki=.3); poles('kremp',(.72,.67,.56),.6,noda=.55,sela=.45,kaki=.45,kd=(.15,.13,.10)); poles('marunp',(.27,.045,.038),.5,noda=.35); poles('batub',(.19,.20,.205),.5,noda=.5)
 MT['galv']=mat('galv',(.50,.52,.53),.38,metal=.65); MT['tongkang']=halus_mat('tongkang',(.20,.13,.085),(.11,.08,.06),2,.85,.5,20); kotori('tongkang',.9,.5,0); MT['manik']=mat('manik',(.9,.92,.95),.12,spec=1,ealways=.25,ecol=(1,1,1)); MT['kuningr']=mat('kuningr',(.86,.50,.02),.4)
 def tekst(nm,tx,ts,rough,**kw): MT[nm]=mat(nm,(1,1,1),rough,tex=TK_+tx,ts=ts,**kw)
 tekst('kubahm','kubah_mtq',1,.28,coat=.35); kotori('kubahm',.35,.2,0,(.06,.08,.05),0,.08); tekst('kubahe','kubah_emas',1,.25,coat=.4); tekst('motifk','motif_kaki',1,.4); tekst('anyam','anyam',1,.45); kotori('anyam',.25,.2,0); tekst('pitam','pita_menara',1,.4); tekst('namap','nama_plaza',1,.5)
