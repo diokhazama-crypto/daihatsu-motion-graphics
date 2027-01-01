@@ -2,7 +2,7 @@
 #      setang (px potongan foto)  kotak spion yang diganti 3D   posisi jok (m dari tengah, tinggi)
 MTR=dict(scoopy=((508,190),(455,0,545,122),(-.22,.80)),nmax=((1040,215),(1030,0,1125,172),(-.20,.80)),stylo=((802,187),(770,0,870,140),(-.20,.80)),vario=((545,212),(425,0,520,126),(-.24,.80)))
 def buat_motor3(n,var=''):
-    z=np.load(D0+f'/tex/motor_{n}.npz'); w=z['w'].astype(float); px=float(z['px']); h,l=w.shape; kn=bool(z['kanan']); H_,W_=z['size']; sg=1 if kn else -1; st=px; G_=4
+    z=dict(np.load(D0+f'/tex/motor_{n}.npz')); w=z['w'].astype(float); px=float(z['px']); h,l=w.shape; kn=bool(z['kanan']); H_,W_=z['size']; sg=1 if kn else -1; st=px; G_=4
     X=lambda c:sg*(c*st-float(z['cx'])); Z=lambda r:float(z['base'])-r*st; (gx,gy),(sx0,sy0,sx1,sy1),_j=MTR[n]
     b=Batch(); r_,c_=np.mgrid[:h,:l]; isi=np.zeros_like(w,bool); isi[:-1,:-1]=(w[:-1,:-1]+w[1:,:-1]+w[:-1,1:]+w[1:,1:])>1e-4; isi&=~((c_*G_>sx0)&(c_*G_<sx1)&(r_*G_>sy0)&(r_*G_<sy1)); V=[];F=[];U=[]
     for s in (-1,1):                 # sisi yang difoto = tekstur asli, sisi seberang = tekstur dengan tulisan dibalik
