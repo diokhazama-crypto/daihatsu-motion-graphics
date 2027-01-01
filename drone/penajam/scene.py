@@ -280,14 +280,16 @@ def kabel(a,c,sag,r=.014):
     n=12; P=[Vector(a).lerp(Vector(c),k/n)-Vector((0,0,sag*4*(k/n)*(1-k/n))) for k in range(n+1)]
     for p,q in zip(P,P[1:]): E_.add('besi',[tuple(p+Vector((0,0,r))),tuple(q+Vector((0,0,r))),tuple(q+Vector((0,r,-r))),tuple(p+Vector((0,r,-r))),tuple(p+Vector((0,-r,-r))),tuple(q+Vector((0,-r,-r)))],[(0,1,2,3),(3,2,5,4),(4,5,1,0)])
 XT=[-20.6+k*38 if k<1 else -20.6+k*34 for k in range(-7,8)]
+DPN=lambda x:-20<x<47      # depan showroom bersih: tanpa tiang & kabel (permintaan pengguna)
 for x in XT:
+    if DPN(x): continue
     cap(E_,'beton',(x,-7.6,0),(x,-7.6,10.4),.17,.11,10); E_.box('besi',x-.05,x+.05,-8.7,-6.5,9.6,9.72); [cap(E_,'putihcat',(x,-7.6+d,9.72),(x,-7.6+d,9.92),.05,.035,8) for d in (-1,0,1)]
     if abs(x-13.4)<1: continue
     cap(E_,'abu',(x,-7.6,8.0),(x,-5.0,8.5),.035,.035,6); E_.box('putihcat',x-.12,x+.12,-5.2,-4.5,8.44,8.52)
 for a,c in zip(XT,XT[1:]):
+    if DPN(a) or DPN(c): continue
     for d,z in ((-1,9.92),(0,9.92),(1,9.92),(.15,8.3),(.18,7.5)): kabel((a,-7.6+d,z),(c,-7.6+d,z),.45 if z>9 else .6)
 cap(E_,'beton',(-22.4,-7.6,0),(-22.4,-7.6,9.6),.17,.11,10); E_.box('besi',-22.9,-20.1,-7.75,-7.45,5.2,5.35); E_.box('besi',-22.9,-20.1,-7.7,-7.5,8.6,8.7); E_.box('besi',-22.9,-20.1,-7.7,-7.5,7.4,7.5); E_.cyl('abu',-21.5,-7.6,.48,.48,5.35,6.5,16); [cap(E_,'putihcat',(-21.5+k_*.25,-7.6,6.5),(-21.5+k_*.25,-7.6,6.85),.05,.035,6) for k_ in (-1,0,1)]; E_.box('beton',-23.3,-22.8,-7.9,-7.3,.3,1.6)
-cap(E_,'kayutua',(-4.7,-9.6,0),(-4.7,-9.6,8.2),.15,.12,10); cap(E_,'kayutua',(-3.8,-9.9,0),(-3.8,-9.9,7.8),.10,.08,8); [kabel((-4.7,-9.6,z_),(13.4,-7.4,z_+.3),.6) for z_ in (6.6,7.2,7.8)]; [kabel((-4.7,-9.6,z_),(-20.6,-7.6,z_+.3),.6) for z_ in (6.6,7.2,7.8)]
 E_.build('listrik',True,('beton','abu'))
 
 # ================= tanaman =================
