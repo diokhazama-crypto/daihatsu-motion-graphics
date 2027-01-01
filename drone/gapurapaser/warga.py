@@ -78,8 +78,15 @@ FT=[]      # yang memotret: dua tangan memegang ponsel setinggi wajah
 def foto_orang(pg,objek,t0,t1,z=None):      # noqa
     c=np.mean(objek,0); [org('plp'[k%3],*p,mk(*p,*pg),'sambut' if k==1 else 'diam',t0,t1,None,z) for k,p in enumerate(objek)]; rg=org('l',*pg,mk(*pg,*c),'diam',t0,t1,None,z); FT.append(rg)
 foto_orang(f(13.6,14.5),[f(12.4,9.6),f(13.2,9.5),f(14.0,9.7)],0,8)
-for s,o in ((26,-13.0),(44,-13.4),(88,-10.0),(95,10.3),(134,-11.3)): obrol(*sj(s,o),2,20,2+W_.randrange(2))
-for s,o in ((34,-11.2),(36,-11.4),(72,-11.6),(104,11.4),(106,11.5)): x,y=sj(s,o); motor(W_.choice(('vario','scoopy','nmax','stylo')),x,y,muka_(x,y),W_.uniform(.2,.7),'')
+for s,o in ((26,-9.9),(44,-10.2),(88,-10.0),(95,10.3),(134,-11.3)): obrol(*sj(s,o),2,20,2+W_.randrange(2))
+for s,o in ((34,-9.9),(36,-9.9),(72,-11.6),(104,11.4),(106,11.5)): x,y=sj(s,o); motor(W_.choice(('vario','scoopy','nmax','stylo')),x,y,muka_(x,y),W_.uniform(.2,.7),'')
+# pasar Desa Janju: pengunjung, pedagang, motor & mobil parkir
+zp=float(tinggi(8,-92)[0])+.07
+for x,y,n in ((6,-90,3),(10,-96,2),(8,-101,3),(13,-92,2)): obrol(x,y,2,20,n,.6,zp)
+for P,v,j in (([(14,-88),(3,-93),(4,-102)],1.,'p'),([(15,-102),(5,-89)],1.1,'l'),([(11,-86),(12,-103)],1.,'p'),([(3,-97),(15,-95)],1.1,'l')): pejalan(j,P,v,2,20,W_.uniform(0,6),zp)
+for k in range(9): x,y=(-4+1.5*(k%3),-82.6) if k<3 else (-9+4*(k%3),-90.2) if k<6 else (-10+4*(k%3),-104.); org('lp'[k%2],x,y,W_.uniform(0,6.28),'bicara' if k%3 else 'dengar',2,20,None,zp+.22)
+for k in range(5): motor(('vario','scoopy','nmax','stylo','vario')[k],12.6+.35*k,-97.5-1.1*k,zp,.25,'')
+put_car(9,-86.6,1.8,zp,'granmax',(.86,.87,.88))
 # terminal & Indomaret (detik 11-22): calon penumpang, sopir, pembeli
 for x,y,n in ((41,-243.5,3),(45,-242.5,2),(36,-243,2),(8.5,-204,3),(18,-219,2),(9,-222,3),(30,-241.5,2),(39,-214,2)): obrol(x,y,7,20,n)
 for P,v,j in (([(38,-206),(30,-240)],1.2,'l'),([(12,-215),(40,-240)],1.25,'p'),([(44,-200),(10,-199)],1.2,'l'),([(6,-228),(25,-205)],1.1,'p'),([(68.4,-200),(65.5,-206),(67.8,-208)],1.,'p'),([(66,-197),(68,-205)],1.1,'l')): pejalan(j,P,v,7,20,W_.uniform(0,6))
