@@ -38,3 +38,27 @@ NANGKA=pohon(64,6.8,(4,4,3,3),60,.15,.045,.50,.20,.95,[(.030,.13,.020),(.045,.17
 PISANG=[pisang(71),pisang(72)]; JENIS=dict(m=MANGGA,k=KETAPANG,j=JATI,n=NANGKA,p=PISANG[0],q=PISANG[1])
 # pohon rindang di kiri dealer: tinggi, dahan naik, daun panjang menjuntai; tiga pohon beda bentuk
 RINDANG=[pohon(81,8.6,(4,4,3,3),56,.27,.030,.50,1.05,1.30,[(0.096,0.279,0.028),(0.149,0.388,0.035),(0.228,0.480,0.049),(0.350,0.589,0.070)],.72,.19),pohon(82,8.0,(5,3,4,3),54,.24,.034,.54,.85,1.05,[(0.088,0.264,0.028),(0.140,0.357,0.035),(0.210,0.465,0.042)],.85,.17),pohon(85,9.0,(3,4,4,3),52,.29,.028,.48,1.15,1.45,[(0.123,0.341,0.028),(0.193,0.449,0.042),(0.298,0.558,0.063)],.66,.16)]
+
+# kelapa: batang melengkung bergelang, pelepah menjuntai dengan ratusan anak daun tipis, buah bergerombol
+def kelapa(seed):
+    g=np.random.default_rng(seed); b=Batch(); H=g.uniform(7.6,9.6); ba=g.random()*6.28; lk=g.uniform(.5,1.5); p0=None
+    for i in range(15):
+        u=i/14; q=(math.cos(ba)*lk*u*u,math.sin(ba)*lk*u*u,H*u); r=.17-.065*u+(.10 if i==0 else 0)
+        if p0: cap(b,'bark',p0,q,r0,r,10)
+        p0,r0=q,r
+    T=np.array(p0); [b.cyl(('bark','leaf')[0],T[0]+.20*math.cos(k),T[1]+.20*math.sin(k),.10,.10,T[2]-.42,T[2]-.20,8) for k in np.arange(0,6.2,1.05)]
+    for k in range(24):
+        a=k*2.399+g.normal(0,.12); e=1.25-1.55*(k/23)+g.normal(0,.07); L=g.uniform(2.7,3.5); n=30; q=T+np.array([0,0,.05]); kol=np.array(((.060,.175,.020),(.085,.225,.028),(.120,.270,.035))[g.integers(3)])*g.uniform(.85,1.2)
+        if k>20: kol=np.array((.26,.22,.05))
+        sd=np.array([-math.sin(a),math.cos(a),0]); pr=q
+        for j in range(1,n+1):
+            v=j/n; t=e-1.55*v**1.5; d=np.array([math.cos(a)*math.cos(t),math.sin(a)*math.cos(t),math.sin(t)]); q=pr+d*L/n
+            if j%3==0: cap(b,'leaf',tuple(pr-d*L/n*2),tuple(q),.020*(1-v*.8),.018*(1-v*.8),4)
+            if v>.10:
+                ll=(.20+.62*math.sin(math.pi*min(1,v*.92+.06))**.8)*g.uniform(.9,1.1)
+                for s_ in (-1,1):
+                    o=sd*s_*g.uniform(.80,.95)+d*.50; o[2]-=.35+.30*v+g.normal(0,.10); o/=np.linalg.norm(o); m=q+o*ll*.5; z_=q+o*ll-np.array([0,0,ll*.16]); w=d*.021
+                    b.add('leaf',[tuple(q-w),tuple(q+w),tuple(m+w*.95),tuple(z_),tuple(m-w*.95)],[(0,1,2,3,4)],None,tuple(kol*g.uniform(.8,1.3)*(.75+.45*v)))
+            pr=q
+    return b.build(f'kelapa{seed}',False)
+PALMS=[kelapa(91+k) for k in range(3)]

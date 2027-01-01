@@ -30,6 +30,7 @@ def mejak(x,y,z,b=W_,c='kusen',k='merahs'):      # meja makan + 4 kursi
     b.box(c,x-.55,x+.55,y-.35,y+.35,z+.72,z+.75); [cap(b,'abu',(x+p*.45,y+q*.27,z),(x+p*.45,y+q*.27,z+.72),.018,.018,6) for p in (-1,1) for q in (-1,1)]
     for p in (-1,1):
         for q in (-1,1): u,v=x+p*.28,y+q*.62; b.box(k,u-.19,u+.19,v-.19,v+.19,z+.43,z+.46); b.box(k,u-.19,u+.19,*sorted((v+q*.17,v+q*.20)),z+.55,z+.88); [cap(b,'abu',(u+a*.16,v+c_*.16,z),(u+a*.16,v+c_*.16,z+.43),.012,.012,5) for a in (-1,1) for c_ in (-1,1)]
+MT['betmuda']=halus_mat('betmuda',(.52,.515,.50),(.45,.445,.435),1.1,.68,.2,60); MT['betmuda2']=halus_mat('betmuda2',(.56,.53,.47),(.50,.47,.42),.9,.68,.2,60)
 # ---------- jalan menurun dari arah Petung, Jl. Silkar, tanah & trotoar ----------
 J=Batch(); xs_=[205+3.0*k for k in range(99)]
 for a,b_ in zip(xs_,xs_[1:]):
@@ -50,11 +51,11 @@ for K_ in (kl,kr_):
     J.box('beton',*sorted((JSX+sg*3.4,JSX+sg*3.65)),-300,-13,-.05,.045)
 for k in range(30): J.quad('putihcat',(JSX-.05,-16-k*6,.026),(JSX+.05,-16-k*6,.026),(JSX+.05,-13.4-k*6,.026),(JSX-.05,-13.4-k*6,.026))
 J.quad('putihcat',(JSX-3.1,-9.2,.027),(JSX-.1,-9.2,.027),(JSX-.1,-8.85,.027),(JSX-3.1,-8.85,.027))      # garis henti
-J.box('beton',131.5,176,3.85,13.0,-.1,.09); J.box('beton',96,131.5,10.5,26.5,-.1,.62,top='paving'); J.box('beton',150,176,13,22,-.1,.16); J.box('beton',131.5,146.4,13,18,-.1,.10)
+J.box('betmuda',131.5,176,3.85,13.0,-.1,.09); J.box('beton',96,131.5,10.5,26.5,-.1,.62,top='paving'); J.box('beton',150,176,13,22,-.1,.16); J.box('betmuda',131.5,146.4,13,18,-.1,.10)
 for x in np.arange(134,176,3.0): J.box('abu',x-.006,x+.006,3.9,13,.09,.0915)
 J.box('abu',131.5,176,8.4,8.412,.09,.0915)
-J.box('beton',84,176,-14.2,-5.65,-.1,.07); J.box('beton',84,131.5,3.85,6.2,-.1,.07)
-J.add('beton',[(109,3.9,.075),(119,3.9,.075),(119,10.6,.622),(109,10.6,.622)],[(0,1,2,3)]); [J.add('beton',[(x_,3.9,-.05),(x_,10.6,-.05),(x_,10.6,.622),(x_,3.9,.075)],[(0,1,2,3)]) for x_ in (109,119)]           # landaian Indomaret
+J.box('betmuda2',84,176,-14.2,-5.65,-.1,.07); J.box('beton',84,131.5,3.85,6.2,-.1,.07)
+J.add('betmuda',[(109,3.9,.075),(119,3.9,.075),(119,10.6,.622),(109,10.6,.622)],[(0,1,2,3)]); [J.add('beton',[(x_,3.9,-.05),(x_,10.6,-.05),(x_,10.6,.622),(x_,3.9,.075)],[(0,1,2,3)]) for x_ in (109,119)]           # landaian Indomaret
 for a,b_ in ((97,108.6),(119.4,131)): J.box('batako',a,b_,10.35,10.6,0,1.05); J.box('beton2',a-.05,b_+.05,10.3,10.65,1.05,1.12)
 geser(J,'jalansimpang')
 # ---------- Sonic Chicken: dua lantai abu-biru, kanopi baja hitam, kusen putih, tiang merah ----------

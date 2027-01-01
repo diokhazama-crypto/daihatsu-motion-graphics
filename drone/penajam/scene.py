@@ -348,8 +348,9 @@ for f_ in ('dalam','lorong','belakang','depan','atap','serah','kedai'): exec(com
 # lalu lintas
 put_car(-19.6,16.6,2.6,.16,'granmax',(.03,.03,.035)); put_car(-25.0,-17.5,1.4,.09,'ayla',(.90,.55,.02)); put_car(33,6.0,math.pi,.1,'granmax',(.80,.82,.84)); motor('vario',-3.6,-14.4,.1,1.50); motor('scoopy',-2.75,-14.4,.1,1.62); motor('nmax',-1.8,-14.35,.1,1.55,'b'); motor('stylo',-4.5,-14.4,.1,1.60)
 GERAK=sys.argv[1]=='anim' or any(q[:1]=='d' and q[1:].replace('.','').replace('-','').isdigit() for q in sys.argv[2].split(','))      # foto dNN = persis isi video pada detik itu; video: kendaraan melaju; gambar diam: posisi tetap
+LALIN=[]
 def laju(o,x,y,a,v,z=.02):
-    d=1 if abs(a)<1 else -1
+    d=1 if abs(a)<1 else -1; LALIN.append((x,y,d*v))
     o.rotation_mode='XYZ'; a0_=o.rotation_euler[2]; tt_=sorted({-22.,0.,65.,*[2+d*(q-x)/v for q in np.linspace(206+DX,331+DX,14) if PENUH and -22<2+d*(q-x)/v<65]})
     for t_ in tt_: q=x+d*v*(t_-2.); o.location=(q,y,z+tz(q)); o.keyframe_insert('location',frame=1+t_*30); o.rotation_euler=(0,-d*math.atan((tz(q+1)-tz(q-1))/2),a0_); o.keyframe_insert('rotation_euler',frame=1+t_*30)
     for c_ in fcurves(o.animation_data.action):
@@ -426,4 +427,7 @@ for nm in ar[1].split(','):
     if nm[0]=='d' and nm[1:].replace('.','').replace('-','').isdigit():      # d28.5 = foto dari jalur kamera video pada detik 28,5
         sys.path.insert(0,D0+'/penajam'); from kamera import cam10
         t_=float(nm[1:]); F_=1+t_*30; sc.frame_set(math.floor(F_),subframe=F_-math.floor(F_)); orang_bergerak(t_); MSK.di(t_); pintu_buka(t_); p,tg,ro,lens=cam10(t_); KAM[nm]=(tuple(p),tuple(tg),lens)
+    elif PENUH and nm[0] in 'RL' and nm[1:].isdigit():      # foto samping ruas toko: saat kamera video lewat di situ, supaya warganya tampil
+        sys.path.insert(0,D0+'/penajam'); from kamera import cam10
+        t_=min(np.arange(-20,0,.1),key=lambda q:abs(cam10(q)[0][0]-KAM[nm][0][0])); F_=1+t_*30; sc.frame_set(math.floor(F_)); orang_bergerak(t_)
     p,tg,lens=KAM[nm]; cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=lens; t0=time.time(); sc.render.filepath=f"{os.path.abspath(ar[2])}/{nm}.jpg"; bpy.ops.render.render(write_still=True); print('FRAME',nm,round(time.time()-t0,1),flush=True)

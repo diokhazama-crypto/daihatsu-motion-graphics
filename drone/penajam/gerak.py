@@ -26,7 +26,10 @@ KUNCI=Vector((13.0,7.60,0))      # titik serah kunci; tinggi diisi serah.py
 def orang_bergerak(t):
     s=math.sin
     for rg,j,f,(x,y,z,a),jl in ORANGG:
-        if 'tampil' in rg: w_=rg['tampil']; bpy.data.objects[rg['mesh']].hide_render=not(w_[0]<=t<=w_[1])      # orang yang hanya muncul pada rentang detik tertentu
+        if 'tampil' in rg:
+            w_=rg['tampil']; o_=bpy.data.objects[rg['mesh']]; h_=not(w_[0]<=t<=w_[1])
+            if o_.hide_render!=h_ or o_.hide_viewport!=h_: o_.hide_render=h_; o_.hide_viewport=h_      # di luar rentangnya tidak dihitung sama sekali (hemat memori)
+            if h_: continue      # orang yang hanya muncul pada rentang detik tertentu
         kb=bpy.data.objects[rg['mesh']].data.shape_keys
         if kb:                       # berkedip, melirik, mulut bicara
             kb=kb.key_blocks; pr=3.0+(f*7.3)%1.9; q=(t+f*2.9)%pr; kb['kedip'].value=max(0,1-abs(q-.10)/.10) if q<.20 else 0; kb['lirik'].slider_min=-1; kb['lirik'].value=max(-1,min(1,1.6*s(t*.7+f*3.1)))*.8

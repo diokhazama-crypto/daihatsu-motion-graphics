@@ -127,8 +127,6 @@ for x in np.arange(XL+.35,2.6,1.08): DP.box('beton',x-.004,x+.004,YP-.104,YP-.10
 # ---- jalan & trotoar ----
 for i in range(-40,40):
     for y0,y1 in ((3.598,3.852),(-5.652,-5.398)): DP.box('besi',i*1.2-.005,i*1.2+.005,y0,y1,.0,.0462)
-    if not 2.2<i*6.5+4.8<2.3:
-        for y,m in ((-.90,'amber'),(3.16,'putihcat'),(-4.96,'putihcat')): x=i*6.5+4.85; DP.box('abu',x-.04,x+.04,y-.045,y+.045,.021,.034); DP.box(m,x-.042,x-.038,y-.035,y+.035,.024,.032); DP.box(m,x+.038,x+.042,y-.035,y+.035,.024,.032)
 for x in (-15.2,-4.6,17.6):                                                 # lubang air di kerb
     DP.box('hitamk2',x-.3,x+.3,3.30,3.60,.021,.024); [DP.box('besi',x-.3+i*.06,x-.27+i*.06,3.30,3.60,.022,.030) for i in range(11)]
 DP.build('detaildepan',True,('besi','alum','hitamk2','putihcat','lis','pvc','tembaga','hijaur','oranye','amber','lampud','jok','karet','cat','beton2','daur3','kacab','logam','marun'))
