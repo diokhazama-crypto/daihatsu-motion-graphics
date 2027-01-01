@@ -111,4 +111,7 @@ B.build('sekitar'); print('sekitar jadi',flush=True)
 def jsek(x,y):      # rumput & semak tidak boleh tumbuh di lantai bangunan / pelataran
     ok=~((kotak(x,y,0,18,-106,-83)<0)|(kotak(x,y,8,20,-4,16)<0))
     for cx,cy,w,d,a in RK: c_9,s_9=math.cos(math.radians(a)),math.sin(math.radians(a)); u,v=(x-cx)*c_9+(y-cy)*s_9,-(x-cx)*s_9+(y-cy)*c_9; ok&=~((u>-d/2-.4)&(u<d/2+2.8)&(np.abs(v)<w/2+.4))
+    for P,w in CAB:
+        m_9=ok&(y>-60)&(y<140)
+        if m_9.any(): i_9=np.where(m_9)[0]; ok[i_9]=np.min(np.hypot(x[i_9][:,None]-P[:,0],y[i_9][:,None]-P[:,1]),1)>w+.9
     return ok

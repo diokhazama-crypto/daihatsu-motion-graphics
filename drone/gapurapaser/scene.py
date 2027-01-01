@@ -49,6 +49,21 @@ for s0,o_,v,k,c in ((-40,-4.2,-13,'sigra',(.86,.87,.88)),(75,-5.6,-12,'granmax',
     (-10,3.2,15.5,'ayla',(.62,.02,.03)),(70,5.9,13,'sigra',(.30,.17,.07)),(205,3.,14.5,'rocky',(.45,.46,.48)),(330,5.6,13,'granmax',(.86,.87,.88)),(470,3.2,14,'sigra',(.86,.87,.88)),(640,5.4,13,'ayla',(.75,.62,.03)),(-170,4.3,14,'granmax',(.50,.51,.53)),(-250,3.,15,'sigra',(.03,.03,.035))):
     LL.append(([put_car(0,0,0,0,k,c)],s0,o_,v,0))
 if ORANG_:
+    # baju pengendara asalnya krem muda mirip kulit: diberi beberapa warna yang jelas
+    def baju(n,k,c):
+        nm=f'{n}w{k}'
+        if nm in ORG: return nm
+        me=ORG[n].data.copy()
+        for i,m in enumerate(me.materials):
+            if m and 'kain' in m.name:
+                m=m.copy(); nt=m.node_tree; b_=[q for q in nt.nodes if q.type=='BSDF_PRINCIPLED'][0]; L_=b_.inputs['Base Color'].links
+                if L_: x_=nt.nodes.new('ShaderNodeMix'); x_.data_type='RGBA'; x_.blend_type='MULTIPLY'; x_.inputs[0].default_value=1; nt.links.new(L_[0].from_socket,x_.inputs[6]); x_.inputs[7].default_value=(*c,1); nt.links.new(x_.outputs[2],b_.inputs['Base Color'])
+                else: b_.inputs['Base Color'].default_value=(*c,1)
+                me.materials[i]=m
+        o=ORG[n].copy(); o.data=me; o.name=nm; ORG[nm]=o; return nm
+    _nk=[0]; _naik0=naik; WB=((.10,.22,.50),(.55,.10,.10),(.12,.34,.22),(.22,.22,.25),(.50,.34,.10))
+    def naik(n,v,org_,*q): _nk[0]+=1; return _naik0(n,v,baju(org_,_nk[0]%5,WB[_nk[0]%5]),*q)
+    print('bahan naik',[m.name for n in ('naik1','naik2') for m in ORG[n].data.materials if m])
     for s0,o_,v,n,w_,p_ in ((-22,6.6,10.5,'vario','','naik1'),(40,6.5,11,'nmax','','naik2'),(130,6.7,11,'scoopy','','naik1'),(20,-6.6,-11,'scoopy','b','naik2'),(110,-6.5,-10.5,'stylo','','naik1'),(215,-6.6,-11,'vario','b','naik2'),(300,6.6,11,'stylo','','naik2'),(520,-6.5,-11,'nmax','b','naik1'),(780,-6.5,-11,'vario','','naik2')): LL.append((naik(n,w_,p_,0,0,0,0),s0,o_,v,1))
 def lalin(t):
     w=kamera.W(t)

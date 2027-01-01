@@ -48,8 +48,18 @@ def jl(P,w,m='aspal2',z=.0,garis=False):
     for k in range(len(Q)-1):
         if min(d_[k],d_[k+1])<(5 if m=='aspal2' else 9.2): continue      # jangan menimpa badan jalan utama
         B.add(m,[(*(Q[k]-N[k]*w/2),H[k]),(*(Q[k]+N[k]*w/2),H[k]),(*(Q[k+1]+N[k+1]*w/2),H[k+1]),(*(Q[k+1]-N[k+1]*w/2),H[k+1])],[(0,1,2,3)])
-[jl(P_,w_,'lahank',z_) for P_,w_,z_ in (([(-2,12),(14,22),(40,36),(75,52),(120,72),(190,94),(290,120)],11,.03),([(-8,12),(-36,4),(-55,-18),(-85,-32),(-130,-42)],8,.03),([(178,-814),(150,-820),(100,-836),(50,-850),(0,-862),(-60,-866)],10,.03))]; jl([(-2,12),(14,22),(40,36),(75,52),(120,72),(190,94),(290,120)],7.5,z=.10); jl([(-8,12),(-36,4),(-55,-18),(-85,-32),(-130,-42)],5,'pasir',.10); jl([(178,-814),(150,-820),(100,-836),(50,-850),(0,-862),(-60,-866)],7,'betonp',.10)
-B.add('aspal2',[(*p,.004) for p in ((-9,36),(1,40),(16,26),(12,6),(-9,2),(-12,14))],[tuple(range(6))][::1])
+def cabang(P,w,m,z,lebih=0.):      # jalan samping yang menyatu dengan badan jalan utama: mulai dari sumbu jalan, mulut melebar, tinggi mengikuti tanah
+    P=np.array(P,float)
+    for _ in range(3): Q=np.empty((2*len(P)-2,2)); Q[0::2]=P[:-1]*.75+P[1:]*.25; Q[1::2]=P[:-1]*.25+P[1:]*.75; P=np.vstack([P[:1],Q,P[-1:]])
+    r=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]; e=np.arange(0,r[-1],1.5); P=np.stack([np.interp(e,r,P[:,0]),np.interp(e,r,P[:,1])],1); T=np.gradient(P,axis=0); T/=np.hypot(T[:,0],T[:,1])[:,None]; N=np.stack([-T[:,1],T[:,0]],1); d_,_=dekat(P[:,0],P[:,1]); W9=w/2+lebih+3.2*(1-ss(4.5,13,d_)); n9=9 if lebih else 7; t9=np.r_[-1,np.linspace(-1,1,7),1] if lebih else np.linspace(-1,1,7); L9=W9[:,None]*t9
+    if lebih: L9[:,0]-=1.3; L9[:,-1]+=1.3
+    X9=P[:,None]+N[:,None]*L9[...,None]; x9,y9=X9[...,0].ravel(),X9[...,1].ravel(); d9,i9=dekat(x9,y9); k9=np.array([np.argmin(np.hypot(JX-a,JY-b)) for a,b in zip(x9,y9)]); f9=np.clip(k9+(x9-JX[k9])*peta._TX[k9]+(y9-JY[k9])*peta._TY[k9],0,len(JZ)-1); jz=np.interp(f9,np.arange(len(JZ)),JZ); g9=np.abs((y9-JY[k9])*peta._TX[k9]-(x9-JX[k9])*peta._TY[k9])
+    b9=np.array([leb(a) if a<-4 else 7.8 for a in f9-S0]); z9=tinggi(x9,y9)+(jz-JZ[i9])*(1-ss(10,36,d9))+(z-.0)*ss(9,20,d9)-(.016 if lebih else .008)-.10*(1-ss(-.9,-.1,g9-b9))      # di bawah aspal utama turun 10 cm supaya tidak saling tembus
+    if lebih: q9=z9.reshape(-1,n9); q9[:,0]-=.6; q9[:,-1]-=.6; z9=q9.ravel()
+    B.add(m,list(zip(x9,y9,z9)),[(a*n9+b,a*n9+b+1,a*n9+b+n9+1,a*n9+b+n9) for a in range(len(P)-1) for b in range(n9-1)]); CAB.append((P,w/2+lebih))
+CAB=[]; J_PEL=[(-6,21),(14,24),(40,36),(75,52),(120,72),(190,94),(290,120)]; J_TPA=[(-3,14),(-18,9.5),(-36,4),(-55,-18),(-85,-32),(-130,-42)]
+cabang(J_PEL,7.5,'lahank',.10,1.6); cabang(J_PEL,7.5,'aspal2',.16); cabang(J_TPA,5,'lahank',.10,1.3); cabang(J_TPA,5,'pasir',.16)
+jl([(178,-814),(150,-820),(100,-836),(50,-850),(0,-862),(-60,-866)],10,'lahank',z=.03); jl([(178,-814),(150,-820),(100,-836),(50,-850),(0,-862),(-60,-866)],7,'betonp',.10)
 # ---------- lapangan tugu ----------
 zz=ZP; B.add('aspal2',[(x,y,zz+.05) for x,y in ((189,-824),(448,-824),(448,-797),(184,-797))],[(0,1,2,3)]); B.add('aspal2',[(x,y,zz+.05) for x,y in ((426,-1330),(440,-1330),(440,-824),(426,-824))],[(0,1,2,3)])
 B.box('betonp',200,446,-797,-796.55,WL-1.5,zz+.30); B.box('gputih',200,446,-797,-796.6,zz+.95,zz+1.05); [B.box('gputih',x-.06,x+.06,-796.85,-796.73,zz+.3,zz+.95) for x in np.arange(201,446,2.5)]      # turap & pagar di tepi danau utara
@@ -122,7 +132,7 @@ def kabel(a,c,sag,r=.012):
     a,c=np.array(a),np.array(c); P=[a+(c-a)*t-np.array([0,0,4*sag*t*(1-t)]) for t in np.linspace(0,1,9)]; tabung(B,'hitamk',[tuple(p) for p in P],r,4)
 pr=None
 for s in np.arange(-180,780,42.):
-    p=np.array(pj(s,-12.5 if s>-20 else -9.5)); t=float(jalan(s)[3]); n=np.array([-math.sin(t),math.cos(t),0]); B.cyl('betonp',p[0],p[1],.15,.09,p[2]-.5,p[2]+9.5,10); tp=[p+n*o+np.array([0,0,z_]) for o,z_ in ((-.9,9.25),(0,9.65),(.9,9.25),(0,8.0),(.1,7.6))]; cap(B,'rangkab',tuple(p+n*-1+np.array([0,0,9.05])),tuple(p+n*1+np.array([0,0,9.05])),.05,.05,6)
+    s=-21. if -20<s<-5 else s; p=np.array(pj(s,-12.5 if s>-20 else -9.5)); t=float(jalan(s)[3]); n=np.array([-math.sin(t),math.cos(t),0]); B.cyl('betonp',p[0],p[1],.15,.09,p[2]-.5,p[2]+9.5,10); tp=[p+n*o+np.array([0,0,z_]) for o,z_ in ((-.9,9.25),(0,9.65),(.9,9.25),(0,8.0),(.1,7.6))]; cap(B,'rangkab',tuple(p+n*-1+np.array([0,0,9.05])),tuple(p+n*1+np.array([0,0,9.05])),.05,.05,6)
     [B.cyl('gcokelat',q[0],q[1],.05,.05,q[2]-.2,q[2],8) for q in tp[:3]]
     if pr is not None: [kabel(a,c,.55+.1*i) for i,(a,c) in enumerate(zip(pr,tp))]
     pr=tp
