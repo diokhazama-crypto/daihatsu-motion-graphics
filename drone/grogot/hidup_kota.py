@@ -24,9 +24,9 @@ def lajur(x,p,g): u=min(1,max(0,(x+52)/8)); return p+(g-p)*u
 for k in range(20):
     ar=1 if k%2 else -1; x0=-175+k*13.5+_rw.uniform(-4,4) if ar>0 else 100-k*13.5+_rw.uniform(-4,4); p_,g_=((-2.75,-.9),(-3.35,.6),(-3.0,1.5))[k%3]; v=_rw.uniform(.95,1.25); X=[x0+ar*q for q in range(0,65,8)]; pejalan(ORG_[k%12],[q0(x,lajur(x,p_,g_)) for x in X],_zs,v,-3)
     if k%4==1: pejalan(('jual2','tamu2','jual1')[k//4%3],[q0(x-.25*ar,lajur(x,p_-.55,g_-.6)) for x in X],_zs,v,-3)      # berdua
-_ty=lambda x:float(np.interp(x,JL[0][0][:,0],JL[0][0][:,1]))+7.9
-for k,(n,x0,ar) in enumerate((('tamu3',-58,1),('jual2',-20,1),('ngopi1',34,-1),('jual1',5,-1))): pejalan(n,[(x0+ar*q,_ty(x0+ar*q)) for q in range(0,57,8)],.05,1.1,-2)
-for k,(n,P,t0) in enumerate((('tamu1',[(-25,-103),(-27,-97),(-41,-88),(-42,-62),(-30,-40),(-10,-19.8)],-9),('jual2',[(-25.8,-103),(-27.8,-97),(-41.9,-88),(-42.8,-62),(-30.8,-40),(-11,-19.8)],-9),('ngopi3',[(-24,-104),(-20,-95),(0,-84),(2,-55),(1,-19.8)],-20),('jual1',[(25,-92),(22,-60),(8,-34),(4,-19.8)],-6),('ngopi1',[(-50,-26),(-30,-27),(-14,-19.8)],2),('tamu3',[(14,-27),(14,-40),(-6,-60),(-22,-98)],0))): pejalan(n,P,.10,1.15,t0)
+_ty=lambda x:float(np.interp(x,JL[0][0][:,0],JL[0][0][:,1]))+8.9
+for k,(n,x0,ar) in enumerate((('tamu3',-58,1),('jual2',-20,1),('ngopi1',34,-1),('jual1',5,-1))): pejalan(n,[(x0+ar*q,_ty(x0+ar*q)) for q in range(0,57,8)],.19,1.1,-2)
+for k,(n,P,t0) in enumerate((('tamu1',[(-25,-103),(-27,-97),(-41,-88),(-42,-62),(-30,-40),(-10,-19.8)],-9),('jual2',[(-25.8,-103),(-27.8,-97),(-41.9,-88),(-42.8,-62),(-30.8,-40),(-11,-19.8)],-9),('ngopi3',[(-24,-104),(-20,-95),(0,-84),(2,-55),(1,-19.8)],-20),('jual1',[(25,-92),(22,-60),(8,-34),(4,-19.8)],-6),('ngopi1',[(-50,-26),(-30,-27),(-14,-19.8)],2),('tamu3',[(7,-27),(7,-40),(-4,-58),(-22,-98)],0))): pejalan(n,P,.10,1.15,t0)
 for n,a_ in (('ngopi3',-.5),('jual2',-.72),('tamu1',-2.3),('jual1',-2.5),('jual2',3.0)): orang(n,KX+17.2*math.cos(a_),KY+17.2*math.sin(a_),.10,a_-math.pi/2,'bicara' if a_<-2 else 'diam')
 # pedagang kaki lima: gerobak kayu beretalase kaca, terpal, bangku plastik, pembeli
 b=Batch()

@@ -56,7 +56,7 @@ def tinggi(W,H,BS,DT,BT):      # altokumulus & sirus tipis
         for i in range(W):
             ph=(.5-(i+.5)/W)*2*math.pi; x,y=ce*math.cos(ph)*r,ce*math.sin(ph)*r; a=amb(BS,x/52000.+.2,y/52000.,.7); m=min(1.,max(0.,(a-.46)/.26)); wx=amb(BS,x/16000.,y/16000.,.1)*900
             f=.55*amb(DT,(x+wx)/9500.,(y+wx)/7200.,.2)+.30*amb(DT,(x+wx)/3600.,(y-wx)/2900.,.6)+.15*amb(DT,x/1300.,y/1300.,.4); u=(x*.8+y*.6); v=(-x*.6+y*.8); s=.6*amb(BS,u/70000.+.1,(v+wx*.5)/12000.,.55)+.4*amb(BS,u/30000.,(v+wx*.6)/4200.,.25)
-            o[j,i]=max(m*min(1.,max(0.,(f-.40)/.30))*.62,min(1.,max(0.,(s-.52)/.40))*.20)*min(1.,el/.10)
+            o[j,i]=max(m*min(1.,max(0.,(f-.40)/.30))*.62,0.)*min(1.,el/.10)      # sirus memanjang dihapus (pengguna)
     return o
 H=W//4; C=awan(W,H,BT,DT,BS,SUN,float(os.environ.get('TUTUP','.31'))); S_=tinggi(W,H,BS,DT,BT)
 el=((1-(np.arange(H)+.5)/H)*math.pi/2)[:,None]; ph=((.5-(np.arange(W)+.5)/W)*2*math.pi)[None]; mu=np.cos(el)*np.cos(ph)*SUN[0]+np.cos(el)*np.sin(ph)*SUN[1]+np.sin(el)*SUN[2]

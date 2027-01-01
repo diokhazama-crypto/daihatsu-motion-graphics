@@ -44,7 +44,7 @@ if not os.path.exists(HG+'/tex/langit.hdr'): import subprocess; subprocess.run([
 _W=M.__new__(M); _W.t=t; _W.m=type('o',(),{'name':'langit'})(); t.nodes.clear(); s=_W; tc=s.n("ShaderNodeTexCoord"); mp=s.n("ShaderNodeMapping"); s.l(tc.outputs[0],mp.inputs[0]); mp.inputs[2].default_value=(0,0,math.radians(float(os.environ.get('PUTAR','0')))); en=s.n("ShaderNodeTexEnvironment"); en.image=bpy.data.images.load(HG+'/tex/langit.hdr'); s.l(mp.outputs[0],en.inputs[0]); mp.inputs[2].driver_add('default_value',2).driver.expression=f"{math.radians(float(os.environ.get('PUTAR','0')))}+(frame-1)/30*.0006"
 lp=s.n("ShaderNodeLightPath"); bg=s.n("ShaderNodeBackground"); s.l(en.outputs[0],bg.inputs[0]); s.l(s.math('ADD',float(os.environ.get('LK','.72')),s.math('MULTIPLY',lp.outputs['Is Camera Ray'],.10)),bg.inputs[1]); o=s.n("ShaderNodeOutputWorld"); s.l(bg.outputs[0],o.inputs[0])
 sl.energy=float(os.environ.get('SE','7.0')); sl.color=(1,.84,.64); sl.angle=.010; cd.clip_end=40000
-KAM=dict(taman=((12,-88,5),(33,-58,0),22), bola=((2,-50,5.5),(19,-38,0),24), cepat=((-52,-176,2.6),(-26,-160,.3),26), halaman=((-52,-97,15),(0,-38,1),20), depan=((6,-64,5),(0,10,22),20), sungai=((-62,-186,1.6),(-8,0,15),25), atas=((-120,-215,75),(0,5,8),22), kolam=((-34,-92,6),(-16,-60,3.5),18), gapura=((4,-62,3.2),(31,-24,9),19), kubah=((34,-20,34),(-4,30,22),20), gmap=((15.6,-123,2.4),(1.6,0,15),16), satelit=((0,-60,330),(0,-59.9,0),24), klotok=((-98,-176,3.4),(0,8,14),24), pintu=((1,-22,3.2),(0,5,9),19), siring=((-91,-119.2,2.7),(-50,-122.5,3.4),22), geladak=((26,-127.5,3.0),(-30,-119,4.5),22), perahu=((-26,-184,3.4),(-52,-120,8),24), tepi=((40,-150,7),(-10,-100,8),22), kota=((70,-60,26),(10,60,6),22), jalan=((-46,-121.5,6.5),(-4,-98,9),20))
+KAM=dict(trotoar=((-14,-108,3.2),(24,-103,0),22), jamaah=((-10,-33,2.6),(-7.5,-49,1),30), taman=((12,-88,5),(33,-58,0),22), bola=((2,-50,5.5),(19,-38,0),24), cepat=((-52,-176,2.6),(-26,-160,.3),26), halaman=((-52,-97,15),(0,-38,1),20), depan=((6,-64,5),(0,10,22),20), sungai=((-62,-186,1.6),(-8,0,15),25), atas=((-120,-215,75),(0,5,8),22), kolam=((-34,-92,6),(-16,-60,3.5),18), gapura=((4,-62,3.2),(31,-24,9),19), kubah=((34,-20,34),(-4,30,22),20), gmap=((15.6,-123,2.4),(1.6,0,15),16), satelit=((0,-60,330),(0,-59.9,0),24), klotok=((-98,-176,3.4),(0,8,14),24), pintu=((1,-22,3.2),(0,5,9),19), siring=((-91,-119.2,2.7),(-50,-122.5,3.4),22), geladak=((26,-127.5,3.0),(-30,-119,4.5),22), perahu=((-26,-184,3.4),(-52,-120,8),24), tepi=((40,-150,7),(-10,-100,8),22), kota=((70,-60,26),(10,60,6),22), jalan=((-46,-121.5,6.5),(-4,-98,9),20))
 for a in os.environ.get('KAMERA','').split(';'):
     if a: nm,v=a.split('='); v=[float(q) for q in v.split(',')]; KAM[nm]=(tuple(v[:3]),tuple(v[3:6]),v[6])
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; ar=sys.argv[1:]; pct=float(ar[3]) if len(ar)>3 else 50; spp=int(ar[4]) if len(ar)>4 else 16
@@ -64,4 +64,22 @@ def foto_(daftar):
         F_=1+t_*30; sc.frame_set(math.floor(F_),subframe=F_-math.floor(F_)); hidup(t_)
         if nm=='cepat': o_=min((q for q in PRH if q[3]>6),key=lambda q:math.hypot(q[0].location[0]+30,q[0].location[1]+160))[0]; g_=o_.rotation_euler[2]; q_=lambda x,y,z:(o_.location[0]+x*math.cos(g_)-y*math.sin(g_),o_.location[1]+x*math.sin(g_)+y*math.cos(g_),z); KAM[nm]=(q_(-15,-9,4.2),q_(6,5,1.5),24)      # mengejar speedboat dari buritan
         p,tg,lens=KAM[nm]; cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=lens; t0=time.time(); sc.render.filepath=f"{os.path.abspath(ar[1+1])}/{nm}.jpg"; bpy.ops.render.render(write_still=True); print('FRAME',nm,round(time.time()-t0,1),flush=True)
-foto_(ar[1])
+def atur(t_):      # adegan & kamera pada detik t_
+    sys.path.insert(0,HG); from jalur import kamera; F_=1+t_*30; sc.frame_set(math.floor(F_),subframe=F_-math.floor(F_)); hidup(t_); p,tg,lens=kamera(t_); cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=lens; return Vector(p)
+def cek():      # hitung jarak kamera ke benda terdekat sepanjang jalur
+    g_=np.random.default_rng(1).normal(size=(160,3)); g_/=np.linalg.norm(g_,axis=1)[:,None]; w_=w.cycles_visibility if 0 else None
+    for t_ in np.arange(0,45.01,float(os.environ.get('DT','.5'))):
+        p=atur(float(t_)); bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); B_=(99,'')
+        for v in g_:
+            h,lo,_,_,ob,_=sc.ray_cast(dg,p,Vector(v),distance=14.)
+            if h and (lo-p).length<B_[0]: B_=((lo-p).length,ob.name)
+        print('CEK %.1f %.2f %s'%(t_,*B_),flush=True)
+def video(out,fps,a,z,langkah=1):      # bingkai bernomor pada hitungan 60 fps, yang sudah ada dilewati
+    os.makedirs(out,exist_ok=True); sc.render.image_settings.quality=97
+    for k in range(a,z,langkah):
+        n=k*60//fps; f_=f'{out}/f{n:05d}.jpg'
+        if os.path.exists(f_): continue
+        t0=time.time(); atur(n/60.); t1=time.time(); sc.render.filepath=f'{out}/.tmp{n:05d}.jpg'; bpy.ops.render.render(write_still=True); os.replace(f'{out}/.tmp{n:05d}.jpg',f_); print('FRAME',n,round(t1-t0,1),round(time.time()-t1,1),flush=True)
+if ar[0]=='cek': cek()
+elif ar[0]=='video': video(os.path.abspath(ar[2]),*[int(q) for q in ar[1].split(',')])
+else: foto_(ar[1])

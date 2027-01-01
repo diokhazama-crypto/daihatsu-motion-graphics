@@ -54,7 +54,7 @@ b=Batch()
 def poligon(m,P,z0,z1,ms='putih'): b.add(m,[(x,y,z1) for x,y in P],[tuple(range(len(P)))],[[(x,y) for x,y in P]]); [b.quad(ms,(*p,z0),(*q,z0),(*q,z1),(*p,z1)) for p,q in zip(P,P[1:]+P[:1])]
 poligon('ubin',[(-62,-19),(25.5,-19),(25.5,-9.5),(36.5,-9.5),(38,-6),(52,45),(28,47),(28,62),(-31,62),(-34,16),(-41,-14),(-62,-14)],0,ZP,'putih')
 poligon('aspalh',[(-62,-100.5),(44,-100.5),(40,-40),(36,-19),(-62,-19)],0,.10,'trotoar'); poligon('aspalp',[(-62,-14),(-41,-14),(-34,16),(-31,66),(-62,66)],0,.10,'trotoar'); poligon('aspalp',[(28,47),(52,45),(60,66),(28,62)],0,.11,'trotoar')
-for k in range(34): x=-56+k*2.6; x<20 and b.quad('marka',(x,-25.2,.112),(x+.10,-25.2,.112),(x+.10,-20,.112),(x,-20,.112))
+for k in range(34): x=-56+k*2.6; x<20 and not -5.4<x<3.6 and b.quad('marka',(x,-25.2,.112),(x+.10,-25.2,.112),(x+.10,-20,.112),(x,-20,.112))
 for k in range(28): y=-10+k*2.6; [b.quad('marka',(x,y,.112),(x+5,y,.112),(x+5,y+.10,.112),(x,y+.10,.112)) for x in (-61,-41) if x<-50 or y>18]
 def pagar(P0,P1,motif=True):      # pagar depan: dinding limau bermotif lengkung kembar, tiang putih-hijau berpanel emas, teralis bintang
     L=math.dist(P0,P1); n=max(1,round(L/6.2)); a=math.atan2(P1[1]-P0[1],P1[0]-P0[0]); f=Muka(b,*P0,a); w=L/n
@@ -330,7 +330,7 @@ for q in QS:
     for d0,d1,p0,p1 in ((.0,.35,.62,.45),(.35,1.3,.45,0.)): b.add('buih2',[(*tk(q,d0)[0],AIR+.02),(*tk(q+STP,d0)[0],AIR+.02),(*tk(q+STP,d1)[0],AIR+.02),(*tk(q,d1)[0],AIR+.02)],[(0,1,2,3)],[[(p0,0),(p0,0),(p1,0),(p1,0)]])
 b.build('buih_tepi')
 # ---------- mobil Daihatsu: parkir & berjalan ----------
-for k,x in enumerate((-54,-46,-43.4,-30,-27.4,-19.6,-14.4,-11.8,-4.,-1.4,3.8,6.4)): put_car(x-.7,-22.6,math.pi/2*(1 if k%3 else -1),.11)
+for k,x in enumerate((-54,-46,-43.4,-30,-27.4,-19.6,-14.4,-11.8,6.4)): put_car(x-.7,-22.6,math.pi/2*(1 if k%3 else -1),.11)
 for y in (20,25,30.4,38,43,56): put_car(-58.3,y+1.2,0 if y%2 else math.pi,.11)
 JP=[]
 def jalur(k,s0,v,lat):
