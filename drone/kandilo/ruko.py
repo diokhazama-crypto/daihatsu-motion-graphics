@@ -76,3 +76,9 @@ PL=dict(A=(('p',13),('r2s',13),('k',16),('p',12),('r1',9)),B=(('r3',9),('r2',17)
 for P0,P1,D,p in tata.DERET: deret(P0,P1,D,PL[p])
 b.build('deret_bangunan',True,('galv','hitamk'))
 b=Batch(); [bendera(b,*c,5.5,RK.uniform(.2,.9)) for c,t in jejer([(-497,-48.2),(-438.5,-23.3)],9.)]; [bendera(b,*c,5.5,RK.uniform(.2,.9)) for c,t in jejer([(-380,-82),(-363.5,-148)],11.)]; b.build('bendera')
+# mobil & motor parkir di depan deretan toko
+for (P0,P1,D,p),n0 in zip(tata.DERET,(1,0,2,1,0,1,2,0,1,1)):
+    t=np.array(P1,float)-P0; L=np.linalg.norm(t); t/=L; n=np.array((t[1],-t[0])); a=math.atan2(t[1],t[0])
+    for k,q in enumerate(np.arange(5+n0*2,L-4,7.5)):
+        if p in 'ABC' and (k+n0)%3!=2: put_car(*(np.array(P0)+t*q+n*4.6),a,.05)
+        elif p in 'ABCDG': [motor(JM[(k*3+e+n0)%7][0],*(np.array(P0)+t*(q+e*.95)+n*1.9),.075,a+math.pi/2+RK.uniform(-.15,.15),JM[(k*3+e+n0)%7][1]) for e in range(3)]
