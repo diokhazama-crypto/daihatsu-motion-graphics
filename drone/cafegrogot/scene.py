@@ -70,7 +70,7 @@ def kisi(b,x0,x1,y,z0,z1,vx,hz,m='hitam',t=.03,d=.05):      # rangka kaca
 def lipat(b,x0,x1,y,z0,z1,m='hitam',n=8):      # pintu lipat besi yang terbuka
     for k in range(n): a,c=x0+(x1-x0)*k/n,x0+(x1-x0)*(k+1)/n; ya,yc=(y,y-.13) if k%2 else (y-.13,y); b.quad(m,(a,ya,z0),(c,yc,z0),(c,yc,z1),(a,ya,z1)); cap(b,m,(c,yc,z0),(c,yc,z1),.012,.012,6)
 def gantung(b,x,y,z,zt): cap(b,'hitam',(x,y,z+.13),(x,y,zt),.005,.005,5); b.cyl('hitam',x,y,.05,.022,z+.06,z+.13,14); [b.cyl('nyalah',x,y,.045*math.sin(pi*k/6),.045*math.sin(pi*(k+1)/6),z+.06-.045*(1-math.cos(pi*(6-k)/6)),z+.06-.045*(1-math.cos(pi*(5-k)/6)),14,cap=False) for k in range(6)]
-KAM={}; kafe=ar[0]; exec(compile(open(f'{HC}/{kafe}.py').read(),kafe,'exec'))
+KAM={}; kafe=ar[0]; exec(compile(open(HC+'/perabot.py').read(),'perabot','exec')); exec(compile(open(f'{HC}/{kafe}.py').read(),kafe,'exec'))
 # ---- langit malam biru tua + cahaya bulan tipis ----
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; t=w.node_tree; t.nodes.clear(); tc=t.nodes.new('ShaderNodeTexCoord'); sx=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(tc.outputs[0],sx.inputs[0]); cr=t.nodes.new('ShaderNodeValToRGB'); t.links.new(sx.outputs[2],cr.inputs[0])
 cr.color_ramp.elements[0].color=(.050,.060,.105,1); cr.color_ramp.elements[1].color=(.006,.011,.034,1); cr.color_ramp.elements[1].position=.55; bg=t.nodes.new('ShaderNodeBackground'); t.links.new(cr.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=float(os.environ.get('LANGIT','1.0')); t.links.new(bg.outputs[0],t.nodes.new('ShaderNodeOutputWorld').inputs[0])
@@ -80,7 +80,7 @@ pct=float(ar[3]) if len(ar)>3 else 40; spp=int(ar[4]) if len(ar)>4 else 32
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; sc.render.resolution_x,sc.render.resolution_y=round(1080*pct/100),round(1920*pct/100); cy.samples=spp; cy.use_adaptive_sampling=False; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter=os.environ.get('PF','ACCURATE'); cy.denoising_quality=os.environ.get('DQ','HIGH')
 cy.max_bounces=5; cy.diffuse_bounces=3; cy.glossy_bounces=3; cy.transmission_bounces=4; cy.transparent_max_bounces=12; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=4; cy.use_light_tree=True
 for m in bpy.data.materials: m.cycles.emission_sampling='NONE'
-sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('THR','4')); sc.render.use_persistent_data=True; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=float(os.environ.get('EX','1.15')); sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=96
+sc.render.threads_mode='FIXED'; sc.render.threads=int(os.environ.get('THR','4')); sc.render.use_persistent_data=True; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Punchy'; sc.view_settings.exposure=float(os.environ.get('EX','1.45')); sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=96
 orang_bergerak(3.); os.makedirs(ar[2],exist_ok=True); print('MUAT',round(time.time()-T0,1),len(bpy.data.objects),flush=True)
 def foto(daftar):
     for nm in daftar.split(','):
