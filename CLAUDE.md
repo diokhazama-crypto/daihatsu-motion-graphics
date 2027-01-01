@@ -28,3 +28,4 @@
 - Depan showroom Penajam: tanpa kabel & tiang listrik, tanpa tong sampah.
 - Sebelum render HD selalu buat video contoh kualitas rendah dulu (40%, 15 fps). Muat adegan sekali lewat mode `siaga` di `scene.py`.
 - Tiap proyek punya chat sendiri: semua laporan dan percakapan hanya di chat proyek itu. Jangan kirim pesan/laporan antar chat (hemat usage).
+- Hemat usage (permintaan pengguna, berlaku untuk SEMUA video dan chat baru): sebelum mulai baca `drone/PANDUAN-HEMAT.md` dan pakai alat di `drone/alat/`. Detail tetap tinggi; yang dihemat jumlah langkah, foto yang dilihat, dan keluaran panjang.
