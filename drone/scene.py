@@ -351,7 +351,10 @@ def palm(seed):
                 A,B_=P[i],P[i+1]; b.add('leaf',[A,B_,(B_[0]+sg*nx*w2,B_[1]+sg*ny*w2,B_[2]-w2*.55),(A[0]+sg*nx*w,A[1]+sg*ny*w,A[2]-w*.55)],[(0,1,2,3)],None,(.09+.05*g.random(),.23,.04))
     return b.build(f"palm{seed}", False)
 PALMS = [palm(i) for i in range(3)]
+RINCI=os.environ.get('RINCI','1')=='1'      # 1 = versi rinci (relief, bahan, orang & pohon realistis); 0 = versi lama
+def rinci(f): exec(compile(open(HERE+'/rinci/'+f).read(),f,'exec'),globals())
 
+if RINCI: rinci('bahan.py')
 # ================= medan (peta asli) =================
 CITY = json.load(open(HERE+"/city.json")); BL = CITY['b']; SH = np.array(CITY['shore'], float)
 def shore(x): return float(np.interp(x, SH[:,0], SH[:,1]))
@@ -437,7 +440,7 @@ FY=Y0-1.504                                                       # sambungan pa
 for i in range(1,12): x=X0-.5+i*(X1-X0+.9)/12; G.quad('garis',(x-.018,FY,14.42),(x+.018,FY,14.42),(x+.018,FY,19.24),(x-.018,FY,19.24))
 for z_ in (16.0,17.62): G.quad('garis',(X0-.5,FY,z_-.016),(X1+.4,FY,z_-.016),(X1+.4,FY,z_+.016),(X0-.5,FY,z_+.016))
 # papan nama
-G.quad('logo',(-19.2,Y0-.78,6.32),(-9.6,Y0-.78,6.32),(-9.6,Y0-.78,8.24),(-19.2,Y0-.78,8.24),[(.012,.0),(1,.0),(1,1),(.012,1)])
+RINCI or G.quad('logo',(-19.2,Y0-.78,6.32),(-9.6,Y0-.78,6.32),(-9.6,Y0-.78,8.24),(-19.2,Y0-.78,8.24),[(.012,.0),(1,.0),(1,1),(.012,1)])
 G.quad('logo',(-6.2,Y0-1.53,15.1),(6.2,Y0-1.53,15.1),(6.2,Y0-1.53,17.55),(-6.2,Y0-1.53,17.55),[(.012,.0),(1,.0),(1,1),(.012,1)]) if False else None
 # kanopi
 G.box('white',1.5,14.6,11.5,Y0,6.1,7.35); G.box('white',12.3,13.7,12.2,13.6,.2,6.1); G.quad('mesh',(1.8,11.8,6.09),(1.8,Y0,6.09),(14.3,Y0,6.09),(14.3,11.8,6.09))
@@ -469,11 +472,12 @@ for z in (7.9,12.3): G.box('white',DX0+.4,DX1-.4,DY0+.4,DY1+38,z,z+.25)
 for x,y in ((DX0,DY0),(DX1-.6,DY0),(DX1-.6,DY1-1.4),(DX0,DY1+37),(DX0,DY1)): G.box('white',x-.04,x+.64,y-.04,y+.64,.2,17.45)
 for i in range(5):    # garis rangka hitam
     y=DY0+.6+i*2.6; G.box('black',DX1-.32,DX1-.24,y,y+.08,3.7,16.6); x=DX0+.6+i*2.75; G.box('black',x,x+.08,DY0+.24,DY0+.32,3.7,16.6)
-def dy(p0,p1,z0=3.9,z1=16.4): G.quad('dayak',(*p0,z0),(*p1,z0),(*p1,z1),(*p0,z1),[(0,0),(1,0),(1,1),(0,1)])
+DYP=[]
+def dy(p0,p1,z0=3.9,z1=16.4): DYP.append((p0,p1,z0,z1)); RINCI or G.quad('dayak',(*p0,z0),(*p1,z0),(*p1,z1),(*p0,z1),[(0,0),(1,0),(1,1),(0,1)])
 for y in (12.6,16.4,20.2): dy((DX1+.06,y),(DX1+.06,y+2.7)) if y<20 else dy((DX1+.06,19.6),(DX1+.06,22.3)) 
 for x in (-32.0,-28.1,-24.2): dy((x,DY0-.08),(x+2.8,DY0-.08))
 G.box('white',-33,-7.5,10.3,10.55,.19,.8); G.box('white',12.6,33,10.3,10.55,.19,.8)
-for x in (-31,-27,-23,-19,-15,-11,15,19,23,27,31):
+for x in () if RINCI else (-31,-27,-23,-19,-15,-11,15,19,23,27,31):
     for k in range(5): a=k*1.3; G.add('leaf',[(x+.9*math.cos(a)-.3,11+.35*math.sin(a),.2),(x+.9*math.cos(a)+.3,11+.35*math.sin(a),.2),(x+1.1*math.cos(a),11+.5*math.sin(a),1.0)],[(0,1,2)],None,(.08,.22,.04))
 # garis LED & lampu sorot fasad
 G.box('led',X0-.5,X1+.4,Y0-1.53,Y0-1.47,14.40,14.47); G.box('led',1.5,14.6,11.46,11.5,6.12,6.18); G.box('led',1.46,1.5,11.5,Y0,6.12,6.18)
@@ -497,7 +501,7 @@ for y in (28,36,44,52):    # stok unit di roof top
 # Letak & ukuran tapak: peta. Gedung Klandasan, ruko balkon biru + gedung abu-abu, Holland Bakery, De Cafe: meniru foto.
 SG = {n:i for i,n in enumerate(json.load(open(TEX+"signs.json")))}; NSG=len(SG)
 R_ = Batch(); PAL=[(.86,.82,.72),(.88,.87,.83),(.76,.80,.78),(.84,.72,.60),(.78,.80,.84),(.86,.80,.62),(.70,.70,.68),(.80,.66,.58)]
-ORG,CRM=(.86,.40,.035),(.90,.80,.58)
+ORGC,CRM=(.86,.40,.035),(.90,.80,.58)
 def sign(x0,x1,y,z0,z1,name,sg=1,b=R_):
     i=SG[name]; v1=1-i/NSG; v0=v1-1/NSG; a,c=(x0,x1) if sg>0 else (x1,x0); e=-.06*sg
     b.box('dark',x0-.06,x1+.06,*sorted((y,y+.25*sg)),z0-.06,z1+.06); b.quad('signs',(a,y+e,z0),(c,y+e,z0),(c,y+e,z1),(a,y+e,z1),[(0,v0),(1,v0),(1,v1),(0,v1)])
@@ -586,27 +590,27 @@ for l in range(1,8):
     z=Z(l); P_.box('concrete',gx0+.3,gx1-.3,gy0+.3,gy1-.3,z-.3,z)
     if l<7:
         for a in ((gx0+9,gx1-15,gy0,gy0+.25),(gx0,gx1,gy1-.25,gy1),(gx0,gx0+.25,gy0+6,gy1),(gx1-.25,gx1,gy0+12,gy1)): P_.box('wall',*a,z-.5,z+1.0,CRM)
-        P_.box('wall',gx0+9,gx1-15,gy0-.35,gy0,z-.62,z-.25,ORG); P_.box('redm',gx0+9,gx1-15,gy0-.08,gy0-.02,z+1.35,z+1.42)
+        P_.box('wall',gx0+9,gx1-15,gy0-.35,gy0,z-.62,z-.25,ORGC); P_.box('redm',gx0+9,gx1-15,gy0-.08,gy0-.02,z+1.35,z+1.42)
 for x in np.arange(gx0+9,gx1-14,6.6):
-    P_.box('wall',x,x+.7,gy0-.1,gy0+.6,.2,Z(7),CRM); P_.box('wall',x-.1,x+.8,gy0-.25,gy0+.5,.2,5,ORG)
+    P_.box('wall',x,x+.7,gy0-.1,gy0+.6,.2,Z(7),CRM); P_.box('wall',x-.1,x+.8,gy0-.25,gy0+.5,.2,5,ORGC)
     for y in np.arange(gy0+8,gy1,8): P_.box('concrete',x,x+.6,y,y+.6,.2,Z(7))
 for x in np.arange(gx0+1,gx1,6.6): P_.box('wall',x,x+.7,gy1-.6,gy1+.1,.2,Z(7),CRM)
 for x in (gx0,gx1-.7):
     for y in np.arange(gy0+6,gy1,6.5): P_.box('wall',x,x+.7,y,y+.7,.2,Z(7),CRM)
-P_.box('wall',gx0,gx0+9,gy0-.6,gy0+6,.2,Z(7)+1.4,ORG,top='concrete')      # sayap panel kuning kiri
+P_.box('wall',gx0,gx0+9,gy0-.6,gy0+6,.2,Z(7)+1.4,ORGC,top='concrete')      # sayap panel kuning kiri
 for k in range(1,10): P_.box('dark',gx0-.02,gx0+9.02,gy0-.63,gy0-.6,.2+k*2.8,.25+k*2.8)
 for k in range(1,5): P_.box('dark',gx0+k*1.8,gx0+k*1.8+.05,gy0-.63,gy0-.6,.2,Z(7)+1.4)
-P_.box('wall',gx0+9,gx1-13,gy0+3,gy1-1,Z(7),Z(7)+4.6,(.92,.88,.80),top='concrete'); P_.box('winglass',gx0+10,gx1-14,gy0+2.94,gy0+3,Z(7)+1,Z(7)+3.6); P_.box('wall',gx0+8,gx1-12,gy0+1.6,gy1-.6,Z(7)+4.6,Z(7)+5.5,ORG,top='concrete')
-P_.box('wall',gx0+8.6,gx1-15,gy0-.3,gy0+.1,Z(7)-.5,Z(7)+1.1,ORG)
+P_.box('wall',gx0+9,gx1-13,gy0+3,gy1-1,Z(7),Z(7)+4.6,(.92,.88,.80),top='concrete'); P_.box('winglass',gx0+10,gx1-14,gy0+2.94,gy0+3,Z(7)+1,Z(7)+3.6); P_.box('wall',gx0+8,gx1-12,gy0+1.6,gy1-.6,Z(7)+4.6,Z(7)+5.5,ORGC,top='concrete')
+P_.box('wall',gx0+8.6,gx1-15,gy0-.3,gy0+.1,Z(7)-.5,Z(7)+1.1,ORGC)
 # panel putih berukir + pojok oranye + menara silinder kaca
-P_.box('wall',gx1-15,gx1,gy0+.2,gy0+14,.2,Z(7)+3.6,ORG,top='concrete'); P_.box('lace0',gx1-14.8,gx1-8.6,gy0-.15,gy0+.2,6,Z(7)+3.2); P_.quad('dayak',(gx1-14.6,gy0-.2,6.2),(gx1-8.8,gy0-.2,6.2),(gx1-8.8,gy0-.2,Z(7)+3),(gx1-14.6,gy0-.2,Z(7)+3),[(0,0),(1.4,0),(1.4,1.6),(0,1.6)])
+P_.box('wall',gx1-15,gx1,gy0+.2,gy0+14,.2,Z(7)+3.6,ORGC,top='concrete'); P_.box('lace0',gx1-14.8,gx1-8.6,gy0-.15,gy0+.2,6,Z(7)+3.2); P_.quad('dayak',(gx1-14.6,gy0-.2,6.2),(gx1-8.8,gy0-.2,6.2),(gx1-8.8,gy0-.2,Z(7)+3),(gx1-14.6,gy0-.2,Z(7)+3),[(0,0),(1.4,0),(1.4,1.6),(0,1.6)])
 tcx,tcy=gx1-4.6,gy0+2.2; P_.cyl('wallo',tcx,tcy,5,5,.2,Z(7)+6.6,40)
 for l in range(0,8): z=1.0 if l==0 else Z(l)+.95; P_.cyl('winglass',tcx,tcy,5.06,5.06,z,z+(3.0 if l==0 else 1.75),40,cap=False)
 for l in range(6): z=Z(l+1)+.8; P_.box('winglass',gx1-.05,gx1+.06,gy0+7.5,gy0+13,z,z+1.7)
-P_.box('wall',gx0+13,gx1-16,gy0-5,gy0,4.6,5.2,ORG,top='concrete')
-for x in np.arange(gx0+13.4,gx1-16,6.6): P_.box('wall',x,x+.8,gy0-4.8,gy0-4,.2,4.6,ORG)
-sx=gx0+11.5; P_.box('wall',sx-.7,sx+13.7,gy0-5.6,gy0-.4,4.3,10.6,ORG,top='concrete'); P_.quad('gpark',(sx,gy0-5.66,4.9),(sx+13,gy0-5.66,4.9),(sx+13,gy0-5.66,10.1),(sx,gy0-5.66,10.1),[(0,0),(1,0),(1,1),(0,1)])
-for x in (sx-.5,sx+12.6): P_.box('wall',x,x+1,gy0-5.4,gy0-4.4,.2,4.4,ORG)
+P_.box('wall',gx0+13,gx1-16,gy0-5,gy0,4.6,5.2,ORGC,top='concrete')
+for x in np.arange(gx0+13.4,gx1-16,6.6): P_.box('wall',x,x+.8,gy0-4.8,gy0-4,.2,4.6,ORGC)
+sx=gx0+11.5; P_.box('wall',sx-.7,sx+13.7,gy0-5.6,gy0-.4,4.3,10.6,ORGC,top='concrete'); P_.quad('gpark',(sx,gy0-5.66,4.9),(sx+13,gy0-5.66,4.9),(sx+13,gy0-5.66,10.1),(sx,gy0-5.66,10.1),[(0,0),(1,0),(1,1),(0,1)])
+for x in (sx-.5,sx+12.6): P_.box('wall',x,x+1,gy0-5.4,gy0-4.4,.2,4.4,ORGC)
 P_.quad('yard',(gx0,10.4,.2),(gx1+8,10.4,.2),(gx1+8,gy0+3,.2),(gx0,gy0+3,.2)); P_.box('pool',gx0+3,gx1-4,12.2,12.6,.2,.95)
 for x in np.arange(gx0+5,gx1-6,5.2): P_.box('plinth',x,x+2.6,13.2,15,.2,.8)
 for x in np.arange(gx0+8,gx1-6,10.4): P_.cyl('white',x,11.6,.62,.62,.2,1.2,14)
@@ -731,6 +735,7 @@ def lane(y, dirn, v, gap, motor=False):
         MOV.append(o); x+=gap*rnd.uniform(.6,1.5)
 lane(5.3,1,8,24); lane(2.0,1,10.5,30); lane(-6.8,-1,7.5,26); lane(-3.5,-1,10,28); lane(3.65,1,11,17,True); lane(-5.15,-1,11.5,19,True); lane(6.3,1,9,30,True)
 
+if RINCI: rinci('muka.py')
 # ================= cahaya & langit =================
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear()
 tc=t.nodes.new("ShaderNodeTexCoord"); mp=t.nodes.new("ShaderNodeMapping"); mp.inputs[2].default_value=(0,0,0); t.links.new(tc.outputs[0],mp.inputs[0])
@@ -756,11 +761,12 @@ for f in range(1,NF+1):
         for d,pw in NL: d.energy=pw*1.7*(.55+.45*k**1.5)*level('fasad',(f-1)/FPS); d.keyframe_insert('energy',frame=f)
         sl.energy=float(os.environ.get('SE','12.3'))*(1-k)**1.15+.02; sl.color=(1,.75-.32*k,.50-.33*k); sl.keyframe_insert('energy',frame=f); sl.keyframe_insert('color',frame=f)
 
+if RINCI: rinci('cahaya.py'); rinci('poles.py')
 # ================= render =================
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'
 argv=sys.argv[1:]; mode=argv[0]
-pct=float(argv[3 if mode=='still' else 4]) if mode!='anim60' and len(argv)>(3 if mode=='still' else 4) else 50
-spp=int(argv[4 if mode=='still' else 5]) if mode!='anim60' and len(argv)>(4 if mode=='still' else 5) else 16
+pct=float(argv[3 if mode=='still' else 4]) if mode not in('anim60','siaga') and len(argv)>(3 if mode=='still' else 4) else 50
+spp=int(argv[4 if mode=='still' else 5]) if mode not in('anim60','siaga') and len(argv)>(4 if mode=='still' else 5) else 16
 sc.render.resolution_x,sc.render.resolution_y,sc.render.resolution_percentage=round(1080*pct/100),round(1920*pct/100),100
 cy.samples=spp; cy.use_adaptive_sampling=False; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_prefilter=os.environ.get('PF','ACCURATE'); cy.denoising_quality=os.environ.get('DQ','HIGH')
 cy.max_bounces=3; cy.diffuse_bounces=1; cy.glossy_bounces=2; cy.transmission_bounces=2; cy.transparent_max_bounces=6; cy.caustics_reflective=False; cy.caustics_refractive=False
@@ -775,13 +781,14 @@ for n_ in open(HERE+'/sembunyi.txt').read().split():
     if not o: continue
     while o.parent: o=o.parent
     for q in (o,*o.children_recursive): q.hide_render=True
+if RINCI: rinci('setelan.py')
 import time
 if mode=='still': frames=[round(float(x)*FPS)+1 for x in argv[1].split(',')]; out=argv[2]
 elif mode=='anim60':   # anim60 <dir> <pct> <spp> <total proses> <proses ke-> : 60 fps, bagian 15-23 dtk paling akhir
     out=argv[1]; pct=float(argv[2]); cy.samples=int(argv[3]); sc.render.resolution_x,sc.render.resolution_y=round(1080*pct/100),round(1920*pct/100)
     akhir=lambda n: 15<=(n-1)/60<23
     frames=sorted(range(1,2*NF+1),key=lambda n:(akhir(n),n%2==0,n))[int(argv[5])::int(argv[4])]
-elif mode=='anchors': frames=[]
+elif mode in('anchors','siaga'): frames=[]
 else: st=int(argv[6]) if len(argv)>6 else 1; of=int(argv[7]) if len(argv)>7 else 0; frames=range(int(argv[1])+of,int(argv[2])+1,st); out=argv[3]
 if mode=='blend': bpy.ops.wm.save_as_mainfile(filepath=argv[1])
 if os.environ.get('DAFTAR'): frames=[int(x) for x in open(os.environ['DAFTAR']).read().split()]   # hanya frame tertentu
@@ -790,4 +797,18 @@ if os.environ.get('KOTAK'):   # x0,x1,y0,y1 (0-1, y dari bawah): render potongan
 for f in frames:
     fn=f"{out}/{f:05d}.jpg"
     if mode in('anim','anim60') and os.path.exists(fn) and os.path.getsize(fn)>1000: continue
-    t0=time.time(); sc.frame_set((f+1)//2 if mode=='anim60' else f,subframe=.5 if mode=='anim60' and f%2==0 else 0.); sc.render.filepath=fn+".tmp.jpg"; bpy.ops.render.render(write_still=True); os.replace(fn+".tmp.jpg",fn); print("FRAME",f,round(time.time()-t0,1),flush=True)
+    t0=time.time(); sc.frame_set((f+1)//2 if mode=='anim60' else f,subframe=.5 if mode=='anim60' and f%2==0 else 0.); RINCI and gerak_orang((sc.frame_current_final-1)/FPS); sc.render.filepath=fn+".tmp.jpg"; bpy.ops.render.render(write_still=True); os.replace(fn+".tmp.jpg",fn); print("FRAME",f,round(time.time()-t0,1),flush=True)
+def foto_(daftar,out,pct=60,spp=8,kotak=None):      # dipakai mode siaga: foto di detik-detik tertentu
+    sc.render.resolution_x,sc.render.resolution_y=round(1080*pct/100),round(1920*pct/100); cy.samples=spp; sc.render.use_border=sc.render.use_crop_to_border=bool(kotak)
+    if kotak: sc.render.border_min_x,sc.render.border_max_x,sc.render.border_min_y,sc.render.border_max_y=kotak
+    for t_ in daftar: t0=time.time(); sc.frame_set(round(t_*FPS)+1); RINCI and gerak_orang(t_); sc.render.filepath=f"{out}/{t_:05.2f}.jpg"; bpy.ops.render.render(write_still=True); print("FOTO",t_,round(time.time()-t0,1),flush=True)
+if mode=='siaga':      # siaga <folder>: adegan dimuat sekali, lalu menjalankan <folder>/perintah.py tiap kali muncul
+    import traceback; print('SIAP',flush=True)
+    while True:
+        p_=argv[1]+'/perintah.py'
+        if os.path.exists(p_):
+            x_=open(p_).read(); os.remove(p_)
+            try: exec(compile(x_,'perintah','exec'),globals())
+            except Exception: traceback.print_exc()
+            print('SELESAI',flush=True)
+        time.sleep(.3)

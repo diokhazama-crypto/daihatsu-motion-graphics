@@ -28,3 +28,4 @@
 - Depan showroom Penajam: tanpa kabel & tiang listrik, tanpa tong sampah.
 - Sebelum render HD selalu buat video contoh kualitas rendah dulu (40%, 15 fps). Muat adegan sekali lewat mode `siaga` di `scene.py`.
 - Tiap proyek punya chat sendiri: semua laporan dan percakapan hanya di chat proyek itu. Jangan kirim pesan/laporan antar chat (hemat usage).
+- Video drone Klandasan versi realistis (`drone/rinci/`, aktif bawaan; `RINCI=0` = versi lama): pengguna suka bentuk & rute lama tapi "terlalu mirip animasi". Contoh detail, cahaya, suasana hidup & gerakan: video "3D Rome". TAPI cat TIDAK boleh meniru video itu (kusam/tua/bernoda): warna & tekstur dinding ikuti foto asli gedung, bersih. Tekstur foto & langit (Poly Haven) diunduh dulu dengan `drone/rinci/ambil.py`. Mode `python scene.py siaga <folder>` memuat adegan sekali lalu menjalankan `<folder>/perintah.py` berulang, misalnya `foto_([5.6,27],'keluar')`.
