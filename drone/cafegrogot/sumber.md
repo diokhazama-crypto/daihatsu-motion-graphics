@@ -9,4 +9,5 @@ Foto dan peta orang lain hanya dilihat sebagai acuan; tidak disimpan di repo. Ti
 
 Nama usaha memakai huruf biasa, bukan logo asli, sampai pemilik memberi izin.
 Street View: tidak ada gambar di titik Knuffa, Peer, Gato, dan Lurus.in.
-Titik belum ketemu: Lokae. Belum sempat dicari: Singkad Coffee, Rigari Coffee Truck.
+Titik belum ketemu: Lokae.
+Ejaan dari pengguna, menunggu kepastian: "Sentum Coffee" (di Maps yang mirip: Senyum Kopi) dan "Pupung Kopitiam" (di Maps: PungPung Tiam, Jl. Cokroaminoto).
