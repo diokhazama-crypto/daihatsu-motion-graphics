@@ -3,7 +3,7 @@
 import glob as _gl
 for f_ in _gl.glob(D0+'/tex/smr_*.png'): n_=os.path.basename(f_)[:-4]; MT[n_]=mat(n_,(1,1,1),.42,tex=n_,etex=n_,ealways=.08,coat=.25)
 for k_ in range(1,6): MT[f'smk_{k_}']=mat(f'smk_{k_}',(1,1,1),.6,tex=f'smk_{k_}',etex=f'smk_{k_}',ealways=.10)
-ISI=dict(acil=5,delux=1,central=5,active=5,motor=4,kenda=4,ban=4,ssfashion=2,faza=2,queen=2,stationery=1,bakso=5,padang=5,kopi=5,vins=3,juara=1,apang=5,bri=3,buah=1,astramotor=5)
+ISI=dict(acil=5,delux=1,central=5,active=5,motor=4,kenda=4,ban=4,ssfashion=2,faza=2,queen=2,stationery=1,bakso=5,padang=5,kopi=5,vins=3,juara=1,apang=5,bri=3,buah=1,astramotor=5,java=7,imfi=6,serba=4)
 def rol(n,c): MT[n]=mat(n,c,.42,metal=.1)
 for n_,c_ in (('rkuning',(.86,.58,.05)),('rmarun',(.30,.045,.05)),('rhijau',(.16,.55,.07)),('rhijaut',(.03,.23,.12)),('rputih',(.72,.72,.68)),('rbiru',(.03,.17,.52)),('rcokelat',(.27,.11,.06)),('rmerah',(.50,.05,.035)),('tirai',(.62,.40,.20)),('toska',(.10,.52,.50))): rol(n_,c_)
 MT.update(gbiru=genteng_mat('gbiru',(.05,.20,.44),(.13,.36,.66),True), gcok=genteng_mat('gcok',(.17,.085,.06),(.33,.17,.12),True), gmer=genteng_mat('gmer',(.36,.055,.04),(.62,.13,.10),True), ghij=genteng_mat('ghij',(.07,.27,.20),(.14,.42,.32),True), tenda=halus_mat('tenda',(.84,.84,.83),(.80,.80,.79),.5,.7))
@@ -40,25 +40,38 @@ def taruh(xc,sisi,b,yy=0):
     for m,(V,Fc,U,C) in b.d.items():
         d=W2.d.setdefault(m,([],[],[],[])); o=len(d[0]); d[0].extend((xc+x,yy+y,z) if sisi>0 else (xc-x,-yy-y,z) for x,y,z in V); d[1].extend([o+q for q in f] for f in Fc); d[2].extend(U); d[3].extend(C)
 def blok(xc,sisi,fn,*a,yy=0,**k): b=Batch(); fn(b,*a,**k); taruh(xc,sisi,b,yy)
+BUKA=lambda j: j not in('k','j','p','.')
 def isi_pintu(b,a,c,y,z,h,j,isi=1):      # satu lajur muka toko
     if j=='k':      # kaca etalase
         b.box('kusen',a,c,y-.05,y,z,h); n=max(2,round((c-a)/1.1)); w=(c-a-.1)/n; [b.box('kacat',a+.08+k*w,a+k*w+w-.02,y-.075,y-.05,z+.10,h-.55) for k in range(n)]; b.box('kacat',a+.08,c-.08,y-.075,y-.05,h-.45,h-.08); b.quad(f'smk_{isi}',(a+.15,y-.082,z+.2),(c-.15,y-.082,z+.2),(c-.15,y-.082,z+1.9),(a+.15,y-.082,z+1.9),[(.1,0),(.1+(c-a)/5,0),(.1+(c-a)/5,.8),(.1,.8)]); [b.box('kusen',a+.06+k*w,a+.11+k*w,y-.10,y-.05,z,h-.5) for k in range(n+1)]; b.box('kusen',a,c,y-.10,y-.05,z+.95,z+1.0)
     elif j=='o':      # toko terbuka: rak dinding, etalase kaca, lantai
         u=rq.random()*.4; b.quad(f'smk_{isi}',(a-.1,y+2.15,z),(c+.1,y+2.15,z),(c+.1,y+2.15,h+.1),(a-.1,y+2.15,h+.1),[(u,0),(u+(c-a)/6,0),(u+(c-a)/6,1),(u,1)]); b.box('lampus',(a+c)/2-.5,(a+c)/2+.5,y+1.0,y+1.08,h-.06,h-.02); b.box('kayus',a+.1,a+.75,y+.3,y+1.9,z,z+.9) if isi!=3 else b.box('kusen',a+.1,a+.6,y+.3,y+1.9,z,z+.95); m_=rq.choice(('kayus','birus','merahs','abu','hijaut')); xa,xc_=a+(.9 if isi==1 else .2),c-1.1; b.box(m_,xa,xc_,y-.55,y-.05,z,z+.32); b.quad(f'smk_{isi}',(xa,y-.552,z+.36),(xc_,y-.552,z+.36),(xc_,y-.552,z+.94),(xa,y-.552,z+.94),[(u,.42),(u+.3,.42),(u+.3,.80),(u,.80)]); b.box('ruangp',xa,xc_,y-.54,y-.05,z+.32,z+.96); b.box('kusen',xa-.04,xc_+.04,y-.60,y-.02,z+.96,z+1.0); [b.box('kusen',q-.015,q+.015,y-.56,y-.55,z+.32,z+.96) for q in np.linspace(xa,xc_,4)]; dagangan(b,isi,a,c,y,z)
     elif j=='j': jdl(b,a+.35,c-.35,y,z+.9,h-.5,-1,'kusen',max(2,int((c-a)/1.1)))
-    elif j=='p': b.box('kayus',(a+c)/2-.48,(a+c)/2+.48,y-.06,y,z,z+2.15); b.box('kusen',(a+c)/2-.56,(a+c)/2+.56,y-.04,y,z,z+2.23)
+    elif j=='p': b.box('kusen',(a+c)/2-.56,(a+c)/2+.56,y-.04,y,z,z+2.23); b.box('krems',(a+c)/2-.48,(a+c)/2+.48,y-.05,y-.04,z,z+2.15); b.box('ruang',(a+c)/2-.48,(a+c)/2+.48,y-.055,y-.05,z,z+.5); b.box('kayus',(a+c)/2+.10,(a+c)/2+.34,y-.06,y-.05,z+.5,z+1.3); b.obox('kayus',(a+c)/2-.56,y-.46,.05,.92,z,z+2.15,-.25)
     elif j=='.': pass
-    else:      # pintu lipat / gulung beralur
-        b.box(j,a+.06,c-.06,y-.05,y,z,h-.25); [b.box('krangkas' if k%4==0 else j,x-.012,x+.012,y-.075,y-.05,z,h-.25) for k,x in enumerate(np.arange(a+.2,c-.1,.17))]; b.box('kusen',a,c,y-.09,y,h-.25,h-.16)
+    else:      # pintu lipat sudah dibuka: daunnya terlipat di kiri-kanan, toko di dalamnya jalan
+        L_=min(.34,(c-a)*.12)
+        for s_,q in ((1,a),(-1,c)):
+            for k in range(5): x0,x1=q+s_*L_*k/5,q+s_*L_*(k+1)/5; y0,y1=(y-.34,y-.02) if k%2 else (y-.02,y-.34); b.quad(j,*((x0,y0,z),(x1,y1,z),(x1,y1,h-.25),(x0,y0,h-.25))[::s_]); cap(b,'krangkas',(x0,y0,z),(x0,y0,h-.25),.014,.014,5)
+        b.box(j,a,c,y-.30,y+.04,h-.27,h); b.box('kusen',a,c,y-.32,y-.30,h-.29,h-.25); a_,c_=a+L_+.05,c-L_-.05
+        if isi==6:      # kantor: meja layanan, kursi tamu, lemari arsip, tanaman
+            b.quad('ruangp',(a-.1,y+2.15,z),(c+.1,y+2.15,z),(c+.1,y+2.15,h+.1),(a-.1,y+2.15,h+.1)); b.box('lampus',(a+c)/2-.5,(a+c)/2+.5,y+1.0,y+1.08,h-.06,h-.02); b.box('birus',a_+.3,c_-.3,y+2.08,y+2.13,z+1.5,z+2.2); b.box('kayus',a_+.3,c_-.5,y+.75,y+1.25,z,z+.75); b.box('putihcat',a_+.25,c_-.45,y+.70,y+1.3,z+.75,z+.80); b.box('hitamk2',a_+.9,a_+1.35,y+1.0,y+1.04,z+.86,z+1.14); [kursip(b,x,y+.1,z,'birus',math.pi) for x in np.arange(a_+.6,c_-.5,.75)]; b.box('abu',c_-.45,c_-.02,y+1.5,y+2.0,z,z+1.3)
+        elif isi==7:      # gorden & karpet: gorden tergantung berlipit, gulungan karpet berdiri
+            b.quad('krems',(a-.1,y+2.15,z),(c+.1,y+2.15,z),(c+.1,y+2.15,h+.1),(a-.1,y+2.15,h+.1)); b.box('lampus',(a+c)/2-.5,(a+c)/2+.5,y+1.0,y+1.08,h-.06,h-.02); W=(c_-a_)/5
+            for k,m_ in enumerate(rq.sample(('marun','toska','kuning','abubiru','hijaut','krems','pinks'),5)):
+                for q in range(9): x=a_+k*W+.05+q*(W-.1)/9; b.quad(m_,(x,y+1.5+.05*(q%2),z+.25),(x+(W-.1)/9,y+1.5+.05*((q+1)%2),z+.25),(x+(W-.1)/9,y+1.5+.05*((q+1)%2),h-.2),(x,y+1.5+.05*(q%2),h-.2))
+            b.box('kusen',a_,c_,y+1.45,y+1.48,h-.2,h-.15)
+            for k in range(int((c_-a_)/.36)): x=a_+.2+k*.36; g=rq.uniform(1.3,1.9); m_=rq.choice(('marun','kayus','abu','hijaut','birus','krems')); b.cyl(m_,x,y-.28,.13,.13,z,z+g,14); b.cyl('putihcat',x,y-.28,.05,.05,z+g,z+g+.01,8)
+        else: isi_pintu(b,a_,c_,y,z,h,'o',isi)
 def toko(b,w,y,d,h,c,muka,atap=None,hr=1.9,teras=None,papan_=(),z=.15,lis=None,naik_=0.,pilar=None,teras_tiang='krangkas',seg='putihcat'):
     """w lebar, y muka, d dalam, h tinggi dinding, c warna; muka = daftar lajur; atap = (jenis, material); teras = (material, lebar)"""
     z0=z+naik_; X=w/2; b.box('ubinl',-X-.1,X+.1,y-(teras[1] if teras else 1.0),y+.1,-.1,z0)
     for k in range(int(naik_/.17)): b.box('beton2',-X-.1,X+.1,y-(teras[1] if teras else 1.0)-.32*(k+1),y-(teras[1] if teras else 1.0)-.32*k,-.1,z0-.17*(k+1))
     b.box('wall',-X,X,y+2.2,y+d,-.1,z0+h,c,top='beton'); b.box('wall',-X,X,y,y+2.2,z0+2.75,z0+h,c,top='beton'); b.box('ubinl',-X,X,y,y+2.2,-.1,z0); b.box('kusen',-X-.03,X+.03,y-.04,y+.02,z0+h-.14,z0+h) if lis is None else b.box(lis,-X-.06,X+.06,y-.10,y+.02,z0+h-.35,z0+h+.06)
     L=w/len(muka)
-    tk=[ISI[q[0]] for q in papan_ if q[0] in ISI] or [1]
+    tk=[ISI[q[0]] for q in papan_ if q[0] in ISI] or ([1,2,5,3,2] if len(muka)==5 else [1,3] if w>10 else [1])
     for k,j in enumerate(muka):
-        a_,c_=-X+k*L,-X+(k+1)*L; isi_pintu(b,a_+.14,c_-.14,y,z0,z0+2.75,j,tk[min(len(tk)-1,k*len(tk)//len(muka))]); j=='o' or b.box('wall',a_,c_,y,y+2.2,-.1,z0+2.75,c); j=='o' and [b.box('wall',q,q+.14,y,y+2.2,-.1,z0+2.75,c) for q in (a_,c_-.14)]
+        a_,c_=-X+k*L,-X+(k+1)*L; isi_pintu(b,a_+.14,c_-.14,y,z0,z0+2.75,j,tk[min(len(tk)-1,k*len(tk)//len(muka))]); BUKA(j) or b.box('wall',a_,c_,y,y+2.2,-.1,z0+2.75,c); BUKA(j) and [b.box('wall',q,q+.14,y,y+2.2,-.1,z0+2.75,c) for q in (a_,c_-.14)]
     if pilar: [b.box(pilar,x-.15,x+.15,y-.14,y+.05,z0,z0+h) for x in np.linspace(-X+.15,X-.15,len(muka)+1)]
     for s_ in (-1,1): jdx(b,s_*X,y+d*.45,y+d*.45+1.2,z0+1.0,z0+2.2,s_)
     if atap:
@@ -162,7 +175,7 @@ def kenda(b):
 blok(243,-1,kenda)
 blok(229,-1,toko,12.5,13,8,3.0,(.72,.66,.50),('j','j','p','j'),('seng','gbiru'),1.0,('gbiru',3.4),())
 blok(213.5,-1,toko,15,12,9.5,3.7,(.70,.70,.67),('o','o','rhijaut','rhijaut'),('limas','gcok'),2.6,('gmer',2.8),(('juara',-3.4,.0,2.5,3.6,2.9),('adipa',3.0,6.6,2.4,3.5,2.9)))
-def kiostoska(b): b.box('toska',-1.9,1.9,8.6,11,.06,2.3); atapm('ghij',-2.3,2.3,7.9,2.35,11.3,2.75,b=b); b.box('kacat',-1.5,1.5,8.56,8.6,1.1,2.0); b.box('kayus',-1.6,1.6,8.2,8.6,1.0,1.06)
+def kiostoska(b): b.box('toska',-1.9,1.9,8.6,11,.06,2.3); atapm('ghij',-2.3,2.3,7.9,2.35,11.3,2.75,b=b); b.quad('smk_1',(-1.5,8.58,1.1),(1.5,8.58,1.1),(1.5,8.58,2.0),(-1.5,8.58,2.0),[(0,.1),(.4,.1),(.4,.6),(0,.6)]); b.box('toska',-1.55,1.55,7.75,8.58,2.02,2.07); b.box('kayus',-1.6,1.6,8.2,8.6,1.0,1.06)
 blok(199.5,-1,kiostoska)
 def rumahhn(b): toko(b,8.6,17.5,8,3.2,(.84,.78,.76),('j','p','j'),('depan','gcok'),2.9,None,(),.15); pel(b,'gcok',1.8,14.8,3.4,2.6,2.8,1.1,'y',.35,'putihcat'); [b.box('cat',1.8+p-.1,1.8+p+.1,13.6,13.8,0,2.8) for p in (-1.5,1.5)]; [pagarbt(a,c,7.6,'oranyetua',b) for a,c in ((-5.6,-.2),(2.8,5.6))]; [b.box('oranyetua',x,x+.14,7.6,16,0,1.1) for x in (-5.7,5.6)]
 blok(189.5,-1,rumahhn)
@@ -187,7 +200,7 @@ def astram(b):
         for (r0,z0),(r1,z1) in zip(((1,2.3),(.55,2.75),(.22,3.4),(.01,4.4)),((.55,2.75),(.22,3.4),(.01,4.4))): b.quad('tenda',f(a,r0,z0),f(c,r0,z0),f(c,r1,z1),f(a,r1,z1))
         b.quad('tenda',f(a,1,2.0),f(c,1,2.0),f(c,1,2.3),f(a,1,2.3))
 blok(85.5,-1,astram)
-for x_ in (92.6,78.8): cap(W2,'kusen',(x_,-7.4,0),(x_,-7.4,5.6),.035,.025,8); py('smr_honda',x_,-8.35,-7.45,1.5,5.4,b=W2,tb=.03,rangka='merahs')
+for x_ in (94.4,78.8): cap(W2,'kusen',(x_,-7.4,0),(x_,-7.4,5.6),.035,.025,8); py('smr_honda',x_,-8.35,-7.45,1.5,5.4,b=W2,tb=.03,rangka='merahs')
 blok(63.5,-1,toko,10.5,12,7.5,3.0,(.80,.74,.68),('rmerah','j','rmarun'),('samping','gmr2'),1.8,None,(('queen',-2.6,3.4,3.1,4.7,.3),),.15,None,0.,'cat')
 W2.box('merahs',54.6,57.2,-9.8,-7.9,.06,2.3); W2.box('kuning',54.5,57.3,-9.9,-7.8,1.0,1.15); W2.box('krangkas',54.9,56.9,-7.88,-7.86,1.3,2.1); px('smr_pizza',54.6,57.2,-7.8,2.4,3.3,1,.1,b=W2); W2.box('merahs',54.3,57.5,-10,-7.6,2.3,2.38)
 # ---------- kelengkapan jalan: gerobak, motor, mobil Daihatsu, pot, lampu, tiang listrik ----------
@@ -251,6 +264,7 @@ for k,(n,x,y,a,j,jl) in enumerate((
  ('jual2',226.8,8.9,.2,'meracik',None),('ngopi3',224.0,6.95,math.pi,'makan',None),('ngopi2',225.0,6.95,math.pi,'makan',None),('tamu1',218.3,8.3,.1,'kerja',None),('ngopi1',211.3,7.2,math.pi-.2,'dengar',None),
  ('tamu3',199.0,7.0,0,'diam',[(-13,203,6.7),(-4,193,6.7)]),('jual1',186.3,12.1,.3,'bicara',None),('ngopi2',185.2,11.2,math.pi+.4,'bicara',None),('tamu2',176.0,11.3,-.4,'diam',None),('ngopi3',160.5,8.2,1.2,'bicara',None),('tamu1',159.3,8.5,-1.3,'dengar',None),
  ('jual1',144.9,9.5,.1,'kerja',None),('ngopi1',141.6,8.6,math.pi,'bicara',None),('jual2',139.4,8.9,.2,'meracik',None),('tamu2',131.0,10.0,math.pi,'dengar',None),('jual2',129.2,11.3,.2,'bicara',None),
+ ('jual2',194.2,11.6,.2,'bicara',None),('tamu2',193.8,10.0,math.pi+.2,'dengar',None),('jual1',60.0,12.4,.2,'kerja',None),
  ('tamu3',121.0,8.0,0,'diam',[(-10,128,7.0),(-3,117,7.4)]),('ngopi2',111.2,6.0,0,'diam',[(-9,111.0,16),(-2,111.0,6.2)]),('ngopi3',91.5,8.0,math.pi,'makan',None),('tamu1',94.1,9.8,0,'makan',None),('ngopi1',96.7,8.0,math.pi,'ngopi',None),('jual1',95.2,10.7,.1,'meracik',None),
  ('tamu2',79.0,11.0,.6,'bicara',None),('tamu3',78.1,10.5,2.4,'dengar',None),('jual2',65.9,10.9,.1,'bicara',None),('ngopi2',65.3,9.7,math.pi,'dengar',None),('ngopi3',57.0,8.0,0,'diam',[(-8,66,6.6),(1,55,6.6)]))): warga(n,x,y,a,j,jl,.075 if j not in('makan','ngopi') else .0,k%6)
 # sisi kiri: penjaga menghadap jalan (a=pi)
@@ -259,6 +273,7 @@ for k,(n,x,y,a,j,jl) in enumerate((
  ('ngopi2',263.0,-6.9,0,'bicara',None),('jual1',262.9,-9.7,math.pi,'kerja',None),('ngopi3',248.6,-9.2,2.6,'kerja',None),('tamu1',241.2,-9.4,.4,'dengar',None),('tamu2',230.6,-11.6,math.pi+.3,'bicara',None),('tamu3',229.6,-11.2,1.2,'dengar',None),
  ('jual2',216.4,-11.1,math.pi,'bicara',None),('ngopi1',216.0,-9.8,.1,'dengar',None),('ngopi3',199.5,-7.5,0,'bicara',None),('tamu1',206.0,-7.0,0,'diam',[(-10,214,-6.9),(-3,203,-6.9)]),('ngopi2',186.2,-8.6,2.8,'kerja',None),('jual1',173.0,-12.0,math.pi,'meracik',None),('tamu2',172.4,-10.9,0,'bicara',None),
  ('tamu3',160.0,-7.0,0,'diam',[(-9,169,-7.1),(-2,157,-7.1)]),('ngopi1',149.0,-9.0,2.0,'bicara',None),('ngopi3',147.9,-9.3,-1.9,'dengar',None),('jual2',139.0,-10.0,math.pi,'kerja',None),('tamu1',137.2,-7.9,.1,'bicara',None),
+ ('jual2',150.3,-13.9,math.pi,'bicara',None),('jual1',269.5,-16.6,math.pi,'kerja',None),('jual2',211.0,-12.6,math.pi,'bicara',None),
  ('ngopi2',126.8,-15.52,math.pi,'makan',None),('tamu3',121.0,-15.52,math.pi,'ngopi',None),('ngopi1',123.9,-14.28,0,'makan',None),('jual1',110.0,-11.4,math.pi,'meracik',None),('tamu2',109.4,-9.8,.1,'dengar',None),('ngopi3',99.5,-7.1,0,'diam',[(-8,108,-7.0),(0,97,-7.0)]),
  ('tamu1',87.4,-9.2,.8,'bicara',None),('jual1',86.5,-8.9,-2.0,'bicara',None),('tamu3',66.0,-9.6,2.9,'dengar',None),('ngopi2',55.9,-7.0,0,'bicara',None))): warga(n,x,y,a,j,jl,.075 if j not in('makan','ngopi') else (.09 if x>120 else 0),(k+3)%6)
 # menyeberang: cari tempat & saat yang benar-benar kosong kendaraan

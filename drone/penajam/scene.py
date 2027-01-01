@@ -253,7 +253,7 @@ for i in range(30):
     for sg in (-1,1):
         x=(86+i*13+R.uniform(-2,2))*(1 if i%2 else -1); y=sg*R.uniform(14,20)
         N_=N; N=Batch() if PENUH and x>50 else N      # sisi simpang punya bangunan sendiri (simpang.py)
-        if R.random()<.35: h=R.choice((3.8,7.2)); c=R.choice(((.88,.88,.86),(.80,.62,.40),(.65,.78,.80),(.85,.80,.66))); N.box('wall',x-5,x+5,y-5,y+5,0,h,c,top='beton'); [N.box('biru',x-4.6+k*3.1,x-1.9+k*3.1,y-sg*5.06-.02,y-sg*5.06+.02,.1,2.9) for k in range(3)]
+        if R.random()<.35: h=R.choice((3.8,7.2)); c=R.choice(((.88,.88,.86),(.80,.62,.40),(.65,.78,.80),(.85,.80,.66))); N.box('wall',x-5,x+5,y-5,y+5,0,h,c,top='beton'); [(N.quad(f'isi{(i+k)%5+1}',*((X_[0],y-sg*5.05,.1),(X_[1],y-sg*5.05,.1),(X_[1],y-sg*5.05,2.7),(X_[0],y-sg*5.05,2.7)),[(0,0),(.45,0),(.45,1),(0,1)]),N.box('biru',min(X_),max(X_),*sorted((y-sg*5.0,y-sg*5.2)),2.65,2.95)) for k in range(3) for X_ in ((x-4.6+k*3.1,x-1.9+k*3.1)[::sg],)]
         else: rumah(x,y,R.uniform(9,11),8,3.2,R.choice(((.88,.82,.60),(.72,.84,.78),(.86,.86,.84),(.84,.68,.48))),R.choice(((.58,.10,.05),(.55,.16,.08),(.32,.35,.38),(.20,.30,.42))),-sg)
         N=N_
 KP=[]

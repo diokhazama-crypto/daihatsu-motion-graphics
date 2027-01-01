@@ -32,6 +32,11 @@ def pn(b,x0,x1,y,z0,z1,baris,s_,u0=0,u1=1):   # papan nama dari atlas
 def toren(b,x,y,z,c='oranyetua'):
     b.box('besi',x-.6,x+.6,y-.6,y+.6,z,z+.5); b.cyl(c,x,y,.55,.55,z+.5,z+1.6,16); b.cyl(c,x,y,.55,.12,z+1.6,z+1.85,16)
 def ban(b,x,y,z=.3): cakram(b,'tyre',x,y,z+.02,.32,.11); cakram(b,'abu',x,y,z+.02,.17,.115)
+for k_ in range(1,6): MT[f'isi{k_}']=mat(f'isi{k_}',(1,1,1),.6,tex=f'smk_{k_}',etex=f'smk_{k_}',ealways=.10)
+def isitoko(b,x0,x1,y,z,h,s_,jenis,dalam=1.5):      # toko terbuka: dinding dalam bergambar rak, lantai, meja saji, barang
+    q=y-s_*dalam; X=(x0,x1) if s_<0 else (x1,x0); k=lambda a,c:sorted((y+s_*a,y+s_*c)); b.quad(f'isi{jenis}',(X[0],q,z),(X[1],q,z),(X[1],q,h),(X[0],q,h),[(0,0),(abs(x1-x0)/6,0),(abs(x1-x0)/6,1),(0,1)]); b.box('beton2',x0,x1,*k(-dalam,0),z-.02,z+.02)
+    [b.box('kremtua',*a,*k(-dalam,0),z,h) for a in ((x0-.04,x0),(x1,x1+.04))]; b.box('kremtua',x0,x1,*k(-dalam,0),h,h+.04)
+    b.box('kayutua',x0+.2,x1-.9,*k(-.55,-.1),z,z+.85); b.box('putihcat',x0+.16,x1-.86,*k(-.6,-.05),z+.85,z+.9); [b.cyl(('rolbiru','oranyetua','hijaut')[i%3],x0+.35+i*.3,y-s_*.32,.07,.05,z+.9,z+1.14,9) for i in range(int((x1-x0-1.3)/.3))]
 N=Batch()
 def tanda(): return {m:len(d[0]) for m,d in N.d.items()}
 def geser(t0,dx,dy):              # geser bangunan yang dibuat sejak tanda t0 supaya letaknya sama dengan foto Street View
@@ -39,9 +44,9 @@ def geser(t0,dx,dy):              # geser bangunan yang dibuat sejak tanda t0 su
         for i in range(t0.get(m,0),len(d[0])): x,y,z=d[0][i]; d[0][i]=(x+dx,y+dy,z)
 q0=tanda()
 # ---- KIRI DEALER: ruko dua lantai pintu gulung biru muda, rumah krem atap abu, warung merah
-N.box('cat',-29,-13.6,15.5,27,.1,4.3,top='beton'); N.box('cat',-29.3,-13.3,13.4,15.7,3.42,3.72,top='beton'); N.box('cat',-29.0,-13.6,15.4,27.1,4.3,5.6,top='beton'); N.box('abu',-29.1,-13.5,15.3,27.2,5.6,5.7)
+N.box('cat',-29,-13.6,17.3,27,.1,4.3,top='beton'); N.box('cat',-29,-13.6,15.5,17.3,3.1,4.3,top='beton'); [N.box('cat',a_,c_,15.5,17.3,.1,3.1) for a_,c_ in ((-29,-28.4),(-25.95,-25.4),(-22.95,-22.4),(-19.95,-19.4),(-16.95,-16.4),(-13.95,-13.6))]; N.box('cat',-29.3,-13.3,13.4,15.7,3.42,3.72,top='beton'); N.box('cat',-29.0,-13.6,15.4,27.1,4.3,5.6,top='beton'); N.box('abu',-29.1,-13.5,15.3,27.2,5.6,5.7)
 for i in range(5):
-    x=-28.7+i*3.0; N.box('rolbiru',x+.3,x+2.75,15.44,15.5,.18,3.1); [N.box('rolbiru',x+.3+k*.17,x+.39+k*.17,15.40,15.45,.18,3.1) for k in range(14)]; N.box('cat',x-.12,x+.18,13.7,14.05,.16,3.45)
+    x=-28.7+i*3.0; isitoko(N,x+.3,x+2.75,15.5,.18,3.1,-1,(1,5,3,2,1)[i]); N.box('rolbiru',x+.3,x+2.75,15.40,15.5,2.84,3.1); N.box('cat',x-.12,x+.18,13.7,14.05,.16,3.45)
 N.box('cat',-14.0,-13.65,13.7,14.05,.16,3.45); toren(N,-26,24,5.6); [N.box('kayutua',x0_,x0_+1.3,14.6,15.0,.5,.56) for x0_ in (-28.4,)]
 geser(q0,.6,6.2)
 def rumahkrem(cx,cy):
@@ -59,7 +64,7 @@ geser(q0,19.0,2.2)
 # ---- KANAN DEALER: kios hitam, papan bundar, rumah atap merah karat, warung
 # kios hitam + kedai: lihat kedai.py
 N.box('kremtua',19.5,33.5,17,26,0,3.3); pel(N,'gkarat',26.5,21.5,14,9,3.3,2.0,'x',.9,'kremtua'); [jdl(N,x,x+1.5,17,.95,2.3,-1) for x in (21,24,30)]; N.box('kayutua',27.4,28.4,16.93,17,.05,2.15)
-N.box('kayutua',26.5,31.5,8.6,12,.1,2.5); N.box('sengb',26,32,7.4,12.4,2.6,2.68); [cap(N,'kayutua',(x,7.7,0),(x,7.7,2.6),.05,.05,6) for x in (26.3,31.7)]; N.box('kayutua',26.8,31.2,8.0,8.5,.8,.88)
+N.box('kayutua',26.5,31.5,10.45,12,.1,2.5); isitoko(N,26.55,31.45,8.6,.12,2.45,-1,1,1.8); N.box('kayutua',26.5,31.5,8.55,8.62,2.3,2.55); N.box('sengb',26,32,7.4,12.4,2.6,2.68); [cap(N,'kayutua',(x,7.7,0),(x,7.7,2.6),.05,.05,6) for x in (26.3,31.7)]; N.box('kayutua',26.8,31.2,8.0,8.5,.8,.88)
 N.box('lis',38,47,10,16,0,3.6); pel(N,'gmerah',42.5,13,9,6,3.6,1.4,'x',.7,'cat'); jdl(N,39,42,10,.8,2.6,-1,'putihcat',3); jdl(N,43,46,10,.8,2.6,-1,'putihcat',3)
 # ---- SEBERANG: rumah kuning-hijau atap genteng merah, berteras
 q0=tanda(); hx,hy=-15.6,-20; N.box('gading',hx-4.6,hx+4.6,hy-4,hy+4,.15,3.2); N.box('besi',hx-4.64,hx+4.64,hy-4.04,hy+4.04,0,.55); N.box('beton2',hx-5.4,hx+5.4,hy+4,hy+6.4,0,.18)
@@ -90,8 +95,8 @@ q0=tanda()
 # ke kiri: rumah putih atap abu di belakang jalan masuk, bengkel ban, tembok oranye, gedung 3 lantai pink-krem
 N.box('cat',-33.5,-24.5,-31,-23.5,0,3.2); lim(N,'gabu',-29,-27.2,9,7.5,3.25,1.9,.9); jdl(N,-32,-30,-23.5,1,2.3,1); jdl(N,-28,-26,-23.5,1,2.3,1); jdx(N,-24.5,-28,-26.6,1,2.3,1)
 geser(q0,-5,0); q0=tanda()
-N.box('kremtua',-46,-31,-25,-19.5,0,3.9); N.box('besi',-46.4,-30.6,-25.2,-14.6,3.75,3.9); N.box('kremtua',-34.2,-30.9,-19.6,-19.4,0,3.7); [cap(N,'besi',(x,-14.8,0),(x,-14.8,3.8),.05,.05,6) for x in (-46,-41,-36,-31)]
-pn(N,-45.6,-35.4,-14.55,3.95,5.0,1,1); [N.box('besi',-34+k*.16,-33.96+k*.16,-19.38,-19.3,.1,3.3) for k in range(19)]; [N.box('kayutua',x,x+3.2,-19.5,-19.4,.1,3.0) for x in (-45.4,-41.6,-37.8)]
+N.box('kremtua',-46,-31,-25,-21.4,0,3.9); N.box('kremtua',-46,-31,-21.4,-19.5,3.0,3.9); [N.box('kremtua',a_,c_,-21.4,-19.5,0,3.0) for a_,c_ in ((-46,-45.4),(-42.2,-41.6),(-38.4,-37.8),(-34.6,-31))]; N.box('besi',-46.4,-30.6,-25.2,-14.6,3.75,3.9); N.box('kremtua',-34.2,-30.9,-19.6,-19.4,0,3.7); [cap(N,'besi',(x,-14.8,0),(x,-14.8,3.8),.05,.05,6) for x in (-46,-41,-36,-31)]
+pn(N,-45.6,-35.4,-14.55,3.95,5.0,1,1); [N.box('besi',-34+k*.16,-33.96+k*.16,-19.38,-19.3,.1,3.3) for k in range(19)]; [isitoko(N,x,x+3.2,-19.5,.1,3.0,1,4,1.8) for x in (-45.4,-41.6,-37.8)]
 N.box('marun',-31.8,-29.6,-16.6,-14.6,0,2.2); N.box('marun',-32,-29.4,-16.8,-14.3,2.2,2.3)
 for x,y,z in ((-36,-14.2,.3),(-37,-14.2,.3),(-38,-14.2,.3),(-36.5,-14.2,.88),(-37.5,-14.2,.88),(-48,-13.3,.3),(-49,-13.3,.3),(-50,-13.3,.3),(-48.5,-13.3,.88),(-49.5,-13.3,.88)): ban(N,x,y,z)
 geser(q0,0,3.6)

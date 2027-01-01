@@ -54,8 +54,8 @@ J.quad('putihcat',(JSX-3.1,-9.2,.027),(JSX-.1,-9.2,.027),(JSX-.1,-8.85,.027),(JS
 J.box('betmuda',131.5,176,3.85,13.0,-.1,.09); J.box('beton',96,131.5,10.5,26.5,-.1,.62,top='paving'); J.box('beton',150,176,13,22,-.1,.16); J.box('betmuda',131.5,146.4,13,18,-.1,.10)
 for x in np.arange(134,176,3.0): J.box('abu',x-.006,x+.006,3.9,13,.09,.0915)
 J.box('abu',131.5,176,8.4,8.412,.09,.0915)
-J.box('betmuda2',84,176,-14.2,-5.65,-.1,.07); J.box('beton',84,131.5,3.85,6.2,-.1,.07)
-J.add('betmuda',[(109,3.9,.075),(119,3.9,.075),(119,10.6,.622),(109,10.6,.622)],[(0,1,2,3)]); [J.add('beton',[(x_,3.9,-.05),(x_,10.6,-.05),(x_,10.6,.622),(x_,3.9,.075)],[(0,1,2,3)]) for x_ in (109,119)]           # landaian Indomaret
+J.box('betmuda2',84,176,-14.2,-5.65,-.1,.07); J.box('betmuda',84,131.5,3.85,6.2,-.1,.07)
+J.add('betmuda',[(109,3.9,.075),(119,3.9,.075),(119,10.6,.622),(109,10.6,.622)],[(0,1,2,3)]); [J.add('betmuda',[(x_,3.9,-.05),(x_,10.6,-.05),(x_,10.6,.622),(x_,3.9,.075)],[(0,1,2,3)]) for x_ in (109,119)]           # landaian Indomaret
 for a,b_ in ((97,108.6),(119.4,131)): J.box('batako',a,b_,10.35,10.6,0,1.05); J.box('beton2',a-.05,b_+.05,10.3,10.65,1.05,1.12)
 geser(J,'jalansimpang')
 # ---------- Sonic Chicken: dua lantai abu-biru, kanopi baja hitam, kusen putih, tiang merah ----------
@@ -150,7 +150,7 @@ def kios(x0,x1,y,h,m,atap,papan_=None,ph=1.05,isi='rak',gul=False,ov=2.2,tb=7):
         b.quad(isi,(x1-.2,y-tb+.17,.5),(x0+.2,y-tb+.17,.5),(x0+.2,y-tb+.17,h-.5),(x1-.2,y-tb+.17,h-.5),UVF); b.box('kacab',x0+.5,x1-1.4,y-.75,y-.15,.12,1.05); b.box('merahs',x0+.45,x1-1.35,y-.14,y-.10,.12,.55); b.box('kusen',x0+.45,x1-1.35,y-.8,y-.1,1.05,1.1)
     if papan_: px(papan_,x0+.1,x1-.1,y+ov+.05,h-.45,h-.45+ph,1,.08)
     [cap(b,'krangkas',(x,y+ov-.15,0),(x,y+ov-.15,h-.4),.04,.04,6) for x in np.linspace(x0,x1,3)]
-kios(158.5,169.0,-14.5,3.5,'birus','sengbi',None,gul=True); kios(151.0,158.0,-13.6,3.3,'merahs','sengm','qhyla',1.35); kios(144.6,150.6,-13.6,3.2,'krems','sengm',None,isi='ubin'); kios(140.2,144.2,-13.2,3.0,'birus','sengbi',None,gul=True); kios(135.6,139.8,-13.4,3.3,'cat','sengp2',None,gul=True)
+kios(158.5,169.0,-14.5,3.5,'birus','sengbi',None); kios(151.0,158.0,-13.6,3.3,'merahs','sengm','qhyla',1.35); kios(144.6,150.6,-13.6,3.2,'krems','sengm',None,isi='ubin'); kios(140.2,144.2,-13.2,3.0,'birus','sengbi',None,isi='menu'); kios(135.6,139.8,-13.4,3.3,'cat','sengp2',None)
 W_.box('sengp2',123.6,135.2,-15.2,-15.0,3.2,5.4); kios(123.6,135.2,-13.6,3.3,'krangkas','sengbi',None,isi='ruang',ov=3.0); px('mfc',124.6,128.9,-10.2,3.65,6.2,1); [cap(W_,'kuning',(x_,-10.35,0),(x_,-10.35,6.1),.06,.06,8) for x_ in (124.5,129.0)]
 for X,Y in ((126,-15),(129,-15.4),(132,-15),(127.5,-12.6),(131.2,-12.5)): mejak(X,Y,.12,c='abu',k='birus')
 [motor(a_,x_,-9.7,.07,-math.pi/2+r_,v_) for a_,x_,r_,v_ in (('vario',133.4,.1,'b'),('nmax',132.4,-.1,'b'),('scoopy',131.4,.05,''),('stylo',146.2,.2,''),('vario',153.2,-.1,''))]
