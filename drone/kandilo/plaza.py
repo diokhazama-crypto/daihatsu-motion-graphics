@@ -4,18 +4,18 @@ def G(u,v): return (float(PC[0]+u*cA-v*sA),float(PC[1]+u*sA+v*cA))
 def gk(m,u0,u1,v0,v1,z0,z1): c=G((u0+u1)/2,(v0+v1)/2); b.obox(m,*c,abs(u1-u0),abs(v1-v0),z0,z1,PA)
 GT=(.36,.068,.045); b=Batch(); AK[0]=b; RP=random.Random(21)
 def atap(m_,P,uvL,uvT,col=GT): b.add(m_,P,[(0,1,2,3)],[[(0,0),(uvL,0),(uvL,uvT),(0,uvT)]],col)
-HZ=(4.3,8.1,11.9); X2,Y2=PX_/2,PY_/2
-gk('kremp',-X2,X2,-Y2,Y2,0,HZ[2]); gk('betonk',-X2-4,X2+4,-Y2-6,Y2+2,0,.14)
+NPZ={x+286.+79.:n for x,n in ((-350.,'dewi'),(-347.3,'any'),(-344.8,'nilam'),(-340.6,'vny'),(-338.4,'meysha'),(-335.9,'amel'),(-312.,'man'),(-300.,'adry'),(-282.,'livia'),(-235.5,'aymona'))}; HZ=(4.3,8.1,11.9); X2,Y2=PX_/2,PY_/2
+gk('kremp',-X2+2.6,X2-2.6,-Y2+2.6,Y2-2.6,0,3.3); gk('kremp',-X2,X2,-Y2,Y2,3.3,HZ[2]); gk('betonk',-X2-4,X2+4,-Y2-6,Y2+2,0,.14)
 def muka_lt(f,L,dpn=True):      # satu sisi bangunan: salon & kios ber-rolling door krem/hijau, kisi bambu cokelat, jendela kaca hijau, tiga atap genteng merah
     n=round(L/5.3); w=L/n
     for k in range(n+1): u=min(L-.28,max(.28,k*w)); f.kotak('putih',u-.28,u+.28,0,.34,.6,HZ[2]-.15); f.kotak('putih',u-.22,u+.22,2.25,2.70,0,3.55); f.kotak('ubinkr',u-.25,u+.25,2.22,2.73,.6,1.05); balok(b,'kayutua',f.P(u,.3,2.75),f.P(u,2.3,3.35),.12,.16)
     f.kotak('ubinkr',0,L,0,2.95,0,.6); [f.kotak('ubinkr',0,L,2.95,2.95+.32*(2-e),.0,.2*(e+1)) for e in (0,1)]; f.kotak('kayutua',0,L,2.35,2.60,3.35,3.60)
     for k in range(n):
         u0,u1=k*w+.34,(k+1)*w-.34; um=(u0+u1)/2; t=(k*7+3)%11
-        if t in (2,6): lipat(f,u0,u1,.62,2.62,.03,'rolh')
-        elif t==9 and dpn: f.q('gelapm',u0,u1,.62,2.66,.02); [K(f,'kayup',u0+.1,um,.04,.3,z,z+.04) for z in (1.1,1.6,2.1)]; [K(f,'catv',u0+.15+q*.2,u0+.3+q*.2,.06,.22,z,z+.24,RP.choice(((.6,.1,.1),(.75,.6,.1),(.1,.3,.55),(.8,.8,.76)))) for z in (1.14,1.64) for q in range(int((um-u0)/.2)-1)]; K(f,'lampup',um-.6,um+.6,.05,.12,2.5,2.56); K(f,'kacab',um,u1,.04,.06,.65,2.5); K(f,'alum',um-.03,um+.03,.03,.1,.62,2.9)
-        else: rol(f,u0,um-.07,.62,2.62,.03); (rol(f,um+.07,u1,.62,2.62,.03) if t%3 else lipat(f,um+.07,u1,.62,2.62,.03,'rolh')); f.kotak('putih',um-.07,um+.07,0,.12,.6,2.66)
-        if dpn and t in (0,1,4,5,8,9,10): papan(f,u0+.1,(u1 if t%2 else um+.6)-.1,2.72,3.24,.06,{0:1,1:15,4:11,5:13,8:9,9:4,10:20}[t])
+        uk=(k+.5)*w; nx=[(NPZ[q],q) for q in NPZ if abs(q-uk)<w/2-.1] if dpn and L>100 else []; tm=('salon' if nx and any(a_ in('dewi','any','nilam','vny','meysha','amel','livia') for a_,_ in nx) else ('kain','sembako','kosmetik','elektronik','kain','motor')[(k*5+2)%6])
+        for a_,c_ in ((u0,um-.07),(um+.07,u1)): ruang(f,a_,c_,2.64,2.55,tm,.62)
+        f.kotak('putih',um-.07,um+.07,-2.5,.06,.6,2.66); f.kotak('kremp',k*w,(k+1)*w,-.25,0,2.64,3.35); [f.kotak('kremp',q_-.34 if s_ else q_,q_ if s_ else q_+.34,-2.6,0,.0,2.7) for q_,s_ in ((k*w,0),((k+1)*w,1))]
+        for nm_,q in nx: nama(f,nm_,min(u1-1.05,max(u0+1.05,q)),2.1,3.24,.10)
         f.kotak('putih',u0,u1,0,.10,HZ[0]+.15,HZ[0]+.85); f.q('gelapm',u0,u1,HZ[0]+.85,HZ[1]-.55,.03); [f.kotak('kayutua',u0,u1,.05,.11,z,z+.08) for z in (HZ[0]+.85,(HZ[0]+HZ[1])/2+.1,HZ[1]-.63)]
         for q,x in enumerate(np.arange(u0,u1-.05,.155)): RP.random()<.975 and K(f,'kayup' if q%2 else 'kayutua',x,x+.085,.11,.16,HZ[0]+.85,HZ[1]-.55)
         z0,z1=HZ[1]+1.02,HZ[2]-.68; f.kotak('putih',u0,u1,0,.14,HZ[1]+.3,z0-.06); m_=4; wd=(u1-u0)/m_; zt=z0+(z1-z0)*.70
@@ -71,6 +71,7 @@ def pelana(u,v,arah,w=10.5,dp=7.5):      # serambi masuk beratap pelana bertumpu
         for z in np.arange(z0+(z1-z0)*.53,z1-.55,.115): x=(w_*.86)*(1-(z-z0-.1)/(z1-z0-.45)); x>.08 and balok(b,'kayutua',(*g(-x,y0+.72),z),(*g(x,y0+.72),z),.10,.045)
         balok(b,'genteng',R0,R1,.30,.16); [balok(b,'marunp',(*g(s_*.0,y0-.45),z1+.1),(*g(s_*.75,y0-.45),z1+1.0),.07,.16) for s_ in (-1,1)]
 for u in (-69,1,70): menara_p(u,-Y2+.3,6.6,8.0,False)
+_f=Muka(b,*G(1-3.3,-Y2+.3-4.),PA); nama(_f,'pegadaian',3.3,4.4,8.0,.14)
 for u in (-35.5,36.5): menara_p(u,-Y2+1.2,7.2,7.0,True); pelana(u,-Y2-2.2,0)
 for u in (-35.5,36.5): menara_p(u,Y2-1.,5.6,5.0,False)
 menara_p(-X2+.6,8.,7.0,8.,True,(3,)); pelana(-X2-2.8,2.5,-math.pi/2,9.5,6.5); menara_p(X2-.6,4.,7.0,8.,True,(1,)); pelana(X2+2.8,-2.,math.pi/2,9.5,6.5)
@@ -82,7 +83,8 @@ def bak(u0,u1,v,lb=1.9,h=.95,pilar=False):      # bak tembok putih ujung membula
     for u in np.arange(u0+.7,u1-.5,.72): [inst(SEMAK_K,(*G(u+RP.uniform(-.1,.1),v+e),h-.12),RP.random()*6,(.62,.85,RP.uniform(.55,.95))) for e in (-.38,.38)]
     if pilar: [(gk('putih',u-.2,u+.2,v-r-.04,v-r+.36,.1,h+.65),gk('putih',u-.28,u+.28,v-r-.12,v-r+.44,h+.65,h+.77)) for u in np.arange(u0+1.4,u1-.8,3.2)]
 VB=-Y2-5.2
-for u0,u1 in ((-78,-72.6),(-65.4,-55),(-53,-43.2),(-27.8,-16),(-14,-4),(6,17),(19,29),(44,54),(56,66)): bak(u0,u1,VB,1.7,.9,u0<-50)
+for u_ in np.arange(-66,68,2.3): (-54<u_<-27 or 18<u_<45) or gk('putih',u_,u_+1.1,VB-.2,VB+.05,.14,.32)      # ganjal parkir
+for u0,u1 in ((-78,-72.6),(-53,-43.2),(19,29),(43.6,49)): bak(u0,u1,VB,1.7,.9,u0<-50)
 for v0 in np.arange(-Y2-1,Y2-3,6.5):      # sisi barat menghadap bundaran
     if not -4.5<v0+2.6<10.5: [bubut(b,'putih',*G(-X2-5.4,v0+e),[(.1,.1),(.5,.12),(.62,.62),(.66,.66),(.55,.62)],14) or inst(SEMAK_K,(*G(-X2-5.4,v0+e),.5),RP.random()*6,(.7,1.2,1.1)) for e in (.6,3.4)]
 for s_ in (-1,1): menara_besi(b,*G(36.5+s_*7.4,-Y2-4.6),11.,1.35,PA); menara_besi(b,*G(-35.5+s_*7.4,-Y2-4.6),11.,1.35,PA)
@@ -146,7 +148,7 @@ datar(b,'ubinkr',[(-738,-326),(-700,-326),(-700,-284),(-738,-284)],.12)
 datar(b,'betonk',[(-541,-378),(-507,-356),(-474,-340),(-440,-316),(-378,-286),(-366,-312),(-430,-362),(-520,-452)],.10)
 def kios(p,q,n,wr):
     p,q=np.array(p,float),np.array(q,float); t=(q-p)/np.linalg.norm(q-p); a=math.atan2(t[1],t[0]); w=np.linalg.norm(q-p)/n
-    for k in range(n): c=p+t*w*(k+.5); b.obox(('tembok','lintas')[k%4==2],*c,w-.35,4.2,.1,2.9,a,(.55,.5,.45)); b.hip(*c,w-.3,4.6,2.9,1.1,a,wr,.35); f=Muka(b,*(c-t*(w/2-.17)+np.array((t[1],-t[0]))*2.1),a); wl_=w-.35; (rol(f,.25,wl_-.25,.15,2.3,.02) if k%3 else lipat(f,.25,wl_-.25,.15,2.3,.02)) if (k*5+n)%4 else (f.q('gelapm',.3,wl_-.3,.9,2.3,.02),K(f,'kayup',.2,wl_-.2,0,.45,.82,.9),[K(f,'catv',.4+q*.3,.62+q*.3,.05,.25,.9,1.2,((.7,.1,.1),(.8,.6,.1),(.1,.4,.2))[q%3]) for q in range(int(wl_/.3)-3)]); papan(f,.25,wl_-.25,2.38,2.86,.05); kanopi(f,0,wl_,2.36,1.5,(.42,.43,.43),turun=.3); K(f,'catv',wl_-.02,wl_+.06,0,.1,0,2.9,(.7,.7,.68)); k%2 and bubut(b,'merahp' if k%4==1 else 'biru',*f.P(wl_*.5,1.9,0)[:2],[(.02,.0),(.28,.02),(.26,.44),(.0,.46)],10)
+    for k in range(n): c=p+t*w*(k+.5); b.obox(('tembok','lintas')[k%4==2],*c,w-.35,4.2,.1,2.9,a,(.55,.5,.45)); b.hip(*c,w-.3,4.6,2.9,1.1,a,wr,.35); f=Muka(b,*(c-t*(w/2-.17)+np.array((t[1],-t[0]))*2.1),a); wl_=w-.35; (f.q('gelapm',.3,wl_-.3,.9,2.3,.02),K(f,'kayup',.2,wl_-.2,0,.45,.82,.9),[K(f,'catv',.4+q*.3,.62+q*.3,.05,.25,.9,1.2,((.7,.1,.1),(.8,.6,.1),(.1,.4,.2))[q%3]) for q in range(int(wl_/.3)-3)]); papan(f,.25,wl_-.25,2.38,2.86,.05); kanopi(f,0,wl_,2.36,1.5,(.42,.43,.43),turun=.3); K(f,'catv',wl_-.02,wl_+.06,0,.1,0,2.9,(.7,.7,.68)); k%2 and bubut(b,'merahp' if k%4==1 else 'biru',*f.P(wl_*.5,1.9,0)[:2],[(.02,.0),(.28,.02),(.26,.44),(.0,.46)],10)
 kios((-535,-385),(-500,-362),7,(.22,.045,.05)); kios((-488,-366),(-462,-352),5,(.22,.045,.05)); kios((-496,-356),(-466,-338),5,(.45,.46,.46)); kios((-511,-430),(-477,-398),8,(.22,.045,.05))
 FS=[(-412,-345),(-425,-318),(-380,-297),(-367,-324)]; datar(b,'rumputl',FS,.16); 
 for p,q in zip(FS,FS[1:]+FS[:1]): p,q=np.array(p,float),np.array(q,float); L=np.linalg.norm(q-p); n=round(L/4); [cap(b,'hijaumt',(*(p+(q-p)*k/n),.1),(*(p+(q-p)*k/n),7.),.05,.05,6) for k in range(n)]; [cap(b,'hijaumt',(*p,z),(*q,z),.035,.035,5) for z in (3.5,7.)]; b.add('jalah',[(*p,.1),(*q,.1),(*q,7),(*p,7)],[(0,1,2,3)],[[(0,0),(L,0),(L,6.9),(0,6.9)]]); cap(b,'putihj',(*(p+(q-p)*.03),.19),(*(q-(q-p)*.03),.19),.05,.05,4)

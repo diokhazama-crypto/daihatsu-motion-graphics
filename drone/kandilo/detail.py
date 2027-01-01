@@ -55,3 +55,30 @@ def menara_besi(b,x,y,h=10.5,s0=1.35,a=0.):      # menara rangka besi berkarat
         for k in range(4):
             p,q=k4[k],k4[(k+1)%4]; A=(x+p[0]*r(z0),y+p[1]*r(z0),.1+z0); B=(x+p[0]*r(z1),y+p[1]*r(z1),.1+z1); C=(x+q[0]*r(z0),y+q[1]*r(z0),.1+z0); E=(x+q[0]*r(z1),y+q[1]*r(z1),.1+z1); balok(b,'karatb',A,B,.07,.07)
             if z1<h: balok(b,'karatb',B,E,.045,.045); balok(b,'karatb',A,E,.035,.035); balok(b,'karatb',C,B,.035,.035)
+# ---- nama & isi toko asli
+tekst('namat','papan_asli',1,.42,ealways=.04); MT['lampt']=mat('lampt',(.95,.93,.86),.3,ealways=7.,ecol=(1,.94,.82))
+from importlib import util as _u; _sp=_u.spec_from_file_location('tekstur_toko',HK+'/tekstur_toko.py'); TT=_u.module_from_spec(_sp); _sp.loader.exec_module(TT); _NB=-(-len(TT.K)//4)
+def nama(f,k,uc,w,zt,d=.1,h=None,rangka=True):      # papan/spanduk nama asli; zt = tepi atas, perbandingan 4:1 dijaga
+    h=h or w/4; i=TT.K.index(k); x,y=i%4/4,1-(i//4+1)/_NB; u0,u1=uc-w/2,uc+w/2; rangka and K(f,'hitamk',u0-.04,u1+.04,d-.05,d-.006,zt-h-.04,zt+.04); f.q('namat',u0,u1,zt-h,zt,d,[(x+.001,y+.001),(x+.249,y+.001),(x+.249,y+1/_NB-.001),(x+.001,y+1/_NB-.001)])
+RT=random.Random(31); tekst('rakm','rak',1,.45); RKT=('sembako','salon','kain','elektronik','makan','cat','motor','kosmetik')
+def rak(f,u0,u1,d,z,tema,h=.40):      # muka deretan barang di rak (tekstur rak.png)
+    w=u1-u0; i=RKT.index(tema); a=RT.uniform(0,max(.01,.98-w/9)); f.q('rakm',u0,u1,z,z+h,d,[(a,1-(i+.995)/8),(a+w/9,1-(i+.995)/8),(a+w/9,1-(i+.02)/8),(a,1-(i+.02)/8)]); K(f,'kayutua',u0,u1,d-.25,d-.004,z,z+h*.55)
+PAL_=dict(sembako=((.6,.08,.06),(.75,.55,.1),(.08,.25,.5),(.75,.74,.7),(.1,.4,.2),(.55,.35,.2)),salon=((.75,.45,.55),(.8,.8,.78),(.25,.15,.3),(.7,.6,.35)),kain=((.5,.05,.08),(.1,.2,.45),(.62,.5,.28),(.08,.33,.24),(.45,.16,.4),(.72,.68,.6)),elektronik=((.03,.03,.035),(.12,.13,.14),(.7,.7,.7),(.45,.30,.17),(.5,.36,.22)),makan=((.7,.1,.06),(.78,.55,.12),(.75,.74,.7),(.2,.4,.15)),cat=((.75,.74,.72),(.08,.28,.6),(.7,.07,.06),(.85,.62,.08),(.1,.42,.25),(.8,.35,.08)),motor=((.02,.02,.02),(.6,.05,.05),(.75,.6,.08),(.3,.3,.32),(.05,.2,.5)),kosmetik=((.8,.35,.5),(.85,.7,.75),(.8,.8,.8),(.45,.1,.25),(.8,.62,.4)))
+PAL={k:((.42,.31,.20),(.50,.39,.27),(.60,.58,.53),(.36,.27,.18),tuple(a*.45+.10 for a in v[0]),tuple(a*.45+.10 for a in v[1])) for k,v in PAL_.items()}      # kardus & barang bertumpuk, warna kalem
+def barang(f,u0,u1,d0,d1,z,h,pl,w=(.10,.34)):      # sederet barang di rak; u atau d yang lebih panjang jadi arah deretan
+    sm=(d1-d0)>(u1-u0); q,e=(d0,d1) if sm else (u0,u1)
+    while q<e-.1: x=min(e-q,RT.uniform(*w)); g=h*RT.uniform(.5,.95); c=RT.choice(pl); ab=sum(c)/3; l=RT.uniform(.7,1.05); c=tuple((v*.58+ab*.30+.03)*l for v in c); RT.random()<.93 and K(f,'catv',*((u0,u1,q,q+x*.93) if sm else (q,q+x*.93,d0,d1)),z,z+g,c); q+=x
+def ruang(f,u0,u1,z1,R,tema='sembako',z0=.17,din=(.74,.71,.62),kotak=True):      # isi toko sungguhan di dalam lubang sedalam R: lantai ubin, rak penuh barang, etalase kaca, lampu, rolling door tergulung
+    pl=PAL[tema]; w=u1-u0; K(f,'ubinkr',u0,u1,-R,.02,z0-.05,z0); K(f,'catv',u0,u1,-R,-R+.05,z0,z1,din); [K(f,'catv',u,u+.05,-R,0,z0,z1,din) for u in (u0,u1-.05)]; K(f,'putih',u0,u1,-R,0,z1,z1+.04)
+    for d in ((-.9,-2.2) if R>2 else (-.6,)): K(f,'lampt',u0+w*.25,u1-w*.25,d-.05,d+.05,z1-.09,z1-.04)
+    kotak and (K(f,'alum',u0,u1,-.30,-.02,z1-.30,z1),[K(f,'alum',u,u+.05,-.08,.03,z0,z1) for u in (u0,u1-.05)])
+    mk=tema=='makan'; Z=np.arange(z0+(.9 if tema in('makan','salon') else .12),z1-.5,.44)
+    for z in Z:
+        K(f,'kayup',u0+.1,u1-.1,-R+.05,-R+.42,z-.03,z); rak(f,u0+.12,u1-.12,-R+.36,z,tema)
+        if not mk and R>1.5: [(K(f,'kayup',a,a+.32,-R+.45,-.55,z-.03,z),rak(Muka(f.b,*(f.P(a+.28,-.57,0) if s_ else f.P(a+.04,-R+.47,0))[:2],math.atan2(f.u[1],f.u[0])+(math.pi/2 if s_ else -math.pi/2)),0,R-1.04,0,z,tema)) for a,s_ in ((u0+.06,1),(u1-.38,0))]
+    if mk:
+        for k in range(max(1,int(w/1.7))): u=u0+.85+k*1.7; u<u1-.5 and (K(f,'kayup',u-.38,u+.38,-R+.9,-R+1.9,z0+.70,z0+.75),[K(f,'kayutua',u+a-.03,u+a+.03,-R+e-.03,-R+e+.03,z0,z0+.7) for a in (-.32,.32) for e in (.97,1.83)],[b_.cyl(('biru','merahp')[k%2],*f.P(u+a,-R+e,0)[:2],.15,.13,z0,z0+.44,8) for b_ in (f.b,) for a in (-.6,.6) for e in (1.1,1.65)],barang(f,u-.25,u+.25,-R+1.3,-R+1.45,z0+.75,.18,pl,(.06,.1)))
+    if tema=='salon': [(f.q('kacag',u-.3,u+.3,z0+1.0,z0+1.75,-R+.5),K(f,'catv',u-.24,u+.24,-R+.95,-R+1.4,z0+.35,z0+.5,(.45,.03,.05)),K(f,'catv',u-.24,u+.24,-R+1.36,-R+1.46,z0+.5,z0+1.05,(.45,.03,.05)),K(f,'alum',u-.04,u+.04,-R+1.14,-R+1.22,z0,z0+.35)) for u in np.arange(u0+.7,u1-.4,1.15)]
+    a,c=u0+.45,u0+.45+min(1.9,w*.48); K(f,'catv',a,c,-.62,-.14,z0,z0+.34,(.62,.63,.62)); f.q('kacag',a,c,z0+.34,z0+.95,-.15); barang(f,a+.05,c-.05,-.5,-.25,z0+.36,.24,pl,(.07,.16)); barang(f,a+.05,c-.05,-.5,-.25,z0+.66,.2,pl,(.07,.16)); K(f,'alum',a,c,-.62,-.13,z0+.95,z0+.99); barang(f,a+.1,c-.5,-.5,-.25,z0+.99,.22,pl,(.1,.2))
+    if tema in('sembako','cat','elektronik','motor'): barang(f,u1-min(1.2,w*.28)-.1,u1-.1,-.45,.30,z0,.75,pl,(.22,.42))
+    if tema=='kain': [f.b.cyl('catv',*f.P(u1-.25-k*.17,-.25,0)[:2],.07,.07,z0,z0+1.7+.1*(k%3),8) for k in range(5)]
