@@ -1,0 +1,1 @@
+scale=1080:1920:flags=lanczos,unsharp=3:3:0.40:3:3:0,curves=master='0/0 0.22/0.19 0.5/0.52 0.78/0.83 1/0.99',vibrance=intensity=0.22,eq=saturation=1.10,colorbalance=rs=-0.02:bs=0.03:rm=0.015:rh=0.015:gh=0.006:bh=-0.015

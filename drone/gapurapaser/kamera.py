@@ -1,0 +1,29 @@
+"""Jalur drone & waktu cerita. DUR detik video; waktu dunia W(t) dipercepat di tengah (terbang tinggi) lalu normal lagi."""
+import os,sys,math,numpy as np; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from peta import ss,jalan,TUGU,ZP,SP
+DUR=60.; VT=15.5      # laju Terios m/s
+_t=np.linspace(-1,DUR+1,5201); _ss=lambda a,b,v:(lambda u:u*u*(3-2*u))(np.clip((v-a)/(b-a),0,1)); _v=1+2.75*_ss(11.5,15.5,_t)*(1-_ss(23.5,27.5,_t)); _w=np.r_[0,np.cumsum((_v[1:]+_v[:-1])/2*np.diff(_t))]; _w-=np.interp(0,_t,_w)
+def W(t): return float(np.interp(t,_t,_w))
+J=lambda s,o,h:(lambda q:(float(q[0]),float(q[1]),float(q[2])+h))(jalan(s,o)); tg=lambda dx,dy,h:(TUGU[0]+dx,TUGU[1]+dy,ZP+h)
+KEYS=[(0,J(-122,-10,16),J(-42,13,2.5),21),(3.3,J(-58,-3,11.5),J(2,1.5,4.6),21),(6.0,J(-15,5.0,4.9),J(30,4.6,3.9),20),(7.4,J(3,5.4,4.3),J(48,4.2,2.2),20),(10.2,J(44,6.6,4.0),J(92,3.5,.6),21),(13,J(92,9,11),J(170,2,-6),22),(16.5,J(250,18,38),J(420,0,-16),22),(20.5,J(480,34,62),J(720,10,-22),22),(24.5,J(690,48,52),tg(-20,40,0),23),(28.5,tg(-70,92,38),tg(4,-12,7),25),(33,tg(-92,14,31),tg(14,-26,3),25),(37.5,tg(-66,-72,24),tg(4,-8,6),25),(41.8,tg(-8,-108,11),tg(1,0,9),27),(46.3,tg(54,-84,17),tg(2,-4,9),26),(50.8,tg(70,-8,14),tg(0,4,11),23),(55.6,tg(37,50,5.2),tg(-4,9,10.5),23),(60,tg(7,61,3.0),tg(-6,12,9.8),23.5)]
+T=np.array([k[0] for k in KEYS],float); A=np.array([[*k[1],*k[2],k[3]] for k in KEYS],float)
+def _p(Y,x):
+    h=np.diff(T); d=np.diff(Y)/h; m=np.zeros(len(T))
+    for i in range(1,len(T)-1):
+        if d[i-1]*d[i]>0: a,b=2*h[i]+h[i-1],h[i]+2*h[i-1]; m[i]=(a+b)/(a/d[i-1]+b/d[i])
+    m[0]=d[0]; m[-1]=d[-1]*.3; i=np.clip(np.searchsorted(T,x,'right')-1,0,len(T)-2); s=(x-T[i])/h[i]; return (2*s**3-3*s**2+1)*Y[i]+(s**3-2*s**2+s)*h[i]*m[i]+(-2*s**3+3*s**2)*Y[i+1]+(s**3-s**2)*h[i]*m[i+1]
+SR=120; M0=240; X=np.arange(-M0,int(DUR*SR)+241)/SR; S=np.stack([_p(A[:,j],np.clip(X,0,DUR)) for j in range(7)],1); k=np.exp(-.5*(np.arange(-240,241)/(SR*.6))**2); k/=k.sum(); hl=lambda v:np.convolve(np.pad(v,240,'edge'),k,'valid'); S=np.stack([hl(S[:,j]) for j in range(7)],1)
+F=S[:,3:6]-S[:,:3]; yaw=np.unwrap(np.arctan2(F[:,1],F[:,0])); ROLL=hl(np.clip(np.gradient(yaw,1/SR)*.14,-.06,.06))
+def cam(t): i=int(np.clip(round(t*SR)+M0,0,len(S)-1)); s=S[i]; return tuple(s[:3]),tuple(s[3:6]),float(ROLL[i]),float(s[6])
+# jalur Terios: lajur kiri sampai simpang, belok ke jalan lapangan, masuk pelataran, parkir di depan tugu
+def _jalur():
+    P=[jalan(s,2.45+1.85*float(ss(-34,-6,s)))[:2] for s in range(-140,796,2)]; P+=[(197,-804),(215,-803.5),(250,-804),(282,-804.5),(296,-810),(301,-822),(301,-850),(300,-880),(298,-899),(297,-912)]; P=np.array(P,float); a=P[:-12]; b=P[-12:]
+    for _ in range(3): Q=np.empty((2*len(b)-2,2)); Q[0::2]=b[:-1]*.75+b[1:]*.25; Q[1::2]=b[:-1]*.25+b[1:]*.75; b=np.vstack([b[:1],Q,b[-1:]])
+    P=np.vstack([a,b]); d=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]; q=np.arange(0,d[-1],.5); return np.stack([np.interp(q,d,P[:,0]),np.interp(q,d,P[:,1])],1),d[-1]
+TP,TL=_jalur(); _d0=140-88      # di detik 0 mobil 88 m sebelum gapura
+def terios_m(t):      # meter di jalur TP: melaju tetap, melambat sebelum belokan, berhenti halus
+    u=np.linspace(0,t,400) if t>0 else np.array([0.]); return float(np.interp(W(t),_tw,_ts)) if t>=0 else _d0+VT*W(t)
+_ts=[_d0]; _tw=[0.]; dt=.05
+while _ts[-1]<TL-.05 and _tw[-1]<400:
+    s=_ts[-1]; sisa=TL-s; v=min(VT,math.sqrt(max(.04,2*1.3*sisa)),9.5+max(0,(925-s))*.10 if s<945 else 9.5); _ts.append(s+v*dt); _tw.append(_tw[-1]+dt)
+if __name__=='__main__': print('dunia total',W(DUR),'Terios parkir di dunia',_tw[-1],'-> video',float(np.interp(_tw[-1],_w,_t)),'TL',TL); print([(t,round(terios_m(t)-140),[round(v) for v in cam(t)[0]]) for t in range(0,61,3)])
