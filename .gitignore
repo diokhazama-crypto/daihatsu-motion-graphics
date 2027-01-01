@@ -5,3 +5,6 @@ public/music.wav
 public/iklan_music.wav
 assets/
 .DS_Store
+
+# Skill files must be committed even though assets/ is ignored above
+!.claude/skills/*/assets/
