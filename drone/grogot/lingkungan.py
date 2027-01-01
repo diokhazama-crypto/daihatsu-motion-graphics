@@ -237,24 +237,42 @@ def perahu(jn):
         cap(b,'kayup',(5.3,0,1.05),(5.3,0,1.45),.05,.04,6); cap(b,'kayup',(-6.3,0,.9),(-7.0,0,-.3),.05,.05,6)
     else: b.box('besi',-3.3,-2.85,-.16,.16,.42,.74); cap(b,'besi',(-3.3,0,.62),(-5.1,.1,-.12),.022,.022,6); cap(b,'kayup',(-1.2,.28,.42),(2.1,.18,.50),.02,.02,5)
     return b.build('perahu_'+jn,False,('kayup','besi','hitamc','terpal','lambungk','catbiru','catputih'))
+def speed(wr):      # speedboat kecil fiberglass: lambung V, strip warna, atap terpal, kaca depan, jok, mesin tempel
+    b=Batch(); L,w_,h=6.6,1.95,.80; tt=lambung(b,'putihfg',L,w_,h,wr,n=34,k=7,tbl=.04,sr=.30); k=7
+    V=[]; n=16
+    for i in range(n+1): x,y,z=tt(.64+.355*i/n,k,0); V+=[(x,-y,z+.0),(x,0,z+.10*(1-i/n)+.03),(x,y,z+.0)]
+    b.add('putihfg',V,[q for i in range(n) for q in ((i*3,(i+1)*3,(i+1)*3+1,i*3+1),(i*3+1,(i+1)*3+1,(i+1)*3+2,i*3+2))])      # geladak haluan
+    b.box('abu',-3.1,1.0,-.66,.66,.24,.28); x0=.95; zt=tt(.64,k,0)[2]
+    b.add('kacag',[(x0,-.86,zt),(x0,.86,zt),(x0-.38,.74,zt+.50),(x0-.38,-.74,zt+.50)],[(0,1,2,3)]); [cap(b,'perak',(x0,s_*.86,zt),(x0-.38,s_*.74,zt+.5),.018,.018,6) for s_ in (-1,1)]; cap(b,'perak',(x0-.38,-.74,zt+.5),(x0-.38,.74,zt+.5),.018,.018,6)
+    for x in (-.25,-1.25,-2.2): b.box(wr,x-.22,x+.22,-.64,.64,.50,.62); b.box(wr,x-.28,x-.20,-.64,.64,.60,1.02); b.box('putihfg',x-.2,x+.2,-.6,.6,.28,.50)
+    for x in (.25,-1.0,-2.5):
+        for s_ in (-1,1): cap(b,'perak',(x,s_*.90,h),(x,s_*.84,2.02),.02,.02,6)
+    A_=np.linspace(-1,1,9); V=[(x,.95*q,2.16-.14*q*q-(.03 if abs(x+1.1)>1.5 else 0)) for x in (.45,-.5,-1.6,-2.7) for q in A_]; b.add(wr,V,[(i*9+j,(i+1)*9+j,(i+1)*9+j+1,i*9+j+1) for i in range(3) for j in range(8)])
+    b.box('hitamk',-3.72,-3.28,-.19,.19,.72,1.20); b.box('hitamk',-3.62,-3.38,-.09,.09,-.30,.75); b.box('merahb',-3.73,-3.27,-.195,.195,.80,.86); cap(b,'hitamk',(-3.28,0,1.0),(-2.85,.05,1.10),.025,.025,6)
+    return b.build('speed_'+wr,False,('perak','putihfg'))
+MT['putihfg']=mat('putihfg',(.80,.81,.80),.18,coat=.6); SPD=[speed(w) for w in ('biru','merahb','hijaut','oranye')]
 def jejak_air(L,v):      # gelombang haluan berbentuk V (Kelvin) sebagai permukaan air sungguhan
-    lm=.67*2*math.pi*v*v/9.81; nx,ny=170,121; X_,Y_=np.meshgrid(np.linspace(0,46,nx),np.linspace(-16,16,ny),indexing='ij'); d=X_; a=abs(Y_); sb=.10*np.exp(-((a-.30*d-.25)/(.42+.060*d))**2); h=sb*np.cos(2*math.pi*(d*.80+a*.60)/lm)*np.exp(-d/24)*np.minimum(1,d/1.2)*1.25; h+=.032*np.exp(-(a/(.5+.2*d))**2)*np.cos(2*math.pi*d/(lm*1.5))*np.exp(-d/20)*np.clip((d-L)/2,0,1); h+=.0; tr=(abs(h)<.0025); z=np.where(tr,-.02,h)
+    lm=min(5.5,.67*2*math.pi*v*v/9.81); kc=v>6; nx,ny=170,121; X_,Y_=np.meshgrid(np.linspace(0,46,nx),np.linspace(-16,16,ny),indexing='ij'); d=X_; a=abs(Y_); sb=.10*np.exp(-((a-.30*d-.25)/(.42+.060*d))**2); h=sb*np.cos(2*math.pi*(d*.80+a*.60)/lm)*np.exp(-d/24)*np.minimum(1,d/1.2)*(2.0 if kc else 1.25); h+=.032*np.exp(-(a/(.5+.2*d))**2)*np.cos(2*math.pi*d/(lm*1.5))*np.exp(-d/20)*np.clip((d-L)/2,0,1); h+=.0; tr=(abs(h)<.0025); z=np.where(tr,-.02,h)
     b=Batch(); b.add('sungai',list(zip((L/2-X_).ravel(),Y_.ravel(),z.ravel())),[(i*ny+j,i*ny+j+1,(i+1)*ny+j+1,(i+1)*ny+j) for i in range(nx-1) for j in range(ny-1) if not(tr[i,j] and tr[i+1,j] and tr[i,j+1] and tr[i+1,j+1])])
-    for u0,u1 in zip(np.arange(16)/16,(np.arange(16)+1)/16): f_=lambda u:(-L/2-u*7.5); w=lambda u:.16+.42*u; b.add('jejak',[(f_(u0),-w(u0),.035),(f_(u0),w(u0),.035),(f_(u1),w(u1),.035),(f_(u1),-w(u1),.035)],[(0,1,2,3)[::-1]],[[(.55,u0),(.55,u0),(.55,u1),(.55,u1)][::-1]])
+    for u0,u1 in zip(np.arange(16)/16,(np.arange(16)+1)/16): f_=lambda u:(-L/2-u*(19 if kc else 7.5)); w=lambda u:(.34+1.0*u if kc else .16+.42*u); b.add('jejak',[(f_(u0),-w(u0),.035),(f_(u0),w(u0),.035),(f_(u1),w(u1),.035),(f_(u1),-w(u1),.035)],[(0,1,2,3)[::-1]],[[(.55,u0),(.55,u0),(.55,u1),(.55,u1)][::-1]])
     for s_ in (-1,1):
-        for q in range(10): x0,x1=L/2-.3-q*.45,L/2-.3-(q+1)*.45; y=lambda x:.12+.28*(L/2-x)**.75*min(1,L/9); b.add('jejak',[(x0,s_*y(x0),.05),(x0,s_*(y(x0)+.10+.02*q),.05),(x1,s_*(y(x1)+.12+.02*q),.05),(x1,s_*y(x1),.05)],[(0,1,2,3)[::-s_]],[[(.6,q/10),(.6,q/10),(.6,q/10+.1),(.6,q/10+.1)][::-s_]])
+        for q in range(10): x0,x1=L/2-.3-q*.45,L/2-.3-(q+1)*.45; y=lambda x:.12+.28*(L/2-x)**.75*min(1,L/9); b.add('jejak',[(x0,s_*y(x0),.05),(x0,s_*(y(x0)+(.28 if kc else .10)+(.06 if kc else .02)*q),.05),(x1,s_*(y(x1)+(.34 if kc else .12)+(.06 if kc else .02)*q),.05),(x1,s_*y(x1),.05)],[(0,1,2,3)[::-s_]],[[(.6,q/10),(.6,q/10),(.6,q/10+.1),(.6,q/10+.1)][::-s_]])
     return b.build('jejak_air',False,('sungai',))
 PK,PB_=perahu('k'),perahu('b'); SP=np.r_[0,np.cumsum(np.linalg.norm(np.diff(S1[:,:2],axis=0),axis=1))]; i_=np.argmin(np.hypot(S1[:,0],S1[:,1]+165)); S0=SP[i_]
-PRH=[]
-for jn,q,lat,v in (('b',-70,14,2.6),('k',25,-8,3.6),('k',70,22,-3.2),('b',190,-16,-2.3),('k',-210,-5,3.4),('k',-20,30,0),('k',9,31.5,0),('k',330,10,-3.)):
-    o=inst(PB_ if jn=='b' else PK,(0,0,0)); w_=None
-    if v: w_=jejak_air(13.2 if jn=='b' else 7.4,abs(v)); COL.objects.link(w_)
-    for nm_,x_,y_,z_,a_ in ((('jual1',-5.35,0,.55,1.57),('tamu1',-1.5,-.35,.55,2.9),('tamu3',.2,.3,.55,.4)) if jn=='b' else (('ngopi2',-2.3,0,.14,1.57),)):
-        if v: m_=inst(ORG[nm_],(x_,y_,z_),a_); m_.parent=o
+PRH=[]; _nk=0; _am=lambda *d:d
+# lajur: ke kanan (+) dan ke kiri (-) dipisah menurut jarak ke tengah sungai; kapal cepat punya lajur sendiri
+ARMADA=[('b',-70,14,2.6),('b',190,-16,-2.3),('b',-330,14,2.6),('b',470,-16,-2.3),('k',25,20,3.4),('k',70,-22,-3.2),('k',-210,20,3.4),('k',330,-22,-3.2),('k',-60,20,3.4),('k',190,-22,-3.2),('k',-20,33,0),('k',9,34.5,0),('k',-44,34,0),('k',-120,20,3.4),('k',250,-22,-3.2)]+[('s',-420+k*57+(k*37%23),(5,7.5)[k%2],8.5) for k in range(9)]+[('s',420-k*57-(k*29%23),(-5,-8)[k%2],-8.) for k in range(9)]
+for jn,q,lat,v in ARMADA:
+    _nk+=1; o=inst(SPD[_nk%4] if jn=='s' else PB_ if jn=='b' else PK,(0,0,0)); w_=None
+    if v: w_=jejak_air(dict(b=13.2,s=6.6,k=7.4)[jn],abs(v)); COL.objects.link(w_)
+    _or=('tamu1','jual2','tamu3','ngopi1','jual1','jual2','ngopi3','tamu2','ngopi2'); og=lambda i:_or[(_nk*2+i)%9]
+    dd=dict(b=(('jual1',-5.35,0,.55,1.57,0),(og(0),-1.5,-.35,.55,2.9,0),(og(1),.2,.3,.55,.4,0),(og(2),-3.0,.72,.90,0,1),(og(3),-2.2,.72,.90,0,1),(og(4),-2.6,-.72,.90,math.pi,1),(og(5),.6,-.72,.90,math.pi,1)),k=((('ngopi3','tamu3','jual1')[_nk%3],-2.35,0,.14,1.57,0),(og(1),1.6,0,.36,1.57,1))+(((og(3),.4,0,.36,1.57,1),) if _nk%2 else ()),s=((('jual1','ngopi1','tamu1')[_nk%3],-.25,.3,.64,1.57,1),(og(0),-.25,-.32,.64,1.57,1),(og(1),-1.25,.32,.64,1.57,1),(og(2),-1.25,-.32,.64,1.57,1),(og(3),-2.2,.30,.64,1.57,1))+(((og(4),-2.2,-.32,.64,1.57,1),) if _nk%2 else ()))[jn]
+    for i_,(nm_,x_,y_,z_,a_,dk) in enumerate(dd):
+        if v: m_=inst(DUDUK[nm_] if dk else ORG[nm_],(x_,y_,z_),a_); m_.parent=o; ganti_baju(m_,(_nk+i_)%7)
     PRH.append((o,S0+q,lat,v,R.random()*6,w_))
 def perahu_jalan(t):
     for o,q,lat,v,ph,jj in PRH:
-        s_=q+v*(t-10); p,p2=[np.array([np.interp(s_+e,SP,S1[:,k]) for k in (0,1)]) for e in (-3,3)]; d=p2-p; d/=np.linalg.norm(d); c=(p+p2)/2+np.array([-d[1],d[0]])*lat; o.location=(c[0],c[1],AIR-.20+.03*math.sin(1.3*t+ph)); jj and (setattr(jj,'location',(c[0],c[1],AIR+.004)),setattr(jj,'rotation_euler',(0,0,math.atan2(d[1],d[0])+(math.pi if v<0 else 0)))); o.rotation_euler=(.03*math.sin(1.1*t+ph),.012*math.sin(.9*t+ph),math.atan2(d[1],d[0])+(math.pi if v<0 else 0))
+        s_=q+v*(t-10); p,p2=[np.array([np.interp(s_+e,SP,S1[:,k]) for k in (0,1)]) for e in (-3,3)]; d=p2-p; d/=np.linalg.norm(d); c=(p+p2)/2+np.array([-d[1],d[0]])*lat; o.location=(c[0],c[1],AIR-.20+.03*math.sin(1.3*t+ph)); jj and (setattr(jj,'location',(c[0],c[1],AIR+.004)),setattr(jj,'rotation_euler',(0,0,math.atan2(d[1],d[0])+(math.pi if v<0 else 0)))); o.location[2]+=.13 if abs(v)>6 else 0; o.rotation_euler=(.03*math.sin(1.1*t+ph),(-.065 if abs(v)>6 else 0)+.012*math.sin(.9*t+ph),math.atan2(d[1],d[0])+(math.pi if v<0 else 0))
 # ---------- mobil Daihatsu: parkir & berjalan ----------
 for k,x in enumerate((-54,-46,-43.4,-30,-27.4,-19.6,-14.4,-11.8,-4.,-1.4,3.8,6.4)): put_car(x-.7,-22.6,math.pi/2*(1 if k%3 else -1),.11)
 for y in (20,25,30.4,38,43,56): put_car(-58.3,y+1.2,0 if y%2 else math.pi,.11)

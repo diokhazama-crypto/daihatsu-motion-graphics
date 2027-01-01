@@ -33,8 +33,13 @@ def ganti_baju(o,k):      # warna baju & jilbab berbeda untuk tiap orang
             BAJU[m.name,k]=q
         q=BAJU[m.name,k]; sl.link='OBJECT'; sl.material=q
 orang_hidup=hidup; KOLAM_O={}
-for n_,k_ in dict(tamu1=8,tamu2=5,tamu3=7,jual1=8,jual2=13,ngopi1=7,ngopi2=4,ngopi3=8).items():
+for n_,k_ in dict(tamu1=9,tamu2=5,tamu3=9,jual1=11,jual2=16,ngopi1=8,ngopi2=4,ngopi3=9).items():
     for v_ in range(k_): rg_=orang_hidup(n_,0,0,-50,0); rg_ and (KOLAM_O.setdefault(n_,[]).append(len(ORANGG)-1),ganti_baju(bpy.data.objects[rg_['mesh']],v_))
+DUDUK={}      # pose duduk untuk penumpang perahu, titik asal = dudukan
+for n_ in ('tamu1','tamu2','tamu3','jual1','jual2','ngopi1','ngopi2','ngopi3'):
+    rg_=orang_hidup(n_,0,0,0,0); ORANGG.pop(); sd_=json.loads(ORG[n_]['sendi'])
+    for b_,k_ in (('L',1),('R',-1)): _rot(rg_,'upperleg01.'+b_,-1.50,0,.07*k_); _rot(rg_,'lowerleg01.'+b_,1.45); _rot(rg_,'upperarm01.'+b_,-.42,0,0); _rot(rg_,'lowerarm01.'+b_,-.75,0,-.25*k_)
+    o_=bpy.data.objects[rg_['mesh']]; bpy.context.view_layer.update(); me_=bpy.data.meshes.new_from_object(o_.evaluated_get(bpy.context.evaluated_depsgraph_get())); me_.transform(Matrix.Translation((0,0,.09-sd_['upperleg01.L'][2]))); DUDUK[n_]=bpy.data.objects.new('duduk_'+n_,me_); bpy.data.objects.remove(o_); bpy.data.objects.remove(rg_)
 def orang(n,x,y,z,a,j='diam',jalur=None):
     if not KOLAM_O.get(n): return print('habis',n)
     i=KOLAM_O[n].pop(); rg=ORANGG[i][0]; rg.location=(x,y,z); rg.rotation_euler=(0,0,a); ORANGG[i]=(rg,j,x*.37+y*.71,(x,y,z,a),jalur); return rg
