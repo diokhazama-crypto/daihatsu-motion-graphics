@@ -85,4 +85,6 @@ def video(out,fps,a,z,langkah=1):      # bingkai bernomor pada hitungan 60 fps, 
         t0=time.time(); atur(n/60.); t1=time.time(); sc.render.filepath=f'{out}/.tmp{n:05d}.jpg'; bpy.ops.render.render(write_still=True); os.replace(f'{out}/.tmp{n:05d}.jpg',f_); print('FRAME',n,round(t1-t0,1),round(time.time()-t1,1),flush=True)
 if ar[0]=='cek': foto_(ar[1]); cek()
 elif ar[0]=='video': video(os.path.abspath(ar[2]),*[int(q) for q in ar[1].split(',')])
+elif ar[0]=='kilat':      # uji gerakan: bingkai berurutan kecil di beberapa bagian
+    for a in ar[1].split(','): a=float(a)*60; video(os.path.abspath(ar[2]),30,int(a/2),int(a/2)+6)
 else: foto_(ar[1])

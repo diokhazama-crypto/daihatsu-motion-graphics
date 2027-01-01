@@ -33,3 +33,6 @@
 - Siring Grogot sesuai Street View Okt 2025 (`lingkungan.py`): kiri jalur pejalan berpagar besi hitam, kanan geladak kayu bertiang beton hijau muda; tidak ada dermaga berpayung.
 - Cahaya video Grogot: matahari PAGI rendah & hangat, langit tetap biru; awan kecil, tipis, jauh (jangan gumpalan besar). Kota rimbun pohon. Halaman masjid berisi taman, motor, rombongan jamaah, anak bermain (`drone/grogot/halaman.py`). Gelombang & buih perahu dihitung di permukaan sungai (`air_bergelombang`). Detail orang dari dekat ditunda pengguna.
 - Aspal halaman masjid & jalan raya Grogot harus MULUS dan bagus: tanpa retakan, tanpa genangan air, tanpa tambalan.
+- Kompleks Masjid Agung Grogot (`drone/grogot/kompleks.py`): belakang dipisah TEMBOK dari rumah warga, dengan parkir beratap seng hijau di sepanjang tembok; sisi kiri ada bangunan serambi panjang milik masjid (lengkung lancip) dan ruang wudu. Sesuai foto drone dari pengguna.
+- Langit Grogot tanpa awan goresan kuas; baju orang warna wajar, ada yang bersarung & berpeci; halaman berpromenade ubin, depan pagar trotoar + taman; hijau tembok kalem.
+- Kamera Grogot (`drone/grogot/jalur.py`): sungai, siring, air mancur, tembus gapura kanan, memutari belakang masjid, ditutup pandangan serong dengan sungai di latar.

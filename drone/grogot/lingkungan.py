@@ -48,6 +48,9 @@ for k,(Pj,l) in enumerate(JL):
     s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Pj,axis=0),axis=1))]
     if l>=9:
         for q in np.arange(0,s[-1]-3,6.): a=[np.array([np.interp(q+e,s,Pj[:,i]) for i in (0,1)]) for e in (0,2.6)]; t=(a[1]-a[0]); t/=np.linalg.norm(t)+1e-9; n=np.array([-t[1],t[0]])*.06; np.hypot(*a[0])<900 and b.quad('marka',(*(a[0]-n),.095),(*(a[1]-n),.095),(*(a[1]+n),.095),(*(a[0]+n),.095))
+for Pj,l in JL[1:]:      # bahu jalan berumput di sekitar masjid
+    for i in np.where(np.hypot(Pj[:-1,0]-30,Pj[:-1,1]-10)<140)[0]:
+        for s_ in (-1,1): pita(b,'rumputt',Pj,*sorted((s_*(l/2+1.3),s_*(l/2+4.2))),.022,1,int(i),int(i)+1)
 b.build('jalan')
 # ---------- pelataran, halaman aspal, parkir ----------
 b=Batch()
@@ -160,7 +163,7 @@ b.build('seberang')
 # ---------- rumah kota ----------
 RM=np.array(K_['rumah'],float); x,y=RM[:,0],RM[:,1]; C=RM[:,4:]; ds=dsungai(x,y); sel=y<np.interp(x,S1[:,0][np.argsort(S1[:,0])],S1[:,1][np.argsort(S1[:,0])]); dj=np.min([np.abs(jseg(x,y,np.column_stack([p[:,:2],np.full(len(p),l)]))) for p,l in JL],0)
 hij=C[:,1]-C[:,0]>2; gelap=C.sum(1)<255; buang=hij|gelap|(ds<7)|((x>-25)&(x<95)&(y<-205)&(y>-285))|((x>-172)&(x<-15)&(y<-222)&(y>-300))|((x>-376)&(x<-200)&(y>-3)&(y<52))|(sel&(dj>24)&(np.hypot(x,y)<2000)&(abs(x)<1400))
-RM=RM[~buang]; RM=RM[~np.any([dalam_(RM[:,0]+p*(RM[:,2]/2+.7),RM[:,1]+q*(RM[:,3]/2+.7)) for p in (-1,-.5,0,.5,1) for q in (-1,-.5,0,.5,1)],0)]; RM=RM[(np.hypot(RM[:,0],RM[:,1])<1750)]; print('rumah',len(RM),flush=True)
+RM=RM[~buang]; RM=RM[~np.any([dalam_(RM[:,0]+p*(RM[:,2]/2+.7),RM[:,1]+q*(RM[:,3]/2+.7)) for p in (-1,-.5,0,.5,1) for q in (-1,-.5,0,.5,1)],0)]; RM=RM[~((RM[:,0]>34)&(RM[:,0]<61)&(RM[:,1]>-12)&(RM[:,1]<60)&(np.min([np.abs(jseg(RM[:,0],RM[:,1],np.column_stack([p[:,:2],np.full(len(p),l)]))) for p,l in JL],0)<7))]; RM=RM[(np.hypot(RM[:,0],RM[:,1])<1750)]; print('rumah',len(RM),flush=True)
 ATM=((.235,.082,.052),(.27,.125,.08),(.20,.066,.048),(.30,.165,.115)); ATC=((.20,.065,.045),(.15,.06,.045),(.26,.10,.06),(.24,.062,.045),(.17,.10,.075),(.34,.16,.09)); ATB=((.13,.20,.31),(.25,.30,.35),(.10,.16,.26)); ATH=((.12,.23,.16),(.21,.29,.23),(.09,.17,.12)); ATP=((.50,.50,.48),(.42,.43,.45),(.52,.48,.41),(.36,.34,.31))
 WD=((.60,.56,.47),(.52,.56,.57),(.62,.50,.33),(.38,.52,.42),(.60,.44,.37),(.48,.48,.46),(.34,.47,.56),(.68,.66,.61)); BT={}
 for x,y,w_,d_,*c in RM:
