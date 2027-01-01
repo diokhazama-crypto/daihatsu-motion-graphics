@@ -445,6 +445,24 @@ def foto_(daftar):
             t_=min(np.arange(-20,0,.1),key=lambda q:abs(cam10(q)[0][0]-KAM[nm][0][0])); F_=1+t_*30; sc.frame_set(math.floor(F_)); orang_bergerak(t_)
         p,tg,lens=KAM[nm]; cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=lens; t0=time.time(); sc.render.filepath=f"{os.path.abspath(ar[2])}/{nm}.jpg"; bpy.ops.render.render(write_still=True); print('FRAME',nm,round(time.time()-t0,1),flush=True)
 
+def pas_(t_,cam10):      # pasang semua gerak + kamera di detik cerita t_
+    F_=1+t_*30; sc.frame_set(math.floor(F_),subframe=F_-math.floor(F_)); orang_bergerak(t_); MSK.di(t_); pintu_buka(t_); p,tg,ro,lens=cam10(t_); cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y')@Matrix.Rotation(ro,3,'Z').to_quaternion(); cd.lens=lens; return p
+def cek_(k_,jd):      # jarak kamera ke benda terdekat, setiap jd detik
+    bur=[]
+    for t_ in np.arange(-k_.AWAL_,k_.DUR_,jd):
+        p=pas_(float(t_),k_.cam10); dg=bpy.context.evaluated_depsgraph_get(); best=(9,'')
+        for i_ in range(60):
+            z_=1-2*(i_+.5)/60; r_=(1-z_*z_)**.5; h_=sc.ray_cast(dg,Vector(p),Vector((r_*math.cos(i_*2.4),r_*math.sin(i_*2.4),z_)),distance=9)
+            if h_[0]: best=min(best,((h_[1]-Vector(p)).length,h_[4].name))
+        bur.append((round(best[0],2),round(float(t_),2),best[1]))
+    print('CEK',len(bur),'titik; terdekat:',sorted(bur)[:12],flush=True)
+def anim_(k_,fol,pct,spp,st,fp,dq):      # render urutan gambar; gambar yang sudah ada dilewati
+    sc.render.resolution_x,sc.render.resolution_y=round(1080*pct/100),round(1920*pct/100); cy.samples=spp; cy.denoising_quality=dq; os.makedirs(fol,exist_ok=True)
+    for k in range(0,round((k_.AWAL_+k_.DUR_)*fp),st):
+        o_=f"{os.path.abspath(fol)}/{k+1:05d}.jpg"
+        if os.path.exists(o_) and os.path.getsize(o_)>0: continue
+        if os.path.exists(ar[2]+'/henti'): os.remove(ar[2]+'/henti'); break
+        pas_(k/fp-k_.AWAL_,k_.cam10); t0=time.time(); sc.render.filepath=o_; bpy.ops.render.render(write_still=True); print('FRAME',k+1,round(time.time()-t0,1),flush=True)
 if ar[1]=='siaga':      # adegan tetap dimuat; tulis daftar sudut ke <folder>/minta.txt, kamera.py dibaca ulang tiap permintaan
     import importlib; sys.path.insert(0,D0+'/penajam'); import kamera; f_=ar[2]+'/minta.txt'; print('SIAGA',flush=True)
     while True:
@@ -452,7 +470,9 @@ if ar[1]=='siaga':      # adegan tetap dimuat; tulis daftar sudut ke <folder>/mi
             q_=open(f_).read().strip(); os.remove(f_)
             if q_=='selesai': break
             try:
-                importlib.reload(kamera)
+                importlib.reload(kamera); c0=q_.split()
+                if c0[0]=='cek': cek_(kamera,float(c0[1])); print('BERES',flush=True); continue
+                if c0[0]=='anim': anim_(kamera,c0[1],float(c0[2]),int(c0[3]),int(c0[4]),float(c0[5]),c0[6]); print('BERES',flush=True); continue
                 for a_ in [a_ for a_ in q_.split() if '=' in a_]: nm,v=a_.split('='); v=[float(c_) for c_ in v.split(',')]; KAM[nm]=(tuple(v[:3]),tuple(v[3:6]),v[6])
                 foto_(','.join(a_ for a_ in q_.split() if '=' not in a_))
             except Exception as e_: print('GAGAL',e_,flush=True)

@@ -6,10 +6,10 @@ import os
 if os.environ.get('JALUR')=='masuk':      # contoh 8 detik: mobil masuk dari jalan ke halaman, sales menyambut
     DUR_=10.0; KEYS=[(0,(14.8,-7.4,4.6),(-5.5,5.5,2.6),21),(2.5,(13.6,-6.9,4.0),(-.5,6.0,2.2),21),(5,(10.4,-5.0,3.2),(4.6,7.4,1.8),21.5),(7.5,(6.2,-.6,2.4),(6.6,9.8,1.55),23),(10,(5.3,5.5,1.85),(6.9,11.2,1.38),28)]
 AWAL_=0.
-if os.environ.get('JALUR')=='penuh':      # video 76 detik, satu gerakan menyambung: 12 detik pembuka udara dari simpang Silkar (detik -12..0), lalu cerita 64 detik
-    # pembuka gaya video Balikpapan: terbang tinggi memotong miring di atas atap (tidak menyusuri jalan), berhenti jauh di depan supaya seluruh showroom kelihatan
-    AWAL_=12.
-    DUR_=64.0; KEYS=[(-12,(392,-72,54),(302,6,0),20),(-9,(300,-69,48),(210,8,0),20),(-6,(194,-64,42),(106,12,0),20),(-3.2,(94,-55,33),(26,14,1),20),(-.8,(31,-43,23),(5,15,3),19.5),
+if os.environ.get('JALUR')=='penuh':      # video 69 detik, satu gerakan menyambung: 5 detik pembuka udara (detik -5..0), lalu cerita 64 detik
+    # pembuka gaya video Balikpapan: 5 detik, terbang tinggi memotong miring di atas atap (tidak menyusuri jalan), berhenti jauh di depan supaya seluruh showroom kelihatan
+    AWAL_=5.
+    DUR_=64.0; KEYS=[(-5,(188,-122,78),(38,8,0),21),(-2.6,(100,-80,48),(17,13,1),20),(-.6,(35,-46,26),(5.5,15,3),19.5),
      (2,(9.5,-32,16),(2.6,15,3.8),19),(5,(4.5,-27.5,13),(2.4,15,3.8),19),(8,(6.2,-17,8.6),(4.2,14,3.0),19.5),(10.6,(7.2,-4.0,4.4),(6.4,11.5,1.9),21),(13.0,(4.75,5.75,1.97),(6.0,10.6,1.45),23),(14.6,(4.0,6.75,1.97),(3.0,11.6,1.45),22),
      (16,(3.1,7.5,1.97),(-.6,9.8,1.4),21),(18.3,(.6,7.2,2.0),(-4.2,8.8,1.15),20),(20.5,(-.72,7.2,2.0),(-4.6,9.2,1.2),19),(22.7,(-.62,10.0,2.0),(-1.5,17,1.95),17),(24.7,(-1.7,13.9,2.0),(-4.9,19.5,1.6),17),
      (26.9,(-4.65,16.9,2.0),(-7.4,20.8,1.55),16),(29.4,(-5.68,18.9,2.0),(-9.7,21.2,1.45),16),(30.6,(-5.71,20.2,2.0),(-7.9,24.4,1.5),16),(32.4,(-5.72,21.5,2.0),(-8.2,26.3,1.55),16),(35,(-5.72,21.1,2.0),(-3.2,25.0,1.5),16),(37.2,(-5.55,19.1,2.0),(-3.5,22.8,1.45),16),(39.2,(-4.45,16.5,2.0),(-3.6,21.5,1.55),16),
