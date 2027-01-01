@@ -9,11 +9,15 @@ def panelX(m,x,y0,y1,z0,z1,ny_,nz_,sg=-1,t=.045,g=.022,b=K_):      # panel mengh
     b.quad('celah',(x+sg*.004,y0,z0),(x+sg*.004,y1,z0),(x+sg*.004,y1,z1),(x+sg*.004,y0,z1)); w,h=(y1-y0)/ny_,(z1-z0)/nz_
     for i in range(ny_):
         for j in range(nz_): b.box(m,*sorted((x+sg*t,x+sg*.005)),y0+i*w+g/2,y0+(i+1)*w-g/2,z0+j*h+g/2,z0+(j+1)*h-g/2,rona())
+# Bahan & bentuk muka gedung mengikuti FOTO ASLI (peresmian Agustus 2024, kotaku.co.id & iknbisnis.com)
+MT['lisbatu']=mat('lisbatu',(.40,.365,.325),.55); MT['granit']=panel_mat('granit',(.040,.046,.042),(.040,.046,.042),.16,.24,.4); MT['plafonk']=mat('plafonk',(.36,.365,.37),.12,coat=.6); MT['natputih']=mat('natputih',(.66,.68,.68),.45)
 # --- fasia, lis merah, kanopi ---
-FYY=Y0-1.504; panelY('white',X0-.5,X1+.4,FYY,14.48,19.2,16,4); panelY('red',X0-.25,X1+.1,Y0-.75,6.24,8.31,9,1,.035,.014)
+FYY=Y0-1.504; panelY('white',X0-.5,X1+.4,FYY,14.48,19.2,10,2,.045,.010); panelY('red',X0-.25,X1+.1,Y0-.75,6.24,8.31,7,1,.035,.008)
 K_.box('baja',X0-.56,X1+.46,FYY-.10,FYY+.46,19.24,19.29); K_.box('baja',X0-.42,X1+.22,Y0-1.10,Y0-1.02,8.72,8.79); K_.box('baja',X0-.38,X1+.22,Y0-.95,Y0-.88,5.80,5.87)
 panelY('white',1.5,14.6,11.5,6.20,7.31,9,1); panelX('white',1.5,11.5,Y0-1.1,6.20,7.31,8,1); panelX('white',14.6,11.5,13,6.20,7.31,1,1,1); K_.box('baja',1.42,14.68,11.42,11.52,7.33,7.38); K_.box('baja',1.42,1.52,11.42,Y0-1.1,7.33,7.38)
-for x in np.arange(2.2,14.3,.28): K_.box('alum',x-.10,x+.10,11.75,Y0-.1,6.045,6.085)      # plafon kanopi bilah aluminium
+for i in range(5):      # plafon kanopi: panel mengilap + lampu tanam bulat
+    for j in range(5): x0,y0=1.62+i*2.58,11.62+j*2.27; K_.box('plafonk',x0+.006,x0+2.574,y0+.006,y0+2.264,6.045,6.085)
+    for j in range(4): x,y=3+i*2.5-.1,13+j*2.6; K_.cyl('white',x,y,.16,.16,6.030,6.046,24); K_.cyl('lamp',x,y,.12,.12,6.024,6.031,24); K_.quad('lamp',(x-.08,y-.08,6.022),(x-.08,y+.08,6.022),(x+.08,y+.08,6.022),(x+.08,y-.08,6.022))
 panelY('white',12.3,13.7,12.2,.75,6.04,1,4); panelX('white',12.3,12.2,13.6,.75,6.04,1,4); panelX('white',13.7,12.2,13.6,.75,6.04,1,4,1); K_.box('baja',12.24,13.76,12.14,13.66,.2,.72); K_.box('kuningu',12.235,13.765,12.135,13.665,.42,.50)
 # --- dinding kaca: palang, tutup tiang, rangka pintu, gagang, keset ---
 for z0,z1,mid in ((.9,5.85,(3.0,)),(8.75,14.4,(10.0,12.9))):
@@ -45,31 +49,39 @@ huruf_logo(-19.2,-9.6,6.32,8.24,Y0-.788,.07)
 B_=Batch(); rb=1.3; PT=[]
 def _busur(cx,cy,a0,a1,n=10): return [(cx+rb*math.cos(math.radians(a0+(a1-a0)*k/n)),cy+rb*math.sin(math.radians(a0+(a1-a0)*k/n))) for k in range(n+1)]
 PT=[(BX0,BY1)]+_busur(BX0+rb,BY0+rb,180,270)+_busur(BX1-rb,BY0+rb,270,360)+[(BX1,BY1)]; PT=np.array(PT); SL=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(PT,axis=0),axis=1))]); UK=.335; nb=int(SL[-1]/UK); us=SL[-1]/nb; nbz=int(18/UK); uz=18/nbz
-WK=((.60,.69,.69),(.47,.57,.58),(.72,.78,.77),(.34,.43,.45),(.20,.27,.30),(.80,.84,.83))
+from mathutils import noise as _ns
+def warna_balok(x,y,z):      # kaca bening abu kehijauan, seragam; bagian tertentu lebih gelap karena isi ruangan membayang, bukan mosaik acak
+    k=.86+.38*(_ns.noise((x*.22,y*.22,z*.20))+.5*_ns.noise((x*.6,y*.6,z*.6)))+RR.uniform(-.05,.05); k=min(max(k,.45),1.25); return (.30*k,.355*k,.35*k)
 def _p(s): return np.array([np.interp(s,SL,PT[:,0]),np.interp(s,SL,PT[:,1])])
 for i in range(nb):
-    a,c=_p(i*us+.014),_p((i+1)*us-.014); d=(c-a)/np.linalg.norm(c-a); n_=np.array([d[1],-d[0]])
+    a,c=_p(i*us+.017),_p((i+1)*us-.017); d=(c-a)/np.linalg.norm(c-a); n_=np.array([d[1],-d[0]])
     for j in range(nbz):
-        z0,z1=3.4+j*uz+.014,3.4+(j+1)*uz-.014; xm=(a[0]+c[0])/2
+        z0,z1=3.4+j*uz+.017,3.4+(j+1)*uz-.017; xm=(a[0]+c[0])/2
         if abs(n_[1]+1)<.05 and wx0-.62<xm<wx1+.62 and z0<wz1+.58: continue
-        k=WK[RR.choices(range(6),(4,4,3,2,1.4,2.2))[0]]; e=.035; o0,o1=.006,.040; P=lambda q,o,z: (q[0]+n_[0]*o,q[1]+n_[1]*o,z); ai,ci=a+d*e,c-d*e
-        V=[P(a,o0,z0),P(c,o0,z0),P(c,o0,z1),P(a,o0,z1),P(ai,o1,z0+e),P(ci,o1,z0+e),P(ci,o1,z1-e),P(ai,o1,z1-e)]; B_.add('blok',V,[(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],None,k)
+        k=warna_balok(*a,z0); e=.042; o0,o1=.006,.040; P=lambda q,o,z: (q[0]+n_[0]*o,q[1]+n_[1]*o,z); ai,ci=a+d*e,c-d*e
+        V=[P(a,o0,z0),P(c,o0,z0),P(c,o0,z1),P(a,o0,z1),P(ai,o1,z0+e),P(ci,o1,z0+e),P(ci,o1,z1-e),P(ai,o1,z1-e)]; B_.add('blok',V,[(4,5,6,7)],None,k); g=.085; aj,cj=a+d*g,c-d*g; kk=tuple(v*.58 for v in k); B_.add('blok',[P(aj,.0415,z0+g),P(cj,.0415,z0+g),P(cj,.0415,z1-g),P(aj,.0415,z1-g)],[(0,1,2,3)],None,kk); B_.add('blok',V,[(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],None,tuple(min(1.35*v+.03,.55) for v in k))
 B_.build('balok')
-for i in range(9): x=BX0+.35+i*(BX1-BX0-.65)/9; panelY('alumg',x,x+(BX1-BX0-.65)/9,BY0+.30,.2,2.98,1,2,.03,.012)
-K_.box('baja',BX0-.34,BX1+.54,BY0-.55,BY0-.49,2.98,3.05)
-for z in (5.9,8.5): K_.box('alum',wx0,wx1,BY0-.33,BY0-.24,z-.035,z+.035)
+for i in range(14):      # dinding dasar granit gelap bersusun bata + lis krem
+    for j in range(5): w=(BX1-BX0-.65)/14; x=BX0+.35+i*w; c=RR.uniform(.72,1.35); K_.box('granit',x+.003,x+w-.003,BY0+.27,BY0+.296,.2+j*.556+.003,.2+(j+1)*.556-.003,(c,c,c*RR.uniform(.94,1.04)))
+for i in range(7): w=(BX1-BX0+.9)/7; x=BX0-.36+i*w; K_.box('lisbatu',x+.004,x+w-.004,BY0-.58,BY0+.25,2.96,3.43)
+K_.box('lisbatu',BX0-.36,BX0+.1,BY0+.25,BY1+.2,2.96,3.43); K_.box('lisbatu',BX1+.1,BX1+.54,BY0+.25,BY1+.2,2.96,3.43)
 # --- ukiran Dayak: papan berlubang setebal 7 cm, bukan gambar ---
-SK=json.load(open(HERE+'/rinci/dayak.json'))
+_U=json.load(open(HERE+'/rinci/ukir.json')); SK=_U['lubang']
 def ukiran(p0,p1,z0,z1):
     L=math.dist(p0,p1); ux,uy=(p1[0]-p0[0])/L,(p1[1]-p0[1])/L; cu=bpy.data.curves.new('ukir','CURVE'); cu.dimensions='2D'; cu.fill_mode='BOTH'; cu.extrude=.035; cu.bevel_depth=.008; cu.bevel_resolution=1
     def sp(P):
         q=cu.splines.new('POLY'); q.points.add(len(P)-1); q.use_cyclic_u=True
         for k,(a,c) in enumerate(P): q.points[k].co=(a,c,0,1)
     H=z1-z0; sp([(0,0),(L,0),(L,H),(0,H)])
-    for P in SK:
-        if len(P)>4: sp([(a*L,c*H) for a,c in P])
+    for P in SK: sp([(a*L,c*H/_U['tinggi']) for a,c in P])
     cu.materials.append(MT['ukir']); o=bpy.data.objects.new('ukir',cu); COL.objects.link(o); nx_,ny_=uy,-ux; o.matrix_world=Matrix(((ux,0,nx_,p0[0]+nx_*.0),(uy,0,ny_,p0[1]+ny_*.0),(0,1,0,z0),(0,0,0,1)))
+def _ramping(p0,p1,z0,z1,w=1.91): m_=[(a+b)/2 for a,b in zip(p0,p1)]; L=math.dist(p0,p1); u=[(b-a)/L for a,b in zip(p0,p1)]; return ((m_[0]-u[0]*w/2,m_[1]-u[1]*w/2),(m_[0]+u[0]*w/2,m_[1]+u[1]*w/2),z0,z1)
+DYP=[_ramping(*q) for q in DYP]
 for q in DYP: ukiran(*q)
+for z in (7.4,10.3,13.2): K_.box('black',DX0+.1,DX1-.1,DY0+.10,DY0+.22,z,z+.14); K_.box('black',DX1-.20,DX1-.08,DY0+.1,DY1,z,z+.14)      # kisi hitam
+K_.box('white',DX0,DX1+.02,DY0-.02,DY0+.45,18.0,18.45); K_.box('white',DX1-.45,DX1+.02,DY0,DY1+.3,18.0,18.45)      # rangka putih kedua, mengambang di atas
+for i in range(6): x=DX0+.5+i*2.24; K_.box('black',x,x+.10,DY0+.15,DY0+.25,17.4,18.0); y=DY0+1.2+i*2.2; K_.box('black',DX1-.28,DX1-.18,y,y+.10,17.4,18.0)
+K_.box('white',DX1-.64,DX1+.04,DY0-.05,DY0+.62,17.38,18.47); K_.box('white',DX0-.04,DX0+.64,DY0-.05,DY0+.62,17.38,18.47)
 for (p0,p1,z0,z1) in DYP:      # braket baja pemegang papan
     for zz in np.arange(z0+.8,z1,2.6):
         for p in (p0,p1): K_.box('baja',p[0]-.05,p[0]+.05,p[1]-.05,p[1]+.05,zz-.05,zz+.05)

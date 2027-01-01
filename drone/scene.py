@@ -389,13 +389,13 @@ W.box('paving',-620,620,N1+.3,10.5,0,.18,bottom=False); W.box('paving',-620,620,
 for yy in (8.8,-10.4): W.quad('yellow',(-620,yy-.17,.187),(620,yy-.17,.187),(620,yy+.17,.187),(-620,yy+.17,.187))
 for cx in CROSS:
     for k in range(10): y=S1+.5+k*1.5; W.quad('paint',(cx,y,.014),(cx+3.4,y,.014),(cx+3.4,y+.75,.014),(cx,y+.75,.014))
-_nz=0
+_urutzebra=0
 for r in CITY['r']:      # jalan-jalan kecil
     P=r['p']; w=r['w']/2
     for a,c in zip(P,P[1:]):
         L_=math.dist(a,c)
         if L_<.05: continue
-        _nz+=1; dz=(_nz%60)*.0012; n=(-(c[1]-a[1])/L_*w,(c[0]-a[0])/L_*w); za,zc=hgt(*a)+.02+dz,hgt(*c)+.02+dz
+        _urutzebra+=1; dz=(_urutzebra%60)*.0012; n=(-(c[1]-a[1])/L_*w,(c[0]-a[0])/L_*w); za,zc=hgt(*a)+.02+dz,hgt(*c)+.02+dz
         if a[1]>150: za+=.45; zc+=.45
         W.quad('asphalt',(a[0]-n[0],a[1]-n[1],za),(c[0]-n[0],c[1]-n[1],zc),(c[0]+n[0],c[1]+n[1],zc),(a[0]+n[0],a[1]+n[1],za))
         if abs(a[0])<420 and a[1]<420:
