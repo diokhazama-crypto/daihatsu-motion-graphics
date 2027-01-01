@@ -6,8 +6,8 @@ from PIL import Image, ImageDraw, ImageFont
 F,W,fps=sys.argv[1],int(sys.argv[2]),float(sys.argv[3]); H=W*16//9; q=2; os.makedirs(F,exist_ok=True)
 fo=lambda n,s:ImageFont.truetype(f'/usr/share/fonts/opentype/inter/{n}.otf',int(s*W*q/1080))
 # (muncul, hilang, titik 3D, judul, keterangan, tinggi garis px@1080, warna)
-T=[(-8.7,-5.7,(398,-1,.5),'SIMPANG 3 SILKAR','Patokan dari arah Petung',250,(255,255,255)),
-   (-6.9,.6,(2.5,17,10.2),'ASTRA DAIHATSU PENAJAM','Jl. Provinsi KM 17, Petung',210,(225,20,40))]
+T=[(-9.5,-6.1,(398,-1,.5),'SIMPANG 3 SILKAR','Lurus ±670 m ke dealer',250,(255,255,255)),
+   (-6.3,.6,(2.5,17,10.2),'ASTRA DAIHATSU PENAJAM','Jl. Provinsi KM 17, Petung',210,(225,20,40))]
 def layar(P,t):
     p,g,ro,f=cam10(t); p=np.array(p); d=np.array(g)-p; d/=np.linalg.norm(d); r=np.cross(d,[0,0,1]); r/=np.linalg.norm(r); u=np.cross(r,d); c,s=math.cos(ro),math.sin(ro); r,u=r*c+u*s,u*c-r*s
     v=np.array(P)-p; z=v@d; k=f/36*H; return W/2+k*(v@r)/z,H/2-k*(v@u)/z,z
