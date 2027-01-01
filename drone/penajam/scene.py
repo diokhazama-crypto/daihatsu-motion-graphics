@@ -50,15 +50,15 @@ def muka(b,m,x0,x1,y,z0,z1,uv=UVF): b.quad(m,(x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y
 
 PENUH=os.environ.get("JALUR")=="penuh"
 # ================= tanah & jalan =================
-SPX,JSX=150.,188.               # simpang Silkar: SPX = titik Street View di depan Sonic Chicken, JSX = tengah Jl. Silkar (jarak ke dealer dipadatkan dari +-600 m)
-def tz(x): u=min(1,max(0,(x-206)/125)); return 9.*u*u*(3-2*u) if PENUH else 0.      # jalan dari arah Petung menurun ke simpang
+DX=210.; SPX,JSX=150.+DX,188.+DX               # simpang Silkar: SPX = titik Street View di depan Sonic Chicken, JSX = tengah Jl. Silkar (jarak ke dealer dipadatkan dari +-600 m)
+def tz(x): u=min(1,max(0,(x-206-DX)/125)); return 9.*u*u*(3-2*u) if PENUH else 0.      # jalan dari arah Petung menurun ke simpang
 T=Batch(); GL=0.0; H0=.55      # halaman dealer sedikit lebih tinggi dari jalan
 T.quad('soil',(-700,-700,-.06),(700,-700,-.06),(700,700,-.06),(-700,700,-.06))
-XU=205. if PENUH else 500.; T.quad('aspal2',(-500,-5.4,.02),(XU,-5.4,.02),(XU,3.6,.02),(-500,3.6,.02))
+XU=205.+DX if PENUH else 500.; T.quad('aspal2',(-500,-5.4,.02),(XU,-5.4,.02),(XU,3.6,.02),(-500,3.6,.02))
 for ya,yb,yg in ((3.6,3.85,3.30),(-5.65,-5.4,-5.10)):
     for a_,b_ in (((-500,JSX-11),(JSX+11,XU)) if PENUH and ya<0 else ((-500,XU),)): T.box('beton',a_,b_,ya,yb,-.05,.045)
-    for i in range(-130,130): x=i*3.0; (x<XU-2 and not(PENUH and ya<0 and abs(x+1-JSX)<9)) and T.quad('putihcat',(x,yg-.05,.026),(x+1.9,yg-.05,.026),(x+1.9,yg+.05,.026),(x,yg+.05,.026))
-for i in range(-60,60): x=i*6.5; x<XU-4 and T.quad('kuningcat',(x,-.965,.027),(x+3.2,-.965,.027),(x+3.2,-.835,.027),(x,-.835,.027))
+    for i in range(-130,142): x=i*3.0; (x<XU-2 and not(PENUH and ya<0 and abs(x+1-JSX)<9)) and T.quad('putihcat',(x,yg-.05,.026),(x+1.9,yg-.05,.026),(x+1.9,yg+.05,.026),(x,yg+.05,.026))
+for i in range(-60,64): x=i*6.5; x<XU-4 and T.quad('kuningcat',(x,-.965,.027),(x+3.2,-.965,.027),(x+3.2,-.835,.027),(x,-.835,.027))
 # halaman dealer: beton terang bersih + nat, jalan masuk landai di kanan
 XL,XR,YP,YF=-12.4,16.6,6.3,16.0
 T.box('beton',XL,XR+1.2,YP,YF+17,-.3,H0)
@@ -252,7 +252,7 @@ exec(compile(open(D0+'/penajam/tetangga.py').read(),'tetangga','exec'))
 for i in range(30):
     for sg in (-1,1):
         x=(86+i*13+R.uniform(-2,2))*(1 if i%2 else -1); y=sg*R.uniform(14,20)
-        N_=N; N=Batch() if PENUH and x>84 else N      # sisi simpang punya bangunan sendiri (simpang.py)
+        N_=N; N=Batch() if PENUH and x>50 else N      # sisi simpang punya bangunan sendiri (simpang.py)
         if R.random()<.35: h=R.choice((3.8,7.2)); c=R.choice(((.88,.88,.86),(.80,.62,.40),(.65,.78,.80),(.85,.80,.66))); N.box('wall',x-5,x+5,y-5,y+5,0,h,c,top='beton'); [N.box('biru',x-4.6+k*3.1,x-1.9+k*3.1,y-sg*5.06-.02,y-sg*5.06+.02,.1,2.9) for k in range(3)]
         else: rumah(x,y,R.uniform(9,11),8,3.2,R.choice(((.88,.82,.60),(.72,.84,.78),(.86,.86,.84),(.84,.68,.48))),R.choice(((.58,.10,.05),(.55,.16,.08),(.32,.35,.38),(.20,.30,.42))),-sg)
         N=N_
@@ -260,7 +260,7 @@ KP=[]
 for _ in range(210):      # kampung di belakang
     x,y=R.uniform(-260,260),R.choice((-1,1))*R.uniform(46,200)
     if min([math.dist((x,y),q) for q in KP] or [99])<15 or (-32<x<38 and 30<y<58): continue
-    KP.append((x,y)); N_=N; N=Batch() if PENUH and (x>200 or (abs(x-JSX)<15 and y<0)) else N; rumah(x,y,R.uniform(8,11),R.uniform(7,8.5),3.2,R.choice(((.88,.82,.60),(.72,.84,.78),(.86,.86,.84),(.84,.68,.48))),R.choice(((.58,.10,.05),(.55,.16,.08),(.32,.35,.38),(.20,.30,.42))),-1 if y>0 else 1); N=N_
+    KP.append((x,y)); N_=N; N=Batch() if PENUH and ((x>50 and abs(y)<52) or x>200+DX or (abs(x-JSX)<15 and y<0)) else N; rumah(x,y,R.uniform(8,11),R.uniform(7,8.5),3.2,R.choice(((.88,.82,.60),(.72,.84,.78),(.86,.86,.84),(.84,.68,.48))),R.choice(((.58,.10,.05),(.55,.16,.08),(.32,.35,.38),(.20,.30,.42))),-1 if y>0 else 1); N=N_
 N.build('tetangga',True,('biru',))
 # tiang listrik + kabel sisi seberang
 E_=Batch()
@@ -306,7 +306,7 @@ def glodok(seed):   # cemara lilin tinggi ramping
 GD=glodok(5); [inst(GD,(x_,y_,0),k_,1) for k_,(x_,y_) in enumerate(((-68.5,12),(-70,13.5)))]
 inst0=inst
 def inst(o,p,a=0,s=1):            # pohon di wilayah simpang: ikut tinggi bukit, tidak tumbuh di jalan & bangunan
-    if PENUH and p[0]>84 and ((p[0]<262 and abs(p[1])<(44 if p[1]>0 else 34)) or abs(p[1])<13 or (abs(p[0]-JSX)<9 and p[1]<0)): return None
+    if PENUH and p[0]>50 and ((p[0]<262+DX and abs(p[1])<(44 if p[1]>0 else 34)) or abs(p[1])<13 or (abs(p[0]-JSX)<9 and p[1]<0)): return None
     return inst0(o,(p[0],p[1],p[2]+tz(p[0])),a,s)
 def bebas(x,y): return min([math.dist((x,y),q) for q in KP])>7.5 and not (-74<x<50 and -50<y<36) and not (-19<x<24 and 30<y<49) and abs(y)>7.5
 n_=0
@@ -350,18 +350,18 @@ put_car(-19.6,16.6,2.6,.16,'granmax',(.03,.03,.035)); put_car(-25.0,-17.5,1.4,.0
 GERAK=sys.argv[1]=='anim' or any(q[:1]=='d' and q[1:].replace('.','').replace('-','').isdigit() for q in sys.argv[2].split(','))      # foto dNN = persis isi video pada detik itu; video: kendaraan melaju; gambar diam: posisi tetap
 def laju(o,x,y,a,v,z=.02):
     d=1 if abs(a)<1 else -1
-    o.rotation_mode='XYZ'; a0_=o.rotation_euler[2]; tt_=sorted({-13.,0.,65.,*[2+d*(q-x)/v for q in np.linspace(206,331,14) if PENUH and -13<2+d*(q-x)/v<65]})
+    o.rotation_mode='XYZ'; a0_=o.rotation_euler[2]; tt_=sorted({-22.,0.,65.,*[2+d*(q-x)/v for q in np.linspace(206+DX,331+DX,14) if PENUH and -22<2+d*(q-x)/v<65]})
     for t_ in tt_: q=x+d*v*(t_-2.); o.location=(q,y,z+tz(q)); o.keyframe_insert('location',frame=1+t_*30); o.rotation_euler=(0,-d*math.atan((tz(q+1)-tz(q-1))/2),a0_); o.keyframe_insert('rotation_euler',frame=1+t_*30)
     for c_ in fcurves(o.animation_data.action):
         for k_ in c_.keyframe_points: k_.interpolation='LINEAR'
-for x,y,a,n,c in ((-104,1.35,0,'ayla',(.75,.62,.03)),(24,1.35,0,'ayla',(.86,.87,.88)),(20,-3.15,math.pi,'granmax',(.86,.87,.88)),(-40,-3.15,math.pi,'sigra',(.50,.51,.53)),(84,-3.15,math.pi,'sigra',(.86,.87,.88)),(-122,1.35,0,'rocky',(.86,.87,.88)),(130,-3.15,math.pi,'ayla',(.62,.02,.03)),*(((-205,1.35,0,'granmax',(.03,.03,.035)),(-395,1.35,0,'sigra',(.42,.03,.03)),(-432,1.35,0,'ayla',(.45,.46,.48)),(-486,1.35,0,'rocky',(.86,.50,.02)),(215,-3.15,math.pi,'rocky',(.45,.46,.48)),(398,-3.15,math.pi,'ayla',(.86,.42,.02)),(441,-3.15,math.pi,'granmax',(.86,.87,.88)),(478,-3.15,math.pi,'sigra',(.03,.03,.035)),(172,-3.15,math.pi,'sigra',(.62,.02,.03)),(236,1.35,0,'rocky',(.86,.42,.02)),(262,1.35,0,'ayla',(.86,.87,.88))) if PENUH else ())):
+for x,y,a,n,c in ((-104,1.35,0,'ayla',(.75,.62,.03)),(24,1.35,0,'ayla',(.86,.87,.88)),(20,-3.15,math.pi,'granmax',(.86,.87,.88)),(-40,-3.15,math.pi,'sigra',(.50,.51,.53)),(84,-3.15,math.pi,'sigra',(.86,.87,.88)),(-122,1.35,0,'rocky',(.86,.87,.88)),(130,-3.15,math.pi,'ayla',(.62,.02,.03)),*(((-205,1.35,0,'granmax',(.03,.03,.035)),(-395,1.35,0,'sigra',(.42,.03,.03)),(-432,1.35,0,'ayla',(.45,.46,.48)),(-486,1.35,0,'rocky',(.86,.50,.02)),(215,-3.15,math.pi,'rocky',(.45,.46,.48)),(398,-3.15,math.pi,'ayla',(.86,.42,.02)),(441,-3.15,math.pi,'granmax',(.86,.87,.88)),(478,-3.15,math.pi,'sigra',(.03,.03,.035)),(172,-3.15,math.pi,'sigra',(.62,.02,.03)),(236,1.35,0,'rocky',(.86,.42,.02)),(262,1.35,0,'ayla',(.86,.87,.88)),(312,1.35,0,'sigra',(.45,.46,.48)),(356,1.35,0,'granmax',(.86,.87,.88)),(424,1.35,0,'rocky',(.62,.02,.03)),(482,1.35,0,'ayla',(.90,.55,.02)),(590,1.35,0,'sigra',(.86,.87,.88)),(256,-3.15,math.pi,'rocky',(.03,.03,.035))) if PENUH else ())):
     o=put_car(x,y,a,.02,n,c)
     if GERAK:
-        laju(o,x,y,a,8.5); spin(o,[(-389,-110.5),(1951,552.5)])
+        laju(o,x,y,a,8.5); spin(o,[(-659,-187.),(1951,552.5)])
         for w_ in next(q for k,q,_c in CARLIST if k is o):
             for c_ in fcurves(w_.animation_data.action):
                 for k_ in c_.keyframe_points: k_.interpolation='LINEAR'
-for x,y,a,n,v,p_ in ((6.0,2.6,0,'vario','','naik1'),(15.5,-4.5,math.pi,'scoopy','b','naik2'),(-17,-4.4,math.pi,'nmax','','naik1'),(-150,2.5,0,'scoopy','','naik2'),(74,-4.4,math.pi,'stylo','','naik1'),*(((-462,2.6,0,'nmax','','naik1'),(-505,2.4,0,'vario','','naik2'),(470,-4.4,math.pi,'vario','b','naik2'),(520,-4.5,math.pi,'scoopy','','naik1')) if PENUH else ())):
+for x,y,a,n,v,p_ in ((6.0,2.6,0,'vario','','naik1'),(15.5,-4.5,math.pi,'scoopy','b','naik2'),(-17,-4.4,math.pi,'nmax','','naik1'),(-150,2.5,0,'scoopy','','naik2'),(74,-4.4,math.pi,'stylo','','naik1'),*(((-462,2.6,0,'nmax','','naik1'),(-505,2.4,0,'vario','','naik2'),(470,-4.4,math.pi,'vario','b','naik2'),(520,-4.5,math.pi,'scoopy','','naik1'),(338,2.6,0,'vario','','naik2'),(455,2.5,0,'nmax','b','naik1'),(176,-4.5,math.pi,'vario','','naik2')) if PENUH else ())):
     for o in naik(n,v,p_,x,y,.02,a):
         if GERAK: laju(o,o.location.x,o.location.y,a,9.5,o.location.z)
 

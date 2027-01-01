@@ -1,5 +1,13 @@
 # Pembuka video: simpang Silkar (Petung) menurut Street View. Jalan dari arah Petung menurun ke simpang; kanan: Optik Semesta, Sonic Chicken, Indomaret, Trubus Steel;
 # kiri: baliho, Qhyla Cell, warung, MFC. u = jarak dari titik foto Street View ke arah dealer (x = SPX-u). Semua bersih tanpa noda.
+# seluruh simpang digambar di koordinat lama lalu digeser DX supaya deretan bangunan asli (ruas.py) muat di antaranya
+ASLI=dict(JSX=JSX,SPX=SPX,tz=tz,inst=inst,put_car=put_car,motor=motor,hidup=hidup); JSX-=DX; SPX-=DX
+def tz(x): return ASLI['tz'](x+DX)
+def inst(o,p,a=0,s=1): return ASLI['inst'](o,(p[0]+DX,p[1],p[2]),a,s)
+def put_car(x,*a): return ASLI['put_car'](x+DX,*a)
+def motor(n,x,y,z,a,v=''): return [ASLI['inst'](o,(x+DX,y,z),a) for o in M3[n,v]]
+def hidup(n,x,y,z,a,j='diam',jl=None): return ASLI['hidup'](n,x+DX,y,z,a,j,[(t_,q+DX,w) for t_,q,w in jl] if jl else None)
+def geser(b,*a): o=b.build(*a); o.location.x+=DX; return o
 def sm(n,**k): MT[n]=mat(n,(1,1,1),k.pop('r',.45),tex='smp_'+n,etex='smp_'+n,ealways=k.pop('e',.10),**k)
 for n_ in ('sonic','sonic2','indo','indo2','indo3','jotun','trubus','optik','optik2','laundry','qhyla','mfc','gate','vivo','baliho'): sm(n_,coat=.35)
 for n_ in ('steak','super','hati','simpang','ubin'): sm(n_,e=.06)
@@ -48,7 +56,7 @@ J.box('abu',131.5,176,8.4,8.412,.09,.0915)
 J.box('beton',84,176,-14.2,-5.65,-.1,.07); J.box('beton',84,131.5,3.85,6.2,-.1,.07)
 J.add('beton',[(109,3.9,.075),(119,3.9,.075),(119,10.6,.622),(109,10.6,.622)],[(0,1,2,3)]); [J.add('beton',[(x_,3.9,-.05),(x_,10.6,-.05),(x_,10.6,.622),(x_,3.9,.075)],[(0,1,2,3)]) for x_ in (109,119)]           # landaian Indomaret
 for a,b_ in ((97,108.6),(119.4,131)): J.box('batako',a,b_,10.35,10.6,0,1.05); J.box('beton2',a-.05,b_+.05,10.3,10.65,1.05,1.12)
-J.build('jalansimpang')
+geser(J,'jalansimpang')
 # ---------- Sonic Chicken: dua lantai abu-biru, kanopi baja hitam, kusen putih, tiang merah ----------
 def sonic(x0,x1):
     b=W_; yf=18.0; z=.34; zt=3.95; b.box('batako',x0,x1,yf-1.1,yf+.1,0,z); b.box('ubinl',x0+.2,x1-.2,yf-.1,yf+9,.2,z)
@@ -151,25 +159,15 @@ for x_ in (176.2,176.9): [cap(W_,'besi',(x_,y_,0),(x_,y_,13.2),.09,.08,8) for y_
 for z_ in np.arange(1.0,5.6,1.1): [cap(W_,'besi',(x_,-15.3,z_),(x_,-11.3,z_+1.1),.03,.03,5) for x_ in (176.2,176.9)]
 py('baliho',176.55,-15.7,-10.9,6.0,13.2,tb=.5)
 for x_,y_,d_ in ((178.2,-8.2,1),(199.5,-7.6,1),(128.8,-7.0,1)): z_=tz(x_); cap(W_,'kusen',(x_,y_,z_),(x_,y_,z_+7.6),.08,.05,10); cap(W_,'kusen',(x_,y_,z_+7.6),(x_,y_+2.0*d_,z_+8.3),.04,.035,8); W_.box('abu',x_-.14,x_+.14,y_+1.7*d_,y_+2.5*d_,z_+8.24,z_+8.34)
-# ---------- sela jalan antara simpang dan dealer: rumah & ruko kecil yang berbeda-beda ----------
-for k,(x,sg,jn) in enumerate(((80,-1,'r'),(68,1,'k'),(56,1,'r'),(80,1,'k'))):
-    if jn=='r': rumah(x,sg*17,9.5,8,3.3,rs.choice(((.88,.82,.60),(.72,.84,.78),(.84,.68,.48))),rs.choice(((.58,.10,.05),(.32,.35,.38),(.20,.30,.42))),-sg)
-    else:
-        W_.box('krems' if k%2 else 'cat',x-5,x+5,14,22,0,6.6,top='beton'); W_.box('beton2',x-5.2,x+5.2,12.6,14.1,3.25,3.5); [W_.box('birus' if k%2 else 'rolbiru',x-4.6+j*3.15,x-1.8+j*3.15,13.94,14.0,.1,2.9) for j in range(3)]; [jdl(W_,x-4.2+j*3.1,x-2.5+j*3.1,14,4.2,5.7,-1,'kusen',2) for j in range(3)]
 # rumah & kebun di lereng atas (arah Petung)
 for x,y,c,r_ in ((222,17,(.86,.80,.62),(.56,.12,.06)),(243,18,(.74,.84,.80),(.30,.33,.36)),(226,-19,(.88,.86,.80),(.20,.32,.44)),(250,-18,(.84,.66,.46),(.56,.12,.06)),(207,16,(.86,.72,.60),(.34,.36,.38)),(208,-22,(.72,.82,.84),(.56,.14,.07))):
     i0_={m:len(d[0]) for m,d in W_.d.items()}; rumah(x,y,10.5,8.5,3.4,c,r_,-1 if y>0 else 1)
     for m,d in W_.d.items():
         for i in range(i0_.get(m,0),len(d[0])): a,b_,c_=d[0][i]; d[0][i]=(a,b_,c_+tz(x)-.1)
-W_.build('simpang',True,('krems','besi','kusen')); N=N0
+geser(W_,'simpang',True,('krems','besi','kusen')); N=N0
 # ---------- listrik, pohon, orang ----------
-E_=Batch(); XQ=[217.4+34*k for k in range(-3,3)]
-for x in XQ[4:]: z_=tz(x); cap(E_,'beton',(x,-7.6,z_),(x,-7.6,z_+10.4),.17,.11,10); E_.box('besi',x-.05,x+.05,-8.7,-6.5,z_+9.6,z_+9.72); [cap(E_,'putihcat',(x,-7.6+d,z_+9.72),(x,-7.6+d,z_+9.92),.05,.035,8) for d in (-1,0,1)]
-for a,c in zip(XQ[3:],XQ[4:]):
-    for d,z in ((-1,9.92),(0,9.92),(1,9.92),(.15,8.3)): kabel((a,-7.6+d,z+tz(a)*(a!=217.4)),(c,-7.6+d,z+tz(c)),.45)
-E_.build('listriksimpang',True,('beton',))
 for x,y,s_ in ((203.5,7.4,1.15),(86.5,7.6,1.05),(84.8,8.3,.95),(181.5,6.9,.75)): inst(GD,(x,y,tz(x)-.1),rs.random()*6,s_)
-for x,y,s_,k in ((182.5,13,.8,2),(186,20,1.,0),(196,16,1.,1),(209,20,1.1,0),(233,15,1.,1),(257,16,1.,0),(173.5,-20,1.1,1),(170,-27,1.2,0),(160,-28,1.2,1),(149,-27,1.1,2),(139,-27,1.1,0),(128,-28,1.2,1),(106,-27,1.1,0),(94,-26,1.1,2),(199,-15,1.1,1),(206,-20,1.1,0),(214,-14,1.,2),(238,-16,1.,1),(262,-17,1.1,0),(154,48,1.3,1),(140,46,1.3,0),(130,47,1.2,1),(118,45,1.3,0),(105,43,1.2,1),(165,40,1.3,0),(176,34,1.2,1),(73,13,.8,2),(62,-15,.9,1),(70,-17,.9,0)): inst(DEKAT[k],(x,y,tz(x)),rs.random()*6,s_)
+for x,y,s_,k in ((182.5,13,.8,2),(186,20,1.,0),(196,16,1.,1),(209,20,1.1,0),(233,15,1.,1),(257,16,1.,0),(173.5,-20,1.1,1),(170,-27,1.2,0),(160,-28,1.2,1),(149,-27,1.1,2),(139,-27,1.1,0),(128,-28,1.2,1),(106,-27,1.1,0),(94,-26,1.1,2),(199,-15,1.1,1),(206,-20,1.1,0),(214,-14,1.,2),(238,-16,1.,1),(262,-17,1.1,0),(154,48,1.3,1),(140,46,1.3,0),(130,47,1.2,1),(118,45,1.3,0),(105,43,1.2,1),(165,40,1.3,0),(176,34,1.2,1),(108,44,1.2,2)): inst(DEKAT[k],(x,y,tz(x)),rs.random()*6,s_)
 for k in range(26): x=rs.uniform(126,176); inst(PALMS[k%3],(x,-rs.uniform(25,46),0),rs.random()*6,rs.uniform(1.0,1.35))
 for k in range(170):
     x,y=rs.uniform(178,275),rs.choice((-1,1))*rs.uniform(25,44); (abs(x-JSX)<11 and y<0) or inst(rs.choice((MANGGA,KETAPANG,JATI,NANGKA)),(x,y,tz(x)-.2),rs.random()*6,rs.uniform(.7,1.15)) if k%3 else None
@@ -180,11 +178,17 @@ for k in range(3800):
 for k in range(600): x=rs.uniform(86,131); 108.5<x<119.5 or inst(RP[k%4],(x,rs.uniform(6.3,10.2),-.06),rs.random()*6,rs.uniform(.9,1.6))
 for x in np.arange(97.5,108,1.1): inst(PD[int(x)%3],(x,9.8,-.05),x,.8)
 if PENUH:
-    for n_,x_,y_,z_,a_,j_,jl_ in (('tamu1',136.0,13.7,.10,.5,'bicara',None),('tamu2',136.9,13.1,.10,-1.0,'dengar',None),('tamu3',147.9,9.4,.10,.3,'diam',[(-12,152,8.2),(-2,140,8.0)]),('ngopi3',118.5,21.6,.62,0,'dengar',[(-12,118.9,15),(-5,118.4,21.5)]),('ngopi2',154.6,-10.2,.07,2.6,'bicara',None),('jual2',154.9,-11.4,.07,-.3,'dengar',None),('ngopi1',131.0,-8.2,.07,0,'diam',[(-12,138,-7.4),(-2,127,-7.6)]),('jual1',157.0,11.4,.16,.2,'dengar',None)):
+    for n_,x_,y_,z_,a_,j_,jl_ in (('tamu1',136.0,13.7,.10,.5,'bicara',None),('tamu2',136.9,13.1,.10,-1.0,'dengar',None),('tamu3',147.9,9.4,.10,.3,'diam',[(-21,152,8.2),(-11,140,8.0)]),('ngopi3',118.5,21.6,.62,0,'dengar',[(-21,118.9,15),(-13,118.4,21.5)]),('ngopi2',154.6,-10.2,.07,2.6,'bicara',None),('jual2',154.9,-11.4,.07,-.3,'dengar',None),('ngopi1',131.0,-8.2,.07,0,'diam',[(-21,138,-7.4),(-11,127,-7.6)]),('jual1',157.0,11.4,.16,.2,'dengar',None)):
         r_=hidup(n_,x_,y_,z_,a_,j_,jl_)
         if r_: r_['tampil']=(-99.0,.5)
 # cahaya di dalam kedai Sonic & Indomaret
 for p_,sx_,sy_,en_ in (((SX0+6.8,21.5,3.85),11,5,260),((SX0+6.5,14.8,3.3),12,3,150),((154.5,-15.5,3.0),6,3,90),((129.4,-15.5,3.0),10,4,120)):
-    d=bpy.data.lights.new('ls','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=sx_,sy_; d.energy=en_; d.color=(1,.95,.87); q=bpy.data.objects.new('ls',d); q.location=p_; q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)
-for k in range(2600):      # rumput di tepi jalan antara simpang dan dealer
-    x,y=rs.uniform(49,86),rs.choice((rs.uniform(4.0,13),rs.uniform(4.0,8),-rs.uniform(5.9,13))); inst(RP[k%4],(x,y,-.06),rs.random()*6,rs.uniform(1.0,2.1))
+    d=bpy.data.lights.new('ls','AREA'); d.shape='RECTANGLE'; d.size,d.size_y=sx_,sy_; d.energy=en_; d.color=(1,.95,.87); q=bpy.data.objects.new('ls',d); q.location=(p_[0]+DX,p_[1],p_[2]); q.visible_camera=False; q.visible_glossy=False; COL.objects.link(q)
+globals().update(ASLI)
+# hutan & kampung di sekitar simpang dan di kedua sisi ruas
+rh=random.Random(8); nh=0
+while nh<900:
+    x,y=rh.uniform(230,620),rh.choice((-1,1))*rh.uniform(46,230)
+    if min([math.dist((x,y),q) for q in KP] or [99])<7.5 or (abs(x-JSX)<9 and y<0) or (x>262+DX-10 and abs(y)<16): continue
+    nh+=1; inst0(rh.choice((MANGGA,KETAPANG,JATI,NANGKA,RINDANG[0],RINDANG[1],RINDANG[2],PALMS[0],PALMS[1])),(x,y,tz(x)),rh.random()*6.28,rh.uniform(.9,1.4))
+exec(compile(open(D0+'/penajam/ruas.py').read(),'ruas','exec'))
