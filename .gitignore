@@ -5,3 +5,6 @@ public/music.wav
 public/iklan_music.wav
 assets/
 .DS_Store
+
+# 20 repo pihak ketiga (8+ GB), unduh ulang: scripts/install_open_world.sh
+/open world/

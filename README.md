@@ -51,3 +51,12 @@ Preview interaktif: `npm run studio`.
   di `build_timeline.py` dan `prep_music.py`.
 
 Lagu yang dipakai: 130 BPM, ketukan pertama di 0.105 dtk, "jedug" terkuat di awal tiap bar.
+
+## Folder `open world/`
+
+20 repo open world (Blender MCP, TRELLIS.2, Babylon.js, dll). Isinya tidak di-commit karena terlalu besar; unduh dengan:
+
+```bash
+./scripts/install_open_world.sh          # clone 20 repo + submodule
+./scripts/install_open_world.sh --deps   # plus dependensi repo yang tidak butuh GPU
+```
