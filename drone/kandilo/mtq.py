@@ -112,7 +112,7 @@ LRh=tata.halus(tata.LR,4); pita(b,'aspalj',np.column_stack([LRh,LRh[:,0]*0]),-8,
 for d in (-7.7,7.7): pita(b,'marka',np.column_stack([LRh,LRh[:,0]*0]),d-.06,d+.06,.068)
 for s_ in (-1,1): kanstin_bw(b,geser(LRh,s_*8.15)[3:-3],.05)
 Q_=geser(LRh,0)[6:-7]; [kanstin_bw(b,geser(Q_,e),.05,.2,.18,.6) for e in (-.6,.6)]; pita(b,'tanaht',np.column_stack([Q_,Q_[:,0]*0]),-.55,.55,.2); [inst(SEMAK_K,(*c,.18),math.atan2(t[1],t[0]),(R.uniform(.8,1.1),1,R.uniform(.7,1))) if k%3==0 else inst(R.choice(RUMPUT),(*c,.2),k,(.5,.5,1.3)) for k,(c,t) in enumerate(jejer(Q_,2.2))]; [pju(b,*c,math.atan2(t[1],t[0])+math.pi/2) for c,t in jejer(Q_,30)]
-datar(b,'aspalk',tata.SIMPANG,.072); datar(b,'rumputl',tata.TAMAN,.12); kanstin_bw(b,tata.halus(tata.TAMAN[3:]+tata.TAMAN[:3],3),.05); bubut(b,'pavingb',-358,-58,[(6.5,.1),(6.5,.35),(0,.36)],36,(40,0,4)); 
+datar(b,'aspalk',tata.SIMPANG,.072); datar(b,'rumputl',tata.TAMAN,.12); bubut(b,'pavingb',-366,-62.5,[(6.8,.1),(6.8,.5),(0,.51)],36,(40,0,4)); 
 AK[0]=b
 def bangku(u,v,a=0.):      # bangku taman besi-kayu
     x,y=Q(u,v); a+=AM; f=Muka(b,x-.8*math.cos(a),y-.8*math.sin(a),a); [K(f,'kayup',0,1.6,-.42+q*.15,-.30+q*.15,ZL+.42,ZL+.46) for q in range(3)]; [K(f,'kayup',0,1.6,-.50,-.46,ZL+.58+q*.16,ZL+.69+q*.16) for q in range(3)]; [(balok(b,'hitamk',f.P(e,.0,ZL),f.P(e,.0,ZL+.42),.05,.05),balok(b,'hitamk',f.P(e,-.5,ZL),f.P(e,-.54,ZL+1.05),.05,.05),balok(b,'hitamk',f.P(e,-.5,ZL+.40),f.P(e,.02,ZL+.40),.05,.05)) for e in (.12,1.48)]

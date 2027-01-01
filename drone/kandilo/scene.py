@@ -25,8 +25,17 @@ class _Baca:
 def open(f,*a,**k):      # berkas grogot yang ditambal dibaca dari sini
     n=os.path.basename(str(f))[:-3]
     return _Baca(_SUMBER[n]) if n in _SUMBER and 'grogot' in str(f) else _asli(f,*a,**k)
-_S=_asli(HG_+'/scene.py').read(); _bangun=os.environ.get('BAGIAN','bahan,detail,jembatan,siring,mtq,plaza,ruko,toko').split(',')
-_S=_ganti(_S,[("# ================= cahaya, langit","for f_ in _bangun: exec(compile(_asli(f'{HK}/{f_}.py').read(),f_,'exec')); print(f_,round(time.time()-t0_,1),flush=True)\n# ================= cahaya, langit"),
+_S=_asli(HG_+'/scene.py').read(); _bangun=os.environ.get('BAGIAN','bahan,detail,jembatan,siring,mtq,plaza,ruko,toko,ruas,tepi').split(',')
+_S=_ganti(_S,[("# ================= cahaya, langit","for f_ in _bangun: _muat(f_); print(f_,round(time.time()-t0_,1),flush=True)\n# ================= cahaya, langit"),
+ ("round(1080*pct/100),round(1920*pct/100),100","*((round(1800*pct/100),round(1200*pct/100)) if os.environ.get('AUDIT') else (round(1080*pct/100),round(1920*pct/100))),100"),
  ("KAM=dict(","KAM=dict(**KAMK,"),("HG=os.path.dirname(os.path.abspath(__file__))","HG=HG_")],'scene')
+def _muat(f_):      # ULANG=1: bila modul salah, tunggu berkasnya diperbaiki lalu ulangi tanpa memuat kota lagi
+    p=f'{HK}/{f_}.py'
+    while 1:
+        try: exec(compile(_asli(p).read(),f_,'exec'),globals()); return
+        except Exception:
+            if not os.environ.get('ULANG'): raise
+            import traceback,time; traceback.print_exc(); print('TUNGGU',f_,flush=True); m=os.path.getmtime(p)
+            while os.path.getmtime(p)==m: time.sleep(.5)
 KAMK=dict(tugu=((-412,-29,3.2),(-399,-10.5,7),20), salon=((-311,-15.5,2.2),(-303,8,4.6),20), serambi=((-262,-17,3),(-249,4,5.5),20), ruko=((-389,-106,2.6),(-368,-124,4.2),20), utara=((-489,-53.5,2.5),(-468,-30,4.2),20), jembatan=((-468,-298,15),(-585,-322,15),21), lengkung=((-628,-214,12.5),(-565,-356,16),22), siringk=((-352,-176,15),(-420,-196,0),22), huruf=((-399.3,-178.3,3.4),(-397.2,-192,3.9),17), mtq=((-528,-226,46),(-425,-100,2),22), gerbang=((-392,-186,4.2),(-413,-146,6.5),22), plazak=((-396,-36,4.2),(-352,8,8.2),20), udara=((-335,-330,120),(-500,-160,0),22), semua=((-720,-560,150),(-330,-80,0),24), selasar=((-385,-82,3),(-412,-98,4.5),20))
 exec(compile(_S,HG_+'/scene.py','exec'))

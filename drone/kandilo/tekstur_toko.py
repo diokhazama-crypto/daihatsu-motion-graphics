@@ -1,5 +1,5 @@
 """Papan nama toko asli di sekitar MTQ & Kandilo Plaza (nama dari Street View Okt 2023, digambar ulang sendiri, tanpa nomor telepon & tanpa iklan rokok) -> tex/papan_asli.png, atlas 4 x 13 sel 1024x256"""
-import random, numpy as np
+import math, random, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import os; D=os.path.dirname(os.path.abspath(__file__))+'/tex/'
 L='/usr/share/fonts/truetype/'; import glob
@@ -57,6 +57,19 @@ T=dict(
  vny=(((158,128,128),(142,112,112)),[("V'ny hair",.5,.48,.70,.56,'s',HI,None)],''),
  meysha=(((206,30,40),(180,20,30)),[('Meysha Salon',.5,.34,.74,.36,'s',KU,None),('PRIA DAN WANITA',.5,.76,.84,.28,'s',KU,None)],''),
  amel=(((176,142,142),(160,126,126)),[('Amel Salon',.58,.28,.56,.34,'k',HI,None),('menerima potong rambut',.58,.60,.66,.18,'t',HI,None),('Pria dan Wanita',.58,.84,.44,.16,'t',HI,None)],''),
+sharp=(((232,232,230),(216,216,214)),[('SHARP',.5,.36,.80,.44,'b',(214,24,52),None),('TOKO ACC',.5,.84,.4,.20,'t',HI,None)],''),
+ lg=(((214,212,204),(196,194,186)),[('LG',.62,.40,.34,.52,'t',(96,98,100),None),('Toko ACC Elektronik',.5,.86,.66,.16,'t',HI,None)],'lgb'),
+ panasonic=(((92,160,214),(64,134,196)),[('Panasonic',.5,.5,.80,.52,'t',PU,None)],''),
+ sukajadi=(((28,52,44),(20,40,34)),[('TOKO SUKA JADI',.5,.34,.74,.34,'t',(214,216,206),None),('Menjual alat-alat listrik',.5,.74,.6,.16,'t',(190,196,186),None)],''),
+ maximal=(((222,228,234),(206,214,224)),[('MAXIMAL',.5,.19,.50,.24,'s',(168,180,192),(90,104,120)),('KUALITAS MALL HARGA GROSIRAN',.5,.50,.92,.22,'b',(44,112,178),None),('PROMO BESAR-BESARAN',.5,.76,.66,.14,'b',(70,80,92),PU)],''),
+ maxtoko=((ME,(184,20,26)),[('MAXIMAL',.5,.34,.84,.44,'b',PU,None),('TOSERBA GROSIR',.5,.78,.66,.22,'b',KU,None)],''),
+ gorengan=(((214,50,84),(190,36,70)),[('GORENGAN BERKAH DUA PUTRI',.5,.36,.92,.26,'b',PU,None),('Pisang Goreng - Tahu Isi - Bakwan - Tempe',.5,.74,.86,.16,'t',KU,None)],''),
+ andy=(((52,44,104),(38,32,84)),[('A Step Ahead Technology',.34,.14,.5,.13,'t',PU,None),('ANDY JAYA MOTOR',.5,.48,.92,.38,'i',PU,None),('SERVICE, GANTI OLI DAN SPAREPART',.5,.86,.72,.15,'b',KU,None)],''),
+ mandirif=(((244,244,242),(232,232,230)),[('mandiri',.5,.52,.30,.50,'t',(0,58,112),None)],'mandiri'),
+ atmm=(((244,244,242),(232,232,230)),[('atm',.14,.5,.14,.34,'t',(0,58,112),None),('mandiri',.56,.5,.5,.52,'t',(0,58,112),None)],'mandiri2'),
+ mega=(((238,234,226),(226,222,214)),[('BANK MEGA',.66,.52,.54,.34,'t',(92,90,92),None)],'mega'),
+ lontong=(((246,216,60),(236,200,40)),[('WARUNG',.5,.18,.6,.22,'b',ME,None),('Lontong Sayur - Pisang Goreng',.5,.50,.9,.20,'t',HI,None),('Roti Pisang - Tahu Isi',.5,.78,.7,.18,'t',HI,None)],''),
+ buka24=(((226,232,236),(210,218,224)),[('WARUNG MAKAN',.5,.30,.74,.28,'b',HJ,None),('BUKA 24 JAM',.5,.70,.66,.32,'b',(20,90,110),None)],''),
  man=(((200,206,206),(184,190,190)),[('MAN SPORTS',.5,.5,.86,.52,'i',(40,120,140),None)],''),
  adry=(((206,212,214),(190,196,200)),[('ADRY CELL',.5,.50,.76,.48,'b',HI,None)],''),
  livia=(((196,214,216),(60,110,160)),[('LIVIA Salon',.5,.44,.78,.46,'t',(16,40,70),PU)],''),
@@ -97,6 +110,9 @@ def buat():
         if hi=='truk': d.rectangle((30,90,130,180),fill=ME); d.polygon([(130,120),(172,120),(190,150),(190,180),(130,180)],fill=(60,64,70)); [d.ellipse((x,166,x+34,200),fill=HI) for x in (48,140)]
         if hi=='biru': d.rectangle((0,0,210,H),fill=(36,110,190)); d.ellipse((60,60,160,190),outline=PU,width=10)
         if hi=='garismerah': d.polygon([(40,216),(960,206),(960,222),(40,232)],fill=ME)
+        if hi=='lgb': d.ellipse((190,40,330,180),fill=(150,148,146)); d.arc((212,62,308,158),0,270,fill=PU,width=9); d.line((260,84,260,134,286,134),fill=PU,width=9)
+        if hi=='mega': d.polygon([(232,176),(284,80),(316,80),(264,176)],fill=(236,104,62)); d.polygon([(318,84),(372,176),(338,176),(300,112)],fill=(92,90,92)); d.polygon([(0,256),(70,120),(118,120),(48,256)],fill=(244,190,160))
+        if hi.startswith('mandiri'): [d.line([(x0+q*6,y0+18*math.sin(q*.33)) for q in range(int(w/6))],fill=(246,172,44),width=13) for x0,y0,w in (((520,58,150),) if hi=='mandiri' else ((560,52,260),))]; hi=='mandiri' and ([d.polygon([(0,60+k*66),(150-k*40,20+k*70),(290-k*60,120+k*40),(120,256),(0,256)],fill=c) for k,c in enumerate(((240,120,50),(0,58,112),(246,180,70)))],[d.polygon([(1024,40+k*66),(880+k*40,0+k*70),(760+k*60,110+k*40),(900,256),(1024,256)],fill=c) for k,c in enumerate(((240,120,50),(0,58,112),(200,60,40)))])
         if hi=='ubin': [d.line((x,0,x,H),fill=(46,48,50),width=2) for x in range(0,W,86)]; [d.line((0,y_,W,y_),fill=(46,48,50),width=2) for y_ in range(0,H,86)]
         if hi=='bankl': d.pieslice((70,60,180,170),90,360,fill=(20,90,180)); d.pieslice((110,100,220,210),270,90,fill=KU)
         if hi=='kacamata': [d.ellipse((x,90,x+90,166),fill=(220,120,140)) for x in (40,150)]; d.line((126,112,156,112),fill=(220,120,140),width=10)

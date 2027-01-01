@@ -154,22 +154,3 @@ for i,q,m_,d in ((0,13,2,3.6),(0,18,3,3.9),(0,31,3,3.),(0,54,2,3.9),(1,36,3,3.9)
 # penjual & pembeli di depan toko (muka menghadap jalan / toko)
 for k,(i,q,d) in enumerate(((0,14,1.6),(0,18.5,1.9),(0,30,1.2),(1,37,1.5),(2,2.5,1.8),(2,22,1.5),(3,5,1.5),(3,9.5,2.2),(3,20,1.0),(3,25,1.6),(3,30,1.5),(3,45,1.6),(4,9,1.0),(5,12,1.6),(6,22,2.),(7,40,1.2),(7,60,1.4),(8,38,1.1),(8,47,1.1),(8,74,1.4),(9,1,1.2),(9,17,1.4),(9,36,1.4))):
     P0,t,n,a=DRT[i]; nm=('jual1','tamu1','jual2','tamu3','ngopi1','tamu2')[k%6]; orang(nm,*(P0+t*q+n*d),.14,a+(0 if k%2 else math.pi)+RK.uniform(-.5,.5),'bicara')
-# CEK=1: hitung jarak kamera ke benda terdekat sepanjang jalur, tanpa render (hanya benda yang kotaknya dalam 2,5 m dari kamera)
-if os.environ.get('CEK'):
-    from jalur import kamera,LAMA; from mathutils import Vector as V_; bpy.context.view_layer.update(); dg_=bpy.context.evaluated_depsgraph_get(); OB=[]; KT=[]
-    for i_ in dg_.object_instances:
-        o=i_.object
-        if o.type!='MESH' or o.hide_render: continue
-        M_=i_.matrix_world.copy(); c=np.array([M_@V_(v) for v in o.bound_box]); KT.append((c.min(0),c.max(0))); OB.append((o.original,M_))
-    KT=np.array(KT); nb=0
-    for t_ in np.arange(0,LAMA+.01,.25):
-        p=V_(kamera(t_)[0]); pn=np.array(p); hit=[]
-        for k in np.where(((KT[:,0]-2.5<pn)&(KT[:,1]+2.5>pn)).all(1))[0]:
-            o,M_=OB[k]; e=o.evaluated_get(dg_)
-            if not len(e.data.polygons): continue
-            ok,l,n_,_=e.closest_point_on_mesh(M_.inverted()@p)
-            if ok:
-                w_=M_@l; r=(w_-p).length
-                if r<2.5: hit.append((r,o.name))
-        if hit: nb+=1; r=min(hit); print('DEKAT',round(float(t_),2),[round(c,1) for c in p],'%.1f m'%r[0],r[1],flush=True)
-    print('CEK selesai, titik dekat:',nb,'dari',len(OB),'benda',flush=True)
