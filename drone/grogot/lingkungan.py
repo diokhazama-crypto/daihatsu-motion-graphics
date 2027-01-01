@@ -196,7 +196,12 @@ for x,y,w_,d_,*c in RM:
         if R.random()<.5: v=-d1/2; b.add('seng_r',[f(-w1/2,v,2.7),f(w1/2,v,2.7),f(w1/2,v-1.5,2.35),f(-w1/2,v-1.5,2.35)],[(0,3,2,1)],[[(0,0),(0,1.5),(w1,1.5),(w1,0)]],c); [b.cyl('putih',*f(u,v-1.4,0)[:2],.06,.06,0,2.4,6) for u in (-w1/2+.2,w1/2-.2)]
 for k,b in BT.items(): b.build(f'rumah{k}')
 # ---------- pohon ----------
-def tanam(o,x,y,s,z=0): inst(o,(x,y,z),R.random()*6.28,(s*R.uniform(.88,1.12),s*R.uniform(.88,1.12),s*R.uniform(.9,1.15)))
+def _tepi_aman(x,y):      # pohon yang jatuh di bibir tembok sungai sisi kota digeser masuk ke jalur pejalan
+    if not(_sx[0]<x<_sx[-1] and -215<y<-95): return x,y
+    q=float(np.interp(x,_sx,_sq)); p,a=tk(q,0); d=(x-p[0])*math.cos(a)+(y-p[1])*math.sin(a)
+    if -1.1<d<3.5: p=tk(q,-1.9)[0]; print('pohon digeser',round(x,1),round(y,1),round(d,2),flush=True); return float(p[0]),float(p[1])
+    return x,y
+def tanam(o,x,y,s,z=0): (x,y)=_tepi_aman(x,y) if z==0 else (x,y); inst(o,(x,y,z),R.random()*6.28,(s*R.uniform(.88,1.12),s*R.uniform(.88,1.12),s*R.uniform(.9,1.15)))
 RB=[MANGGA,KETAPANG,NANGKA,JATI,*RINDANG]; PH=K_['pohon']; XP=np.array([p[:2] for p in PH]); dp_=dsungai(XP[:,0],XP[:,1]); np_=0
 for (x,y,k),d in zip(PH,dp_):
     if -14<x<84 and -272<y<-216 or d<4 or dalam_(x,y) and y>-10: continue
@@ -208,7 +213,7 @@ for L,nn,sd in ((TK,NK,0),(TS,NS_,1)):      # semak & nipah di tebing
         for q in range(5 if sd else 3):
             p=L[i]+(L[i+1]-L[i])*R.random(); d_=R.uniform(-5,1.2)
             if (not sd and -125<p[0]<330) or (-30<p[0]<95 and sd and R.random()<.8): continue
-            p=p+nn[i]*d_; u=R.random(); tanam(PISANG[1] if u<.25 else R.choice(RB) if u<.85 else R.choice(PALMS),*p,R.uniform(.35,.75) if u<.85 else R.uniform(.7,1),-.4 if d_>0 else 0)
+            p=p+nn[i]*d_; u=R.random(); tanam(PISANG[1] if u<.25 else R.choice(RB) if u<.85 else R.choice(PALMS),*p,R.uniform(.35,.75) if u<.85 else R.uniform(.7,1),-500. if not sd and -236<p[0]<=-125 else -.4 if d_>0 else 0)      # sepanjang siring tanpa pohon tebing (dibuang ke bawah tanah supaya urutan acak lainnya tetap)
 _pk=RM[np.hypot(RM[:,0],RM[:,1])<900]      # pohon pekarangan di sela rumah
 _pk=np.concatenate([_pk,RM[(np.hypot(RM[:,0],RM[:,1])>=900)][::2]])
 for x,y,w_,d_,*c_ in np.concatenate([_pk,_pk[::2]]): a=R.random()*6.28; x,y=x+(w_/2+1.6)*math.cos(a),y+(d_/2+1.6)*math.sin(a); -64<x<56 and -126<y<70 or tanam(R.choice(RB) if R.random()<.72 else R.choice(PALMS),x,y,R.uniform(.70,1.30)*(1 if math.hypot(x,y)<900 else 1.35))
