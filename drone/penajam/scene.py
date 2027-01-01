@@ -361,7 +361,7 @@ MT['beton2']=halus_mat('beton2',(.66,.66,.65),(.58,.58,.575),4,.6,.1,120)
 for f_ in ('dalam','lorong','belakang','depan','atap','serah','kedai'): exec(compile(open(D0+f'/penajam/{f_}.py').read(),f_,'exec'))
 # lalu lintas
 put_car(-19.6,16.6,2.6,.16,'granmax',(.03,.03,.035)); put_car(-25.0,-17.5,1.4,.09,'ayla',(.90,.55,.02)); put_car(33,6.0,math.pi,.1,'granmax',(.80,.82,.84)); motor('vario',-3.6,-14.4,.1,1.50); motor('scoopy',-2.75,-14.4,.1,1.62); motor('nmax',-1.8,-14.35,.1,1.55,'b'); motor('stylo',-4.5,-14.4,.1,1.60)
-GERAK=sys.argv[1]=='anim' or any(q[:1]=='d' and q[1:].replace('.','').replace('-','').isdigit() for q in sys.argv[2].split(','))      # foto dNN = persis isi video pada detik itu; video: kendaraan melaju; gambar diam: posisi tetap
+GERAK=sys.argv[1]=='anim' or sys.argv[2]=='siaga' or any(q[:1]=='d' and q[1:].replace('.','').replace('-','').isdigit() for q in sys.argv[2].split(','))      # foto dNN = persis isi video pada detik itu; video: kendaraan melaju; gambar diam: posisi tetap
 LALIN=[]
 def laju(o,x,y,a,v,z=.02):
     d=1 if abs(a)<1 else -1; LALIN.append((x,y,d*v))
