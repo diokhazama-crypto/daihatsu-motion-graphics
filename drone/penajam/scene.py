@@ -423,11 +423,27 @@ if ar[1].startswith('gsv'):      # foto pembanding dari titik & arah Street View
     sc.render.resolution_x,sc.render.resolution_y=round(1000*pct/100),round(700*pct/100); cd.sensor_fit='HORIZONTAL'
     for y_ in ar[1].split(',')[1:]: q=math.radians(228-float(y_)); KAM[y_]=((-11.2,0,2.5),(-11.2+10*math.cos(q),10*math.sin(q),2.5),cd.sensor_width/2/math.tan(math.radians(40)))
     ar[1]=ar[1][4:]
-for nm in ar[1].split(','):
-    if nm[0]=='d' and nm[1:].replace('.','').replace('-','').isdigit():      # d28.5 = foto dari jalur kamera video pada detik 28,5
-        sys.path.insert(0,D0+'/penajam'); from kamera import cam10
-        t_=float(nm[1:]); F_=1+t_*30; sc.frame_set(math.floor(F_),subframe=F_-math.floor(F_)); orang_bergerak(t_); MSK.di(t_); pintu_buka(t_); p,tg,ro,lens=cam10(t_); KAM[nm]=(tuple(p),tuple(tg),lens)
-    elif PENUH and nm[0] in 'RL' and nm[1:].isdigit():      # foto samping ruas toko: saat kamera video lewat di situ, supaya warganya tampil
-        sys.path.insert(0,D0+'/penajam'); from kamera import cam10
-        t_=min(np.arange(-20,0,.1),key=lambda q:abs(cam10(q)[0][0]-KAM[nm][0][0])); F_=1+t_*30; sc.frame_set(math.floor(F_)); orang_bergerak(t_)
-    p,tg,lens=KAM[nm]; cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=lens; t0=time.time(); sc.render.filepath=f"{os.path.abspath(ar[2])}/{nm}.jpg"; bpy.ops.render.render(write_still=True); print('FRAME',nm,round(time.time()-t0,1),flush=True)
+def foto_(daftar):
+    for nm in daftar.split(','):
+        if nm[0]=='d' and nm[1:].replace('.','').replace('-','').isdigit():      # d28.5 = foto dari jalur kamera video pada detik 28,5
+            sys.path.insert(0,D0+'/penajam'); from kamera import cam10
+            t_=float(nm[1:]); F_=1+t_*30; sc.frame_set(math.floor(F_),subframe=F_-math.floor(F_)); orang_bergerak(t_); MSK.di(t_); pintu_buka(t_); p,tg,ro,lens=cam10(t_); KAM[nm]=(tuple(p),tuple(tg),lens)
+        elif PENUH and nm[0] in 'RL' and nm[1:].isdigit():      # foto samping ruas toko: saat kamera video lewat di situ, supaya warganya tampil
+            sys.path.insert(0,D0+'/penajam'); from kamera import cam10
+            t_=min(np.arange(-20,0,.1),key=lambda q:abs(cam10(q)[0][0]-KAM[nm][0][0])); F_=1+t_*30; sc.frame_set(math.floor(F_)); orang_bergerak(t_)
+        p,tg,lens=KAM[nm]; cam.location=p; cam.rotation_quaternion=(Vector(tg)-Vector(p)).to_track_quat('-Z','Y'); cd.lens=lens; t0=time.time(); sc.render.filepath=f"{os.path.abspath(ar[2])}/{nm}.jpg"; bpy.ops.render.render(write_still=True); print('FRAME',nm,round(time.time()-t0,1),flush=True)
+
+if ar[1]=='siaga':      # adegan tetap dimuat; tulis daftar sudut ke <folder>/minta.txt, kamera.py dibaca ulang tiap permintaan
+    import importlib; sys.path.insert(0,D0+'/penajam'); import kamera; f_=ar[2]+'/minta.txt'; print('SIAGA',flush=True)
+    while True:
+        if os.path.exists(f_):
+            q_=open(f_).read().strip(); os.remove(f_)
+            if q_=='selesai': break
+            try:
+                importlib.reload(kamera)
+                for a_ in [a_ for a_ in q_.split() if '=' in a_]: nm,v=a_.split('='); v=[float(c_) for c_ in v.split(',')]; KAM[nm]=(tuple(v[:3]),tuple(v[3:6]),v[6])
+                foto_(','.join(a_ for a_ in q_.split() if '=' not in a_))
+            except Exception as e_: print('GAGAL',e_,flush=True)
+            print('BERES',flush=True)
+        time.sleep(.5)
+else: foto_(ar[1])
