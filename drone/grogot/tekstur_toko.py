@@ -67,4 +67,4 @@ def sosok(x,y,s,g,h):      # perempuan berhijab, siluet datar
     q=lambda *P:[(x+a*s,y+b*s) for a,b in P]; d.polygon(q((-34,60),(34,60),(74,330),(-74,330)),fill=g); d.polygon(q((-34,62),(-58,190),(-40,196),(-22,90)),fill=g); d.polygon(q((34,62),(58,190),(40,196),(22,90)),fill=g)
     d.ellipse((x-34*s,y-34*s,x+34*s,y+44*s),fill=h); d.polygon(q((-32,18),(32,18),(50,112),(0,138),(-50,112)),fill=h); d.ellipse((x-19*s,y-18*s,x+19*s,y+26*s),fill='#e6c3a5'); d.line(q((-46,110),(0,134),(46,110)),fill='#ffffff',width=max(1,int(3*s)))
 for x,y,s_,g,h in ((170,250,1.72,'#7d8f76','#c9d2bf'),(400,420,1.2,'#8b5a6b','#dcb9c2'),(560,440,1.14,'#4d6a86','#b9cbd9'),(715,425,1.18,'#a88757','#e3d2b4'),(880,440,1.14,'#57504f','#b7aca6')): sosok(x,y,s_,g,h)
-tulis(d,660,110,112,'Busana Muslim','#3c6b5c','s'); tulis(d,660,212,52,'Gamis - Hijab - Mukena - Koko','#6a5b52','t'); d.rectangle((0,800,1040,840),fill='#3c6b5c'); im.save(H+'/tex/papan_butik.png')
+tulis(d,620,110,112,'Busana Muslim','#3c6b5c','s',maks=720); tulis(d,620,206,52,'Gamis - Hijab - Mukena - Koko','#6a5b52','t',maks=690); d.rectangle((0,800,1040,840),fill='#3c6b5c'); im.save(H+'/tex/papan_butik.png')
