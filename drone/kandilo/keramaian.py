@@ -163,7 +163,7 @@ def _gerak(L,z,mob):
         if mob:
             for w_ in _RD[o.name]: w_.rotation_euler[1]=abs(v)*t_g[0]/.30
 t_g=[0.]
-_KC=[None]; _DIAM=None; _GERAKN=('perahu','speed','percik','buih','bola','jejak','burung','g_','r_','kr_','motor_','air','sungai')
+_KC=[None]; _DIAM=None; _C_=__import__('ctypes').CDLL('libc.so.6'); _GERAKN=('perahu','speed','percik','buih','bola','jejak','burung','g_','r_','kr_','motor_','air','sungai')
 def _luar(c,r,dk=70.):      # bola (c,r) di luar kerucut pandang kamera dan lebih jauh dari dk (bayangannya pun tidak terlihat)
     if _KC[0] is None: return False
     p,f,ca,sa=_KC[0]; d=(c[0]-p[0],c[1]-p[1],c[2]-p[2]); L2=d[0]*d[0]+d[1]*d[1]+d[2]*d[2]; k=dk+r
@@ -205,7 +205,8 @@ def hidup(t):
         u_=_luar(o.location,1.5); _tampak(o,u_)
         if u_: continue
         k=int((t*9+f))%(2*NB_-2); o.data=POSE[n,'bicara'][k if k<NB_ else 2*NB_-2-k]
-    _t1=time.time(); _terapkan(); print('gerak',round(_t1-_t0,1),'terapkan',round(time.time()-_t1,1),flush=True)
+    _t1=time.time(); _terapkan(); [im.buffers_free() for im in bpy.data.images if im.source=='FILE' and im.has_data and not im.is_dirty and not im.packed_file]; _C_.malloc_trim(0)      # gambar sudah disalin Cycles; kembalikan memori bebas ke sistem
+    print('gerak',round(_t1-_t0,1),'terapkan',round(time.time()-_t1,1),'memori MB',int(open('/proc/self/statm').read().split()[1])//256,flush=True)
 # ---------- hemat memori: BVH ringkas, tekstur dibatasi, benda jauh di belakang kamera tidak ikut dimuat
 try: sc.cycles.debug_use_compact_bvh=True
 except Exception as e: print('bvh',e)
