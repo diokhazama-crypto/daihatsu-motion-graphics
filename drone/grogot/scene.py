@@ -79,6 +79,8 @@ def cek():      # hitung jarak kamera ke benda terdekat sepanjang jalur
             h,lo,_,_,ob,_=sc.ray_cast(dg,p,Vector(v),distance=14.)
             if h and (lo-p).length<B_[0]: B_=((lo-p).length,ob.name)
         print('CEK %.1f %.2f %s'%(t_,*B_),flush=True)
+import ctypes as CT
+def rss(k='VmRSS'): return int([l for l in open('/proc/self/status') if l.startswith(k)][0].split()[1])/1048576
 def tambal(out,daftar,lama=None):      # render ulang sebagian: daftar 'no:y0:y1,..' (no hitungan 60 fps, y dari atas 0..1); bagian lain diambil dari bingkai lama, tepi dibaurkan halus
     import cv2; os.makedirs(out,exist_ok=True); sc.render.image_settings.quality=97; rn=sc.render; W,H=rn.resolution_x,rn.resolution_y
     for q_ in daftar.split(','):
@@ -90,7 +92,8 @@ def tambal(out,daftar,lama=None):      # render ulang sebagian: daftar 'no:y0:y1
             if y0>0: m*=np.clip((y-y0*H-14)/40,0,1)      # 14 px tepi dibuang, 40 px pembauran
             if y1<1: m*=np.clip((y1*H-14-y)/40,0,1)
             m=m[:,None,None]; cv2.imwrite(t_,np.clip(c*(1-m)+a*m+.5,0,255).astype('u1'),[cv2.IMWRITE_JPEG_QUALITY,97])
-        os.replace(t_,f_); print('FRAME',n,round(time.time()-t0,1),flush=True)
+        os.replace(t_,f_); r0=rss(); CT.CDLL('libc.so.6').malloc_trim(0); r1=rss(); print('FRAME',n,round(time.time()-t0,1),'mem %.1f->%.1f puncak %.1f'%(r0,r1,rss('VmHWM')),flush=True)
+        if r1>float(os.environ.get('MEMMAKS','99')): print('ULANG memori',flush=True); os._exit(3)      # muat ulang sebelum dimatikan sistem
 def video(out,fps,a,z,langkah=1):      # bingkai bernomor pada hitungan 60 fps, yang sudah ada dilewati
     os.makedirs(out,exist_ok=True); sc.render.image_settings.quality=97
     for k in range(a,z,langkah):
