@@ -37,7 +37,7 @@ for k in range(16):
 PALMPOT=b.build('palempot',False)
 exec(compile(open(HG+'/muat_orang.py').read(),'muat_orang','exec')); hidup=None; print('motor & orang',round(time.time()-t0_,1),flush=True)
 exec(compile(open(HG+'/nyata.py').read(),'nyata','exec'))
-for f_ in ('masjid','lingkungan','kolam','hidup_kota','halaman','kompleks'): exec(compile(open(f'{HG}/{f_}.py').read(),f_,'exec')); print(f_,round(time.time()-t0_,1),flush=True)
+for f_ in ('masjid','lingkungan','kolam','hidup_kota','halaman','kompleks','sekitar'): exec(compile(open(f'{HG}/{f_}.py').read(),f_,'exec')); print(f_,round(time.time()-t0_,1),flush=True)
 # ================= cahaya, langit =================
 _src=open(D0+'/scene.py').read(); SUN=Vector((.70,-.60,.36)).normalized(); i0=_src.index('w = bpy.data.worlds.new("w")'); exec(compile(_src[i0:_src.index('NL=[]   # lampu')],'langit','exec'))
 # langit: awan 3D hasil hitungan langit_awan.py (tex/langit.hdr), hanyut pelan

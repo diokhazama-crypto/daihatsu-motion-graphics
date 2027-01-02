@@ -55,6 +55,9 @@ def peci(rg,n,put):      # kopiah beludru, ikut gerak kepala
 orang_hidup=hidup; KOLAM_O={}
 for n_,k_ in dict(tamu1=13,tamu2=6,tamu3=14,jual1=17,jual2=29,ngopi1=12,ngopi2=4,ngopi3=16).items():
     for v_ in range(k_): rg_=orang_hidup(n_,0,0,-50,0); rg_ and (KOLAM_O.setdefault(n_,[]).append(len(ORANGG)-1),ganti_baju(bpy.data.objects[rg_['mesh']],v_),n_ in PRIA and v_%5 in(1,3) and peci(rg_,n_,v_%5==3))
+KOLAM_X={}      # cadangan untuk sekitar.py (dibuat di sini selagi adegan masih ringan; terpisah supaya orang lain di adegan tidak berubah)
+for n_,k_ in dict(tamu1=12,tamu2=10,tamu3=9,jual1=12,jual2=10,ngopi1=6,ngopi2=3,ngopi3=5).items():
+    for v_ in range(k_): rg_=orang_hidup(n_,0,0,-50,0); rg_ and (KOLAM_X.setdefault(n_,[]).append(len(ORANGG)-1),ganti_baju(bpy.data.objects[rg_['mesh']],v_+1))
 DUDUK={}      # pose duduk untuk penumpang perahu, titik asal = dudukan
 for n_ in ('tamu1','tamu2','tamu3','jual1','jual2','ngopi1','ngopi2','ngopi3'):
     rg_=orang_hidup(n_,0,0,0,0); ORANGG.pop(); sd_=json.loads(ORG[n_]['sendi'])
