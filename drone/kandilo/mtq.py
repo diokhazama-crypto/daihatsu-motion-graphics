@@ -39,7 +39,7 @@ def paviliun(b,u,v,s_=2.55,tg=5.6,r=2.25,besar=False,puter=0.):
         for z in np.arange(ZL+1.55,tg-.85,.42): [f.q('hijaumt',c-.44,c+.44,z,z+.03,s_+.144) for c in (0,w)]
         f.kotak('hijaumt',.44,w-.44,s_,s_+.07,tg-.35,tg-.27); o=[(s_,tg-.95),(s_+.2,tg-.68),(s_,tg-.41),(s_-.2,tg-.68)]; f.poli('putih',o,s_+.05); [f.kotak('putih',u-.07,u+.07,s_+.24,s_+.46,tg+.06,tg+.20) for u in np.arange(-.2,w+.3,.42)]
         cap(b,'hitamk',f.P(s_,s_-.5,tg-.05),f.P(s_,s_-.5,tg-1.0),.012,.012,4) if k==0 else None
-        f.kotak('hijaumt',-.35,w+.35,s_-.2,s_+.28,tg,tg+.20); f.kotak('putih',-.55,w+.55,s_-.2,s_+.50,tg+.20,tg+.36)
+        e_=.004*(k%2); f.kotak('hijaumt',-.35,w+.35,s_-.2,s_+.28,tg+e_,tg+.20); f.kotak('putih',-.55,w+.55,s_-.2,s_+.50,tg+.20-e_,tg+.36+e_)      # selisih tipis: sudut dua lis tidak sebidang (dulu jadi kotak hitam)
     b.obox('atapbeton',x,y,w+.6,w+.6,tg+.05,tg+.34,AM+puter); bubut(b,'hijaum',x,y,[(r*.93,tg+.3),(r*.93,tg+.75)],40); kubahm(b,x,y,tg+.9,r)
 b=Batch()
 KV=(0,12.5,25.,42.8,60.6,73.1,85.6)
