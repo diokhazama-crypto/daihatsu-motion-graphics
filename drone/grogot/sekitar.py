@@ -110,7 +110,7 @@ def lot(Pj,off,a,c,D,celah=.12):
     p,q=garis(Pj,off,a,c); W=float(np.linalg.norm(q-p)); f=Muka(b,*p,math.atan2(*(q-p)[::-1])); TAPAK.append([f.P(u,d,0)[:2] for u,d in ((-.4,1.6),(W+.4,1.6),(W+.4,-D-.6),(-.4,-D-.6))]); return f,W-celah
 JK,JD,JS,JL0,JB=JL[1][0],JL[7][0],JL[2][0],JL[0][0],JL[3][0]; OK_=7.1
 # ================= DERET KANAN: seberang masjid, kiri -> kanan dilihat dari jalan (y besar -> kecil) =================
-K=lambda a,c,D:lot(JK[:22],OK_,a,c,D)
+K=lambda a,c,D:lot(JK[:25],OK_,a,c,D)
 f,W=K(150,139,9); deret(f,W,9,3.3,[(1,'coklat'),(1.2,'buka'),(1,'papan')],dind='papanc'); pelana_s(f,0,W,-9,0,3.3,1.7,KRT); kanopi(f,0,W,3.0,1.5,2.5,KRT)
 f,W=K(138.5,130,8); deret(f,W,8,3.2,[(1.6,'buka','toko'),(1,'papan')],dind='papank'); atap(f,-.3,W+.3,-8.3,4.1,.3,3.3,KRT+PDR); kanopi(f,0,W*.98,3.05,1.7,2.45,KRT+PDR[:1],.6); papan(f,21,.4,3.6,3.2,4.0,.45)
 f,W=K(129.5,121,8); deret(f,W,8,3.1,[(2,'buka','toko'),(1,'rol',(.5,.3,.27))],dind='papanp'); atap(f,-.3,W+.3,-8.3,4.0,.3,3.2,KRT); kanopi(f,-.1,W,2.95,1.8,2.35,PDR+KRT,.6); terpal(f,.3,3.4,2.9,2.1,2.3,(.62,.60,.50)); [motor_(f,u,2.0) for u in (1.2,2.4)]
@@ -270,13 +270,14 @@ f,W=S(134,111,14); kt(f,'betonm',0,W,-14,1.2,0,.14); kt(f,'warna',0,W,-14,-3,.14
 f,W=S(110,104.5,7); deret(f,W,7,2.8,[(1,'buka','makan')],dind='warna',dc=(.68,.56,.12)); atap(f,-.3,W+.3,-7.3,3.6,1.4,2.6,MRH+KRT); warga(f,'ngopi3',2.5,1.3,-1)
 # tembok limau berpanel lengkung hijau & rumah kayu di baliknya, lalu Pusat Perbelanjaan Nurul Falah
 def tembok_limau(p,q,h=2.15,dua=False):      # tembok keliling milik masjid di seberang jalan: panel lengkung kembar hijau berbingkai putih & bintang
+    global _TL; _TL=True
     L=math.dist(p,q); f=Muka(b,*p,math.atan2(q[1]-p[1],q[0]-p[0])); kt(f,'limau',0,L,-.2,0,0,h); kt(f,'putih',-.05,L+.05,-.26,.06,h,h+.10); n=max(1,round(L/5.2)); w=L/n
     for k in range(n):
         c=(k+.5)*w; a=w*.38
         if k%4==3: g=bintang(c,h*.52,.42); kt(f,'hijau',c-.62,c+.62,0,.03,.1,h); [kt(f,'putih',c+s_*.66-.05,c+s_*.66+.05,0,.06,0,h) for s_ in (-1,1)]; f.bingkai('putih',g,bintang(c,h*.52,.56),0,.07); f.poli('limau3',bintang(c,h*.52,.24),.05); continue
         kt(f,'hijau',c-a,c+a,0,.025,.32,.98); f.bingkai('putih',[(c-a,.32),(c+a,.32),(c+a,.98),(c-a,.98)],[(c-a-.08,.24),(c+a+.08,.24),(c+a+.08,1.06),(c-a-.08,1.06)],0,.07)
         for s_ in (-1,1): u=c+s_*(a-.52); g=lancip(u,.44,.98,.72,8); f.poli('hijau',g+[(u-.44,.9),(u+.44,.9)],.034); f.bingkai('putih',g,[(u+(x-u)*1.19,.98+(z-.98)*1.13) for x,z in g],0,.075,False)
-    return f,L
+    _TL=False; return f,L
 p,q=garis(JK[:22],OK_-1.0,-42.,-69.2); tembok_limau(p,q)
 f,W=K(-55.6,-68.6,11); kt(f,'papank',.5,W-.8,-11,-1.6,0,3.0); f2=Muka(b,*f.P(.5,-1.6,0)[:2],math.atan2(f.u[1],f.u[0])); pelana(f2,W-1.3,9.4,3.0,2.2,KRT+MRH[:1],.7,'papank')
 f,W=K(-69.8,-111.5,11.2); kt(f,'ubint',-.2,W+.2,-11.2,1.1,0,.30); kt(f,'ubint',-.2,W+.2,1.1,1.45,0,.15); kt(f,'limau',0,W,-11.2,-3.2,.3,4.1)      # teras berlengkung sepanjang muka
