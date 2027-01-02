@@ -79,6 +79,18 @@ def cek():      # hitung jarak kamera ke benda terdekat sepanjang jalur
             h,lo,_,_,ob,_=sc.ray_cast(dg,p,Vector(v),distance=14.)
             if h and (lo-p).length<B_[0]: B_=((lo-p).length,ob.name)
         print('CEK %.1f %.2f %s'%(t_,*B_),flush=True)
+def tambal(out,daftar,lama=None):      # render ulang sebagian: daftar 'no:y0:y1,..' (no hitungan 60 fps, y dari atas 0..1); bagian lain diambil dari bingkai lama, tepi dibaurkan halus
+    import cv2; os.makedirs(out,exist_ok=True); sc.render.image_settings.quality=97; rn=sc.render; W,H=rn.resolution_x,rn.resolution_y
+    for q_ in daftar.split(','):
+        n,y0,y1=q_.split(':'); n,y0,y1=int(n),float(y0),float(y1); f_=f'{out}/f{n:05d}.jpg'
+        if os.path.exists(f_): continue
+        t0=time.time(); atur(n/60.); pn=y1-y0>.97; rn.use_border=not pn; rn.use_crop_to_border=False; rn.border_min_x,rn.border_max_x,rn.border_min_y,rn.border_max_y=0,1,1-y1,1-y0; t_=f'{out}/.tmp{n:05d}.jpg'; rn.filepath=t_; bpy.ops.render.render(write_still=True)
+        if not pn:
+            a=cv2.imread(t_).astype('f4'); c=cv2.imread(f'{lama}/f{n:05d}.jpg').astype('f4'); y=np.arange(H)+.5; m=np.ones(H,'f4')
+            if y0>0: m*=np.clip((y-y0*H-14)/40,0,1)      # 14 px tepi dibuang, 40 px pembauran
+            if y1<1: m*=np.clip((y1*H-14-y)/40,0,1)
+            m=m[:,None,None]; cv2.imwrite(t_,np.clip(c*(1-m)+a*m+.5,0,255).astype('u1'),[cv2.IMWRITE_JPEG_QUALITY,97])
+        os.replace(t_,f_); print('FRAME',n,round(time.time()-t0,1),flush=True)
 def video(out,fps,a,z,langkah=1):      # bingkai bernomor pada hitungan 60 fps, yang sudah ada dilewati
     os.makedirs(out,exist_ok=True); sc.render.image_settings.quality=97
     for k in range(a,z,langkah):
@@ -86,6 +98,7 @@ def video(out,fps,a,z,langkah=1):      # bingkai bernomor pada hitungan 60 fps, 
         if os.path.exists(f_): continue
         t0=time.time(); atur(n/60.); t1=time.time(); sc.render.filepath=f'{out}/.tmp{n:05d}.jpg'; bpy.ops.render.render(write_still=True); os.replace(f'{out}/.tmp{n:05d}.jpg',f_); print('FRAME',n,round(t1-t0,1),round(time.time()-t1,1),flush=True)
 if ar[0]=='cek': foto_(ar[1]); cek()
+elif ar[0]=='tambal': tambal(os.path.abspath(ar[2]),open(ar[1][1:]).read().strip() if ar[1][0]=='@' else ar[1],os.environ.get('LAMA'))      # tambal <daftar|@berkas> <dir> 160 3, LAMA=<dir bingkai lama>
 elif ar[0]=='video': video(os.path.abspath(ar[2]),*[int(q) for q in ar[1].split(',')])
 elif ar[0]=='kilat':      # uji gerakan: bingkai berurutan kecil di beberapa bagian
     for a in ar[1].split(','): a=float(a)*60; video(os.path.abspath(ar[2]),30,int(a/2),int(a/2)+6)
