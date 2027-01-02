@@ -2,7 +2,7 @@
 # deret tepi sungai kanan & kiri, sisi kiri masjid (tembok limau, hotel putih, bengkel), dan jalan gapura kiri. Acak memakai RS sendiri supaya benda lain di adegan tidak bergeser.
 _R0=R.getstate(); RS=random.Random(77); b=Batch()
 MT.update(papank=papan_('papank',(.20,.185,.165),(.36,.335,.30),.19,'X',.35), papanc=papan_('papanc',(.16,.095,.055),(.29,.18,.105),.19,'X',.25), papanp=papan_('papanp',(.44,.44,.41),(.66,.65,.60),.19,'X',.45), papang=papan_('papang',(.03,.25,.19),(.06,.35,.27),.21,'X',.3),
- warna=mat('warna',(1,1,1),.55,vcol=True), besic=mat('besic',(1,1,1),.42,vcol=True,spec=.6), papanr=mat('papanr',(1,1,1),.55,tex=T_+'papan_toko'), tirai=mat('tirai',(.50,.40,.15),.8), lampuk=mat('lampuk',(.9,.9,.85),.3,ealways=1.2,ecol=(1,.96,.86)), lampug=mat('lampug',(.9,.9,.85),.3,ealways=14,ecol=(1,.95,.86)), batut=MT['batuh'])
+ warna=mat('warna',(1,1,1),.55,vcol=True), besic=mat('besic',(1,1,1),.42,vcol=True,spec=.6), papanb=mat('papanb',(1,1,1),.6,tex=T_+'papan_butik'), papanr=mat('papanr',(1,1,1),.55,tex=T_+'papan_toko'), tirai=mat('tirai',(.50,.40,.15),.8), lampuk=mat('lampuk',(.9,.9,.85),.3,ealways=1.2,ecol=(1,.96,.86)), lampug=mat('lampug',(.9,.9,.85),.3,ealways=14,ecol=(1,.95,.86)), batut=MT['batuh'])
 KRT=((.235,.095,.052),(.28,.125,.065),(.20,.075,.045),(.32,.17,.10)); PDR=((.42,.41,.39),(.50,.49,.46),(.36,.345,.33),(.46,.42,.37)); MRH=((.25,.045,.04),(.30,.06,.05),(.22,.04,.038)); BRU=((.16,.33,.52),(.19,.37,.56),(.15,.31,.49)); ABU=((.20,.20,.20),(.25,.25,.25),(.17,.17,.175)); HJU=((.10,.20,.15),(.13,.24,.18))
 COKLAT=(.20,.105,.065); BRG=((.75,.08,.08),(.85,.72,.12),(.12,.36,.68),(.80,.80,.76),(.10,.45,.22),(.88,.42,.08),(.62,.16,.42),(.22,.22,.25),(.9,.86,.7),(.45,.75,.85))
 def kt(f,m,u0,u1,d0,d1,z0,z1,c=(1,1,1),bawah=False):      # kotak berwarna
@@ -234,12 +234,29 @@ for a,c,i_ in ((116,126,8),(127,138,20),(139,151,13),(152,163,21)): f,W=U(a,c,10
 BR=(.085,.18,.38); PK=(.66,.34,.32)
 f,W=S(64.6,55.3,15.6); a0=math.atan2(f.u[1],f.u[0]); h=W/2; kt(f,'ubinm',0,W,-15.6,1.3,0,.16); f0=Muka(b,*f.P(0,-1.6,0)[:2],a0)
 for u0,u1,c,cl in ((0,h,(.60,.64,.66),BR),(h,W,PK,(.035,.075,.22))):
-    kt(f,'warna',u0,u1,-15.6,-.2,2.95,3.7,c); [kt(f,'warna',u,u+.16,-2,.02,.16,3.6,c) for u in (u0,u1-.16)]; kt(f,'atapbeton',u0,u1,-15.6,-.9,.16,3.6); lipat(f,u0+.18,u1-.18,.16,2.95,cl,-.08); [kt(f,'hitamk',u-.13,u+.13,-.2,-.19+.02,3.2,3.45) for u in np.arange(u0+.5,u1-.2,.85)]
+    kt(f,'warna',u0,u1,-15.6,-.2,2.95,3.7,c); [kt(f,'warna',u,u+.16,-2,.02,.16,3.6,c) for u in (u0,u1-.16)]; kt(f,'atapbeton',u0,u1,-15.6,-.9 if u0==0 else -4.1,.16,3.6); (lipat(f,u0+.18,u1-.18,.16,2.95,cl,-.08) if u0==0 else [lipat(f,x0,x1,.16,2.95,cl,-.06) for x0,x1 in ((u0+.18,u0+.72),(u1-.72,u1-.18))]); (kt(f,'hitamk',u0+.1,u1-.1,-.18,.0,2.9,3.02) if u0 else 0); [kt(f,'hitamk',u-.13,u+.13,-.2,-.19+.02,3.2,3.45) for u in np.arange(u0+.5,u1-.2,.85)]
 kt(f,'warna',-.1,h,-1.6,1.2,3.6,3.85,BR,True); kt(f,'putih',-.1,h,-1.6,1.15,3.85,4.1); kt(f,'hijaub',h,W+.1,-1.6,1.2,3.6,4.1); kt(f,'atapbeton',0,W,-15.6,-1.6,3.7,7.6); kt(f0,'warna',0,h,0,.03,4.1,7.3,(.50,.53,.54)); [pintu(f0,u,1.3,4.1,2.15,.03,(.06,.17,.46)) for u in (1.5,3.6)]; pagarb(f,0,h,4.1,.95,1.05,'perak'); kt(f,'putih',-.15,h,-1.6,1.3,7.2,7.45,(1,1,1),True); kt(f,'warna',-.2,h,-1.6,1.4,7.45,7.7,BR); kt(f,'putih',h+.05,W-.05,1.05,1.12,4.3,7.6); kt(f,'hijaub',h,W,.85,1.0,4.1,4.9); [tiang(f,u,1.,3.7,7.7,.04,'hitamk') for u in (h+.1,W-.1)]; kt(f,'atapbeton',-.1,W+.1,-15.7,-1.5,7.6,7.85)
 for u in (.3,h,W-.3): [cap(b,'hitamk',f.P(u+e,d,7.8),f.P(u+e*1.3,d,8.7),.014,.014,4) for d in (-3,-9,-15.2) for e in (-.1,.05)]
 fs=Muka(b,*f.P(W,0,0)[:2],a0+math.pi/2)      # dinding sisi jalan masjid: rangka kolom-balok, plester putih kusam di bawah, abu di atas
 for k in range(3): u=-15.6+k*5.2; kt(fs,'atapbeton',15.6+u+.2,15.6+u+5.0,-.02,.04,.2,3.3) ; kt(fs,'betonm',15.6+u+.2,15.6+u+5.0,-.02,.03,4.0,7.5); kt(fs,'atapbeton',15.6+u-.15,15.6+u+.2,-.02,.10,0,7.7)
 kt(fs,'atapbeton',0,15.6,-.02,.10,3.3,4.0)
+# toko baju muslim (petak merah muda): pintu lipat terbuka, gamis tergantung, manekin berhijab, papan besar di muka lantai dua
+GM=((.27,.075,.11),(.045,.10,.19),(.15,.19,.11),(.34,.23,.13),(.04,.04,.045),(.36,.18,.20),(.46,.43,.37),(.09,.16,.17),(.24,.13,.24)); HJ=((.50,.34,.29),(.40,.45,.50),(.50,.45,.34),(.18,.21,.16),(.56,.53,.49))
+def gamis(f,u,d,z,c,l=1.25,w=.24): V=[f.P(u-w*.55,d,z),f.P(u-w*1.3,d+.02,z-.50),f.P(u-w*1.05,d+.02,z-.55),f.P(u-w*.50,d+.03,z-.25),f.P(u-w*1.15,d+.05,z-l),f.P(u+w*1.15,d+.05,z-l),f.P(u+w*.50,d+.03,z-.25),f.P(u+w*1.05,d+.02,z-.55),f.P(u+w*1.3,d+.02,z-.50),f.P(u+w*.55,d,z)]; b.add('warna',V,[(0,1,2,3),(0,3,6,9),(3,4,5,6),(9,6,7,8)],None,tg(c,.08)); cap(b,'perak',f.P(u,d,z),f.P(u,d,z+.12),.008,.008,4)
+def manekin(f,u,d,z,c,h):
+    x,y,_=f.P(u,d,0); b.cyl('hitamk',x,y,.19,.19,z,z+.03,14)
+    for L_,w in (((.26,.05),(.235,.25),(.185,.60),(.135,.96),(.15,1.10),(.165,1.24),(.10,1.34)),c),(((.215,1.04),(.20,1.16),(.165,1.28),(.115,1.38),(.105,1.45),(.118,1.53),(.114,1.61),(.088,1.68),(.045,1.72),(.0,1.73)),h):
+        for (r0,z0),(r1,z1) in zip(L_,L_[1:]): b.cyl('warna',x,y,r0,r1,z+z0,z+z1,18,w)
+    q=[f.P(u+.060*math.cos(t),d+.118+.004*math.cos(2*t),z+1.55+.085*math.sin(t)) for t in np.linspace(0,6.283,17)[:-1]]; b.add('warna',q,[tuple(range(16))],None,(.55,.40,.31))
+    for s_ in (-1,1): x,y,_=f.P(u+s_*.185,d+.02,0); b.cyl('warna',x,y,.050,.045,z+.66,z+1.20,10,tuple(v*.9 for v in c))
+fb=Muka(b,*f.P(h,0,0)[:2],a0); wb=W-h; kt(fb,'atapbeton',0,wb,-15.5,-4.3,.16,3.0) if 0 else None
+isi(Muka(b,*fb.P(0,-.12,0)[:2],a0),.2,wb-.2,.17,2.95,3.8,'kosong','ubinm'); kt(fb,'lampug',.9,wb-.9,-1.9,-1.75,2.78,2.84,bawah=True)
+for d_,z_ in ((-3.5,2.55),(-3.5,1.42),): cap(b,'perak',fb.P(.3,d_,z_+.12),fb.P(wb-.3,d_,z_+.12),.015,.015,5); [gamis(fb,u,d_+.05,z_,RS.choice(GM),1.02) for u in np.arange(.5,wb-.4,.27)]
+for u0 in (.45,wb-.45): [gamis(fb,u0+(.02*k if u0<1 else -.02*k),-2.9+k*.33,2.35,RS.choice(GM),1.2,.2) for k in range(7)]
+[gamis(fb,u,-.05,2.72,c,1.15,.25) for u,c in ((1.15,GM[0]),(1.72,GM[2]),(wb-1.72,GM[5]),(wb-1.15,GM[1]))]
+kt(fb,'kayup',wb/2-.6,wb/2+.6,-2.4,-1.7,.17,.95); [kt(fb,'warna',wb/2-.5+k*.26,wb/2-.28+k*.26,-2.3,-1.9,.95,1.02+.05*(k%3),HJ[k]) for k in range(4)]
+for u,d_,c,g_ in ((.75,.62,GM[5],HJ[0]),(1.4,.75,GM[1],HJ[1]),(wb-1.4,.75,GM[2],HJ[2]),(wb-.75,.62,GM[3],HJ[4])): manekin(fb,u,d_,.16,c,g_)
+b.add('papanb',[fb.P(.05,1.26,4.2),fb.P(wb-.02,1.26,4.15),fb.P(wb-.02,1.22,7.7),fb.P(.05,1.22,7.7)],[(0,1,2,3)],[[(0,0),(1,0),(1,1),(0,1)]]); warga(fb,'tamu2',wb/2+.2,1.15,-1); warga(fb,'jual1',wb/2+.3,-1.3); motor_(f,1.6,1.2)
 # Garment 21: dinding gelombang hitam, balkon krem berpintu merah, kanopi gelap menaungi minibus kuning
 f,W=S(75.8,65.,15.); a0=math.atan2(f.u[1],f.u[0]); KR=(.60,.47,.24); kt(f,'betonm',0,W,-15,1.3,0,.13); m=W*.56      # u=0 ada di timur (dekat pohon)
 kt(f,'warna',0,W,-15,-4.3,.13,7.4,KR); kt(f,'hitamc',0,W,-4.4,-4.2,.13,3.5); [b.quad('besic',f.P(u,-2.5,3.0),f.P(u+.16,-2.42,3.0),f.P(u+.16,-2.42,7.1),f.P(u,-2.5,7.1),None,(.05,.055,.065)) for u in np.arange(0,m,.16)]; kt(f,'hitamc',0,m,-4.3,-2.5,3.0,7.1)
