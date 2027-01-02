@@ -64,3 +64,8 @@ bash drone/alat/render.sh out/hd 160 3 1 30 <detik>         # HD, +-115 menit pe
 - Kirim koreksi sekaligus dalam satu pesan, dengan detik videonya.
 - Kirim foto atau link Maps di awal.
 - Chat yang sudah sangat panjang: minta "pindah ke chat baru". Semua catatan sudah tersimpan di repo.
+
+## Wajib: daun & bayangan tajam (pelajaran Penajam)
+- `cy.use_light_tree=True`. Tanpa itu, matahari berbagi giliran dengan semua lampu dalam ruangan; gambar luar penuh bintik lalu denoiser melelehkan daun/bayangan dan bergetar. Menaikkan spp saja tidak menolong (48 spp lama masih kalah dari 3 spp dengan light tree).
+- Pemandangan jauh berpohon: 5 spp, prefilter ACCURATE, kualitas HIGH.
+- Sebelum render panjang: buka potongan UKURAN PENUH (1:1) pohon jauh, rumput, bayangan; jangan hanya lembar kecil. Cek getar: dua foto diam dengan `cy.seed` berbeda, bandingkan selisihnya.
