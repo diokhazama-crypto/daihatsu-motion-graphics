@@ -15,7 +15,6 @@ pip install bpy==5.3.1 opencv-python-headless pillow numpy
 | `kompleks.blend`, `halaman.blend`, `hidup_kota.blend` | parkir beratap & tembok belakang, taman, pedagang |
 | `mobil/` | Ayla, Sigra, Rocky, Gran Max (bodi + 4 roda, JSON = posisi roda) dan `motor.blend` (Scoopy, NMAX, Vario, Stylo) |
 | `suara_45dtk.flac` | suara suasana + lalu lintas 45 detik (tanpa musik) |
-| `video_30fps_bangunan_lama.mp4` | salinan video 30 fps pertama (bangunan sekitar masih versi lama) |
 Manusia: `drone/penajam/orang.blend`, `orang2.blend`. Langit awan 3D: `../tex/langit.hdr`. Tekstur sudah dikemas di dalam tiap `.blend`.
 
 Contoh memasukkan satu bangunan:
