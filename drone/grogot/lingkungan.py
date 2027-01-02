@@ -23,7 +23,13 @@ def jtanah(x,y): i=int((y+1750)/tn['sel']); j=int((x+1750)/tn['sel']); return kk
 VC=np.array([WT[jtanah(x,y)]*(1+.18*math.sin(x*.05)*math.cos(y*.043)) for x,y in V]); b=Batch()
 b.add('tanahk',[(x,y,0) for x,y in V],[tuple(f) for f in F]); ob=b.build('daratan'); ca=ob.data.color_attributes['Col'].data; li=np.empty(len(ob.data.loops),'i'); ob.data.loops.foreach_get('vertex_index',li); ca.foreach_set('color',np.column_stack([VC[li],np.ones(len(li))]).astype('f').ravel())
 b=Batch(); _g=np.arange(-1700,1701,20.); _xs=np.unique(np.r_[-4000,_g,np.arange(-340,341,4.),4000]); _ys=np.unique(np.r_[-4000,_g,np.arange(-260,-100,3.),4000]); _X,_Y=np.meshgrid(_xs,_ys,indexing='ij'); _D=dsungai(_X.ravel(),_Y.ravel()).reshape(_X.shape); ny=len(_ys)      # warna titik = kedalaman (0 tepi dangkal, 1 tengah)
-_ok=(_D[:-1,:-1]<30); _I=[(i,j) for i,j in zip(*np.where(_ok|(abs(_X[:-1,:-1])>=1700)|(abs(_Y[:-1,:-1])>=1700)))]; b.add('sungai',[(x,y,AIR) for x,y in zip(_X.ravel(),_Y.ravel())],[(i*ny+j,(i+1)*ny+j,(i+1)*ny+j+1,i*ny+j+1) for i,j in _I]); ob=b.build('air'); li=np.empty(len(ob.data.loops),'i'); ob.data.loops.foreach_get('vertex_index',li); _k=np.clip(-_D.ravel()/11,0,1)**.7; _c=np.ones((len(li),4),'f'); _c[:,0]=_k[li]; ob.data.color_attributes['Col'].data.foreach_set('color',_c.ravel())
+_ok=(_D[:-1,:-1]<30); _HL=(np.minimum(np.minimum(_D[:-1,:-1],_D[1:,1:]),np.minimum(_D[1:,:-1],_D[:-1,1:]))<3)&(_X[:-1,:-1]>=-340)&(_X[1:,1:]<=340)&(_Y[:-1,:-1]>=-260)&(_Y[1:,1:]<=-100); _I=[(i,j) for i,j in zip(*np.where((_ok|(abs(_X[:-1,:-1])>=1700)|(abs(_Y[:-1,:-1])>=1700))&~_HL))]; b.add('sungai',[(x,y,AIR) for x,y in zip(_X.ravel(),_Y.ravel())],[(i*ny+j,(i+1)*ny+j,(i+1)*ny+j+1,i*ny+j+1) for i,j in _I]); ob=b.build('air'); li=np.empty(len(ob.data.loops),'i'); ob.data.loops.foreach_get('vertex_index',li); _k=np.clip(-_D.ravel()/11,0,1)**.7; _c=np.ones((len(li),4),'f'); _c[:,0]=_k[li]; ob.data.color_attributes['Col'].data.foreach_set('color',_c.ravel())
+_GX,_GY=10,8; _ix={x:k for k,x in enumerate(np.arange(-340,341,4.))}; _nY=10**5; _q=[]      # kisi halus 40 x 37 cm; tiap petak kasar dibagi supaya tepinya pas
+for i,j in zip(*np.where(_HL)):
+    x0,y0,hx,hy=_xs[i],_ys[j],(_xs[i+1]-_xs[i])/_GX,(_ys[j+1]-_ys[j])/_GY; u,v=np.meshgrid(np.arange(_GX),np.arange(_GY),indexing='ij'); _q.append(np.stack([np.stack([i*_GX+u+a,j*_GY+v+c_],-1) for a,c_ in ((0,0),(1,0),(1,1),(0,1))],2).reshape(-1,4,2))
+_q=np.concatenate(_q); _kd=_q[...,0].astype('i8')*_nY+_q[...,1]; _un,_iv=np.unique(_kd,return_inverse=True); _iv=_iv.reshape(-1,4); _fi,_fj=_un//_nY,_un%_nY; WX=np.interp(_fi/_GX,np.arange(len(_xs)),_xs); WY=np.interp(_fj/_GY,np.arange(len(_ys)),_ys); WM=np.clip((338-abs(WX))/14,0,1)*np.clip((WY+259)/8,0,1)*np.clip((-101-WY)/8,0,1)
+WV=np.column_stack([WX,WY,np.full(len(WX),AIR)]).astype('f'); _mw=bpy.data.meshes.new('air_halus'); _mw.vertices.add(len(WV)); _mw.vertices.foreach_set('co',WV.ravel()); _mw.loops.add(_iv.size); _mw.loops.foreach_set('vertex_index',_iv.ravel().astype('i')); _mw.polygons.add(len(_iv)); _mw.polygons.foreach_set('loop_start',np.arange(len(_iv),dtype='i')*4); _mw.update(calc_edges=True); _mw.materials.append(MT['sungai']); _mw.polygons.foreach_set('use_smooth',[True]*len(_iv))
+_c=np.ones((len(WV),4),'f'); _c[:,0]=np.clip(-dsungai(WX,WY)/11,0,1)**.7; _mw.color_attributes.new('Col','FLOAT_COLOR','POINT').data.foreach_set('color',_c.ravel()); COL.objects.link(bpy.data.objects.new('air_halus',_mw)); print('kisi air',len(WV),flush=True)
 b=Batch()      # tebing: turap beton sisi kota dekat masjid, tanah miring di tempat lain
 def tebing(L,mdl):
     t=np.gradient(L,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; n=np.column_stack([-t[:,1],t[:,0]]); m=L[len(L)//2]+n[len(L)//2]*3; n=n if dsungai(m[0],m[1])[0]<0 else -n
@@ -42,14 +48,22 @@ for k,(Pj,l) in enumerate(JL):
     s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Pj,axis=0),axis=1))]
     if l>=9:
         for q in np.arange(0,s[-1]-3,6.): a=[np.array([np.interp(q+e,s,Pj[:,i]) for i in (0,1)]) for e in (0,2.6)]; t=(a[1]-a[0]); t/=np.linalg.norm(t)+1e-9; n=np.array([-t[1],t[0]])*.06; np.hypot(*a[0])<900 and b.quad('marka',(*(a[0]-n),.095),(*(a[1]-n),.095),(*(a[1]+n),.095),(*(a[0]+n),.095))
+for Pj,l in JL[1:]:      # bahu jalan berumput di sekitar masjid
+    for i in np.where(np.hypot(Pj[:-1,0]-30,Pj[:-1,1]-10)<140)[0]:
+        for s_ in (-1,1): pita(b,'rumputt',Pj,*sorted((s_*(l/2+1.3),s_*(l/2+4.2))),.022,1,int(i),int(i)+1)
 b.build('jalan')
 # ---------- pelataran, halaman aspal, parkir ----------
 b=Batch()
 def poligon(m,P,z0,z1,ms='putih'): b.add(m,[(x,y,z1) for x,y in P],[tuple(range(len(P)))],[[(x,y) for x,y in P]]); [b.quad(ms,(*p,z0),(*q,z0),(*q,z1),(*p,z1)) for p,q in zip(P,P[1:]+P[:1])]
-poligon('ubin',[(-62,-19),(25.5,-19),(25.5,-9.5),(36.5,-9.5),(38,-6),(52,45),(28,47),(28,62),(-31,62),(-34,16),(-41,-14),(-62,-14)],0,ZP,'putih')
-poligon('aspalh',[(-62,-100.5),(44,-100.5),(40,-40),(36,-19),(-62,-19)],0,.10,'trotoar'); poligon('aspalp',[(-62,-14),(-41,-14),(-34,16),(-31,66),(-62,66)],0,.10,'trotoar'); poligon('aspalp',[(28,47),(52,45),(60,66),(28,62)],0,.11,'trotoar')
-for k in range(34): x=-56+k*2.6; x<20 and b.quad('marka',(x,-25.2,.112),(x+.10,-25.2,.112),(x+.10,-20,.112),(x,-20,.112))
-for k in range(28): y=-10+k*2.6; [b.quad('marka',(x,y,.112),(x+5,y,.112),(x+5,y+.10,.112),(x,y+.10,.112)) for x in (-61,-41) if x<-50 or y>18]
+poligon('ubin',[(-62,-19),(25.5,-19),(25.5,-9.5),(36.5,-9.5),(38,-6),(52,45),(28,47),(28,54.5),(-31.5,54.5),(-34,16),(-41,-14),(-62,-14)],0,ZP,'putih')
+poligon('aspalh',[(-62,-100.5),(44,-100.5),(40,-40),(36,-19),(-62,-19)],0,.10,'trotoar'); BATAS=((-69.2,22.4),(-64.,69.),(-51.,78.),(-42.3,73.2),(49.2,62.3),(54.,57.)); KOMPLEKS=[(-76.,-10.5),(-62,-10.5),*[(-62,-101),(43,-101),(37,-9)],(52.6,45),(54.,57.),(49.2,62.3),(-42.3,73.2),(-51.,78.),(-64.,69.),(-69.2,22.4),(-76.,22.8)]
+def dalam_(x,y,P=KOMPLEKS):      # di dalam tembok kompleks masjid
+    r=np.zeros(np.shape(x),bool)
+    for (a,c),(d,e) in zip(P,P[1:]+P[:1]): r^=((c>y)!=(e>y))&(x<(d-a)*(y-c)/((e-c) or 1e-9)+a)
+    return r
+poligon('aspalp',[(-67.5,-10),(-62,-10),(-62,-14),(-41,-14),(-34,16),(-31,61.9),(-31,71.8),(-42.3,73.1),(-51,77.9),(-63.9,69),(-69.1,22.4),(-67.5,22.4)],0,.10,'trotoar'); poligon('aspalp',[(-31.2,54.4),(28,54.4),(28,47),(52,45),(53.9,57),(49.2,62.2),(-31.2,71.8)],0,.104,'trotoar')
+for k in range(34): x=-56+k*2.6; x<20 and not -5.4<x<3.6 and b.quad('marka',(x,-25.2,.112),(x+.10,-25.2,.112),(x+.10,-20,.112),(x,-20,.112))
+for k in range(28): y=-10+k*2.6; [b.quad('marka',(x,y,.112),(x+5,y,.112),(x+5,y+.10,.112),(x,y+.10,.112)) for x in (-61,)]
 def pagar(P0,P1,motif=True):      # pagar depan: dinding limau bermotif lengkung kembar, tiang putih-hijau berpanel emas, teralis bintang
     L=math.dist(P0,P1); n=max(1,round(L/6.2)); a=math.atan2(P1[1]-P0[1],P1[0]-P0[0]); f=Muka(b,*P0,a); w=L/n
     for k in range(n+1):
@@ -88,7 +102,7 @@ def tk(q,d,s=s,i0=i0,i1=i1): x,y=[np.interp(q,s,TK[i0:i1+1,k]) for k in (0,1)]; 
 _sq=np.arange(0,s[-1],.5); _sx=np.array([tk(q,0)[0][0] for q in _sq]); _o=np.argsort(_sx); _sx,_sq=_sx[_o],_sq[_o]; XS=-45.; ZS=.14
 def bahu(q): p,_=tk(q,0); return -max(1.2,float(jseg(p[0],p[1],np.column_stack([JL[0][0][:,:2],np.full(len(JL[0][0]),14.)]))[0]))      # jarak tepi sungai ke kanstin jalan
 def strip(m,q0,q1,a0,a1,c0,c1,z): A,B_,C_,D__=tk(q0,a0)[0],tk(q1,a1)[0],tk(q1,c1)[0],tk(q0,c0)[0]; P_=[(*A,z),(*B_,z),(*C_,z),(*D__,z)]; U_=[(q0,a0),(q1,a1),(q1,c1),(q0,c0)]; nz=(B_[0]-A[0])*(C_[1]-A[1])-(B_[1]-A[1])*(C_[0]-A[0]); b.add(m,P_,[(0,1,2,3) if nz>0 else (3,2,1,0)],[U_ if nz>0 else U_[::-1]])
-STP=2.4; QS=np.arange(0,s[-1]-STP,STP)
+TIANG=[]; STP=2.4; QS=np.arange(0,s[-1]-STP,STP)
 for k,q in enumerate(QS):
     x=tk(q,0)[0][0]; w0,w1=bahu(q),bahu(q+STP); pl=x<XS; d1=-.25 if pl else 3.0
     strip('ubinm' if pl else 'geladak',q,q+STP,w0+.28,w1+.28,d1+.25,d1+.25,ZS)
@@ -105,7 +119,7 @@ for k,q in enumerate(QS):
         if k%3==0: E=[(*(c+t_*.27*u_),ZS+.615+.27*v_) for u_,v_ in ((1,0),(0,1),(-1,0),(0,-1),(1,0))]
         else: E=[(*(c+t_*u_),ZS+v_) for u_,v_ in ((-.55,.28),(-.55,.78),(-.18,.78),(-.18,.46),(.20,.46),(.20,.78),(.55,.78),(.55,.28))]
         [cap(b,'putih',u_,v_,.016,.016,4) for u_,v_ in zip(E[:-1],E[1:])]
-        [b.cyl('turap',*tk(q,d)[0],.15,.15,AIR-1.5,ZS-.3,10) for d in (.9,2.8)]; A_,C_=tk(q,.1)[0],tk(q,3.1)[0]; cap(b,'kayup',(*A_,ZS-.2),(*C_,ZS-.2),.11,.11,4); strip('kayup',q,q+STP,3.25,3.25,3.24,3.24,ZS-.1); p0,p1_=tk(q,3.26)[0],tk(q+STP,3.26)[0]; b.add('kayup',[(*p0,ZS-.24),(*p1_,ZS-.24),(*p1_,ZS),(*p0,ZS)],[(0,1,2,3)],[[(0,0),(STP,0),(STP,.24),(0,.24)]])
+        [(b.cyl('turap',*tk(q,d)[0],.15,.15,AIR-1.5,ZS-.3,10),TIANG.append(tuple(tk(q,d)[0]))) for d in (.9,2.8)]; A_,C_=tk(q,.1)[0],tk(q,3.1)[0]; cap(b,'kayup',(*A_,ZS-.2),(*C_,ZS-.2),.11,.11,4); strip('kayup',q,q+STP,3.25,3.25,3.24,3.24,ZS-.1); p0,p1_=tk(q,3.26)[0],tk(q+STP,3.26)[0]; b.add('kayup',[(*p0,ZS-.24),(*p1_,ZS-.24),(*p1_,ZS),(*p0,ZS)],[(0,1,2,3)],[[(0,0),(STP,0),(STP,.24),(0,.24)]])
 _q=float(np.interp(-47.,_sx,_sq)); p,a=tk(_q,3.2); b.obox('ubinm2',*p,6.4,6.2,-.12,ZS+.02,a); [b.cyl('turap',p[0]+u,p[1]+v,.22,.22,AIR-1.5,-.1,12) for u in (-2.6,2.6) for v in (-2.6,2.6)]      # teras menjorok ke sungai: tiang besi pergola
 for u in (-2.8,0,2.8):
     for v in (-2.7,2.7): c_=(p[0]+u*math.cos(a)-v*math.sin(a),p[1]+u*math.sin(a)+v*math.cos(a)); b.cyl('hitamk',*c_,.045,.045,ZS,3.0,8)
@@ -149,17 +163,28 @@ b.build('seberang')
 # ---------- rumah kota ----------
 RM=np.array(K_['rumah'],float); x,y=RM[:,0],RM[:,1]; C=RM[:,4:]; ds=dsungai(x,y); sel=y<np.interp(x,S1[:,0][np.argsort(S1[:,0])],S1[:,1][np.argsort(S1[:,0])]); dj=np.min([np.abs(jseg(x,y,np.column_stack([p[:,:2],np.full(len(p),l)]))) for p,l in JL],0)
 hij=C[:,1]-C[:,0]>2; gelap=C.sum(1)<255; buang=hij|gelap|(ds<7)|((x>-25)&(x<95)&(y<-205)&(y>-285))|((x>-172)&(x<-15)&(y<-222)&(y>-300))|((x>-376)&(x<-200)&(y>-3)&(y<52))|(sel&(dj>24)&(np.hypot(x,y)<2000)&(abs(x)<1400))
-RM=RM[~buang]; RM=RM[(np.hypot(RM[:,0],RM[:,1])<1750)]; print('rumah',len(RM),flush=True)
-ATM=((.235,.082,.052),(.27,.125,.08),(.20,.066,.048),(.30,.165,.115)); ATC=((.20,.065,.045),(.15,.06,.045),(.26,.10,.06),(.30,.045,.035),(.17,.10,.075),(.34,.16,.09)); ATB=((.13,.20,.31),(.25,.30,.35),(.10,.16,.26)); ATH=((.12,.23,.16),(.21,.29,.23),(.09,.17,.12)); ATP=((.58,.58,.56),(.50,.51,.53),(.62,.58,.50))
+RM=RM[~buang]; RM=RM[~np.any([dalam_(RM[:,0]+p*(RM[:,2]/2+.7),RM[:,1]+q*(RM[:,3]/2+.7)) for p in (-1,-.5,0,.5,1) for q in (-1,-.5,0,.5,1)],0)]; RM=RM[~((RM[:,0]>34)&(RM[:,0]<61)&(RM[:,1]>-12)&(RM[:,1]<60)&(np.min([np.abs(jseg(RM[:,0],RM[:,1],np.column_stack([p[:,:2],np.full(len(p),l)]))) for p,l in JL],0)<7))]; RM=RM[(np.hypot(RM[:,0],RM[:,1])<1750)]; print('rumah',len(RM),flush=True)
+ATM=((.235,.082,.052),(.27,.125,.08),(.20,.066,.048),(.30,.165,.115)); ATC=((.20,.065,.045),(.15,.06,.045),(.26,.10,.06),(.24,.062,.045),(.17,.10,.075),(.34,.16,.09)); ATB=((.13,.20,.31),(.25,.30,.35),(.10,.16,.26)); ATH=((.12,.23,.16),(.21,.29,.23),(.09,.17,.12)); ATP=((.50,.50,.48),(.42,.43,.45),(.52,.48,.41),(.36,.34,.31))
 WD=((.60,.56,.47),(.52,.56,.57),(.62,.50,.33),(.38,.52,.42),(.60,.44,.37),(.48,.48,.46),(.34,.47,.56),(.68,.66,.61)); BT={}
 for x,y,w_,d_,*c in RM:
-    D=math.hypot(x,y); b=BT.setdefault(0 if D<330 else 1,Batch()); q_=np.array(c)-(104,103,112); r=R.random(); tr=sum(c); rb=q_[0]-q_[2]; c=R.choice(ATP) if r<.20 else R.choice(ATM) if rb>24 else R.choice(ATP) if tr>520 else R.choice(ATB) if rb<-4 and tr>330 else R.choice(ATH) if q_[1]-q_[0]>-2 and tr>330 else R.choice(ATC); c=tuple(np.clip(np.array(c)*R.uniform(.8,1.2),.01,.85)); a=R.gauss(0,.035); h=R.choice((3.0,3.2,3.5,6.2)) if min(w_,d_)>6.5 else 3.; 
+    D=math.hypot(x,y); b=BT.setdefault(0 if D<330 else 1,Batch()); q_=np.array(c)-(104,103,112); r=R.random(); tr=sum(c); rb=q_[0]-q_[2]; c=R.choice(ATP) if r<.30 else R.choice(ATM) if rb>24 else R.choice(ATP) if tr>520 else R.choice(ATB) if rb<-4 and tr>330 else R.choice(ATH) if q_[1]-q_[0]>-2 and tr>330 else R.choice(ATC); c=tuple(np.clip(np.array(c)*R.uniform(.8,1.2),.01,.85)); a=R.gauss(0,.035); h=R.choice((3.0,3.2,3.5,6.2)) if min(w_,d_)>6.5 else 3.; 
     if w_*d_>170: h=R.choice((5,7,9.5))
     wl=R.choice(WD); w1,d1=w_-.5,d_-.5; ca_,sa=math.cos(a),math.sin(a); f=lambda u,v,z: (x+u*ca_-v*sa,y+u*sa+v*ca_,z); b.obox('tembok',x,y,w1,d1,0,h,a,wl)
     if h>=6.2 and r<.35: b.obox('atapbeton',x,y,w1+.3,d1+.3,h,h+.5,a)
     else:
         W,Dd=w_/2+.35,d_/2+.35; pj=W>=Dd; A_,B_=(W,Dd) if pj else (Dd,W); H_=B_*R.uniform(.38,.62); g=(lambda u,v,z:f(u,v,z)) if pj else (lambda u,v,z:f(-v,u,z)); i_=B_ if r>.55 else 0; i_=min(i_,A_*.8); V=[g(-A_,-B_,h),g(A_,-B_,h),g(A_,B_,h),g(-A_,B_,h),g(-A_+i_,0,h+H_),g(A_-i_,0,h+H_)]; sl=math.hypot(B_,H_)
         b.add('seng_r',V,[(0,1,5,4),(2,3,4,5)],[[(0,0),(2*A_,0),(2*A_-i_,sl),(i_,sl)]]*2,c); b.add('seng_r' if i_ else 'tembok',V,[(1,2,5),(3,0,4)],[[(0,0),(2*B_,0),(B_,sl)]]*2,c if i_ else wl)
+    if D<1300 and w_*d_>55 and R.random()<.62:      # sayap rumah: bagian tambahan beratap sendiri, arah dan tinggi berbeda
+        sx=R.choice((-1,1)); lw,ld=w1*R.uniform(.32,.5),d1*R.uniform(.35,.55); sg_=R.choice((-1,1)); cu,cv=sx*(w1/2-lw/2),sg_*(d1/2+ld/2-.3); h2=min(h,3.)*R.uniform(.86,1.); b.obox('tembok',*f(cu,cv,0)[:2],lw,ld,0,h2,a,wl if R.random()<.6 else R.choice(WD)); c2=c if R.random()<.5 else R.choice(ATP+ATM); c2=tuple(np.clip(np.array(c2)*R.uniform(.8,1.15),.01,.85)); k_=R.uniform(.5,1.3)
+        if R.random()<.55: W2=lw/2+.3; L2=ld/2+.3; V=[f(cu-W2,cv-L2,h2),f(cu+W2,cv-L2,h2),f(cu+W2,cv+L2,h2),f(cu-W2,cv+L2,h2),f(cu,cv-L2,h2+k_),f(cu,cv+L2,h2+k_)]; b.add('seng_r',V,[(0,4,5,3),(1,2,5,4)],[[(0,0),(0,W2),(2*L2,W2),(2*L2,0)],[(0,0),(2*L2,0),(2*L2,W2),(0,W2)]],c2); b.add('tembok',V,[(0,1,4),(2,3,5)],[[(0,0),(1,0),(.5,1)]]*2,wl)
+        else: W2=lw/2+.3; L2=ld/2+.4; V=[f(cu-W2,cv-sg_*L2,h2+k_*.7),f(cu+W2,cv-sg_*L2,h2+k_*.7),f(cu+W2,cv+sg_*L2,h2+.02),f(cu-W2,cv+sg_*L2,h2+.02)]; b.add('seng_r',V,[(0,1,2,3)[::sg_]],[[(0,0),(2*W2,0),(2*W2,2*L2),(0,2*L2)]],c2)
+    if D<620:      # kehidupan pekarangan: kanopi terpal, jemuran, parabola, pagar
+        rr=R.random(); sg_=R.choice((-1,1)); hc=min(2.7,h-.2)
+        if rr<.30: u0=R.uniform(-.3,.1)*w1; W2,L2=R.uniform(1.5,2.6),R.uniform(2.,3.2); V=[f(u0-W2,sg_*d1/2,hc),f(u0+W2,sg_*d1/2,hc),f(u0+W2,sg_*(d1/2+L2),hc-.35),f(u0-W2,sg_*(d1/2+L2),hc-.35)]; b.add(R.choice(('terpalb','terpalo','seng_r','seng_r')),V,[(0,1,2,3)[::-sg_]],[[(0,0),(2*W2,0),(2*W2,L2),(0,L2)]],R.choice(ATP)); [b.cyl('abu',*f(u0+e*W2*.95,sg_*(d1/2+L2*.95),0)[:2],.035,.035,0,hc-.33,5) for e in (-1,1)]
+        elif rr<.52 and D<450:
+            u0=sg_*(w1/2+1.3); [b.cyl('abu',*f(u0,v,0)[:2],.03,.03,0,1.9,5) for v in (-1.9,1.9)]; cap(b,'abu',f(u0,-1.9,1.85),f(u0,1.9,1.85),.008,.008,4)
+            for q in range(6): v=-1.75+q*.6; hh=R.uniform(.55,1.05); b.quad('tembok',f(u0,v,1.85-hh),f(u0,v+.48,1.85-hh),f(u0,v+.48,1.85),f(u0,v,1.85),col=R.choice(((.7,.1,.1),(.1,.25,.6),(.85,.85,.82),(.8,.55,.1),(.1,.45,.3),(.55,.2,.5),(.15,.15,.18))))
+        if R.random()<.22 and h>3.1: u0,v0=R.uniform(-.3,.3)*w1,sg_*(d1/2+.1); p_=f(u0,v0,h+1.1); b.cyl('abu',p_[0],p_[1],.03,.03,h-.5,h+1.1,5); n_=Vector((.5,.25,.83)).normalized(); e1=n_.cross(Vector((0,0,1))).normalized(); e2=n_.cross(e1); rg_=[tuple(Vector(p_)+n_*(.16*rq*rq)+(e1*math.cos(k*.5236)+e2*math.sin(k*.5236))*.62*rq) for rq in (.5,1) for k in range(12)]; b.add('abu',[p_]+rg_,[(0,1+k,1+(k+1)%12) for k in range(12)]+[(1+k,13+k,13+(k+1)%12,1+(k+1)%12) for k in range(12)])
     if D<420 and R.random()<.34: u,v=w1/2+.7,R.uniform(-.3,.3)*d1; tw=R.choice((('oranye',.55),('biru',.5),('perak',.5))); [b.cyl('abu',*f(u+e,v+e2,0)[:2],.04,.04,0,h+.6,5) for e in (-.45,.45) for e2 in (-.45,.45)]; b.cyl(tw[0],*f(u,v,0)[:2],tw[1],tw[1],h+.6,h+1.8,14); b.cyl(tw[0],*f(u,v,0)[:2],tw[1],.15,h+1.8,h+2.0,14)
     if D<330 and (y<330):      # pintu, jendela, teras
         for s_ in (-1,1):
@@ -171,10 +196,15 @@ for x,y,w_,d_,*c in RM:
         if R.random()<.5: v=-d1/2; b.add('seng_r',[f(-w1/2,v,2.7),f(w1/2,v,2.7),f(w1/2,v-1.5,2.35),f(-w1/2,v-1.5,2.35)],[(0,3,2,1)],[[(0,0),(0,1.5),(w1,1.5),(w1,0)]],c); [b.cyl('putih',*f(u,v-1.4,0)[:2],.06,.06,0,2.4,6) for u in (-w1/2+.2,w1/2-.2)]
 for k,b in BT.items(): b.build(f'rumah{k}')
 # ---------- pohon ----------
-def tanam(o,x,y,s,z=0): inst(o,(x,y,z),R.random()*6.28,(s*R.uniform(.88,1.12),s*R.uniform(.88,1.12),s*R.uniform(.9,1.15)))
+def _tepi_aman(x,y):      # pohon yang jatuh di bibir tembok sungai sisi kota digeser masuk ke jalur pejalan
+    if not(_sx[0]<x<_sx[-1] and -215<y<-95): return x,y
+    q=float(np.interp(x,_sx,_sq)); p,a=tk(q,0); d=(x-p[0])*math.cos(a)+(y-p[1])*math.sin(a)
+    if -1.1<d<3.5: p=tk(q,-1.9)[0]; print('pohon digeser',round(x,1),round(y,1),round(d,2),flush=True); return float(p[0]),float(p[1])
+    return x,y
+def tanam(o,x,y,s,z=0): (x,y)=_tepi_aman(x,y) if z==0 else (x,y); inst(o,(x,y,z),R.random()*6.28,(s*R.uniform(.88,1.12),s*R.uniform(.88,1.12),s*R.uniform(.9,1.15)))
 RB=[MANGGA,KETAPANG,NANGKA,JATI,*RINDANG]; PH=K_['pohon']; XP=np.array([p[:2] for p in PH]); dp_=dsungai(XP[:,0],XP[:,1]); np_=0
 for (x,y,k),d in zip(PH,dp_):
-    if -14<x<84 and -272<y<-216 or d<4: continue
+    if -14<x<84 and -272<y<-216 or d<4 or dalam_(x,y) and y>-10: continue
     sl=y<-200 and abs(x)<1300; u=R.random(); D=math.hypot(x,y); s=1 if D<700 else 1.45
     tanam(R.choice(PALMS) if u<(.45 if sl else .22) else PISANG[0] if u<.50 and D<500 and not sl else R.choice(RB),x,y,s*R.uniform(.75,1.15)); np_+=1
 for L,nn,sd in ((TK,NK,0),(TS,NS_,1)):      # semak & nipah di tebing
@@ -183,9 +213,10 @@ for L,nn,sd in ((TK,NK,0),(TS,NS_,1)):      # semak & nipah di tebing
         for q in range(5 if sd else 3):
             p=L[i]+(L[i+1]-L[i])*R.random(); d_=R.uniform(-5,1.2)
             if (not sd and -125<p[0]<330) or (-30<p[0]<95 and sd and R.random()<.8): continue
-            p=p+nn[i]*d_; u=R.random(); tanam(PISANG[1] if u<.25 else R.choice(RB) if u<.85 else R.choice(PALMS),*p,R.uniform(.35,.75) if u<.85 else R.uniform(.7,1),-.4 if d_>0 else 0)
+            p=p+nn[i]*d_; u=R.random(); tanam(PISANG[1] if u<.25 else R.choice(RB) if u<.85 else R.choice(PALMS),*p,R.uniform(.35,.75) if u<.85 else R.uniform(.7,1),-500. if not sd and -236<p[0]<=-125 else -.4 if d_>0 else 0)      # sepanjang siring tanpa pohon tebing (dibuang ke bawah tanah supaya urutan acak lainnya tetap)
 _pk=RM[np.hypot(RM[:,0],RM[:,1])<900]      # pohon pekarangan di sela rumah
-for x,y,w_,d_,*c_ in _pk[::3]: a=R.random()*6.28; x,y=x+(w_/2+1.6)*math.cos(a),y+(d_/2+1.6)*math.sin(a); -64<x<56 and -126<y<70 or tanam(R.choice(RB) if R.random()<.75 else R.choice(PALMS),x,y,R.uniform(.45,.85))
+_pk=np.concatenate([_pk,RM[(np.hypot(RM[:,0],RM[:,1])>=900)][::2]])
+for x,y,w_,d_,*c_ in np.concatenate([_pk,_pk[::2]]): a=R.random()*6.28; x,y=x+(w_/2+1.6)*math.cos(a),y+(d_/2+1.6)*math.sin(a); -64<x<56 and -126<y<70 or tanam(R.choice(RB) if R.random()<.72 else R.choice(PALMS),x,y,R.uniform(.70,1.30)*(1 if math.hypot(x,y)<900 else 1.35))
 for i in range(7000):      # hutan & kebun di luar kota
     a,r=R.random()*6.283,1750*(1+R.random()*1.6)**1.0; x,y=r*math.cos(a),r*math.sin(a); d=dsungai(x,y)[0] if 0 else 50; tanam(R.choice(RB),x,y,R.uniform(1.8,3.4))
 for x,y in [(-58+k*9.5,-96.5) for k in range(11)]: abs(x+25)>7 and tanam(FOX[int(abs(x*2))%3],x,y,1.,.1)
@@ -237,26 +268,82 @@ def perahu(jn):
         cap(b,'kayup',(5.3,0,1.05),(5.3,0,1.45),.05,.04,6); cap(b,'kayup',(-6.3,0,.9),(-7.0,0,-.3),.05,.05,6)
     else: b.box('besi',-3.3,-2.85,-.16,.16,.42,.74); cap(b,'besi',(-3.3,0,.62),(-5.1,.1,-.12),.022,.022,6); cap(b,'kayup',(-1.2,.28,.42),(2.1,.18,.50),.02,.02,5)
     return b.build('perahu_'+jn,False,('kayup','besi','hitamc','terpal','lambungk','catbiru','catputih'))
-def jejak_air(L,v):      # gelombang haluan berbentuk V (Kelvin) sebagai permukaan air sungguhan
-    lm=.67*2*math.pi*v*v/9.81; nx,ny=170,121; X_,Y_=np.meshgrid(np.linspace(0,46,nx),np.linspace(-16,16,ny),indexing='ij'); d=X_; a=abs(Y_); sb=.10*np.exp(-((a-.30*d-.25)/(.42+.060*d))**2); h=sb*np.cos(2*math.pi*(d*.80+a*.60)/lm)*np.exp(-d/24)*np.minimum(1,d/1.2)*1.25; h+=.032*np.exp(-(a/(.5+.2*d))**2)*np.cos(2*math.pi*d/(lm*1.5))*np.exp(-d/20)*np.clip((d-L)/2,0,1); h+=.0; tr=(abs(h)<.0025); z=np.where(tr,-.02,h)
-    b=Batch(); b.add('sungai',list(zip((L/2-X_).ravel(),Y_.ravel(),z.ravel())),[(i*ny+j,i*ny+j+1,(i+1)*ny+j+1,(i+1)*ny+j) for i in range(nx-1) for j in range(ny-1) if not(tr[i,j] and tr[i+1,j] and tr[i,j+1] and tr[i+1,j+1])])
-    for u0,u1 in zip(np.arange(16)/16,(np.arange(16)+1)/16): f_=lambda u:(-L/2-u*7.5); w=lambda u:.16+.42*u; b.add('jejak',[(f_(u0),-w(u0),.035),(f_(u0),w(u0),.035),(f_(u1),w(u1),.035),(f_(u1),-w(u1),.035)],[(0,1,2,3)[::-1]],[[(.55,u0),(.55,u0),(.55,u1),(.55,u1)][::-1]])
+def speed(wr):      # speedboat kecil fiberglass: lambung V, strip warna, atap terpal, kaca depan, jok, mesin tempel
+    b=Batch(); L,w_,h=6.6,1.95,.80; tt=lambung(b,'putihfg',L,w_,h,wr,n=34,k=7,tbl=.04,sr=.30); k=7
+    V=[]; n=16
+    for i in range(n+1): x,y,z=tt(.64+.355*i/n,k,0); V+=[(x,-y,z+.0),(x,0,z+.10*(1-i/n)+.03),(x,y,z+.0)]
+    b.add('putihfg',V,[q for i in range(n) for q in ((i*3,(i+1)*3,(i+1)*3+1,i*3+1),(i*3+1,(i+1)*3+1,(i+1)*3+2,i*3+2))])      # geladak haluan
+    b.box('abu',-3.1,1.0,-.66,.66,.24,.28); x0=.95; zt=tt(.64,k,0)[2]
+    b.add('kacag',[(x0,-.86,zt),(x0,.86,zt),(x0-.38,.74,zt+.50),(x0-.38,-.74,zt+.50)],[(0,1,2,3)]); [cap(b,'perak',(x0,s_*.86,zt),(x0-.38,s_*.74,zt+.5),.018,.018,6) for s_ in (-1,1)]; cap(b,'perak',(x0-.38,-.74,zt+.5),(x0-.38,.74,zt+.5),.018,.018,6)
+    for x in (-.25,-1.25,-2.2): b.box(wr,x-.22,x+.22,-.64,.64,.50,.62); b.box(wr,x-.28,x-.20,-.64,.64,.60,1.02); b.box('putihfg',x-.2,x+.2,-.6,.6,.28,.50)
+    for x in (.25,-1.0,-2.5):
+        for s_ in (-1,1): cap(b,'perak',(x,s_*.90,h),(x,s_*.84,2.02),.02,.02,6)
+    A_=np.linspace(-1,1,9); V=[(x,.95*q,2.16-.14*q*q-(.03 if abs(x+1.1)>1.5 else 0)) for x in (.45,-.5,-1.6,-2.7) for q in A_]; b.add(wr,V,[(i*9+j,(i+1)*9+j,(i+1)*9+j+1,i*9+j+1) for i in range(3) for j in range(8)])
+    b.box('hitamk',-3.72,-3.28,-.19,.19,.72,1.20); b.box('hitamk',-3.62,-3.38,-.09,.09,-.30,.75); b.box('merahb',-3.73,-3.27,-.195,.195,.80,.86); cap(b,'hitamk',(-3.28,0,1.0),(-2.85,.05,1.10),.025,.025,6)
+    return b.build('speed_'+wr,False,('perak','putihfg'))
+MT['putihfg']=mat('putihfg',(.80,.81,.80),.18,coat=.6); SPD=[speed(w) for w in ('biru','merahb','hijaut','oranye')]
+PJLB=lambda v:(86,29) if abs(v)>6 else (46,16)
+def gelombang(L,v,x,y):      # tinggi gelombang haluan berbentuk V (Kelvin) di koordinat perahu (x ke haluan)
+    v=abs(v); kc=v>6; PJ,LB=PJLB(v); lm=min(5.5,.67*2*math.pi*v*v/9.81); d=np.maximum(L/2-x,0); a=abs(y); sb=.10*np.exp(-((a-.30*d-.25)/(.42+.060*d))**2); h=sb*np.cos(2*math.pi*(d*.80+a*.60)/lm)*np.exp(-d/(48 if kc else 24))*np.minimum(1,d/1.2)*(2.6 if kc else 1.35); h+=.032*np.exp(-(a/(.5+.2*d))**2)*np.cos(2*math.pi*d/(lm*1.5))*np.exp(-d/20)*np.clip((d-L)/2,0,1)
+    return h*np.clip((PJ-1-d)/(PJ*.3),0,1)*np.clip((LB-.5-a)/4,0,1)
+def buih_perahu(L,v):      # titik buih di koordinat perahu: buritan, haluan, garis di lengan V
+    v=abs(v); kc=v>6; V,F,U=[],[],[]
+    def pita_(xs,c,w,pd,m=8):
+        o=len(V)
+        for x in xs:
+            for k in range(m+1): e=2*k/m-1; V.append((x,c(x)+e*w(x))); U.append(pd(x)*(1-abs(e)**2.2))
+        F.extend((o+i*(m+1)+k,o+(i+1)*(m+1)+k,o+(i+1)*(m+1)+k+1,o+i*(m+1)+k+1) for i in range(len(xs)-1) for k in range(m))
+    bp=36 if kc else 11; u_=lambda x:(-L/2+.2-x)/bp; pita_(np.linspace(-L/2+.2,-L/2+.2-bp,90),lambda x:0,lambda x:(.55+1.9*max(0,u_(x))**.7 if kc else .22+.55*u_(x)),lambda x:(1.0 if kc else .85)*max(0,1-u_(x))**.8+.02)
+    yl=lambda x:.10+.28*max(0,L/2-x)**.75*min(1,L/9)
     for s_ in (-1,1):
-        for q in range(10): x0,x1=L/2-.3-q*.45,L/2-.3-(q+1)*.45; y=lambda x:.12+.28*(L/2-x)**.75*min(1,L/9); b.add('jejak',[(x0,s_*y(x0),.05),(x0,s_*(y(x0)+.10+.02*q),.05),(x1,s_*(y(x1)+.12+.02*q),.05),(x1,s_*y(x1),.05)],[(0,1,2,3)[::-s_]],[[(.6,q/10),(.6,q/10),(.6,q/10+.1),(.6,q/10+.1)][::-s_]])
-    return b.build('jejak_air',False,('sungai',))
+        n_=10. if kc else 4.; x1=L/2-.25; pita_(np.linspace(x1,x1-n_,40),lambda x:s_*(yl(x)+(.10+.22*(x1-x) if kc else .05+.10*(x1-x))),lambda x:(.16+.085*(x1-x) if kc else .07+.05*(x1-x)),lambda x:(1.25 if kc else .8)*max(0,1-(x1-x)/n_)**.6)
+        if kc: pita_(np.linspace(x1-6,x1-34,70),lambda x:s_*(.30*(L/2-x)+.45),lambda x:.30+.022*(x1-x),lambda x:.62*(1-(x1-6-x)/28))
+    return np.array(V),np.array(F),np.array(U)
 PK,PB_=perahu('k'),perahu('b'); SP=np.r_[0,np.cumsum(np.linalg.norm(np.diff(S1[:,:2],axis=0),axis=1))]; i_=np.argmin(np.hypot(S1[:,0],S1[:,1]+165)); S0=SP[i_]
-PRH=[]
-for jn,q,lat,v in (('b',-70,14,2.6),('k',25,-8,3.6),('k',70,22,-3.2),('b',190,-16,-2.3),('k',-210,-5,3.4),('k',-20,30,0),('k',9,31.5,0),('k',330,10,-3.)):
-    o=inst(PB_ if jn=='b' else PK,(0,0,0)); w_=None
-    if v: w_=jejak_air(13.2 if jn=='b' else 7.4,abs(v)); COL.objects.link(w_)
-    for nm_,x_,y_,z_,a_ in ((('jual1',-5.35,0,.55,1.57),('tamu1',-1.5,-.35,.55,2.9),('tamu3',.2,.3,.55,.4)) if jn=='b' else (('ngopi2',-2.3,0,.14,1.57),)):
-        if v: m_=inst(ORG[nm_],(x_,y_,z_),a_); m_.parent=o
+PRH=[]; _nk=0; _am=lambda *d:d
+# lajur: ke kanan (+) dan ke kiri (-) dipisah menurut jarak ke tengah sungai; kapal cepat punya lajur sendiri
+ARMADA=[('b',-96,11,2.6),('b',190,-16,-2.3),('b',-330,14,2.6),('b',470,-16,-2.3),('k',25,20,3.4),('k',70,-22,-3.2),('k',-210,20,3.4),('k',330,-22,-3.2),('k',-60,20,3.4),('k',190,-22,-3.2),('k',-20,33,0),('k',9,34.5,0),('k',-44,34,0),('k',-120,20,3.4),('k',250,-22,-3.2)]+[('s',-440+k*57+(k*37%23),(5,7.5)[k%2],8.5) for k in range(9)]+[('s',420-k*57-(k*29%23),(-5,-8)[k%2],-8.) for k in range(9)]
+for jn,q,lat,v in ARMADA:
+    _nk+=1; o=inst(SPD[_nk%4] if jn=='s' else PB_ if jn=='b' else PK,(0,0,0)); w_=None
+    if v: w_=dict(b=13.2,s=6.6,k=7.4)[jn]
+    _or=('tamu1','jual2','tamu3','ngopi1','jual1','jual2','ngopi3','tamu2','ngopi2'); og=lambda i:_or[(_nk*2+i)%9]
+    dd=dict(b=(('jual1',-5.35,0,.55,1.57,0),(og(0),-1.5,-.35,.55,2.9,0),(og(1),.2,.3,.55,.4,0),(og(2),-3.0,.72,.90,0,1),(og(3),-2.2,.72,.90,0,1),(og(4),-2.6,-.72,.90,math.pi,1),(og(5),.6,-.72,.90,math.pi,1)),k=((('ngopi3','tamu3','jual1')[_nk%3],-2.35,0,.14,1.57,0),(og(1),1.6,0,.36,1.57,1))+(((og(3),.4,0,.36,1.57,1),) if _nk%2 else ()),s=((('jual1','ngopi1','tamu1')[_nk%3],-.25,.3,.64,1.57,1),(og(0),-.25,-.32,.64,1.57,1),(og(1),-1.25,.32,.64,1.57,1),(og(2),-1.25,-.32,.64,1.57,1),(og(3),-2.2,.30,.64,1.57,1))+(((og(4),-2.2,-.32,.64,1.57,1),) if _nk%2 else ()))[jn]
+    for i_,(nm_,x_,y_,z_,a_,dk) in enumerate(dd):
+        if v: m_=inst(DUDUK[nm_] if dk else ORG[nm_],(x_,y_,z_),a_); m_.parent=o; ganti_baju(m_,(_nk+i_)%7)
     PRH.append((o,S0+q,lat,v,R.random()*6,w_))
 def perahu_jalan(t):
     for o,q,lat,v,ph,jj in PRH:
-        s_=q+v*(t-10); p,p2=[np.array([np.interp(s_+e,SP,S1[:,k]) for k in (0,1)]) for e in (-3,3)]; d=p2-p; d/=np.linalg.norm(d); c=(p+p2)/2+np.array([-d[1],d[0]])*lat; o.location=(c[0],c[1],AIR-.20+.03*math.sin(1.3*t+ph)); jj and (setattr(jj,'location',(c[0],c[1],AIR+.004)),setattr(jj,'rotation_euler',(0,0,math.atan2(d[1],d[0])+(math.pi if v<0 else 0)))); o.rotation_euler=(.03*math.sin(1.1*t+ph),.012*math.sin(.9*t+ph),math.atan2(d[1],d[0])+(math.pi if v<0 else 0))
+        s_=q+v*(t-10); p,p2=[np.array([np.interp(s_+e,SP,S1[:,k]) for k in (0,1)]) for e in (-3,3)]; d=p2-p; d/=np.linalg.norm(d); c=(p+p2)/2+np.array([-d[1],d[0]])*lat; o.location=(c[0],c[1],AIR-.20+.03*math.sin(1.3*t+ph)); o.location[2]+=.13 if abs(v)>6 else 0; o.rotation_euler=(.03*math.sin(1.1*t+ph),(-.065 if abs(v)>6 else 0)+.012*math.sin(.9*t+ph),math.atan2(d[1],d[0])+(math.pi if v<0 else 0))
+_BH=[(q,*buih_perahu(q[5],q[3])) for q in PRH if q[5]]; _no=np.r_[0,np.cumsum([len(x[1]) for x in _BH])]; _mf=bpy.data.meshes.new('buih_perahu'); _mf.from_pydata(np.zeros((_no[-1],3)).tolist(),[],np.concatenate([x[2]+o for x,o in zip(_BH,_no)]).tolist()); _mf.materials.append(MT['buih2']); _ul=_mf.uv_layers.new(name='UVMap'); _li=np.empty(len(_mf.loops),'i'); _mf.loops.foreach_get('vertex_index',_li); _uu=np.concatenate([x[3] for x in _BH])[_li]; _ul.data.foreach_set('uv',np.column_stack([_uu,_uu*0]).astype('f').ravel()); COL.objects.link(bpy.data.objects.new('buih_perahu',_mf))
+def permukaan(X,Y):      # jumlah gelombang semua perahu di titik-titik dunia
+    H=np.zeros(len(X))
+    for o,q,lat,v,ph,L in PRH:
+        if not L: continue
+        g_=o.rotation_euler[2]; c,s_=math.cos(g_),math.sin(g_); dx,dy=X-o.location[0],Y-o.location[1]; x=dx*c+dy*s_; y=-dx*s_+dy*c; PJ,LB=PJLB(v); k=np.where((x<L/2)&(x>L/2-PJ)&(abs(y)<LB))[0]; H[k]+=gelombang(L,v,x[k],y[k])
+    return H
+def air_bergelombang(t):
+    WV[:,2]=AIR+permukaan(WX,WY)*WM; _mw.vertices.foreach_set('co',WV.ravel()); _mw.update(); P=[]
+    for (o,q,lat,v,ph,L),V,F,U in _BH: g_=o.rotation_euler[2]; c,s_=math.cos(g_),math.sin(g_); P.append(np.column_stack([o.location[0]+V[:,0]*c-V[:,1]*s_,o.location[1]+V[:,0]*s_+V[:,1]*c]))
+    P=np.concatenate(P); _mf.vertices.foreach_set('co',np.column_stack([P,AIR+.03+permukaan(P[:,0],P[:,1])]).astype('f').ravel()); _mf.update()
+_rp=np.random.default_rng(8); _NP=420; _pk_=_rp.random((_NP,6)); _PC=[q for q in PRH if abs(q[3])>2]; _mp=bpy.data.meshes.new('percik'); _mp.from_pydata(np.zeros((len(_PC)*_NP*4,3)).tolist(),[],[[i*4+q for q in f] for i in range(len(_PC)*_NP) for f in ((0,1,2),(0,2,3),(0,3,1),(1,3,2))]); _mp.materials.append(MT['butir']); _mp.polygons.foreach_set('use_smooth',[True]*len(_mp.polygons)); COL.objects.link(bpy.data.objects.new('percik',_mp))
+def percik(t):      # air terciprat dari haluan dan mesin, jatuh oleh gravitasi, tertinggal di belakang perahu
+    V=[]; T4_=np.array([(0,0,1.),(.94,0,-.33),(-.47,.82,-.33),(-.47,-.82,-.33)])
+    for o,q,lat,v,ph,jj in _PC:
+        kc=abs(v)>6; L=6.6 if kc else 13.2 if abs(v)<2.8 else 7.4; w=_pk_; hl=w[:,0]<(.72 if kc else .8); k=1. if kc else .33; vz=(1.0+1.9*w[:,1])*k; tf=2*vz/9.81+.05; a=((t*.9+w[:,2]*7+ph)/tf%1)*tf; sd=np.where(w[:,3]>.5,1,-1); x0=np.where(hl,L/2-.5-1.5*w[:,4],-L/2-.15); y0=np.where(hl,sd*(.25+.42*w[:,4])*(1 if kc else .55),(w[:,4]-.5)*.5); vy=np.where(hl,sd*(1.3+1.6*w[:,5])*k,(w[:,5]-.5)*1.6*k); x=x0-abs(v)*a*np.where(hl,.55,.85); y=y0+vy*a; z=.03+vz*a-4.905*a*a; r=(.007+.016*w[:,5]**2)*(1 if kc else .7); g_=o.rotation_euler[2]; c,s=math.cos(g_),math.sin(g_)
+        P=np.column_stack([o.location[0]+x*c-y*s,o.location[1]+x*s+y*c,AIR+z]); V.append((P[:,None]+T4_[None]*r[:,None,None]).reshape(-1,3))
+    _mp.vertices.foreach_set('co',np.concatenate(V).astype('f').ravel()); _mp.update()
+# riak & buih di kaki tiang dan kaki tembok sungai
+b=Batch()
+for x,y in TIANG:
+    n=14; V=[]; U=[]
+    for r_,p_ in ((.15,.95),(.26,.62),(.50,.0)): V+=[(x+(r_*(1+.25*(r_>.2)*math.sin(k*1.7+x*5)))*math.cos(k*2*math.pi/n),y+r_*math.sin(k*2*math.pi/n),AIR+.02) for k in range(n)]; U+=[(p_,0)]*n
+    F=[(j*n+k,(j+1)*n+k,(j+1)*n+(k+1)%n,j*n+(k+1)%n) for j in range(2) for k in range(n)]; b.add('buih2',V,F,[[U[q] for q in f_] for f_ in F])
+for q in QS:
+    if tk(q,0)[0][0]>=XS: continue
+    for d0,d1,p0,p1 in ((.0,.35,.62,.45),(.35,1.3,.45,0.)): b.add('buih2',[(*tk(q,d0)[0],AIR+.02),(*tk(q+STP,d0)[0],AIR+.02),(*tk(q+STP,d1)[0],AIR+.02),(*tk(q,d1)[0],AIR+.02)],[(0,1,2,3)],[[(p0,0),(p0,0),(p1,0),(p1,0)]])
+b.build('buih_tepi')
 # ---------- mobil Daihatsu: parkir & berjalan ----------
-for k,x in enumerate((-54,-46,-43.4,-30,-27.4,-19.6,-14.4,-11.8,-4.,-1.4,3.8,6.4)): put_car(x-.7,-22.6,math.pi/2*(1 if k%3 else -1),.11)
+for k,x in enumerate((-54,-46,-43.4,-30,-27.4,-19.6,-14.4,-11.8,6.4)): put_car(x-.7,-22.6,math.pi/2*(1 if k%3 else -1),.11)
 for y in (20,25,30.4,38,43,56): put_car(-58.3,y+1.2,0 if y%2 else math.pi,.11)
 JP=[]
 def jalur(k,s0,v,lat):
@@ -265,10 +352,16 @@ def ramai(k,v,lat,jmin,jmax):      # arus mobil satu lajur: laju sama, jarak aca
     L=np.linalg.norm(np.diff(JL[k][0][:,:2],axis=0),axis=1).sum(); q=10.-v*23
     while q<L-10-v*23: jalur(k,q,v,lat); q+=R.uniform(jmin,jmax)
 ramai(0,8.,2.35,10,23); ramai(0,-7.6,-2.35,10,23); ramai(1,6.,2.1,18,48); ramai(1,-6.,-2.1,18,48)
+_AN={}
+def anak_(o):      # o.children menelusuri seluruh adegan; cukup sekali
+    if not _AN:
+        for q in bpy.data.objects:
+            if q.parent: _AN.setdefault(q.parent.name,[]).append(q)
+    return _AN.get(o.name,())
 def mobil_jalan(t):
     for o,Pj,s,s0,v,lat in JP:
-        q=s0+v*t; u_=not 4<q<s[-1]-4; o.hide_render=u_; [setattr(w_,'hide_render',u_) for w_ in o.children]
+        q=s0+v*t; u_=not 4<q<s[-1]-4; o.hide_render=u_; [setattr(w_,'hide_render',u_) for w_ in anak_(o)]
         if u_: continue
         p,p2=[np.array([np.interp(q+e,s,Pj[:,i]) for i in (0,1)]) for e in (-1.5,1.5)]; d=p2-p; d/=np.linalg.norm(d)+1e-9; c=(p+p2)/2+np.array([-d[1],d[0]])*-lat*(1); o.location=(c[0],c[1],.07); o.rotation_euler=(0,0,math.atan2(d[1],d[0])+(math.pi if v<0 else 0))
         for w_ in next(w for q_,w,c_ in CARLIST if q_ is o): w_.rotation_euler[1]=abs(v)*t/.30
-def hidup(t): air_mancur(t); perahu_jalan(t); mobil_jalan(t)
+def hidup(t): air_mancur(t); perahu_jalan(t); air_bergelombang(t); percik(t); mobil_jalan(t)

@@ -93,7 +93,7 @@ def gerbang(f,a,z0,zs,h,w,zt,besar):      # lengkung lancip berbingkai tebal di 
     for s_ in (-1,1): f.kotak('putih',*sorted((s_*(a-.03),s_*(a+.66))),.02,.42,zs-.35,zs+.05)
 M_=Batch()
 # ---------- badan utama ----------
-for x0,x1,y0,y1,z1 in ((-23.5,23.5,8,52,14.0),(-25.5,25.5,34,52,13.2)): M_.box('limau',x0,x1,y0,y1,0,z1,top='atapbeton')
+for x0,x1,y0,y1,z1 in ((-23.5,23.5,8,52,14.0),(-25.5,25.5,34,52.08,13.2)): M_.box('limau',x0,x1,y0,y1,0,z1,top='atapbeton')
 def parapet(x0,x1,y0,y1,z,h=.5,t=.28):
     for a in ((x0,x1,y0,y0+t,0),(x0,x1,y1-t,y1,0),(x0,x0+t,y0+t,y1-t,1),(x1-t,x1,y0+t,y1-t,1)): k=-.06 if a[4] else .06; M_.box('limau',*a[:4],z,z+h); M_.box('putih',a[0]-.06,a[1]+.06,a[2]-k,a[3]+k,z+h,z+h+.12)
 parapet(-23.5,23.5,8,52,14.0); M_.box('atapbeton',-16,16,14,48,14,14.06)
@@ -158,7 +158,7 @@ for s_ in (-1,1):
     # selasar beratap datar dari menara ke sisi masjid, lengkung putih
     x0,x1=sorted((s_*24.2,s_*28.2)); M_.box('limau',x0,x1,3.5,19,3.55,3.95,top='atapbeton'); M_.box('putih',x0-.15,x1+.15,3.4,19.15,3.95,4.1); fs=Muka(M_,s_*28.1,0,ang)
     for k in range(5): c=U(5.3+k*3.05); g=bulat(c,1.28,2.15,.95,14); fs.bingkai('putih',g,[(c+(u-c)*1.13,2.15+(z-2.15)*1.17) for u,z in g],-.16,.10,False); [fs.kotak('putih',c+q*1.40-.11,c+q*1.40+.11,-.14,.12,ZP,2.2) for q in (-1,1)]; fs.lubang('limau',c-1.525,c+1.525,2.15,3.55,bulat(c,1.34,2.15,1.02,14),0)
-fb=Muka(M_,0,52,math.pi)
+fb=Muka(M_,0,52.08,math.pi)
 for u in range(-21,22,6): jendela(fb,u,.55,7.0,9.4,.7); jendela(fb,u,.55,1.6,3.2,.6)
 M_.box('limau',-4,4,52,57,0,11,top='atapbeton'); tambur(M_,0,54.5,11,12.3,2.7,8); kubah(M_,0,54.5,12.4,2.6,48)      # mihrab
 # ---------- lima kubah & dua menara ----------

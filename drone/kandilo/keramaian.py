@@ -61,7 +61,7 @@ for u,v in ((9,44),(26,50),(20,24),(12,78),(27,72),(18,60),(22,88),(9,14)): ngob
 for x,y in ((-310,-24.2),(-289,-23.6),(-281,-38),(-299,-46),(-143.5,-7.2),(-147.5,-13.6),(-119,-7.2),(-108,-12.5),(-94.5,-10.7),(-100,-15),(-171,-37.6),(-148,-35.2),(-128,-36),(-113,-37.2),(-92,-35.6),(-170,-15.4),(-177.2,8.5),(-195,-64),(-188,-80),(-608,-233),(-598,-214),(-560,-266),(-573,-274),(-551,-262)): ngobrol(x,y,.10,rk_.uniform(0,6),rk_.choice((2,2,3)))
 for k in range(26): s=SRG[rk_.randrange(len(SRG))]; d=rk_.choice((3.9,4.6,s[2]-2.1)); d<s[2]-1.6 and ngobrol(*(s[0]+s[1]*d),.16,rk_.uniform(0,6),rk_.choice((2,2,3)))
 for x,y in ((-36,-52),(-22,-40),(-8,-36),(2,-58),(-44,-80),(14,-46),(-30,-88),(-50,-40)): ngobrol(x,y,.10,rk_.uniform(0,6),rk_.choice((2,3)))
-arus_orang([(-60,-36),(-30,-30),(-4,-21)],.10,5.,.9); arus_orang([(-58,-92),(-30,-60),(-8,-24)],.10,7.,1.2); arus_orang([(-66,-20),(-40,-24),(20,-26)],.10,6.,.8)
+arus_orang([(-61,-39.6),(-28,-39.2),(-16,-30),(-4,-21)],.10,5.,.9); arus_orang([(-49,-92),(-36,-66),(-31,-45),(-8,-24)],.10,7.,.9); arus_orang([(-64,-28.8),(-25,-28.6),(9,-28.4)],.10,6.,.6)
 # ramai di tengah siring, alun-alun MTQ, dan trotoar Plaza
 for h in (.34,.47,.60,.72): arus_orang([p+n*L*h for p,n,L,_ in SRG if L>9],.17,7.,.9,.5)
 for k in range(44): s=SRG[rk_.randrange(len(SRG))]; d=s[2]*rk_.uniform(.25,.8); s[2]>9 and ngobrol(*(s[0]+s[1]*d+np.array((rk_.uniform(-4,4),rk_.uniform(-1,1)))),.17,rk_.uniform(0,6),rk_.choice((2,3,3)))
@@ -162,7 +162,7 @@ def _gerak(L,z,mob):
         if mob:
             for w_ in _RD[o.name]: w_.rotation_euler[1]=abs(v)*t_g[0]/.30
 t_g=[0.]
-_KC=[None]; _DIAM=None; _GERAKN=('perahu','jejak','burung','g_','r_','kr_','motor_','air','sungai')
+_KC=[None]; _DIAM=None; _GERAKN=('perahu','speed','percik','buih','bola','jejak','burung','g_','r_','kr_','motor_','air','sungai')
 def _luar(c,r,dk=70.):      # bola (c,r) di luar kerucut pandang kamera dan lebih jauh dari dk (bayangannya pun tidak terlihat)
     if _KC[0] is None: return False
     p,f,ca,sa=_KC[0]; d=(c[0]-p[0],c[1]-p[1],c[2]-p[2]); L2=d[0]*d[0]+d[1]*d[1]+d[2]*d[2]; k=dk+r
