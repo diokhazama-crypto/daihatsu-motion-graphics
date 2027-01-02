@@ -74,27 +74,29 @@ arah=lambda P,y0,y1:[tuple(p) for p in (P if (P[-1][1]-P[0][1])*(y1-y0)>0 else P
 _J0=JL[0][0][:,:2]; _J0=_J0[(_J0[:,0]>-246)&(_J0[:,0]<640)]; _n0=np.gradient(_J0,axis=0); _n0/=np.linalg.norm(_n0,axis=1)[:,None]; _l0=np.array([lebar_(JL[0][0],p,2.35) for p in _J0])[:,None]; TMR=[tuple(p) for p in _J0+np.column_stack([-_n0[:,1],_n0[:,0]])*_l0]; BRT=[tuple(p) for p in (_J0-np.column_stack([-_n0[:,1],_n0[:,0]])*_l0)[::-1]]      # lajur kiri tiap arah
 RSs=g_(5.)[i_(-640,-262)]; RSs=RSs[np.argsort(-RSs[:,0])]; D1=BRT+[tuple(p) for p in RSs[::3]]      # menuju barat di sisi sungai
 RSn=g_(-5.)[i_(-640,-250)]; RSn=RSn[np.argsort(RSn[:,0])]      # lajur utara, menuju timur (+x)
-bw=arah(LRb,-170,-22); tm=arah(LRt,-22,-170); GPT=[(-356,-11.6),(-335,-12.6),(-300,-12.6),(-253,-13.9),(-205,-15.2),(-182,-17.2),(-165,-19.9),(-150,-20.4),(-90,-20.4),(-81,-22.5),(-76.8,-29),(-75.5,-40),(-76.5,-60),(-77,-86)]; GPB=[(-80.5,-86),(-80.3,-60),(-80.5,-44),(-83,-34),(-91,-29.3),(-165,-29.3),(-178,-24.5),(-200,-19.2),(-253,-17.4),(-300,-16.1),(-335,-16.3),(-356,-16.2)]
+bw=arah(LRb,-170,-22); tm=arah(LRt,-22,-170); GPT=[(-356,-10.4),(-335,-10.5),(-300,-10.6),(-253,-12.),(-205,-14.3),(-182,-17.2),(-165,-19.9),(-150,-20.4),(-90,-20.4),(-81,-22.5),(-76.8,-29),(-75.5,-40),(-76.5,-60),(-77,-86)]; GPB=[(-80.5,-86),(-80.3,-60),(-80.5,-44),(-83,-34),(-91,-29.3),(-165,-29.3),(-178,-24.5),(-200,-19.2),(-253,-17.4),(-300,-16.1),(-335,-16.3),(-356,-16.2)]
 A1=[tuple(p) for p in RSn[RSn[:,0]<-392][::3]]+bw[3:-9:3]+[(-407,-36),(-413.2,-22),(-412.3,-9),(-404,-2.6),(-393,-4.2),(-378,-8.2)]+GPT
 B1=GPB+[(-374,-16.2),(-387,-22.),(-394,-31)]+tm[9:-4:3]+[tuple(p) for p in RSn[(RSn[:,0]>-356)&(RSn[:,0]<-262)][::3]]+TMR
 k1=arah(tata.halus(tata.JKN,6),168,2); k2=arah(tata.halus(tata.JKR,6),0,195); C1=[tuple(np.array(p)+(3.6,-1.0)) for p in k1[:-2]]+[(-385.4,-3),(-385.6,-9),(-387.6,-18),(-394,-25),(-405,-25.2),(-412,-17),(-414.5,-5)]+[tuple(np.array(p)+(-2.4,-1.)) for p in k2[3:]]
 C2=[tuple(np.array(p)+(2.4,1.)) for p in k2[::-1][:-3]]+[(-409.5,2.5),(-403,-1.6),(-393,-2.6),(-387,-8),(-386.4,-18),(-390,-27),(-395.5,-35)]+tm[10:-4:3]+[tuple(p) for p in RSn[(RSn[:,0]>-356)&(RSn[:,0]<-262)][::3]]+TMR
+# depan Plaza sampai gapura SATU ARAH (permintaan pengguna): hanya lajur kiri menuju masjid, B1 tidak dipakai
 LN=[]
 b=Batch(); datar(b,'aspalk',[(-385,-28),(-384,-22),(-366,-6.5),(-345,-9.5),(-345,-17.4),(-358,-18.3),(-366,-18.2),(-374,-21.8),(-382,-28.5),(-387,-35)],.068); datar(b,'aspalk',[(-439,-35),(-400,-59),(-400,-70),(-405.5,-70),(-409,-60),(-418,-53),(-439,-42)],.068); datar(b,'pavingb',[(-439,-42),(-418,-53),(-409,-60),(-405.5,-70),(-408.5,-71),(-412,-62.5),(-420,-56),(-439,-46)],.10); b.build('tepi_simpang')      # sisa tanah di tepi bundaran: aspal & trotoar paving
-for P,v,a,c in ((A1,6.4,5.9,8),(B1,6.4,5.9,8),(C1,6.4,5.9,9),(C2,6.4,5.9,9),(D1,6.4,7,15)): JL.append((_r(P),7)); LN.append((len(JL)-1,v,a,c))
+for P,v,a,c in ((A1,6.4,7.,11.5),(C1,6.4,5.9,9),(C2,6.4,5.9,9),(D1,6.4,7,15)): JL.append((_r(P),7)); LN.append((len(JL)-1,v,a,c))
 def _ada(o):
     try: return bool(o.name)
     except ReferenceError: return False
 CARLIST[:]=[c for c in CARLIST if _ada(c[0])]; _bo=[x[0] for x in (*JP,*JMR) if _ada(x[0])]; _bn={o.name for o in _bo}; CARLIST[:]=[c for c in CARLIST if c[0].name not in _bn]; bpy.data.batch_remove([c for o in COL.objects if o.parent and o.parent.name in _bn for c in (o,)]+_bo); JP[:]=[]; JMR[:]=[]      # arus lama di sisi kanan jalan dibuang, diganti lajur kiri
-if JD[0]*JN[1]-JD[1]*JN[0]>0: JBT[:]=[(o,u,v,-l,m) for o,u,v,l,m in JBT]; print('jembatan: dipindah ke lajur kiri')
+if JD[0]*JN[1]-JD[1]*JN[0]>0 and not any(l*v>0 for _,u,v,l,m in JBT): JBT[:]=[(o,u,v,-l,m) for o,u,v,l,m in JBT]; print('jembatan: dipindah ke lajur kiri')
 nJ=nM=0
 def isi(k,v,lat,lo,hi,mob,T=67.):      # isi satu lajur penuh selama T detik (bukan hanya di awal)
     L=np.linalg.norm(np.diff(JL[k][0][:,:2],axis=0),axis=1).sum(); a,c=(4-v*T,L) if v>0 else (4,L-v*T); D_=JP if mob else JMR; ada=sorted(x[3] for x in D_ if x[1] is JL[k][0] and x[4]==v) if mob else sorted(x[3] for x in D_ if x[1] is JL[k][0] and x[4]==v); q=a+rk_.uniform(0,hi)
     while q<c:
-        if not ada or q<ada[0]-lo or q>ada[-1]+lo: jalur(k,q,v,lat) if mob else _motor1(k,q,v,lat)
+        if not ada or q<ada[0]-lo or q>ada[-1]+lo: D_.append((None,JL[k][0],np.r_[0,np.cumsum(np.linalg.norm(np.diff(JL[k][0],axis=0),axis=1))],q,v,lat if mob else lat+rk_.uniform(-.2,.2)))
         q+=rk_.uniform(lo,hi)
-def _motor1(k,q,v,lat):
-    n=len(JMR); e=bpy.data.objects.new('motor_jalan',None); COL.objects.link(e); L_=naik(*_jm[n*3%7],('naik1','naik2')[(n*5//3)%2],0,0,0,0); [setattr(w_,'parent',e) for w_ in L_]; ganti_baju(L_[-1],n%6); JMR.append((e,JL[k][0],np.r_[0,np.cumsum(np.linalg.norm(np.diff(JL[k][0],axis=0),axis=1))],q,v,lat+rk_.uniform(-.2,.2)))
+def _motor1():
+    n=next(_nm); e=bpy.data.objects.new('motor_jalan',None); COL.objects.link(e); L_=naik(*_jm[n*3%7],('naik1','naik2')[(n*5//3)%2],0,0,0,0); [setattr(w_,'parent',e) for w_ in L_]; ganti_baju(L_[-1],n%6); return e
+_nm=iter(range(10**6))
 [isi(1,v,l,18,48,True) for v,l in ((6.,-2.1),(-6.,2.1))]; [isi(1,v,l,20,50,False) for v,l in ((7.,-3.7),(-7.,3.7))]
 for k,v,a,c in LN: isi(k,v,0,a,c,True); isi(k,v+.7,-1.9,8,18,False); isi(k,v+.4,1.7,12,26,False)
 _w=np.arange(0,67.01,.4)
@@ -102,7 +104,10 @@ def _jejak(Pj,s,s0,v,lat,tanda):
     q=s0+v*_w; d=[np.array([np.interp(q+e,s,Pj[:,i]) for i in (0,1)]).T for e in (-1.,1.)]; t=d[1]-d[0]; t/=np.linalg.norm(t,axis=1)[:,None]+1e-9; m=(d[0]+d[1])/2; lb=np.array([lebar_(Pj,p,lat) for p in m]) if Pj is JL[0][0] else lat; c=m-np.column_stack([-t[:,1],t[:,0]])*(lb[:,None] if np.ndim(lb) else lb); c[(q<4)|(q>s[-1]-4)]=1e6+rk_.random()*1e6; return c
 TRK=[(_jejak(Pj,s,s0,v,lat,1),1,('m',i)) for i,(o,Pj,s,s0,v,lat) in enumerate(JP)]+[(_jejak(Pj,s,s0,v,lat,1),0,('s',i)) for i,(o,Pj,s,s0,v,lat) in enumerate(JMR)]
 T_=np.array([a for a,_,_ in TRK]); MB=np.array([m for _,m,_ in TRK]); baru=np.array([(k[0]=='m' and k[1]>=nJ) or (k[0]=='s' and k[1]>=nM) for _,_,k in TRK]); hdp=~baru; C_=np.r_[np.where(baru&(MB==1))[0],np.where(baru&(MB==0))[0]]; _n=int((baru&(MB==1)).sum()); _p=np.random.default_rng(8); C_=np.r_[_p.permutation(C_[:_n]),_p.permutation(C_[_n:])]
-_nj={x[0].name for x in JP}; _ps=[c for c in CARLIST if c[0].name not in _nj and c[0].location[2]>-10 and c[0].parent is None]
+C_=np.array(sorted(C_,key=lambda i:(not MB[i],0 if (JP if MB[i] else JMR)[TRK[i][2][1]][1] is JL[LN[0][0]][0] and rk_.random()<.9 else 1)))      # lajur depan Plaza - masjid didahulukan supaya padat
+_nj={x[0].name for x in JBT}; _ps=[c for c in CARLIST if c[0].name not in _nj and c[0].location[2]>-10 and c[0].parent is None]
+for o_,*_ in CARLIST:      # mobil parkir di tepi jalan satu arah ikut menghadap arah arus (timur)
+    if o_.parent is None and -352<o_.location[0]<-79 and -40<o_.location[1]<-6 and abs(math.sin(o_.rotation_euler[2]))<.45 and math.cos(o_.rotation_euler[2])<0 and o_.name not in _nj: o_.rotation_euler[2]+=math.pi
 _hl=set()
 for k_,v_,a_,c_ in LN:      # mobil parkir yang menutup lajur disingkirkan
     P_=np.array(tata.halus(JL[k_][0][:,:2],1.),float); h_=np.gradient(P_,axis=0); h_/=np.linalg.norm(h_,axis=1)[:,None]+1e-9
@@ -114,9 +119,9 @@ for i in C_:      # diterima satu per satu: hanya bila tidak pernah berdekatan d
     w=np.where(hdp)[0]; d=np.abs(T_[w]-T_[i][None]).max(2).min(1); w=w[d<6.]; h=_hd[i]; D_=T_[w]-T_[i][None]; al=abs(D_[...,0]*h[:,0]+D_[...,1]*h[:,1]); la=abs(D_[...,0]*h[:,1]-D_[...,1]*h[:,0]); m=MB[w]==1; A=np.where(m,5.7 if MB[i] else 3.4,3.4 if MB[i] else 2.3)[:,None]; B=np.where(m,2.2 if MB[i] else 1.45,1.45 if MB[i] else .9)[:,None]; C=np.where(m,2.95 if MB[i] else 0,0)[:,None]
     D2_=D_; D_=_pk[None]-T_[i][:,None]; ap=abs(D_[...,0]*h[:,None,0]+D_[...,1]*h[:,None,1]); lp=abs(D_[...,0]*h[:,None,1]-D_[...,1]*h[:,None,0]); jr=np.hypot(D2_[...,0],D2_[...,1]); hdp[i]=not (((al<A)&(la<B)&(jr<9))|(jr<C)).any() and not ((T_[i][:,:1]<1e5)&(ap<4.3)&(lp<(1.85 if MB[i] else 1.35))).any()
 print('isi lajur',{k_:(sum(1 for i in range(len(TRK)) if MB[i] and hdp[i] and JP[TRK[i][2][1]][1] is JL[k_][0]),sum(1 for i in range(len(TRK)) if MB[i] and JP[TRK[i][2][1]][1] is JL[k_][0])) for k_,*_ in LN})
-def buang(L): L and bpy.data.batch_remove([c for o in L for c in (*o.children,o)])
-mt={TRK[i][2] for i in np.where(~hdp)[0]}; ob=[JP[i][0] for c,i in mt if c=='m']; CARLIST[:]=[c for c in CARLIST if c[0] not in ob]
-for c,L_ in (('m',JP),('s',JMR)): X=[L_[i] for q,i in mt if q==c]; L_[:]=[x for i,x in enumerate(L_) if (c,i) not in mt]; buang([x[0] for x in X])
+mt={TRK[i][2] for i in np.where(~hdp)[0]}
+for c,L_ in (('m',JP),('s',JMR)): L_[:]=[x for i,x in enumerate(L_) if (c,i) not in mt]
+JP[:]=[(put_car(0,0,0,.1),*x[1:]) for x in JP]; JMR[:]=[(_motor1(),*x[1:]) for x in JMR]
 # ---------- parkiran penuh
 n0=len(CARLIST)
 for k,x in enumerate(np.arange(-312,-274,2.75)):

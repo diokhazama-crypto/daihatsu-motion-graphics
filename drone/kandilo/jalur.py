@@ -13,8 +13,13 @@ _m=_gr()
 def _mentah(t):
     t=min(LAMA,max(0.,t)); i=min(len(_t)-2,int(np.searchsorted(_t,t,'right')-1)); h=_t[i+1]-_t[i]; s=(t-_t[i])/h
     return (2*s**3-3*s*s+1)*_v[i]+(s**3-2*s*s+s)*h*_m[i]+(3*s*s-2*s**3)*_v[i+1]+(s**3-s*s)*h*_m[i+1]
+# letak garis langit di layar (0 = tepi atas): awal masih tinggi supaya lengkung jembatan utuh, lalu menunduk ke jalan & keramaian
+_UFUK=((0,6,12,18,28,33,45.5,59,66),(.53,.43,.32,.27,.25,.25,.27,.27,.29)); _wu=np.exp(-(np.linspace(-4,4,33)/2)**2); _wu/=_wu.sum()
 def kamera(t):      # dihaluskan dengan jendela Gauss +-2 detik supaya percepatan lembut
-    e=np.linspace(-2,2,17); w=np.exp(-(e/.95)**2); w/=w.sum(); p=sum(q*_mentah(t+a) for a,q in zip(e,w)); return tuple(map(float,p[:3])),tuple(map(float,p[3:6])),float(p[6])
+    e=np.linspace(-2,2,17); w=np.exp(-(e/.95)**2); w/=w.sum(); p=sum(q*_mentah(t+a) for a,q in zip(e,w)); d=p[3:5]-p[:2]; L=float(np.hypot(*d))
+    f=sum(q*np.interp(t+a,*_UFUK) for a,q in zip(np.linspace(-4,4,33),_wu)); z=p[2]-L*(1-2*f)*18/p[6]      # kamera menunduk: garis langit di f dari atas layar
+    return tuple(map(float,p[:3])),(float(p[3]),float(p[4]),float(z)),float(p[6])
 if __name__=='__main__':
     P=np.array([kamera(t)[0] for t in np.arange(0,LAMA+.01,.5)]); A=np.array([np.degrees(np.arctan2(k[1][1]-k[0][1],k[1][0]-k[0][0])) for k in map(kamera,np.arange(0,LAMA+.01,.5))]); A=np.unwrap(A,period=360)
     v=np.linalg.norm(np.diff(P,axis=0),axis=1)*2; w=np.diff(A)*2; print('laju m/dtk',v.round(1)[::4],'maks',v.max().round(1)); print('putar drj/dtk',w.round(1)[::4],'maks',abs(w).max().round(1))
+    Z=np.array([np.degrees(np.arctan2(k[1][2]-k[0][2],np.hypot(k[1][0]-k[0][0],k[1][1]-k[0][1]))) for k in map(kamera,np.arange(0,LAMA+.01,.5))]); g=np.diff(Z)*2; print('tunduk drj',Z.round(0)[::8],'laju maks',abs(g).max().round(1),'percepatan maks',abs(np.diff(g)*2).max().round(1))
