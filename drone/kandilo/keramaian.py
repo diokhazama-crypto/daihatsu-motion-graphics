@@ -74,7 +74,7 @@ arah=lambda P,y0,y1:[tuple(p) for p in (P if (P[-1][1]-P[0][1])*(y1-y0)>0 else P
 _J0=JL[0][0][:,:2]; _J0=_J0[(_J0[:,0]>-246)&(_J0[:,0]<640)]; _n0=np.gradient(_J0,axis=0); _n0/=np.linalg.norm(_n0,axis=1)[:,None]; _l0=np.array([lebar_(JL[0][0],p,2.35) for p in _J0])[:,None]; TMR=[tuple(p) for p in _J0+np.column_stack([-_n0[:,1],_n0[:,0]])*_l0]; BRT=[tuple(p) for p in (_J0-np.column_stack([-_n0[:,1],_n0[:,0]])*_l0)[::-1]]      # lajur kiri tiap arah
 RSs=g_(5.)[i_(-640,-262)]; RSs=RSs[np.argsort(-RSs[:,0])]; D1=BRT+[tuple(p) for p in RSs[::3]]      # menuju barat di sisi sungai
 RSn=g_(-5.)[i_(-640,-250)]; RSn=RSn[np.argsort(RSn[:,0])]      # lajur utara, menuju timur (+x)
-bw=arah(LRb,-170,-22); tm=arah(LRt,-22,-170); GPT=[(-356,-10.4),(-335,-10.5),(-300,-10.6),(-253,-12.),(-205,-14.3),(-182,-17.2),(-165,-19.9),(-150,-20.4),(-90,-20.4),(-81,-22.5),(-76.8,-29),(-75.5,-40),(-76.5,-60),(-77,-86)]; GPB=[(-80.5,-86),(-80.3,-60),(-80.5,-44),(-83,-34),(-91,-29.3),(-165,-29.3),(-178,-24.5),(-200,-19.2),(-253,-17.4),(-300,-16.1),(-335,-16.3),(-356,-16.2)]
+bw=arah(LRb,-170,-22); tm=arah(LRt,-22,-170); GPT=[(-356,-10.4),(-335,-10.5),(-300,-10.97),(-276,-12.29),(-253,-13.49),(-229,-14.74),(-205,-15.97),(-182,-18.3),(-165,-19.9),(-150,-20.4),(-90,-20.4),(-81,-22.5),(-76.8,-29),(-75.5,-40),(-76.5,-60),(-77,-86)]; GPB=[(-80.5,-86),(-80.3,-60),(-80.5,-44),(-83,-34),(-91,-29.3),(-165,-29.3),(-178,-24.5),(-200,-19.2),(-253,-17.4),(-300,-16.1),(-335,-16.3),(-356,-16.2)]
 A1=[tuple(p) for p in RSn[RSn[:,0]<-392][::3]]+bw[3:-9:3]+[(-407,-36),(-413.2,-22),(-412.3,-9),(-404,-2.6),(-393,-4.2),(-378,-8.2)]+GPT
 B1=GPB+[(-374,-16.2),(-387,-22.),(-394,-31)]+tm[9:-4:3]+[tuple(p) for p in RSn[(RSn[:,0]>-356)&(RSn[:,0]<-262)][::3]]+TMR
 k1=arah(tata.halus(tata.JKN,6),168,2); k2=arah(tata.halus(tata.JKR,6),0,195); C1=[tuple(np.array(p)+(3.6,-1.0)) for p in k1[:-2]]+[(-385.4,-3),(-385.6,-9),(-387.6,-18),(-394,-25),(-405,-25.2),(-412,-17),(-414.5,-5)]+[tuple(np.array(p)+(-2.4,-1.)) for p in k2[3:]]
@@ -98,7 +98,7 @@ def _motor1():
     n=next(_nm); e=bpy.data.objects.new('motor_jalan',None); COL.objects.link(e); L_=naik(*_jm[n*3%7],('naik1','naik2')[(n*5//3)%2],0,0,0,0); [setattr(w_,'parent',e) for w_ in L_]; ganti_baju(L_[-1],n%6); return e
 _nm=iter(range(10**6))
 [isi(1,v,l,18,48,True) for v,l in ((6.,-2.1),(-6.,2.1))]; [isi(1,v,l,20,50,False) for v,l in ((7.,-3.7),(-7.,3.7))]
-for k,v,a,c in LN: isi(k,v,0,a,c,True); isi(k,v+.7,-1.9,8,18,False); isi(k,v+.4,1.7,12,26,False)
+for k,v,a,c in LN: isi(k,v,0,a,c,True); isi(k,v+.7,-1.9 if k!=LN[0][0] else -1.1,8,18,False); isi(k,v+.4,1.7,12,26,False)
 _w=np.arange(0,67.01,.4)
 def _jejak(Pj,s,s0,v,lat,tanda):
     q=s0+v*_w; d=[np.array([np.interp(q+e,s,Pj[:,i]) for i in (0,1)]).T for e in (-1.,1.)]; t=d[1]-d[0]; t/=np.linalg.norm(t,axis=1)[:,None]+1e-9; m=(d[0]+d[1])/2; lb=np.array([lebar_(Pj,p,lat) for p in m]) if Pj is JL[0][0] else lat; c=m-np.column_stack([-t[:,1],t[:,0]])*(lb[:,None] if np.ndim(lb) else lb); c[(q<4)|(q>s[-1]-4)]=1e6+rk_.random()*1e6; return c

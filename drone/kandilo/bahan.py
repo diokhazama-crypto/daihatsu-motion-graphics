@@ -25,8 +25,9 @@ def balok(b,m,P,Q,w,h,atas=(0,0,1)):      # batang persegi dari P ke Q: w = leba
 def datar(b,m,P,z,sudut=0.,asal=(0,0)):      # lantai poligon dengan UV meter searah bangunan
     c,s_=math.cos(sudut),math.sin(sudut); A=sum(p[0]*q[1]-q[0]*p[1] for p,q in zip(P,P[1:]+P[:1])); P=P if A>0 else P[::-1]; b.add(m,[(x,y,z) for x,y in P],[tuple(range(len(P)))],[[((x-asal[0])*c+(y-asal[1])*s_,-(x-asal[0])*s_+(y-asal[1])*c) for x,y in P]])
 def tepi_p(b,m,P,z0,z1): A=sum(p[0]*q[1]-q[0]*p[1] for p,q in zip(P,P[1:]+P[:1])); P=P if A>0 else P[::-1]; [b.quad(m,(*p,z0),(*q,z0),(*q,z1),(*p,z1)) for p,q in zip(P,P[1:]+P[:1])]
+KB_=[]      # semua garis kanstin, untuk memeriksa kendaraan lewat hitungan
 def kanstin_bw(b,P,z,tg=.20,lb=.24,pj=.62,hp=True):      # kanstin hitam-putih menyusuri garis P
-    P=np.asarray(P,float)[:,:2]; s_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; n=max(1,int(s_[-1]/pj)); X=np.column_stack([np.interp(np.linspace(0,s_[-1],n+1),s_,P[:,k]) for k in (0,1)])
+    P=np.asarray(P,float)[:,:2]; KB_.append(P); s_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; n=max(1,int(s_[-1]/pj)); X=np.column_stack([np.interp(np.linspace(0,s_[-1],n+1),s_,P[:,k]) for k in (0,1)])
     for i,(p,q) in enumerate(zip(X[:-1],X[1:])): c=(p+q)/2; a=math.atan2(*(q-p)[::-1]); b.obox(('kanstin','hitamc')[i%2] if hp else 'kanstin',*c,np.linalg.norm(q-p)-.012,lb,z-.1,z+tg*R.uniform(.96,1.03),a)
 def jejer(P,st):      # titik & arah tiap st meter sepanjang garis
     P=np.asarray(P,float)[:,:2]; s_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; o=[]
