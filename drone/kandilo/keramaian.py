@@ -137,6 +137,7 @@ for a_,c_ in ((-470,-432),(-556,-535),(-392,-380)):
     for s in [s for s in ST if a_<s[0][0]<c_][::1]: rk_.random()<.55 and motor(*(lambda j:(j[0],*(s[0]-s[1]*1.25+np.array((rk_.uniform(-.3,.3),0))),.055,math.atan2(s[1][1],s[1][0])+rk_.uniform(-.2,.2),j[1]))(rk_.choice(JM)))
 _d=[(round(float(d_.min()),1),[int(v) for v in _pk[d_.argmin()%len(_pk)]]) for i in np.where(hdp&(MB==1))[0] for d_ in [np.linalg.norm(T_[i][:,None]-_pk[None],axis=2)]]; print('mobil jalan vs parkir <2 m:',len({tuple(p) for d,p in _d if d<2}),sorted({(tuple(p),d) for d,p in _d if d<2},key=lambda q:q[1])[:12])
 print('KERAMAIAN orang berjalan',len(KRA),'mengobrol',len(KRB),'mobil jalan',len(JP),'motor jalan',len(JMR),'mobil parkir baru',len(CARLIST)-n0,'dibuang krn bertabrakan',len(mt),round(time.time()-t0_,1),flush=True)
+_GERAKN_=('perahu','speed','percik','buih','bola','jejak','burung','g_','r_','kr_','air','sungai'); exec(compile(_asli(HK+'/padat_k.py').read(),'padat_k','exec')); padatkan_k()
 _hk2=hidup; _ANAK={}; _bp=collections.defaultdict(list) if 'collections' in globals() else __import__('collections').defaultdict(list)
 for o in COL.objects:
     if o.parent: _bp[o.parent.name].append(o)
@@ -168,16 +169,18 @@ def _luar(c,r,dk=70.):      # bola (c,r) di luar kerucut pandang kamera dan lebi
     p,f,ca,sa=_KC[0]; d=(c[0]-p[0],c[1]-p[1],c[2]-p[2]); L2=d[0]*d[0]+d[1]*d[1]+d[2]*d[2]; k=dk+r
     if L2<k*k: return False
     a=d[0]*f[0]+d[1]*f[1]+d[2]*f[2]; return a*sa-math.sqrt(max(0,L2-a*a))*ca<-r
+ada_sungai={o.name for o in sc.objects}
 def pangkas(p,tg,lens):      # dipanggil sebelum hidup(t): benda di luar pandangan tidak dimuat ke memori render
     global _DIAM
     f=np.array(tg,float)-np.array(p,float); f/=np.linalg.norm(f); h=math.atan(18/lens*math.hypot(1,.67))+math.radians(3); _KC[0]=(tuple(p),tuple(f),math.cos(h),math.sin(h))
     if _DIAM is None:
-        bpy.context.view_layer.update(); jl={x[0].name for x in (*JP,*JMR,*JBT)}; _DIAM=[]
+        bpy.context.view_layer.update(); jl={x[0].name for x in (*JP,*JMR,*JBT)}; _DIAM=list(_SEBAR); ada_={o.name for o in sc.objects}
         for o in bpy.data.objects:
-            if o.parent is None and not o.hide_render and o.name not in jl and not o.name.startswith(_GERAKN) and o.type=='MESH': B_=np.array([o.matrix_world@Vector(q) for q in o.bound_box]); a,c=B_.min(0),B_.max(0); _DIAM.append((o,tuple((a+c)/2),float(np.linalg.norm(c-a))/2+(1 if o.name.startswith('mob_') else 0)))
+            if o.name in ada_ and not o.name.startswith('sebar_') and o.parent is None and not o.hide_render and o.name not in jl and not o.name.startswith(_GERAKN) and o.type=='MESH': B_=np.array([o.matrix_world@Vector(q) for q in o.bound_box]); a,c=B_.min(0),B_.max(0); _DIAM.append((o,tuple((a+c)/2),float(np.linalg.norm(c-a))/2+(1 if o.name.startswith('mob_') else 0)))
         print('benda diam',len(_DIAM),flush=True)
     n=0
     for o,c,r in _DIAM: u=_luar(c,r); n+=u; _tampak(o,u)
+    for q_ in ('air_halus','buih_perahu','percik'): q_ in ada_sungai and _tampak(bpy.data.objects[q_],-330<p[0]<-150)      # sungai halus tidak terlihat dari jalan Plaza
     for rg,*_ in ORANGG:
         if 'tampil' not in rg and 'mesh' in rg: _ANAK[rg['mesh']]=rg.location[2]<-20 or _luar(rg.location,2.)
     print('dipangkas',n,'dari',len(_DIAM),flush=True)
