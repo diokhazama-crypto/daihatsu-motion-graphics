@@ -42,15 +42,21 @@ JL=[(np.array(p,float),l) for p,l in K_['jalan']]; JL[0]=(JL[0][0],14); JL[0][0]
 def pita(b,m,P,l0,l1,z,uvs=1,lo=0,hi=None):
     P=P[:,:2]; t=np.gradient(P,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; n=np.column_stack([-t[:,1],t[:,0]]); hi=hi or len(P)-1; A,C=P+n*l0,P+n*l1; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]
     for i in range(lo,hi): b.add(m,[(*A[i],z),(*A[i+1],z),(*C[i+1],z),(*C[i],z)],[(0,3,2,1)] if l1<l0 else [(0,1,2,3)],[[(s[i],0),(s[i+1],0),(s[i+1],l1-l0),(s[i],l1-l0)]])
+def _potong(k,P):      # jalan samping mulai dari tepi jalan utama
+    Q=P.copy()
+    if k==7: Q[0]=(53.4,-31.8)+tuple(Q[0][2:])
+    if k==3: Q[0]=(-76.6,-19.8)+tuple(Q[0][2:]); Q[1]=(-79.5,-19.8)+tuple(Q[1][2:])
+    return Q
 for k,(Pj,l) in enumerate(JL):
     z=.03+.004*k; pita(b,'aspalj',Pj,-l/2,l/2,z); D=np.hypot(Pj[:,0],Pj[:,1]).min()
-    for s_ in (-1,1): pita(b,'marka',Pj,*sorted((s_*(l/2-.35),s_*(l/2-.47))),.075+.002*k) if l>=9 else 0; pita(b,'trotoar',Pj,*sorted((s_*l/2,s_*(l/2+1.3))),z-.01)
+    for s_ in (-1,1): pita(b,'marka',Pj,*sorted((s_*(l/2-.35),s_*(l/2-.47))),.075+.002*k) if l>=9 else 0; pita(b,'trotoar',_potong(k,Pj),*sorted((s_*l/2,s_*(l/2+1.3))),z-.01)
     s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Pj,axis=0),axis=1))]
     if l>=9:
         for q in np.arange(0,s[-1]-3,6.): a=[np.array([np.interp(q+e,s,Pj[:,i]) for i in (0,1)]) for e in (0,2.6)]; t=(a[1]-a[0]); t/=np.linalg.norm(t)+1e-9; n=np.array([-t[1],t[0]])*.06; np.hypot(*a[0])<900 and b.quad('marka',(*(a[0]-n),.095),(*(a[1]-n),.095),(*(a[1]+n),.095),(*(a[0]+n),.095))
-for Pj,l in JL[1:]:      # bahu jalan berumput di sekitar masjid
-    for i in np.where(np.hypot(Pj[:-1,0]-30,Pj[:-1,1]-10)<140)[0]:
-        for s_ in (-1,1): pita(b,'rumputt',Pj,*sorted((s_*(l/2+1.3),s_*(l/2+4.2))),.022,1,int(i),int(i)+1)
+for k,(P0_,l) in enumerate(JL[1:],1):      # bahu jalan: beton di depan deret bangunan, rumput di tempat lain
+    Pj=_potong(k,P0_)
+    for i in np.where(np.hypot(P0_[:-1,0]-30,P0_[:-1,1]-10)<140)[0]:
+        for s_ in (-1,1): pita(b,'betonm' if k in (1,2,3,7) else 'rumputt',Pj,*sorted((s_*(l/2+1.3),s_*(l/2+4.2))),.010+.003*k,1,int(i),int(i)+1)
 b.build('jalan')
 # ---------- pelataran, halaman aspal, parkir ----------
 b=Batch()
@@ -161,13 +167,26 @@ for i in I[:-1]:
     for s_ in (-3.5,0,3.5): b.cyl('betonm',*(Pb[i]+n*s_),.6,.6,AIR-2,-1.1,14)
 b.build('seberang')
 # ---------- rumah kota ----------
+_TP=json.load(open(HG+'/tapak.json')) if os.path.exists(HG+'/tapak.json') else []      # denah bangunan asli (sekitar.py): rumah acak tidak dibangun di situ
+def kena_petak(x,y,w,d):
+    if abs(x)>260 or abs(y)>200: return False
+    for P in _TP:
+        for u in (-.45,0,.45):
+            for v in (-.45,0,.45):
+                X,Y,r=x+u*w,y+v*d,False
+                for (a,c),(e,g) in zip(P,P[1:]+P[:1]):
+                    if (c>Y)!=(g>Y) and X<(e-a)*(Y-c)/((g-c) or 1e-9)+a: r=not r
+                if r: return True
+        cx,cy=sum(q[0] for q in P)/len(P),sum(q[1] for q in P)/len(P)
+        if abs(cx-x)<w/2 and abs(cy-y)<d/2: return True
+    return False
 RM=np.array(K_['rumah'],float); x,y=RM[:,0],RM[:,1]; C=RM[:,4:]; ds=dsungai(x,y); sel=y<np.interp(x,S1[:,0][np.argsort(S1[:,0])],S1[:,1][np.argsort(S1[:,0])]); dj=np.min([np.abs(jseg(x,y,np.column_stack([p[:,:2],np.full(len(p),l)]))) for p,l in JL],0)
 hij=C[:,1]-C[:,0]>2; gelap=C.sum(1)<255; buang=hij|gelap|(ds<7)|((x>-25)&(x<95)&(y<-205)&(y>-285))|((x>-172)&(x<-15)&(y<-222)&(y>-300))|((x>-376)&(x<-200)&(y>-3)&(y<52))|(sel&(dj>24)&(np.hypot(x,y)<2000)&(abs(x)<1400))
 RM=RM[~buang]; RM=RM[~np.any([dalam_(RM[:,0]+p*(RM[:,2]/2+.7),RM[:,1]+q*(RM[:,3]/2+.7)) for p in (-1,-.5,0,.5,1) for q in (-1,-.5,0,.5,1)],0)]; RM=RM[~((RM[:,0]>34)&(RM[:,0]<61)&(RM[:,1]>-12)&(RM[:,1]<60)&(np.min([np.abs(jseg(RM[:,0],RM[:,1],np.column_stack([p[:,:2],np.full(len(p),l)]))) for p,l in JL],0)<7))]; RM=RM[(np.hypot(RM[:,0],RM[:,1])<1750)]; print('rumah',len(RM),flush=True)
 ATM=((.235,.082,.052),(.27,.125,.08),(.20,.066,.048),(.30,.165,.115)); ATC=((.20,.065,.045),(.15,.06,.045),(.26,.10,.06),(.24,.062,.045),(.17,.10,.075),(.34,.16,.09)); ATB=((.13,.20,.31),(.25,.30,.35),(.10,.16,.26)); ATH=((.12,.23,.16),(.21,.29,.23),(.09,.17,.12)); ATP=((.50,.50,.48),(.42,.43,.45),(.52,.48,.41),(.36,.34,.31))
 WD=((.60,.56,.47),(.52,.56,.57),(.62,.50,.33),(.38,.52,.42),(.60,.44,.37),(.48,.48,.46),(.34,.47,.56),(.68,.66,.61)); BT={}
 for x,y,w_,d_,*c in RM:
-    D=math.hypot(x,y); b=BT.setdefault(0 if D<330 else 1,Batch()); q_=np.array(c)-(104,103,112); r=R.random(); tr=sum(c); rb=q_[0]-q_[2]; c=R.choice(ATP) if r<.30 else R.choice(ATM) if rb>24 else R.choice(ATP) if tr>520 else R.choice(ATB) if rb<-4 and tr>330 else R.choice(ATH) if q_[1]-q_[0]>-2 and tr>330 else R.choice(ATC); c=tuple(np.clip(np.array(c)*R.uniform(.8,1.2),.01,.85)); a=R.gauss(0,.035); h=R.choice((3.0,3.2,3.5,6.2)) if min(w_,d_)>6.5 else 3.; 
+    D=math.hypot(x,y); b=Batch() if kena_petak(x,y,w_,d_) else BT.setdefault(0 if D<330 else 1,Batch()); q_=np.array(c)-(104,103,112); r=R.random(); tr=sum(c); rb=q_[0]-q_[2]; c=R.choice(ATP) if r<.30 else R.choice(ATM) if rb>24 else R.choice(ATP) if tr>520 else R.choice(ATB) if rb<-4 and tr>330 else R.choice(ATH) if q_[1]-q_[0]>-2 and tr>330 else R.choice(ATC); c=tuple(np.clip(np.array(c)*R.uniform(.8,1.2),.01,.85)); a=R.gauss(0,.035); h=R.choice((3.0,3.2,3.5,6.2)) if min(w_,d_)>6.5 else 3.; 
     if w_*d_>170: h=R.choice((5,7,9.5))
     wl=R.choice(WD); w1,d1=w_-.5,d_-.5; ca_,sa=math.cos(a),math.sin(a); f=lambda u,v,z: (x+u*ca_-v*sa,y+u*sa+v*ca_,z); b.obox('tembok',x,y,w1,d1,0,h,a,wl)
     if h>=6.2 and r<.35: b.obox('atapbeton',x,y,w1+.3,d1+.3,h,h+.5,a)
