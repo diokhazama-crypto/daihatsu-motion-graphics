@@ -98,7 +98,7 @@ def _motor1():
     n=next(_nm); e=bpy.data.objects.new('motor_jalan',None); COL.objects.link(e); L_=naik(*_jm[n*3%7],('naik1','naik2')[(n*5//3)%2],0,0,0,0); [setattr(w_,'parent',e) for w_ in L_]; ganti_baju(L_[-1],n%6); return e
 _nm=iter(range(10**6))
 [isi(1,v,l,18,48,True) for v,l in ((6.,-2.1),(-6.,2.1))]; [isi(1,v,l,20,50,False) for v,l in ((7.,-3.7),(-7.,3.7))]
-for k,v,a,c in LN: isi(k,v,0,a,c,True); isi(k,v+.7,{LN[0][0]:-1.1,LN[2][0]:-.5}.get(k,-1.9),8,18,False); isi(k,v+.4,.4 if k==LN[2][0] else 1.7,12,26,False)
+for k,v,a,c in LN: isi(k,v,0,a,c,True); isi(k,v+.7,{LN[0][0]:-1.1,LN[2][0]:-.15}.get(k,-1.9),8,18,False); isi(k,v+.4,.15 if k==LN[2][0] else 1.7,*((6,13) if k==LN[0][0] else (9,19)),False)
 _w=np.arange(0,67.01,.4)
 def _jejak(Pj,s,s0,v,lat,tanda):
     q=s0+v*_w; d=[np.array([np.interp(q+e,s,Pj[:,i]) for i in (0,1)]).T for e in (-1.,1.)]; t=d[1]-d[0]; t/=np.linalg.norm(t,axis=1)[:,None]+1e-9; m=(d[0]+d[1])/2; lb=np.array([lebar_(Pj,p,lat) for p in m]) if Pj is JL[0][0] else lat; c=m-np.column_stack([-t[:,1],t[:,0]])*(lb[:,None] if np.ndim(lb) else lb); c[(q<4)|(q>s[-1]-4)]=1e6+rk_.random()*1e6; return c

@@ -32,7 +32,7 @@ def open(f,*a,**k):      # berkas grogot yang ditambal dibaca dari sini
     n=os.path.basename(str(f))[:-3]
     return _Baca(_SUMBER[n]) if n in _SUMBER and 'grogot' in str(f) else _asli(f,*a,**k)
 _S=_asli(HG_+'/scene.py').read(); _bangun=os.environ.get('BAGIAN','bahan,detail,jembatan,siring,mtq,plaza,ruko,toko,ruas,tepi,keramaian').split(',')
-_S=_ganti(_S,[("# ================= cahaya, langit","for f_ in _bangun: _muat(f_); print(f_,round(time.time()-t0_,1),flush=True)\n# ================= cahaya, langit"),
+_S=_ganti(_S,[("# ================= cahaya, langit","for f_ in _bangun: _muat(f_); print(f_,round(time.time()-t0_,1),flush=True)\nexec(compile(_asli(HK+'/cek_kanstin.py').read(),'cek_kanstin','exec'))\n# ================= cahaya, langit"),
  ("round(1080*pct/100),round(1920*pct/100),100","*((round(1800*pct/100),round(1200*pct/100)) if os.environ.get('AUDIT') else (round(1080*pct/100),round(1920*pct/100))),100"),
  ("subframe=F_-math.floor(F_)); hidup(t_)\n","subframe=F_-math.floor(F_))\n"),("p,tg,lens=KAM[nm]; cam.location=p;","p,tg,lens=KAM[nm]; 'pangkas' in globals() and pangkas(p,tg,lens); hidup(t_); cam.location=p;"),("padatkan(); ",""),("exec(compile(open(f'{HG}/{f_}.py').read(),f_,'exec'));","exec(compile(open(f'{HG}/{f_}.py').read(),f_,'exec'),dict(globals()) if f_=='sekitar' else globals());"),("sys.path.insert(0,HG); from jalur import kamera; KAM","sys.path.insert(0,HK); from jalur import kamera; KAM"), ("KAM=dict(","KAM=dict(**KAMK,"),("HG=os.path.dirname(os.path.abspath(__file__))","HG=HG_")],'scene')
 _JEJAK={}
