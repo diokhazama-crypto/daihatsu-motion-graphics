@@ -1,0 +1,612 @@
+{
+ "toko_papan_cokelat": {
+  "lebar": 12.1,
+  "dalam": 11.0,
+  "tinggi": 5.1,
+  "posisi": [
+   91.32,
+   144.5
+  ],
+  "putar": -1.6868
+ },
+ "toko_papan_karat": {
+  "lebar": 9.1,
+  "dalam": 10.0,
+  "tinggi": 4.1,
+  "posisi": [
+   90.1,
+   134.25
+  ],
+  "putar": -1.6935
+ },
+ "warung_terpal": {
+  "lebar": 9.1,
+  "dalam": 10.4,
+  "tinggi": 4.0,
+  "posisi": [
+   88.95,
+   125.25
+  ],
+  "putar": -1.7008
+ },
+ "kios_kaligrafi": {
+  "lebar": 6.4,
+  "dalam": 10.2,
+  "tinggi": 5.0,
+  "posisi": [
+   87.57,
+   115.25
+  ],
+  "putar": -1.7139
+ },
+ "bakso_putra_arema": {
+  "lebar": 7.5,
+  "dalam": 11.8,
+  "tinggi": 5.7,
+  "posisi": [
+   86.59,
+   108.75
+  ],
+  "putar": -1.7263
+ },
+ "toko_atta_plastik": {
+  "lebar": 9.4,
+  "dalam": 11.3,
+  "tinggi": 6.0,
+  "posisi": [
+   85.35,
+   101.15
+  ],
+  "putar": -1.739
+ },
+ "rumah_pilar_hijau": {
+  "lebar": 23.0,
+  "dalam": 47.4,
+  "tinggi": 9.2,
+  "posisi": [
+   81.07,
+   80.75
+  ],
+  "putar": -1.7991
+ },
+ "ruko_bata_biru": {
+  "lebar": 9.1,
+  "dalam": 13.7,
+  "tinggi": 4.8,
+  "posisi": [
+   77.33,
+   65.5
+  ],
+  "putar": -1.8356
+ },
+ "warung_kayu_panjang": {
+  "lebar": 17.7,
+  "dalam": 12.9,
+  "tinggi": 4.6,
+  "posisi": [
+   73.74,
+   52.75
+  ],
+  "putar": -1.8505
+ },
+ "rumah_kayu_hijau_2lt": {
+  "lebar": 13.3,
+  "dalam": 12.5,
+  "tinggi": 7.4,
+  "posisi": [
+   69.55,
+   38.0
+  ],
+  "putar": -1.8431
+ },
+ "apotek_mitra_medika": {
+  "lebar": 19.7,
+  "dalam": 10.6,
+  "tinggi": 5.1,
+  "posisi": [
+   64.9,
+   21.9
+  ],
+  "putar": -1.8603
+ },
+ "toko_es_segar": {
+  "lebar": 7.7,
+  "dalam": 6.6,
+  "tinggi": 4.6,
+  "posisi": [
+   60.85,
+   8.95
+  ],
+  "putar": -1.9045
+ },
+ "ruko_balkon_pilar": {
+  "lebar": 10.2,
+  "dalam": 6.9,
+  "tinggi": 6.7,
+  "posisi": [
+   57.85,
+   -1.4
+  ],
+  "putar": -1.8157
+ },
+ "sahabat_fit_club": {
+  "lebar": 13.3,
+  "dalam": 32.4,
+  "tinggi": 13.8,
+  "posisi": [
+   68.61,
+   -12.06
+  ],
+  "putar": -0.11
+ },
+ "ruko_tua_motif_merah": {
+  "lebar": 9.5,
+  "dalam": 8.2,
+  "tinggi": 9.0,
+  "posisi": [
+   56.14,
+   -10.85
+  ],
+  "putar": -1.6801
+ },
+ "warung_hadijah": {
+  "lebar": 11.7,
+  "dalam": 8.2,
+  "tinggi": 5.0,
+  "posisi": [
+   55.31,
+   -20.1
+  ],
+  "putar": -1.644
+ },
+ "gudang_bertembok": {
+  "lebar": 6.2,
+  "dalam": 11.8,
+  "tinggi": 4.8,
+  "posisi": [
+   78.45,
+   -25.23
+  ],
+  "putar": 0.0229
+ },
+ "deret_kios_merah": {
+  "lebar": 14.6,
+  "dalam": 13.3,
+  "tinggi": 5.2,
+  "posisi": [
+   88.75,
+   -24.99
+  ],
+  "putar": 0.023
+ },
+ "warung_gorengan": {
+  "lebar": 9.7,
+  "dalam": 12.5,
+  "tinggi": 5.6,
+  "posisi": [
+   100.25,
+   -24.73
+  ],
+  "putar": 0.0229
+ },
+ "toko_kuning": {
+  "lebar": 11.0,
+  "dalam": 11.3,
+  "tinggi": 5.4,
+  "posisi": [
+   110.0,
+   -24.52
+  ],
+  "putar": 0.0192
+ },
+ "warung_ujung_1": {
+  "lebar": 11.2,
+  "dalam": 12.3,
+  "tinggi": 5.5,
+  "posisi": [
+   121.0,
+   -24.34
+  ],
+  "putar": 0.0152
+ },
+ "warung_ujung_2": {
+  "lebar": 12.2,
+  "dalam": 12.3,
+  "tinggi": 5.5,
+  "posisi": [
+   132.5,
+   -24.16
+  ],
+  "putar": 0.0151
+ },
+ "warung_ujung_3": {
+  "lebar": 13.0,
+  "dalam": 12.2,
+  "tinggi": 5.5,
+  "posisi": [
+   145.0,
+   -23.98
+  ],
+  "putar": 0.0144
+ },
+ "warung_ujung_4": {
+  "lebar": 12.0,
+  "dalam": 12.2,
+  "tinggi": 5.5,
+  "posisi": [
+   157.5,
+   -23.83
+  ],
+  "putar": 0.0097
+ },
+ "toko_baju_muslim": {
+  "lebar": 9.5,
+  "dalam": 17.1,
+  "tinggi": 8.7,
+  "posisi": [
+   59.95,
+   -37.78
+  ],
+  "putar": -3.1239
+ },
+ "gadget_21": {
+  "lebar": 11.0,
+  "dalam": 16.4,
+  "tinggi": 8.2,
+  "posisi": [
+   70.4,
+   -37.59
+  ],
+  "putar": -3.123
+ },
+ "iphone_fix": {
+  "lebar": 3.8,
+  "dalam": 10.6,
+  "tinggi": 3.6,
+  "posisi": [
+   77.85,
+   -37.45
+  ],
+  "putar": -3.1187
+ },
+ "toko_sembako": {
+  "lebar": 12.1,
+  "dalam": 12.8,
+  "tinggi": 4.9,
+  "posisi": [
+   98.0,
+   -36.98
+  ],
+  "putar": -3.1186
+ },
+ "sekolah_2lt": {
+  "lebar": 24.8,
+  "dalam": 16.1,
+  "tinggi": 10.0,
+  "posisi": [
+   122.5,
+   -36.52
+  ],
+  "putar": -3.1264
+ },
+ "warung_kuning": {
+  "lebar": 6.1,
+  "dalam": 8.7,
+  "tinggi": 3.6,
+  "posisi": [
+   107.25,
+   -36.77
+  ],
+  "putar": -3.1187
+ },
+ "rumah_kayu_rendah": {
+  "lebar": 13.0,
+  "dalam": 10.8,
+  "tinggi": 5.3,
+  "posisi": [
+   55.91,
+   -62.1
+  ],
+  "putar": -1.5147
+ },
+ "pusat_belanja_nurul_falah": {
+  "lebar": 42.1,
+  "dalam": 13.0,
+  "tinggi": 5.9,
+  "posisi": [
+   57.57,
+   -90.65
+  ],
+  "putar": -1.512
+ },
+ "mie_ayam_solo_siring": {
+  "lebar": 9.0,
+  "dalam": 14.8,
+  "tinggi": 8.3,
+  "posisi": [
+   73.75,
+   -118.57
+  ],
+  "putar": -0.1215
+ },
+ "konter_vivo": {
+  "lebar": 8.1,
+  "dalam": 12.7,
+  "tinggi": 5.6,
+  "posisi": [
+   82.75,
+   -119.64
+  ],
+  "putar": -0.115
+ },
+ "gorengan_salwa": {
+  "lebar": 11.5,
+  "dalam": 13.3,
+  "tinggi": 4.2,
+  "posisi": [
+   92.5,
+   -120.8
+  ],
+  "putar": -0.1225
+ },
+ "agen_brilink": {
+  "lebar": 8.2,
+  "dalam": 12.9,
+  "tinggi": 4.1,
+  "posisi": [
+   102.2,
+   -121.97
+  ],
+  "putar": -0.1143
+ },
+ "toko_kayu_berspanduk": {
+  "lebar": 12.1,
+  "dalam": 11.8,
+  "tinggi": 4.0,
+  "posisi": [
+   112.25,
+   -123.11
+  ],
+  "putar": -0.1133
+ },
+ "ruko_hitam_mandiri": {
+  "lebar": 7.2,
+  "dalam": 12.5,
+  "tinggi": 6.9,
+  "posisi": [
+   122.5,
+   -124.33
+  ],
+  "putar": -0.1246
+ },
+ "lapak_buah_1": {
+  "lebar": 13.7,
+  "dalam": 6.9,
+  "tinggi": 3.2,
+  "posisi": [
+   139.5,
+   -126.82
+  ],
+  "putar": -0.1644
+ },
+ "lapak_buah_2": {
+  "lebar": 14.9,
+  "dalam": 6.9,
+  "tinggi": 3.2,
+  "posisi": [
+   156.0,
+   -130.12
+  ],
+  "putar": -0.2278
+ },
+ "toko_kelontong_siring": {
+  "lebar": 15.0,
+  "dalam": 14.9,
+  "tinggi": 5.8,
+  "posisi": [
+   -84.0,
+   -102.53
+  ],
+  "putar": 0.0492
+ },
+ "tepian_group_travel": {
+  "lebar": 14.8,
+  "dalam": 15.3,
+  "tinggi": 8.4,
+  "posisi": [
+   -98.8,
+   -103.47
+  ],
+  "putar": 0.0768
+ },
+ "bakso_loteng": {
+  "lebar": 13.5,
+  "dalam": 14.7,
+  "tinggi": 7.2,
+  "posisi": [
+   -112.8,
+   -104.62
+  ],
+  "putar": 0.0887
+ },
+ "depot_sari_laut": {
+  "lebar": 14.5,
+  "dalam": 14.7,
+  "tinggi": 5.5,
+  "posisi": [
+   -126.3,
+   -105.86
+  ],
+  "putar": 0.0942
+ },
+ "toko_kayu_kembar": {
+  "lebar": 14.5,
+  "dalam": 14.6,
+  "tinggi": 5.6,
+  "posisi": [
+   -140.3,
+   -107.21
+  ],
+  "putar": 0.0977
+ },
+ "ruko_samson_elektronik": {
+  "lebar": 15.9,
+  "dalam": 14.7,
+  "tinggi": 9.2,
+  "posisi": [
+   -155.4,
+   -108.76
+  ],
+  "putar": 0.1072
+ },
+ "ruko_putih_2lt": {
+  "lebar": 15.1,
+  "dalam": 14.7,
+  "tinggi": 9.2,
+  "posisi": [
+   -170.8,
+   -110.6
+  ],
+  "putar": 0.1306
+ },
+ "toko_atap_limas": {
+  "lebar": 15.7,
+  "dalam": 14.7,
+  "tinggi": 6.0,
+  "posisi": [
+   -185.8,
+   -112.73
+  ],
+  "putar": 0.1519
+ },
+ "rumah_genteng": {
+  "lebar": 16.8,
+  "dalam": 14.1,
+  "tinggi": 6.3,
+  "posisi": [
+   -75.44,
+   -88.0
+  ],
+  "putar": 1.6133
+ },
+ "rumah_kayu_2lt": {
+  "lebar": 11.3,
+  "dalam": 12.9,
+  "tinggi": 8.7,
+  "posisi": [
+   -76.03,
+   -74.75
+  ],
+  "putar": 1.6195
+ },
+ "gedung_walet": {
+  "lebar": 6.9,
+  "dalam": 13.0,
+  "tinggi": 15.0,
+  "posisi": [
+   -76.26,
+   -66.0
+  ],
+  "putar": 1.6199
+ },
+ "hotel_putih_3lt": {
+  "lebar": 18.3,
+  "dalam": 15.1,
+  "tinggi": 14.0,
+  "posisi": [
+   -76.88,
+   -53.35
+  ],
+  "putar": 1.6195
+ },
+ "bengkel_bintang_motor": {
+  "lebar": 14.4,
+  "dalam": 9.8,
+  "tinggi": 5.1,
+  "posisi": [
+   -83.5,
+   -26.64
+  ],
+  "putar": 3.1361
+ },
+ "rumah_halaman": {
+  "lebar": 12.7,
+  "dalam": 11.0,
+  "tinggi": 5.4,
+  "posisi": [
+   -97.6,
+   -26.56
+  ],
+  "putar": 3.136
+ },
+ "toko_jalan_kiri_1": {
+  "lebar": 12.5,
+  "dalam": 12.1,
+  "tinggi": 5.3,
+  "posisi": [
+   -110.3,
+   -26.47
+  ],
+  "putar": 3.1325
+ },
+ "toko_jalan_kiri_2": {
+  "lebar": 13.5,
+  "dalam": 12.1,
+  "tinggi": 5.3,
+  "posisi": [
+   -122.8,
+   -26.36
+  ],
+  "putar": 3.1328
+ },
+ "toko_jalan_kiri_3": {
+  "lebar": 14.5,
+  "dalam": 12.1,
+  "tinggi": 5.3,
+  "posisi": [
+   -136.3,
+   -26.19
+  ],
+  "putar": 3.1246
+ },
+ "toko_abc": {
+  "lebar": 12.1,
+  "dalam": 18.2,
+  "tinggi": 5.9,
+  "posisi": [
+   -83.0,
+   -12.83
+  ],
+  "putar": -0.0062
+ },
+ "ruko_hias_3lt": {
+  "lebar": 11.9,
+  "dalam": 18.4,
+  "tinggi": 10.9,
+  "posisi": [
+   -95.1,
+   -12.78
+  ],
+  "putar": -0.0038
+ },
+ "bank_biru": {
+  "lebar": 13.8,
+  "dalam": 19.4,
+  "tinggi": 11.8,
+  "posisi": [
+   -108.5,
+   -12.69
+  ],
+  "putar": -0.0091
+ },
+ "gedung_abu": {
+  "lebar": 15.3,
+  "dalam": 18.5,
+  "tinggi": 16.0,
+  "posisi": [
+   -123.5,
+   -12.55
+  ],
+  "putar": -0.0096
+ }
+}

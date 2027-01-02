@@ -3,6 +3,8 @@ python drone/grogot/scene.py still <nama,nama|d12.5> <folder> [skala%] [spp]
 Sumbu: x = ke kanan bila menghadap masjid, y = masuk ke masjid (sungai di y negatif). Material & alat dari drone/scene.py dan drone/penajam."""
 import os,sys,time
 HG=os.path.dirname(os.path.abspath(__file__)); D0=os.path.dirname(HG); __file__=D0+'/penajam/scene.py'
+if not os.path.exists(D0+'/mobil/motor.blend') or not os.path.exists(D0+'/mobil/ayla.blend'):      # salinan baru dari repo: mobil & motor diambil dari aset tersimpan
+    import shutil; os.makedirs(D0+'/mobil',exist_ok=True); [os.path.exists(D0+'/mobil/'+n_) or shutil.copy(HG+'/aset/mobil/'+n_,D0+'/mobil/') for n_ in os.listdir(HG+'/aset/mobil')]
 _p=open(__file__).read(); _p=_p[:_p.index('PENUH=os.environ.get')]; exec(compile(_p,'material','exec')); _l=[l for l in open(D0+'/penajam/pohon.py')]; exec(compile(''.join(_l),'pohon','exec'))
 COL=bpy.data.collections.new('utama'); sc.collection.children.link(COL)
 T_='../grogot/tex/'; t0_=time.time()
