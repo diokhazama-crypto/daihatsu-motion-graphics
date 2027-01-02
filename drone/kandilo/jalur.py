@@ -1,9 +1,9 @@
 """Jalur kamera Kawasan Kandilo: satu gerakan halus jembatan -> MTQ -> bundaran -> Kandilo Plaza -> Masjid Agung. kamera(t) -> (posisi, sasaran, lensa)"""
 import numpy as np
-LAMA=66.
+LAMA=80.
 # detik, posisi kamera, titik yang dilihat, lensa
 T=[(0,(-512,-322,5.5),(-570,-322,13),21),(6,(-505,-298,13),(-560,-284,11),21),(12,(-480,-258,17),(-505,-190,6),21),(18,(-430,-218,15),(-412,-158,7),21),(23,(-408,-188,13),(-413,-130,7),21),(28,(-414,-140,20),(-414,-62,4),21),
- (33,(-415,-98,18),(-402,-15,6),21),(37,(-413,-64,13),(-397,-6,7),21),(41,(-392,-31,10),(-346,-1,7),21),(45.5,(-340,-12.5,8.3),(-285,-3,6.5),21),(50,(-272,-16,11),(-200,-10,10),21),(54.5,(-208,-18.5,11.5),(-146,-10,8.5),21),(59,(-160,-26,15),(-112,-8,9),21),(62.5,(-127,-38,25),(-40,2,13),21),(66,(-100,-52,35),(0,4,14),22)]
+ (33,(-415,-98,18),(-402,-15,6),21),(37,(-413,-64,13),(-397,-6,7),21),(41,(-392,-31,10),(-346,-1,7),21),(45.5,(-340,-12.5,8.3),(-285,-3,6.5),21),(50,(-272,-16,11),(-200,-10,10),21),(54.5,(-208,-18.5,11.5),(-146,-10,8.5),21),(59,(-160,-26,15),(-112,-8,9),21),(62.5,(-127,-38,25),(-40,2,13),21),(66,(-102,-56,34),(-10,0,14),21.5),(70,(-78,-96,37),(-4,0,13),21),(74,(-42,-130,37),(-1,0,13),21),(77.5,(-15,-149,36),(0,0,13),21),(80,(-5,-155,36),(0,0,13),21)]      # penutup: memutar ke depan masjid, mundur sampai jalan raya kelihatan (permintaan pengguna)
 _t=np.array([a[0] for a in T],float); _v=np.array([(*a[1],*a[2],a[3]) for a in T],float)
 def _gr():      # kemiringan monoton per sumbu (PCHIP): halus, tidak melewati titik
     h=np.diff(_t)[:,None]; d=np.diff(_v,axis=0)/h; m=np.zeros_like(_v); w1=2*h[1:]+h[:-1]; w2=h[1:]+2*h[:-1]
@@ -14,7 +14,7 @@ def _mentah(t):
     t=min(LAMA,max(0.,t)); i=min(len(_t)-2,int(np.searchsorted(_t,t,'right')-1)); h=_t[i+1]-_t[i]; s=(t-_t[i])/h
     return (2*s**3-3*s*s+1)*_v[i]+(s**3-2*s*s+s)*h*_m[i]+(3*s*s-2*s**3)*_v[i+1]+(s**3-s*s)*h*_m[i+1]
 # letak garis langit di layar (0 = tepi atas): awal masih tinggi supaya lengkung jembatan utuh, lalu menunduk ke jalan & keramaian
-_UFUK=((0,6,12,18,28,33,45.5,59,66),(.53,.43,.32,.27,.25,.25,.27,.27,.29)); _wu=np.exp(-(np.linspace(-4,4,33)/2)**2); _wu/=_wu.sum()
+_UFUK=((0,6,12,18,28,33,45.5,59,66,74,80),(.53,.43,.32,.27,.25,.25,.27,.27,.28,.31,.33)); _wu=np.exp(-(np.linspace(-4,4,33)/2)**2); _wu/=_wu.sum()
 def kamera(t):      # dihaluskan dengan jendela Gauss +-2 detik supaya percepatan lembut
     e=np.linspace(-2,2,17); w=np.exp(-(e/.95)**2); w/=w.sum(); p=sum(q*_mentah(t+a) for a,q in zip(e,w)); d=p[3:5]-p[:2]; L=float(np.hypot(*d))
     f=sum(q*np.interp(t+a,*_UFUK) for a,q in zip(np.linspace(-4,4,33),_wu)); z=p[2]-L*(1-2*f)*18/p[6]      # kamera menunduk: garis langit di f dari atas layar

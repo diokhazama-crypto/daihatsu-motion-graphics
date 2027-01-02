@@ -1,4 +1,4 @@
-"""Efek suara video Kandilo (66 detik, tanpa musik): air sungai, burung, angin drone, lalu lintas, mobil/motor lewat stereo, klakson jauh, obrolan warga. python3 suara.py keluar.wav
+"""Efek suara video Kandilo (80 detik, tanpa musik): air sungai, burung, angin drone, lalu lintas, mobil/motor lewat stereo, klakson jauh, obrolan warga. python3 suara.py keluar.wav
 REK=<folder rekaman> : rekaman asli (pustaka efek suara vidIQ, gratis) untuk burung, lalu lintas, warga, mobil/motor lewat, klakson; tanpa REK semuanya sintesis"""
 import os,sys,wave,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H); from jalur import kamera,LAMA
@@ -28,7 +28,7 @@ def hamparan(nama,lo,hi,pj=5.,sil=1.6):      # potongan acak dari beberapa rekam
 def rekaman(n):
     if not REK: return None
     return dict(sungai=lambda:None,burung=lambda:hamparan(['burung1','burung2','burung3'],1500,12000),lalulintas=lambda:hamparan(['kota1','mobil4'],60,3500),ramai=lambda:.6*hamparan(['pasar2','pasar3'],250,4200)+.6*hamparan(['pasar2','pasar3'],250,2800)+.25*hamparan(['ramai1'],300,3000))[n]()
-SUNGAI=env((0,1),(8,.9),(14,.55),(20,.25),(26,.05),(66,.0)); KOTA=env((0,.16),(8,.3),(13,.6),(19,.85),(24,.55),(30,.5),(35,.9),(44,1),(58,1),(62,.75),(66,.6)); WARGA=env((0,.05),(9,.4),(14,1),(20,.8),(25,.9),(31,.8),(36,.35),(44,.55),(56,.5),(62,.45),(66,.5)); POHON=env((0,.8),(14,.8),(24,.7),(33,.4),(44,.3),(56,.35),(66,.6))
+SUNGAI=env((0,1),(8,.9),(14,.55),(20,.25),(26,.05),(66,.0),(73,.22),(80,.35)); KOTA=env((0,.16),(8,.3),(13,.6),(19,.85),(24,.55),(30,.5),(35,.9),(44,1),(58,1),(62,.75),(66,.6),(74,.75),(80,.7)); WARGA=env((0,.05),(9,.4),(14,1),(20,.8),(25,.9),(31,.8),(36,.35),(44,.55),(56,.5),(62,.45),(66,.5)); POHON=env((0,.8),(14,.8),(24,.7),(33,.4),(44,.3),(56,.35),(66,.6))
 # --- angin drone: lembut, mengikuti laju & ketinggian
 w=np.clip(v/16,0,1)
 for p in (-.7,.7): taruh(der(70,420),(.005+.010*w)*lambat(1.7,.7,1.15),p); taruh(der(700,2600),.0035*w**1.5*lambat(.9,.6,1.3),p)
@@ -89,6 +89,6 @@ else:
 L=int(1.1*SR); ir=np.column_stack([R.normal(size=L),R.normal(size=L)])*np.exp(-np.arange(L)/SR*5.5)[:,None]; ir/=np.sqrt((ir**2).sum(0))
 n=1<<int(np.ceil(np.log2(N+L)))
 for c in (0,1): g=np.fft.irfft(np.fft.rfft(ruang[:,c],n)*np.fft.rfft(saring(ir[:,c],250,4500),n),n)[:N]; mix[:,c]+=g*.5
-mix*=np.minimum(1,np.minimum(t/1.2,(LAMA-t)/3.5))[:,None]; print('puncak',abs(mix).max().round(3),'rms tiap 6 dtk',[round(float(20*np.log10(mix[int(q*SR):int((q+6)*SR)].std()+1e-9)),1) for q in range(0,66,6)])
+mix*=np.minimum(1,np.minimum(t/1.2,(LAMA-t)/3.5))[:,None]; print('puncak',abs(mix).max().round(3),'rms tiap 6 dtk',[round(float(20*np.log10(mix[int(q*SR):int((q+6)*SR)].std()+1e-9)),1) for q in range(0,int(LAMA)-5,6)])
 mix*=.8/max(.8,abs(mix).max())
 with wave.open(sys.argv[1],'wb') as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((mix*32767).astype('<i2').tobytes())
