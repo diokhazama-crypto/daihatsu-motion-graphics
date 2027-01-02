@@ -145,12 +145,12 @@ def _tampak(o,h): _ANAK[o.name]=bool(h)      # dicatat dulu, diterapkan sekaligu
 _IX={}
 def _terapkan():      # satu perubahan massal per frame: mengubah hide_render satu-satu membuat Blender menyusun ulang koleksi tiap kali
     ob=bpy.data.objects; n=len(ob)
-    if _IX.get('n')!=n: _IX.clear(); _IX.update(n=n,ix={o.name:k for k,o in enumerate(ob)})
+    if _IX.get('n')!=n: _IX.clear(); _IX.update(n=n,ix={o.name:k for k,o in enumerate(ob)},L=list(ob))      # ob[angka] menelusuri daftar dari awal: lambat sekali untuk puluhan ribu objek
     ix=_IX['ix']; a=np.empty(n,bool); ob.foreach_get('hide_render',a); c=a.copy()
     for nm,h in _ANAK.items():
         a[ix[nm]]=h
         for w_ in _bp.get(nm,()): a[ix[w_.name]]=h
-    if (a!=c).any(): ob.foreach_set('hide_render',a); [ob[int(k)].update_tag() for k in np.where(a!=c)[0]]; o=ob[int(np.where(a!=c)[0][0])]; o.hide_render=o.hide_render; bpy.context.view_layer.update()
+    if (a!=c).any(): ob.foreach_set('hide_render',a); L_=_IX['L']; [L_[k].update_tag() for k in np.where(a!=c)[0]]; o=L_[np.where(a!=c)[0][0]]; o.hide_render=o.hide_render; bpy.context.view_layer.update()
     _ANAK.clear()
 def _gerak(L,z,mob):
     for o,Pj,s,s0,v,lat in L:

@@ -17,7 +17,7 @@ _L=_ganti(_L,[("K_=json.load(open(HG+'/kota.json'))","K_=tata.ubah(json.load(ope
 _L=_ganti(_L,[("R.random()<.62:","R.random()<.62 and not(-700<x<-60 and -420<y<130):"),("for Pj,l in JL[1:]:","for Pj,l in [q for q in JL[1:] if q[1]!=7.2]:"),("if D<330 and (y<330):","if (D<330 and y<330) or (-640<x<-150 and -260<y<140):"),("if D<420 and R.random()<.34:","if (D<420 or -640<x<-150) and R.random()<.34:"),("z=.03+.004*k; pita","z=.03+.002*k; pita"),(".075+.002*k) if l>=9","z+.008) if l>=9"),(",.095)",",z+.009)"),("    for i in range(lo,hi): b.add(m,","    for i in range(lo,hi): (m in ('marka','trotoar') and any(tata.di(tata.SIMPANG,*q) for q in (A[i],C[i+1]))) or b.add(m,"),("np.hypot(*a[0])<900 and b.quad(","np.hypot(*a[0])<900 and not tata.di(tata.SIMPANG,*a[0]) and b.quad(")],'simpang')
 _N=_ganti(_asli(HG_+'/nyata.py').read(),[("(.102,.076,.042),(.150,.113,.065)","(.200,.148,.082),(.265,.198,.112)"),("(.80,.82,.85),(1.16,1.14,1.09)","(.90,.92,.93),(1.09,1.08,1.06)"),("(.190,.150,.092)","(.31,.24,.145)")],'nyata')      # air cokelat bersih terang
 _H=_ganti(_asli(HG_+'/hidup_kota.py').read(),[("c=(p+p2)/2-np.array([-d[1],d[0]])*lat;","c=(p+p2)/2-np.array([-d[1],d[0]])*lebar_(Pj,p,lat);")],'hidup_kota')
-_O=_ganti(_asli(HG_+'/muat_orang.py').read(),[("dict(tamu1=13,tamu2=6,tamu3=14,jual1=17,jual2=29,ngopi1=12,ngopi2=4,ngopi3=16)","dict(tamu1=23,tamu2=14,tamu3=22,jual1=26,jual2=37,ngopi1=20,ngopi2=7,ngopi3=20)")],'orang')
+_O=_ganti(_asli(HG_+'/muat_orang.py').read(),[("dict(tamu1=13,tamu2=6,tamu3=14,jual1=17,jual2=29,ngopi1=12,ngopi2=4,ngopi3=16)","dict(tamu1=27,tamu2=14,tamu3=26,jual1=32,jual2=42,ngopi1=22,ngopi2=7,ngopi3=20)")],'orang')
 _SUMBER={'nyata':_N,'lingkungan':_L,'hidup_kota':_H,'muat_orang':_O}
 class _Baca:
     def __init__(s,t): s.t=t
