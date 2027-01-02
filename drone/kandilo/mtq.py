@@ -110,7 +110,7 @@ for c,o in ((np.array((-506,-78.)),1),(np.array((-470,-190.)),-1)):      # gawan
 # jalan kecil di barat lapangan & jalan sisi kanan MTQ, trotoar
 LRh=tata.halus(tata.LR,4); pita(b,'aspalj',np.column_stack([LRh,LRh[:,0]*0]),-8,8,.056)
 for d in (-7.7,7.7): pita(b,'marka',np.column_stack([LRh,LRh[:,0]*0]),d-.06,d+.06,.068)
-for s_ in (-1,1): kanstin_bw(b,geser(LRh,s_*8.15)[3:-3],.05)
+for s_ in (-1,1): P_=geser(LRh,s_*8.15)[3:-3]; kanstin_bw(b,P_[3:] if P_[0][0]<-400 else P_,.05)      # sisi barat dibuka selebar belokan bundaran
 Q_=geser(LRh,0)[6:-7]; [kanstin_bw(b,geser(Q_,e),.05,.2,.18,.6) for e in (-.6,.6)]; pita(b,'tanaht',np.column_stack([Q_,Q_[:,0]*0]),-.55,.55,.2); [inst(SEMAK_K,(*c,.18),math.atan2(t[1],t[0]),(R.uniform(.8,1.1),1,R.uniform(.7,1))) if k%3==0 else inst(R.choice(RUMPUT),(*c,.2),k,(.5,.5,1.3)) for k,(c,t) in enumerate(jejer(Q_,2.2))]; [pju(b,*c,math.atan2(t[1],t[0])+math.pi/2) for c,t in jejer(Q_,30)]
 datar(b,'aspalk',tata.SIMPANG,.072); datar(b,'rumputl',tata.TAMAN,.12); bubut(b,'pavingb',-366,-62.5,[(6.8,.1),(6.8,.5),(0,.51)],36,(40,0,4)); 
 AK[0]=b

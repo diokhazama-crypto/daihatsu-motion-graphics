@@ -78,10 +78,10 @@ bw=arah(LRb,-170,-22); tm=arah(LRt,-22,-170); GPT=[(-356,-10.4),(-335,-10.5),(-3
 A1=[tuple(p) for p in RSn[RSn[:,0]<-392][::3]]+bw[3:-9:3]+[(-407,-36),(-413.2,-22),(-412.3,-9),(-404,-2.6),(-393,-4.2),(-378,-8.2)]+GPT
 B1=GPB+[(-374,-16.2),(-387,-22.),(-394,-31)]+tm[9:-4:3]+[tuple(p) for p in RSn[(RSn[:,0]>-356)&(RSn[:,0]<-262)][::3]]+TMR
 k1=arah(tata.halus(tata.JKN,6),168,2); k2=arah(tata.halus(tata.JKR,6),0,195); C1=[tuple(np.array(p)+(3.6,-1.0)) for p in k1[:-2]]+[(-385.4,-3),(-385.6,-9),(-387.6,-18),(-394,-25),(-405,-25.2),(-412,-17),(-414.5,-5)]+[tuple(np.array(p)+(-2.4,-1.)) for p in k2[3:]]
-C2=[tuple(np.array(p)+(2.4,1.)) for p in k2[::-1][:-3]]+[(-409.5,2.5),(-403,-1.6),(-393,-2.6),(-387,-8),(-386.4,-18),(-390,-27),(-395.5,-35)]+tm[10:-4:3]+[tuple(p) for p in RSn[(RSn[:,0]>-356)&(RSn[:,0]<-262)][::3]]+TMR
+C2=[tuple(np.array(p)+(2.4,1.)) for p in k2[::-1][:-3]]+[(-409.5,2.5),(-403,-1.6),(-393,-2.6),(-387,-8),(-386.4,-18),(-390,-27),(-394.8,-35),(-396.7,-43),(-396.,-47.2),(-395.5,-51.4),(-394.9,-55.7),(-394.1,-60),(-393.1,-64),(-391.9,-68)]+tm[14:-4:3]+[tuple(p) for p in RSn[(RSn[:,0]>-356)&(RSn[:,0]<-262)][::3]]+TMR
 # depan Plaza sampai gapura SATU ARAH (permintaan pengguna): hanya lajur kiri menuju masjid, B1 tidak dipakai
 LN=[]
-b=Batch(); datar(b,'aspalk',[(-385,-28),(-384,-22),(-366,-6.5),(-345,-9.5),(-345,-17.4),(-358,-18.3),(-366,-18.2),(-374,-21.8),(-382,-28.5),(-387,-35)],.068); datar(b,'aspalk',[(-439,-35),(-400,-59),(-400,-70),(-405.5,-70),(-409,-60),(-418,-53),(-439,-42)],.068); datar(b,'pavingb',[(-439,-42),(-418,-53),(-409,-60),(-405.5,-70),(-408.5,-71),(-412,-62.5),(-420,-56),(-439,-46)],.10); b.build('tepi_simpang')      # sisa tanah di tepi bundaran: aspal & trotoar paving
+b=Batch(); datar(b,'aspalk',[(-390,-34.5),(-388,-29),(-385.8,-24),(-384,-21.5),(-366,-6.5),(-345,-9.5),(-345,-17.4),(-358,-18.3),(-366,-18.2),(-374,-21.8),(-382,-28.5),(-387,-35)],.068); datar(b,'aspalk',[(-439,-35),(-400,-59),(-400,-70),(-405.5,-70),(-409,-60),(-418,-53),(-439,-42)],.068); datar(b,'pavingb',[(-439,-42),(-418,-53),(-409,-60),(-405.5,-70),(-408.5,-71),(-412,-62.5),(-420,-56),(-439,-46)],.10); b.build('tepi_simpang')      # sisa tanah di tepi bundaran: aspal & trotoar paving
 for P,v,a,c in ((A1,6.4,7.,11.5),(C1,6.4,5.9,9),(C2,6.4,5.9,9),(D1,6.4,7,15)): JL.append((_r(P),7)); LN.append((len(JL)-1,v,a,c))
 def _ada(o):
     try: return bool(o.name)
@@ -98,7 +98,7 @@ def _motor1():
     n=next(_nm); e=bpy.data.objects.new('motor_jalan',None); COL.objects.link(e); L_=naik(*_jm[n*3%7],('naik1','naik2')[(n*5//3)%2],0,0,0,0); [setattr(w_,'parent',e) for w_ in L_]; ganti_baju(L_[-1],n%6); return e
 _nm=iter(range(10**6))
 [isi(1,v,l,18,48,True) for v,l in ((6.,-2.1),(-6.,2.1))]; [isi(1,v,l,20,50,False) for v,l in ((7.,-3.7),(-7.,3.7))]
-for k,v,a,c in LN: isi(k,v,0,a,c,True); isi(k,v+.7,-1.9 if k!=LN[0][0] else -1.1,8,18,False); isi(k,v+.4,1.7,12,26,False)
+for k,v,a,c in LN: isi(k,v,0,a,c,True); isi(k,v+.7,{LN[0][0]:-1.1,LN[2][0]:-.5}.get(k,-1.9),8,18,False); isi(k,v+.4,.4 if k==LN[2][0] else 1.7,12,26,False)
 _w=np.arange(0,67.01,.4)
 def _jejak(Pj,s,s0,v,lat,tanda):
     q=s0+v*_w; d=[np.array([np.interp(q+e,s,Pj[:,i]) for i in (0,1)]).T for e in (-1.,1.)]; t=d[1]-d[0]; t/=np.linalg.norm(t,axis=1)[:,None]+1e-9; m=(d[0]+d[1])/2; lb=np.array([lebar_(Pj,p,lat) for p in m]) if Pj is JL[0][0] else lat; c=m-np.column_stack([-t[:,1],t[:,0]])*(lb[:,None] if np.ndim(lb) else lb); c[(q<4)|(q>s[-1]-4)]=1e6+rk_.random()*1e6; return c
