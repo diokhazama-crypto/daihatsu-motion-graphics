@@ -17,9 +17,12 @@ F=S[:,3:6]-S[:,:3]; yaw=np.unwrap(np.arctan2(F[:,1],F[:,0])); ROLL=hl(np.clip(np
 def cam(t): i=int(np.clip(round(t*SR)+M0,0,len(S)-1)); s=S[i]; return tuple(s[:3]),tuple(s[3:6]),float(ROLL[i]),float(s[6])
 # jalur Terios: lajur kiri sampai simpang, belok ke jalan lapangan, masuk pelataran, parkir di depan tugu
 def _jalur():
-    P=[jalan(s,2.45+1.85*float(ss(-34,-6,s)))[:2] for s in range(-140,796,2)]; P+=[(197,-804),(215,-803.5),(250,-804),(282,-804.5),(296,-810),(301,-822),(301,-850),(300,-880),(298,-899),(297,-912)]; P=np.array(P,float); a=P[:-12]; b=P[-12:]
+    P=[jalan(s,2.45+1.85*float(ss(-75,-4,s)))[:2] for s in range(-140,796,2)]; P+=[(197,-804),(215,-803.5),(250,-804),(282,-804.5),(296,-810),(301,-822),(301,-850),(300,-880),(298,-899),(297,-912)]; P=np.array(P,float); a=P[:-12]; b=P[-12:]
     for _ in range(3): Q=np.empty((2*len(b)-2,2)); Q[0::2]=b[:-1]*.75+b[1:]*.25; Q[1::2]=b[:-1]*.25+b[1:]*.75; b=np.vstack([b[:1],Q,b[-1:]])
-    P=np.vstack([a,b]); d=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]; q=np.arange(0,d[-1],.5); return np.stack([np.interp(q,d,P[:,0]),np.interp(q,d,P[:,1])],1),d[-1]
+    P=np.vstack([a,b]); d=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]; q=np.arange(0,d[-1],.5); P=np.stack([np.interp(q,d,P[:,0]),np.interp(q,d,P[:,1])],1)
+    for sg,lo,hi in ((9.,-1e9,1900),(3.5,1900,1e9)):      # haluskan belokan kecil supaya mobil tidak melenggok; ujung tetap
+        n=int(sg*8); g=np.exp(-.5*(np.arange(-n,n+1)/(sg*2))**2); g/=g.sum(); E=np.vstack([2*P[0]-P[n:0:-1],P,2*P[-1]-P[-2:-n-2:-1]]); H=np.stack([np.convolve(E[:,j],g,'valid') for j in (0,1)],1); j=np.arange(len(P)); u=np.clip((j-1800)/200,0,1)[:,None]; P=P+(H-P)*((1-u) if lo<0 else u)
+    d=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]; q=np.arange(0,d[-1],.5); return np.stack([np.interp(q,d,P[:,0]),np.interp(q,d,P[:,1])],1),d[-1]
 TP,TL=_jalur(); _d0=140-88      # di detik 0 mobil 88 m sebelum gapura
 def terios_m(t):      # meter di jalur TP: melaju tetap, melambat sebelum belokan, berhenti halus
     u=np.linspace(0,t,400) if t>0 else np.array([0.]); return float(np.interp(W(t),_tw,_ts)) if t>=0 else _d0+VT*W(t)

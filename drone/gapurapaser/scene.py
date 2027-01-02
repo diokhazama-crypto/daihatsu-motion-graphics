@@ -27,7 +27,8 @@ for o in TO.values(): COL.objects.link(o)
 WR=('w_merah','w_kuning','w_hijau','w_biru','w_putih','oranye'); MT.update({k:mat(k,c,.45) for k,c in dict(w_merah=(.55,.03,.03),w_kuning=(.85,.55,.03),w_hijau=(.05,.34,.08),w_biru=(.03,.14,.50),w_putih=(.80,.80,.76),oranye=(.80,.24,.03)).items()}); MT['papan']=kain('papan',(1,1,1),GP+'papan',True,.08); MT.update(tb=kain('tb',(.03,.13,.48),None,True,.05),tr=kain('tr',(.62,.04,.05),None,True,.05),tg=kain('tg',(.06,.36,.16),None,True,.05),ty=kain('ty',(.85,.50,.03),None,True,.05))
 MT['hitamk']=mat('hitamk',(.02,.02,.022),.5)
 def zj(x,y):      # tinggi permukaan kendaraan: jalan atau pelataran
-    d,i=dekat(x,y); return float(JZ[i[0]]) if d[0]<16 else ZP+.055
+    d,i=dekat(x,y); i=int(i[0]); f=min(max(i+(x-JX[i])*peta._TX[i]+(y-JY[i])*peta._TY[i],0),len(JZ)-1); u=float(ss(9,20,d[0]))      # harus dihaluskan antar titik jalan: dulu bertangga 12 cm sehingga mobil mengangguk
+    return float(np.interp(f,np.arange(len(JZ)),JZ))*(1-u)+(ZP+.055)*u
 def terios(t):
     m=kamera.terios_m(t); P=kamera.TP; q=lambda s:np.array([np.interp(s*2,np.arange(len(P)),P[:,j]) for j in (0,1)]); p=q(m); f=q(min(m+1.3,kamera.TL)); b=q(max(m-1.3,0)); f=p+(p-b) if np.hypot(*(f-p))<.6 else f; d=f-b; L=np.hypot(*d); h=math.atan2(d[1],d[0]); k=(zj(*f)-zj(*b))/L
     M_=Matrix.Translation((*p,zj(*p)+.012))@Matrix.Rotation(h,4,'Z')@Matrix.Rotation(-math.atan(k),4,'Y')
@@ -68,7 +69,7 @@ if ORANG_:
 def lalin(t):
     w=kamera.W(t)
     for os_,s0,o_,v,mt in LL:
-        s=(s0+v*w+380)%1800-380; x,y,z,a=[float(q) for q in jalan(s,o_ if s>-20 else math.copysign(2.6,o_))]; dz=float(jalan(s+1.3)[2]-jalan(s-1.3)[2])/2.6; sg=1 if v>0 else -1; h=a if v>0 else a+math.pi
+        s=(s0+v*w+380)%1800-380; x,y,z,a=[float(q) for q in jalan(s,math.copysign(2.6,o_)+(o_-math.copysign(2.6,o_))*float(ss(-75,-8,s)))]; dz=float(jalan(s+1.3)[2]-jalan(s-1.3)[2])/2.6; sg=1 if v>0 else -1; h=a if v>0 else a+math.pi
         for j,o in enumerate(os_):
             o.rotation_mode='XYZ'
             if mt and j==len(os_)-1 and 'dx' not in o: o['dx']=o.location.x; o['dz']=o.location.z
